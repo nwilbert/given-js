@@ -1,0 +1,3 @@
+# Store LF in the repo and check out LF everywhere, so a working tree edited
+# from Windows and WSL doesn't churn every file between CRLF and LF.
+* text=auto eol=lf

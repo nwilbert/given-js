@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "customConditions": ["@given-js/source"]
+  },
+  "include": ["packages/*/src", "packages/*/test", "*.ts", "*.js"]
+}

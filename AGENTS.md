@@ -1,0 +1,87 @@
+# Agents
+
+## Project overview
+
+Given.js lets TypeScript and JavaScript test suites narrate scenarios the way
+[pytest-given](https://github.com/nwilbert/pytest-given) suites do. It records steps, builds the
+report itself and writes the report JSON that pytest-given's language-neutral schema defines.
+Rendering, delta, citations and coverage stay in pytest-given, which reads that JSON.
+
+The design is [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md).
+Read it before changing anything. Its phases and spikes say what comes next.
+
+## Setup
+
+```bash
+pnpm install
+```
+
+pnpm is pinned through `packageManager` in `package.json`, and any installed pnpm switches to that
+version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
+
+**Never prepend `cd <path> &&` to commands.** The working directory is already the project root.
+
+## Quality gates
+
+`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `build`. **Run it
+before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current release.
+
+- `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
+- `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
+  error. A step whose promise nobody awaits is exactly the bug the design warns about.
+
+## Architecture
+
+A pnpm workspace with one package per box of the spec's architecture:
+
+```
+packages/core/     @given-js/core: steps, the tag, source reading, recorder, grouping,
+                   glossary, kind inference, slugs, report writer. Imports no test runner.
+packages/vitest/   @given-js/vitest: scenario, setup file, reporter, Vite plugin. Depends on
+                   Core, has Vitest as a peer dependency, re-exports Core's authoring API.
+```
+
+- **Sources without a build.** Each package's `exports` has a `@given-js/source` condition pointing
+  at `src/index.ts`. The root `tsconfig.json` (typecheck, editor, ESLint) and `vitest.config.ts`
+  resolve through it, so tests and the type checker see the sources directly. `publishConfig`
+  replaces `exports` on publish, so the condition never ships.
+- **The build.** Each package's `tsconfig.build.json` emits `dist/` with declarations. `pnpm build`
+  builds them in reference order with `tsc -b`.
+- **Tests** live in each package's `test/` and run from the root config (`pnpm test`).
+
+## Dependencies
+
+- Versions are pinned exactly. Vitest's is in the `catalog:` of `pnpm-workspace.yaml`, since
+  several packages need the same one.
+- pnpm refuses a version published too recently. Pin an older release instead of adding a
+  `minimumReleaseAgeExclude` entry.
+- TypeScript stays on 6.0 until typescript-eslint supports TypeScript 7. The code stays valid
+  under 7 (`erasableSyntaxOnly`, no deprecated options), so the upgrade is a version bump.
+- Every package a package's `src/` imports is declared in its own `package.json`. pnpm's
+  strict `node_modules` catches the rest.
+
+## Conventions
+
+- ESM only. Relative imports name the `.ts` file (`./step.ts`). `tsc` rewrites them to `.js`.
+- Erasable syntax only: no `enum`, `namespace` or constructor parameter properties, so Node's
+  type stripping can run any file.
+- Avoid `any`. Use precise types, generics and named type aliases for domain shapes.
+- Use the canonical vocabulary from pytest-given's [GLOSSARY.md](https://github.com/nwilbert/pytest-given/blob/main/GLOSSARY.md)
+  in prose as well as code (`term ref`, `parameter table`, `case ID`).
+- pytest-given stays the authority on the report schema and on grouping's rules
+  ([Per-case columns](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md)).
+  Where Given.js and pytest-given disagree, Given.js is the one to fix.
+- **Doc comments only for what the code cannot say**: a non-obvious invariant, a constraint that
+  makes the shape necessary, a trap for the next reader. A line or two at most.
+- Step-down rule: callers before callees, exported before internal. Read each file top-down.
+- TDD: write tests first.
+- Cross-platform: everything passes on native Windows, macOS, Linux and WSL. Never hardcode a path
+  separator. Paths stored in a report are POSIX and relative to the project root.
+- Commit messages: single line, no co-author trailers, no leading file or area labels. Scope
+  prefixes like `docs:` or `core:` are fine when they add information.
+- Keep commits coherent: one logical change each, with its tests.
+- New specs land under `docs/specs/proposed/`. When a spec's implementation lands, `git mv` it up
+  one level into `docs/specs/` in the same commit and fix its relative links.
+- The specs' links into pytest-given (`../2026-11-22-language-neutral-schema-design.md` and the
+  like) are relative paths from their old home and resolve nowhere here. They become GitHub URLs
+  once pytest-given's `multi-language-support` branch is merged and released.

@@ -1,0 +1,3 @@
+pnpm-lock.yaml
+# Specs are prose wrapped by hand; Prettier would rewrite their emphasis and tables.
+docs/specs/
