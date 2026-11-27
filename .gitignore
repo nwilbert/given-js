@@ -5,3 +5,5 @@ coverage/
 .idea/
 .vscode/
 .claude/settings.local.json
+spike/*/out/
+spike/source-reading/bulk/

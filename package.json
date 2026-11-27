@@ -20,6 +20,7 @@
     "@types/node": "22.20.7",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
+    "oxc-parser": "0.160.0",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
