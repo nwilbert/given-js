@@ -4,7 +4,7 @@
 
 Bring pytest-given's narration lint to the [TypeScript integration](2026-11-22-typescript-integration-design.md),
 after its first phases: the runtime rules in the reporter, which read the built report, and the
-rules that read a step body's syntax as an ESLint plugin. It was part of the integration's design
+rules that read a step's code as an ESLint plugin. It was part of the integration's design
 and moved here so the integration can land without it. Its ESLint rules read `@given-js/<rule>`,
 as ESLint names a scoped plugin's rules.
 
@@ -23,39 +23,46 @@ end of the run. An `error` finding fails the run, after the report is written, a
 A finding points at a step's call site, which source reading already finds, so the recorder keeps
 it with each step while the lint is on, as pytest-given keeps `CapturedStep.source`.
 
-**The rules that read a step body's syntax** become rules in `@given-js/eslint-plugin`, built on
+**The rules that read a step's code** become rules in `@given-js/eslint-plugin`, built on
 typescript-eslint so they see types, with a `recommended` config. ESLint names rules, so each takes
 the Python rule's name where one exists, and the table gives the matching .NET and JVM id.
 `// eslint-disable-next-line @given-js/conditional-check` silences a rule, replacing
 `given_lint_ignore` for these rules.
 
+A step's *code* is what the integration's step lines leave implicit: the statements after a
+step's line, up to the next step's line in the same block or the end of the block. A
+`When.helper` step's code is the body of the function it wraps.
+
 | Rule | .NET/JVM id | Severity | Rule |
 |---|---|---|---|
-| `@given-js/step-without-body` | `GIVEN001` | error | A step never called with a body, or an asynchronous step neither awaited nor returned. |
 | `@given-js/phase-in-setup` | `GIVEN002` | error | A `When` or `Then` step in `beforeEach`, `beforeAll` or a fixture. |
-| `@given-js/phase-nesting` | `GIVEN003` | error | A step of one phase nested lexically inside a step of another. |
-| `@given-js/title-placeholder` | `GIVEN010` | error | A title placeholder naming no row key, or a malformed one, in a JavaScript file the type checker does not see. |
-| `@given-js/unknown-term` | `GIVEN011` | error | A title's term token naming no glossary term, in a JavaScript file. |
+| `@given-js/phase-nesting` | `GIVEN003` | error | A step of one phase in the function a `.helper` of another phase wraps. |
+| `@given-js/title-placeholder` | `GIVEN010` | error | A `$name` in a `test.for` scenario's title naming no row key, a `{name}` in a `.helper` text naming no parameter, or a malformed brace token in either. |
+| `@given-js/unknown-term` | `GIVEN011` | error | A title's or a `.helper` text's term token naming no glossary term. |
 | `@given-js/untagged-template` | | error | A template literal passed to a step as an argument, ``When(`I pay ${euros}`)``, which is a plain string. |
 | `@given-js/dynamic-step-text` | `GIVEN013` | warn | A step called with a string built at run time. |
 | `@given-js/non-boolean-phrase` | | error | A phrase whose test is not typed `boolean`. |
-| `@given-js/empty-step` | `GIVEN101` | error | A step body with no statement that does anything, or, for `When` and `Then`, only an `attach` call. |
+| `@given-js/empty-step` | `GIVEN101` | error | A step whose code has no statement that does anything, or, for `When` and `Then`, only an `attach` call. |
 | `@given-js/then-without-check` | `GIVEN102` | error | A `Then` with no checking call. |
 | `@given-js/conditional-check` | `GIVEN103` | warn | A `Then` whose checks all sit under an `if`, a loop, a `switch` or a `catch`. |
-| `@given-js/check-outside-then` | `GIVEN104` | warn | A checking call inside a `Given` or `When`, the `WhenThen` body excepted. |
+| `@given-js/check-outside-then` | `GIVEN104` | warn | A checking call in a `Given`'s or `When`'s code, a ``When`…`.Then`…` `` step's code excepted. |
 | `@given-js/action-in-then` | `GIVEN105` | warn | No `When` performs an action, and a `Then` folds it into its check. |
-| `@given-js/unused-interpolation` | `GIVEN106` | warn | A hole naming a local or parameter the step's body never uses. |
+| `@given-js/unused-interpolation` | `GIVEN106` | warn | A hole naming a local or parameter the step's code never uses. |
 
 A *checking call* is a call to `expect` or `expect.soft` with a matcher, a call on `assert` (Node's
 `node:assert`, chai), or a call whose name starts with `assert`, `verify` or `should`. A rule
 option extends the list.
 
-The type checker does what `GIVEN011`, `GIVEN020` and `GIVEN021` do on the other platforms:
-a misspelled term or sentence is a missing property.
+The type checker does what `GIVEN020` and `GIVEN021` do on the other platforms, and `GIVEN011`
+in step text and pins: a misspelled term or sentence is a missing property. It does not see into
+titles, which are plain strings to it, so `@given-js/title-placeholder` and
+`@given-js/unknown-term` check them.
+
+The `recommended` config also turns on `allowTaggedTemplates` for typescript-eslint's
+`no-unused-expressions`, which otherwise reports every step written as a tagged template.
 
 The ESLint plugin also takes over what the integration leaves to run time or to nothing:
 
-- A step never called with a body records nothing, and `@given-js/step-without-body` reports it.
 - `@given-js/phase-in-setup` reports at build what the runtime check refuses when the setup runs.
 - `@given-js/non-boolean-phrase` reports a phrase whose test the type checker does not type as
   `boolean`.

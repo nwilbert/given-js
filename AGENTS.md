@@ -10,6 +10,11 @@ Rendering, delta, citations and coverage stay in pytest-given, which reads that 
 The design is [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md).
 Read it before changing anything. Its phases and spikes say what comes next.
 
+The design's first goal decides most API questions: **removing Given.js from a test is deleting
+lines.** Steps are statements of their own, a scenario is an option on the runner's own `test`,
+and no test logic depends on Given.js. A feature that would make a test return a value through
+Given.js, move code into a callback or replace a runner function breaks that goal.
+
 ## Setup
 
 ```bash
@@ -28,7 +33,7 @@ before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the cu
 
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
-  error. A step whose promise nobody awaits is exactly the bug the design warns about.
+  error.
 
 ## Architecture
 

@@ -30,19 +30,23 @@ re-exports Core's authoring API. A suite imports `scenario`, `test` and the step
 
 ## Authoring
 
-**Scenarios.** `scenario` defines a test through Playwright's `test` and passes `body` unwrapped,
-since Playwright reads the body's first parameter to decide which fixtures to set up. The body
-receives Playwright's fixtures and `testInfo`, after the row in `scenario.each`.
-`scenario.fails` is Playwright's `test.fail`, and a body may call `test.skip(condition, reason)` as
-usual.
+**Scenarios.** `scenario(…)` is an option of Playwright's `test`, as it is of Vitest's: it returns
+Playwright's test details, with the scenario's metadata in an annotation of a reserved type, so a
+scenario is `test('…', scenario({ … }), async ({ page }) => …)`. The body, its fixtures,
+`testInfo`, `test.fail` and `test.skip(condition, reason)` are Playwright's own. Removing Given.js
+deletes the argument and points the `test` import back at `@playwright/test`. Playwright has no
+`test.for`, so how a parameterized scenario names its rows is an
+[open question](#open-questions).
 
-**Tags.** `scenario` passes its tags to Playwright with the leading `@` Playwright requires, plus
-`@given`, and the report shows each tag without the `@`. `--grep @given` selects the scenarios, as
-`-m pytest_given` does under pytest.
+**Tags.** `scenario(…)` puts its tags in the details' `tag`, with the leading `@` Playwright
+requires, plus `@given`, and the report shows each tag without the `@`. `--grep @given` selects the
+scenarios, as `-m pytest_given` does under pytest.
 
-**Steps are asynchronous.** Each step body also runs inside `test.step(text, body)`, so
-Playwright's trace viewer and HTML report show the narrated text. Playwright's steps are always
-asynchronous, so the adapter's `Given`, `When` and `Then` return promises.
+**Steps** are the TypeScript integration's step lines, synchronous as under Vitest. Playwright's
+`test.step` takes a callback, so a step line cannot wrap its code in one, and Playwright's trace
+viewer and HTML report do not show the step lines' text (see [Open questions](#open-questions)). A
+`.helper` step does run inside `test.step(text, fn)`, so helpers show there. Such a helper returns
+a promise, since Playwright's steps are asynchronous.
 
 **Screenshots.** `attach` takes a `Uint8Array` or a `Buffer` as an image, by the rules of the
 [image attachments spec](2026-11-27-image-attachments-design.md#writing):
@@ -53,7 +57,7 @@ reader only follows `path`. The same `attach` then takes images under Vitest too
 **A project is a parameter.** Playwright runs each test once per configured project (`chromium`,
 `firefox`, `webkit`), as pytest-playwright parametrizes a test by browser. With more than one
 project, each case carries a `project` parameter, so a plain scenario becomes a grouped one whose
-table has one row per project. A row key named `project` then fails at definition.
+table has one row per project. A row key named `project` then fails the run.
 
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture runs outside any test, so its step
@@ -122,10 +126,18 @@ a screenshot, two projects and a retried test, and runs sharded and not.
 
 1. **Source reading under Playwright's transform.** Does `module.findSourceMap` map a step's call
    site to the `.ts` line and column?
-2. **`test.step` nesting.** Does Playwright's step tree follow ours when steps nest and when
-   branches run concurrently inside a step?
+2. **`.helper` under `test.step`.** Does Playwright's step tree follow ours when a helper's step
+   nests inside another?
 3. **Merged shards.** Does `npx playwright merge-reports` hand the reporter each case's reserved
    attachment and test ID, as an unsharded run does?
+
+## Open questions
+
+- **Step lines in Playwright's own views.** An empty `test.step` per step line, or an entry in
+  `testInfo.annotations`, could mark in the trace viewer and HTML report where each step began.
+- **Parameterized scenarios.** A Playwright suite loops over its rows and declares one test per
+  row. `scenario({ row })` in the loop could name each case's row, and removing Given.js deletes it
+  with the argument.
 
 ## Left to the builder
 

@@ -34,13 +34,18 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 
 **Goals**
 
-- A TypeScript authoring surface that feels native: a `scenario` function beside the runner's own
-  `test`, tagged templates for step text, generated glossary handles the type checker checks.
+- **Removing Given.js from a test is deleting lines.** A step is a statement of its own, a scenario
+  is an option on the runner's own `test`, and a test's logic never depends on Given.js: no value
+  flows through it, and it adds no scope, callback or control flow. A helper narrated through
+  `When.helper` unwraps to the function it wraps.
+- A TypeScript authoring surface that feels native: the runner's own `test` and `test.for` with a
+  `scenario(…)` option, step markers written as tagged templates, generated glossary handles the
+  type checker checks.
 - Vitest 5 as the first runner, through one adapter package, with Core free of any
   runner so later adapters plug in beside it.
 - Plain JavaScript test files work the same, without type checks, held by an example suite of
   their own.
-- Parameterized scenarios (`scenario.each` with object rows) merged into one scenario with a
+- Parameterized scenarios (Vitest's `test.for` with object rows) merged into one scenario with a
   parameter table, under the rules pytest-given applies.
 - A valid v1 report JSON from a run with no Python installed.
 
@@ -53,12 +58,15 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
   sharded runs, and loads TypeScript through ts-jest or SWC, two more pipelines for source reading.
   A later adapter.
 - Vitest's browser mode, Bun's and Deno's test runners, `node:test` and Mocha. Browser mode runs
-  tests where `AsyncLocalStorage` does not exist. The others are later adapters.
+  tests where Node's `module.findSourceMap`, which source reading uses, does not exist. The others are later adapters.
 - Image attachments. A report holds them once the
   [image attachments spec](2026-11-27-image-attachments-design.md) lands, and the Playwright spec
   brings them to TypeScript.
-- Concurrent scenarios within one worker (`test.concurrent`, `describe.concurrent`). See
+- Concurrent scenarios within one worker (`test.concurrent`, `describe.concurrent`), and concurrent
+  branches within one test that each open steps. See
   [Finding the current test](#finding-the-current-test).
+- Steps nested inside steps of a test body. A helper nests its steps through `When.helper`
+  (see [Helpers](#helpers)).
 - Gherkin feature files.
 - Node.js below 22.
 - The narration lint, its runtime rules and an ESLint plugin alike. The
@@ -72,8 +80,35 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 - A required build step. A suite runs and reports under every runner's own TypeScript loading,
   with no Babel, SWC or Vite plugin of ours in the pipeline.
 - Depending on the `typescript` package's compiler API (see [Risks](#risks)).
+- A test shaped around Given.js: a value a step must return, a callback a step's code must move
+  into, a runner function replaced by one of ours.
 
 ## Approaches
+
+**The shape of a step.**
+
+- **Steps as statement markers** (chosen). ``When`I pay ${euros} €`;`` opens a step, which lasts
+  until the next step opens or the test, hook or helper ends. The step's code is the ordinary
+  statements after it, so deleting the line removes the step and changes nothing else. A step in a
+  test body cannot nest steps inside it, and its end is implicit.
+- **Steps that take their code as a callback** (rejected). ``When`I pay ${euros} €`(() => …)``
+  gives a step an explicit end and lets steps nest. But the callback is a function scope: a value a
+  later step needs must be returned from it, `async` spreads to the step, and `return`, `break` and
+  `continue` change meaning inside it. Removing Given.js would restructure the test.
+- **`using` declarations** (rejected). `` using _ = When`…` `` is a statement too, but it holds the
+  step to the end of the enclosing block, as C#'s `using` declaration does, and its
+  `Symbol.dispose` cannot tell whether the block threw.
+
+**Scenarios.**
+
+- **An option on the runner's `test`** (chosen). `test('…', scenario({ … }), body)` puts the
+  scenario's metadata in Vitest's own test options, so the test stays the runner's, its modifiers
+  included, and deleting the argument removes the scenario.
+- **A `scenario` function in place of `test`** (rejected). It mirrors `@scenario`, but every
+  modifier needs a counterpart (`scenario.skip`, `scenario.fails`, …), and removing Given.js renames
+  every call.
+
+**A hole's source text.**
 
 - **Tagged templates, with hole source read from the call site** (chosen). `` When`I pay ${euros} €` ``
   is ordinary JavaScript. At the call, the recorder maps the caller's stack frame to the original
@@ -87,6 +122,13 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 - **Naming holes in the value** (rejected). `` When`I pay ${{euros}} €` `` passes an object whose
   one key names the hole and needs nothing at run time. Every named hole gets double braces, and an
   object with one key becomes ambiguous with an object value.
+- **A placeholder string with a values object** (held as the fallback). `When('I pay {euros} €',
+  { euros })` names each hole through the shorthand property, so it needs no source reading. Every
+  name is written twice, and `order.total` needs an explicit `{ total: order.total }`. It is the
+  way out if source reading fails ([spike 1](#spikes)).
+
+**Elsewhere.**
+
 - **Building on `test.step` or Allure** (rejected). Neither has phases, typed values or term refs,
   so a report built from them would hold only text.
 - **Handing a capture to Python to build the report** (rejected). It would keep grouping and
@@ -100,11 +142,11 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 | | .NET | JVM | TypeScript |
 |---|---|---|---|
 | First runner | xUnit.net v3 | JUnit Jupiter | Vitest |
-| Scenario marker | `[Scenario]` beside `[Fact]` | `@Scenario` beside `@Test` | `scenario(…)` in place of `test(…)` |
+| Scenario marker | `[Scenario]` beside `[Fact]` | `@Scenario` beside `@Test` | `scenario(…)` as an option of `test(…)` |
 | Step text | interpolated string handler | template and arguments, Kotlin string templates | tagged template |
 | A hole's source text | `CallerArgumentExpression` | the placeholder's name, the Kotlin compiler plugin | read from the call site at run time |
-| Step shapes | `using` block, delegate | try-with-resources, `run` | a callback only |
-| Open steps | `AsyncLocal` | thread-local, `GivenContext` for coroutines | `AsyncLocalStorage` |
+| Step shapes | `using` block, delegate | try-with-resources, `run` | a statement marker, `When.helper` for helpers |
+| Open steps | `AsyncLocal` | thread-local, `GivenContext` for coroutines | the current test's open step |
 | Phrases | `{served:is served\|is refused}` | the same, `.phrase(…)` in Kotlin | `${served ? 'is served' : 'is refused'}` |
 | Literal hole | open question | open question | `${literal(x)}` |
 | Outcomes | the platform's message bus | the platform listener | the runner's reporter |
@@ -148,7 +190,7 @@ kind inference, unique slugs, then the JSON.
 ### A first example
 
 ```ts
-import { describe, beforeEach, expect } from 'vitest';
+import { describe, beforeEach, expect, test } from 'vitest';
 import { scenario, named, Given, When, Then, attach } from '@given-js/vitest';
 import { CoffeeMachine } from '../src/coffee';
 
@@ -156,24 +198,27 @@ describe('Coffee machine', () => {
   let machine: CoffeeMachine;
 
   beforeEach(() => {
-    machine = Given`a coffee machine with 10 coffees`(() => new CoffeeMachine(10, 2));
+    Given`a coffee machine with 10 coffees`;
+    machine = new CoffeeMachine(10, 2);
   });
 
-  scenario('Buying a coffee takes one from the machine', { tags: ['checkout'] }, () => {
-    When`I buy a coffee`(() => machine.buy());
-    Then`the machine has 9 coffees left`(() => {
-      expect(machine.coffees).toBe(9);
-      attach('Machine state', machine.state);
-    });
+  test('Buying a coffee takes one from the machine', scenario({ tags: ['checkout'] }), () => {
+    When`I buy a coffee`;
+    machine.buy();
+    Then`the machine has 9 coffees left`;
+    expect(machine.coffees).toBe(9);
+    attach('Machine state', machine.state);
   });
 
-  scenario.each([
+  test.for([
     named('a-euro-short', { euros: 1, served: false }),
     { euros: 2, served: true },
     { euros: 3, served: true },
-  ])('Paying for a coffee', { tags: ['pricing'] }, ({ euros, served }) => {
-    const paid = When`I pay ${euros} €`(() => machine.pay(euros));
-    Then`the coffee ${served ? 'is served' : 'is refused'}`(() => expect(paid).toBe(served));
+  ])('Paying for a coffee', scenario({ tags: ['pricing'] }), ({ euros, served }) => {
+    When`I pay ${euros} €`;
+    const paid = machine.pay(euros);
+    Then`the coffee ${served ? 'is served' : 'is refused'}`;
+    expect(paid).toBe(served);
   });
 });
 ```
@@ -182,96 +227,132 @@ describe('Coffee machine', () => {
 `served` as columns, and `a-euro-short` as a custom case ID. The `beforeEach` step leads every
 scenario of the block.
 
+Removing Given.js from this file deletes the import, the step lines, the `attach` line and the two
+`scenario(…)` arguments, and unwraps `named(…)`. What is left is the same Vitest suite, and it runs
+as it did.
+
 ### pytest-given to TypeScript, at a glance
 
 | pytest-given | TypeScript |
 |---|---|
-| `@scenario('Title', tags=[…])` | `scenario('Title', { tags: […] }, () => …)` |
-| `@scenario(..., group_parametrized=False)` | `scenario.each(rows)('…', { groupCases: false }, …)` |
-| `@scenario(Template('… {col} …'))` | `scenario.each(rows)('… {col} …', …)`: a title is always template-shaped |
-| `@pytest.mark.parametrize` + `pytest.param(…, id=…)` | `scenario.each([named('id', { … }), { … }])` |
-| `with given(t'… {x} …'):` | ``Given`… ${x} …`(() => { … })`` |
-| `when_then(w, t)` + `pytest.raises` | ``WhenThen(When`…`, Then`…`, () => expect(…).toThrow())`` |
+| `@scenario('Title', tags=[…])` | `test('Title', scenario({ tags: […] }), () => …)` |
+| `@scenario(..., group_parametrized=False)` | `test.for(rows)('…', scenario({ groupCases: false }), …)` |
+| `@scenario(Template('… {col} …'))` | `test.for(rows)('… $col …', scenario(), …)`: Vitest's own title placeholders |
+| `@pytest.mark.parametrize` + `pytest.param(…, id=…)` | `test.for([named('id', { … }), { … }])` |
+| `with given(t'… {x} …'):` | ``Given`… ${x} …`;`` and then the step's statements |
+| `when_then(w, t)` + `pytest.raises` | ``When`…`.Then`…`;`` and then `expect(() => …).toThrow()` |
 | `attach(label, content)` | `attach(label, content)` |
 | a fixture + `@given('label')` | a `Given` step in `beforeEach` or in a test fixture |
+| `@when(Template('I insert {amount}'))` on a helper | `When.helper('I insert {amount}', (amount) => …)` |
 | `g['Guest']`, `.l`, `.s`, `g['x']('other')` | `Pg.Guest`, `.l`, `.s`, `Pg.x('other')`, `Pg['Markdown glossary']` |
 | `story(title, [sentence(…)])` | `story(title, { name: sentence(…), … })` |
-| `pins=[story['name']]` | `{ pins: [checkout.place] }` |
+| `pins=[story['name']]` | `scenario({ pins: [checkout.place] })` |
 | `-m pytest_given` | Vitest selects by file. |
 
 ### Scenarios
 
-`scenario(title, options?, body)` defines a test through the runner's own `test` and records the
-scenario's metadata with it. It passes `body` to the runner unwrapped, because Vitest reads the
-body's first parameter to decide which fixtures to set up, and a wrapper would hide it. So
-fixtures, timeouts and the test context work as in a plain `test`.
+`scenario(options?)` returns Vitest test options that mark a test as a scenario, so a scenario is
+the runner's own `test` with one more argument:
 
-The runner's modifiers have scenario counterparts: `scenario.skip`, `scenario.only`,
-`scenario.todo`, and `scenario.fails` (Vitest's `test.fails`), which records `xfailed` when the
-body fails. A body may call Vitest's own skip (`ctx.skip(note)`) as usual.
+```ts
+test('Buying a coffee', scenario({ tags: ['checkout'] }), () => { … });
+```
+
+It puts the scenario's metadata in the options' `meta`, which Vitest copies onto the task it
+creates, where the setup file and the reporter read it. The body, fixtures, timeouts, the test
+context and the modifiers are Vitest's own: `test.skip`, `test.only`, `test.todo`, and
+`test.fails`, which records `xfailed` when the body fails. A body may call `ctx.skip(note)` as
+usual. Other test options combine by spreading: `{ ...scenario({ tags: ['slow'] }), timeout:
+10_000 }`. Only a test with `scenario(…)` is in the report, as only a test with `@scenario` is
+under pytest.
 
 Options: `tags` (`string[]`), `stories` (`Story[]`), `pins` (`Pin[]`, `[]` stating the scenario's
-own pins as empty) and, on `scenario.each`, `groupCases` (`boolean`, default `true`).
+own pins as empty) and, on a `test.for` scenario, `groupCases` (`boolean`, default `true`). The
+report's tags are `scenario`'s, not Vitest's own `tags` option, which a suite keeps for its own
+selection.
 
-**The source location** of a scenario is the `scenario` call, from the stack (see
-[Source reading](#source-reading)).
+**The source location** of a scenario is the `scenario(…)` call, from the stack (see
+[Source reading](#source-reading)). It sits in the `test` call's argument list, usually on the
+same line.
 
-**Titles are template-shaped**, as the .NET and JVM specs' attribute strings are, since a title is
-read before any case runs: `{name}` names a row key, `{name:true phrase|false phrase}` words a
+**Titles use Vitest's placeholders**, so a title reads the same with and without Given.js: `$name`
+names a row key of a `test.for` scenario, as Vitest formats it. pytest-given's other title tokens
+are written in braces, which Vitest leaves alone: `{name:true phrase|false phrase}` words a
 Boolean, `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs, and `{{` and
-`}}` are literal braces. A title's type is a template literal type the row type constrains, so
-the type checker rejects a placeholder naming no row key, and, once the glossary module is
-generated, a term token naming no term. `scenario.each` also fails at definition on a placeholder
-naming no row key, which catches it in a JavaScript file the type checker does not see.
+`}}` are literal braces. Vitest's own output shows those tokens as written, and removing Given.js
+leaves them in the title.
+
+Vitest hands the reporter only the formatted title, so the recorder reads the title as declared
+from the source at the `scenario(…)` call: the string literal that the enclosing `test` or
+`test.for` call takes first. A `$name` naming no row key fails the run, with the grouping
+refusals. A `test.for` scenario whose title cannot be read, because it is not a string literal or
+the source is unreadable, reports one per-case scenario per row, with a warning. The type checker
+does not see into a title, so the [narration lint](2026-11-27-typescript-lint-design.md)'s ESLint
+rules check its placeholders and term tokens before a run.
 
 ### Steps
 
-`Given`, `When` and `Then` are tags. Each takes a template and returns a `Step`, which runs when
-called with the body, closes when the body returns or throws, and returns the body's result:
+`Given`, `When` and `Then` are tags, and a step is a statement of its own. It opens when its line
+runs and stays open until the next step opens, or until the test, hook or helper that opened it
+ends. The statements in between are the step's code:
 
 ```ts
-const receipt = Given`a printed receipt`(() => Receipt.of(order));
-const total = await When`the total line is read back`(() => reader.readTotal(receipt));
-Then`it shows the 2.00 total`(() => expect(total).toBe(2.0));
+Given`a printed receipt`;
+const receipt = Receipt.of(order);
+When`the total line is read back`;
+const total = await reader.readTotal(receipt);
+Then`it shows the 2.00 total`;
+expect(total).toBe(2.0);
 ```
 
-**A body that returns a promise** keeps its step open until the promise settles, and the step
-returns the promise. A step whose promise the test neither awaits nor returns is still open when
-the next sibling step opens, which raises `GivenError` and fails the test. typescript-eslint's
-`no-floating-promises` reports it earlier, where a project uses it.
+A step hands the test nothing it needs, so removing Given.js deletes the step's line and the test
+runs as it did. Opening a step is synchronous, and an `await` between two steps stays in the step
+open before it.
+
+**A step fails** when an error escapes the test while it is open. No later step opens, so the
+test's error belongs to the step open last. A soft assertion (`expect.soft`) that fails marks the
+step open when it failed, which [spike 5](#spikes) confirms the adapter can tell.
+
+**Code before the first step** belongs to no step, as code outside any `with` block does in
+pytest-given. Code after the last step belongs to it.
+
+**Steps do not nest** in a test body: each step closes the one before it. A helper that narrates
+steps of its own below its caller's step does it through `When.helper` (see [Helpers](#helpers)).
+Concurrent branches of one test that each open steps (`Promise.all` over functions that open them)
+close each other's steps, so such branches go unnarrated.
 
 **They are capitalized** because a module that exports `then` turns its namespace object into a
 thenable: `await import('@given-js/vitest')` and Vitest's `importOriginal` in a `vi.mock` factory
 would call it. cucumber-js capitalizes them for the same reason, as do C# and Kotlin.
 
-**The callback is the only shape.** TypeScript's `using` declaration looks like the .NET and JVM
-block shape, but it holds the step to the end of the enclosing block, as C#'s `using` declaration
-does, and its `Symbol.dispose` cannot tell whether the block threw. Nor can it enter an
-`AsyncLocalStorage` context for the block's code, which nesting needs. A closure can assign an
-outer `let`, unlike a Java lambda. The type checker then reports the `let` as used before it is
-assigned, so a value a later step needs is the step's return value.
+**A statement is the only shape** in a test body; [Approaches](#approaches) says why not a
+callback or a `using` declaration.
 
-**A step that is never called** opens nothing and records nothing, so its text is missing from
-the report.
+**``When`…`.Then`…`;``** opens a `when` whose code is both the action and its check, the
+TypeScript shape of `when_then`. When the `when` closes without an error, a sibling `then` with
+the second text is recorded after it. If an error escapes, only the `when` is recorded, with the
+error:
 
-**Nesting follows Python's rules.** A step may nest inside a step of the same phase, and a step of
-another phase raises `GivenError`, which fails the test. Concurrent branches inside one step
-(`await Promise.all([a(), b()])`, each opening its own step) each see the right parent, since the
-open step lives in an `AsyncLocalStorage`. Their steps append to the parent in the order they open.
+```ts
+When`a customer tries to buy a coffee`.Then`the machine reports it is sold out`;
+expect(() => machine.buy()).toThrow('sold out');
+```
 
-**`WhenThen(When`…`, Then`…`, body)`** records a `when` around the body and a sibling `then` once
-the body returns or its promise resolves, the TypeScript shape of `when_then`. The two steps are
-passed uncalled.
-
-**`attach(label, content)`** attaches to the innermost open step. A `string` is stored as text,
+**`attach(label, content)`** attaches to the open step. A `string` is stored as text,
 and anything else as `json` through `JSON.stringify`, except a `Uint8Array` or a `Buffer`, which
 raises until image attachments arrive with the Playwright spec. Called with no step open, `attach`
 raises.
 
-**Pins** go on a step before it runs: ``When`…`.pin(checkout.place)(() => …)``.
+**Pins** go on the step's line: ``When`I place an order`.pin(checkout.place);``.
 
-**Plain strings.** `When('I buy a coffee')` takes a string, exactly Python's plain string. A
-template without holes needs no such call, as ``When`I buy a coffee` `` holds no values either.
+**Plain strings.** `When('I buy a coffee');` takes a string, exactly Python's plain string. A
+template without holes needs no such call, as ``When`I buy a coffee`;`` holds no values either.
+
+**Lint configuration.** typescript-eslint's `no-unused-expressions`, part of its `recommended`
+configs, reports a tagged template standing as a statement of its own unless the rule's
+`allowTaggedTemplates` option is on. A project that uses the rule turns that option on, which the
+[narration lint](2026-11-27-typescript-lint-design.md)'s `recommended` config does once it lands.
+A plain-string step is a call, which the rule allows.
 
 ### Step text: tagged templates
 
@@ -321,30 +402,36 @@ runner's own source maps where Node's are switched off. That location is the sce
 For a step, it then parses that file, finds the tagged template at the column, and takes each
 hole's source text and shape (bare name, conditional, `fmt`, `literal`). It confirms the match by
 comparing the template's literal parts with the tag's `strings.raw`. A mismatch drops the
-expressions, as an unreadable file does.
+expressions, as an unreadable file does. For a `scenario(…)` call, it takes the title as declared
+from the enclosing `test` or `test.for` call (see [Scenarios](#scenarios)).
 
 The cost is one parse per file and one lookup per call site. The engine hands a tag the same
 `strings` object every time one call site runs, so the result is cached on it, and a step in a
-loop or a 1,000-row `scenario.each` parses nothing after its first call. *Builder's call:* the
+loop or a 1,000-row `test.for` parses nothing after its first call. *Builder's call:* the
 parser (`oxc-parser` or `@babel/parser`), as long as it reads TypeScript and JSX.
 
 ### Parameterized scenarios
 
-`scenario.each(rows)(title, options?, body)` registers one runner test per row, named
-`<title> [<case ID>]`, so a later runner can show the cases the same way. The body receives the
-row first, then Vitest's test context.
+`test.for(rows)(title, scenario(options?), body)` is Vitest's own: it registers one test per row
+and passes the body the row first, then the test context. `scenario(…)` marks each of those tests,
+and the recorder records each case's row. How the adapter learns which row a case runs, when
+Vitest hands the row only to the body, is [spike 4](#spikes). Failing that, Given.js exports a
+`scenario.for` with `test.for`'s signature, which sees the rows itself, and removing Given.js
+renames it to `test.for`. `test.each` passes an object row the same way and is treated the same.
 
 - **Rows are objects.** Their keys are the columns, in the first row's key order, and every row has
-  the same keys. Rows with other keys fail at definition. Array rows have no names to make columns
-  from, so `scenario.each` takes none.
+  the same keys. Rows with other keys fail the run. Array rows have no names to make columns
+  from, so a scenario with array rows fails the run too.
 - **Case IDs** are the row's values printed with the value printer and joined with `, `: `2, true`.
-  `named('a-euro-short', row)` gives a custom ID and sets `custom_id`. Duplicates get numeric
-  suffixes (`2, true (2)`), since the schema requires case IDs unique within a table.
+  `named('a-euro-short', row)` gives a custom ID and sets `custom_id`. It returns the row itself,
+  with the ID under a symbol key, so the body destructures the row's own keys and removing
+  Given.js unwraps the call. Duplicates get numeric suffixes (`2, true (2)`), since the schema
+  requires case IDs unique within a table.
 - **Parameter cells** are each value printed as a string, a Boolean as a JSON Boolean.
 
 ### Grouping
 
-The reporter groups each `scenario.each`'s cases into one scenario with a parameter table, by the
+The reporter groups each `test.for` scenario's cases into one scenario with a parameter table, by the
 rules of [Per-case columns](../2026-08-14-parametrized-case-columns-design.md), which stay the
 authority for every recorder: the grouped step tree shows only what every case shares, and
 anything that varies becomes a column.
@@ -371,7 +458,7 @@ fail the run, each with its TypeScript fix:
 5. A step whose set of attachment labels differs between cases.
 
 Cases are compared as in Python: rules 1, 2, 4 and 5 only across passed cases whose step structure
-matches the first passed case's, rule 3 on every passed case. `{ groupCases: false }`, or a
+matches the first passed case's, rule 3 on every passed case. `scenario({ groupCases: false })`, or a
 refusal the author would rather not fix, gives one per-case scenario per row instead, with the
 case ID and node ID in `case_identity`.
 
@@ -384,8 +471,8 @@ message and sets a failing exit code. A report known to be false is never writte
 ### Setup as `given` steps
 
 - **Per-test setup** (`beforeEach`, test-scoped fixtures of Vitest's `test.extend`) runs while the
-  test is current, so `Given` steps record directly. Only `given` steps are allowed there, by a
-  runtime check.
+  test is current, so `Given` steps record directly. A step there lasts until the next one or the
+  end of the hook or fixture setup. Only `given` steps are allowed there, by a runtime check.
 - **Shared setup** (`beforeAll`, file-scoped and worker-scoped fixtures) runs outside any test. A
   `Given` step during a `beforeAll` hook is recorded once and leads every scenario of that hook's
   `describe` block that runs after it, as a cached pytest fixture's step does. Whether Vitest tells
@@ -398,15 +485,38 @@ or a fixture's teardown raises, as a step after a fixture's `yield` does.
 
 ### Helpers
 
-A helper narrates itself by opening its own step, its holes naming its parameters:
+A helper narrates itself in one of two ways. A step written in its body is a statement like any
+other, its holes naming the helper's parameters. It follows the caller's step as a sibling and
+stays open after the helper returns, until the caller's next step:
 
 ```ts
 function insertCoins(amount: number) {
-  return When`I insert ${amount} coins`(() => machine.insert(amount));
+  When`I insert ${amount} coins`;
+  machine.insert(amount);
 }
 ```
 
-Calling a helper of another phase inside an open step raises, as in Python.
+`When.helper(text, fn)`, and `Given.helper` and `Then.helper` likewise, wraps the function
+instead, as pytest-given's step decorator on a helper does. Each call is a step that closes when
+the call returns or its promise settles, and the step open before the call is open again after it:
+
+```ts
+const insertCoins = When.helper('I insert {amount} coins', (amount: number) => {
+  machine.insert(amount);
+});
+```
+
+- **The text** is template-shaped, as pytest-given's `Template` on a helper is: `{amount}` names a
+  parameter of `fn`, and the title tokens for phrases and term refs apply. The recorder reads the
+  parameter names from the function's own text (`Function.prototype.toString`), which every
+  runner's transform keeps. A placeholder naming no parameter, or a destructured parameter, raises
+  when the helper is defined.
+- **Nesting.** Called while a step of the same phase is open, the helper's step nests inside it,
+  and steps opened during the call nest inside the helper's step. Called while a step of another
+  phase is open, the helper's step closes that one and follows it as a sibling, since in a test
+  body everything after a step's line is inside the step. A step of another phase opened during
+  the call raises, as in Python.
+- **Removing Given.js** unwraps `When.helper(…, fn)` to `fn`.
 
 ## Glossary and stories
 
@@ -490,10 +600,10 @@ does.
 
 Vitest runs one test at a time per worker, so the current test is one slot per worker, which the
 adapter sets before each test's hooks and clears after its teardown. The Vite plugin adds a setup
-file whose `beforeEach` runs before the file's own and takes `ctx.task`. `scenario` stored the
-scenario's metadata in the task's `meta` at definition.
+file whose `beforeEach` runs before the file's own and takes `ctx.task`. `scenario(…)` put the
+scenario's metadata in the test options' `meta`, which Vitest copied onto the task at definition.
 
-The current test is a `TestIdentity`: Vitest's task ID and, for a `scenario.each` case, its row and
+The current test is a `TestIdentity`: Vitest's task ID and, for a `test.for` case, its row and
 custom ID. The reporter receives the same task ID, so the two meet without matching names.
 
 A `beforeEach` that fires while a test is current means two tests share the worker concurrently,
@@ -502,10 +612,11 @@ which fails both with a message naming `test.concurrent` (see [Open questions](#
 ### Recorders
 
 One recorder per test, created by the first step and emptied whenever the test starts, so a
-retry records afresh. The open steps live in an
-`AsyncLocalStorage`, whose store is the innermost open step, an immutable node pointing at its
-parent, as the .NET design keeps them in an `AsyncLocal`. A step body runs inside
-`storage.run(node, body)`, so every `await` inside it, and every branch it starts, sees that node.
+retry records afresh. It holds the open step: the one the last step line opened, or a
+`When.helper` call's while the call runs, which restores the step open before it when the call
+returns or its promise settles. Steps never nest across concurrent branches (see
+[Steps](#steps)), so the open step is one slot per test, as the current test is one per worker,
+and no `AsyncLocalStorage` is needed.
 
 A step outside any test (an unawaited promise from a finished test, a module's top level) records
 nothing and warns once. A step in a test without `scenario` records nothing and warns once per
@@ -531,7 +642,7 @@ Then it builds the report.
 
 ### Shards
 
-Vitest's `--shard` splits one run across machines, and the cases of one `scenario.each` can land
+Vitest's `--shard` splits one run across machines, and the cases of one `test.for` scenario can land
 on different shards. Grouping needs all of a scenario's cases, so a shard writes no report of its
 own. Vitest merges sharded runs through its blob reporter: `vitest --merge-reports` replays every
 shard's results into the configured reporters, `task.meta` included. The reporter then builds one
@@ -544,9 +655,9 @@ everything the reporter reads is spike 6.
 |---|---|
 | passed | `passed` |
 | failed, timed out | `failed`, or `error` when the error came from a `beforeEach` hook or a fixture's setup, or from an `afterEach` hook or a teardown after a passing body |
-| `scenario.fails` whose body failed | `xfailed` |
-| `scenario.fails` whose body passed | `failed` |
-| skipped, `scenario.todo` | `skipped`, with Vitest's note or `todo` as `reason` |
+| `test.fails` whose body failed | `xfailed` |
+| `test.fails` whose body passed | `failed` |
+| skipped, `test.todo` | `skipped`, with Vitest's note or `todo` as `reason` |
 | a `beforeAll` hook that failed | `error` for each scenario under it that never started, with the hook's error |
 
 Vitest reports a `test.fails` that failed as passed, and the reporter reads the task's `fails`
@@ -587,7 +698,7 @@ full name:
 |---|---|---|
 | `id` | The file relative to the project root, each `describe` title, and the scenario's title as declared, joined as the runner joins them. | `tests/coffee.test.ts > Coffee machine > Paying for a coffee` |
 | `case_identity.id` | The case ID (see [Parameterized scenarios](#parameterized-scenarios)). | `2, true` |
-| `case_identity.node_id` | The case's full name as Vitest prints it. It ends in the case ID, so it is unique and never positional. | `tests/coffee.test.ts > Coffee machine > Paying for a coffee [2, true]` |
+| `case_identity.node_id` | The case's full name as Vitest prints it, then the case ID in brackets, so it is unique and never positional. | `tests/coffee.test.ts > Coffee machine > Paying for a coffee [2, true]` |
 | `suite` | The file's directory segments, the file name, then each `describe` title. | `["tests", "coffee.test.ts", "Coffee machine"]` |
 | `slug` | The file name without its test suffix and extension, and the title folded to lowercase words joined by `-`. | `coffee/paying-for-a-coffee` |
 
@@ -626,7 +737,7 @@ The rest of `metadata` follows the pytest recorder's:
 - **`title`** and **`report_url`** come from the adapter's `title` and `reportUrl` options, as from
   `--given-title` and `--given-report-url`.
 
-Each scenario's `source` is its `scenario` call, relative to the project root, which is all a
+Each scenario's `source` is its `scenario(…)` call, relative to the project root, which is all a
 source link needs.
 
 The packages document the lowest `pytest-given` that reads the reports they write. A release that
@@ -695,9 +806,11 @@ release, against Vitest 5. This spec moved here when the repository was created.
 **Skills.** pytest-given's skills say `pytest` and Python spellings throughout, so Given.js ships
 its own, installed by `npx given skills install`:
 
-- **Authoring** restates the narration rules with the TypeScript spellings: tagged templates,
-  `scenario.each`, phrases, `fmt`, `literal`, `Pg`.
-- **Reviewing** keeps pytest-given's rubrics for judging step text against step bodies and drops
+- **Authoring** restates the narration rules with the TypeScript spellings: step lines as tagged
+  templates, `scenario(…)` on `test` and `test.for`, `named`, phrases, `fmt`, `literal`,
+  `When.helper`, `Pg`. It also states the rule the spellings serve: removing Given.js from a test
+  is deleting lines.
+- **Reviewing** keeps pytest-given's rubrics for judging step text against each step's code and drops
   its tooling. It has no lint to run until the [narration lint](2026-11-27-typescript-lint-design.md)
   lands, and no source view to read beside the narration: pytest-given's `--given-md-source` reads a
   Python test function and exists only in the plugin, so a reviewer opens the test file at each
@@ -710,7 +823,8 @@ how to write one (`output`) and then point to them.
 
 1. **Spikes** (below).
 2. **Vitest MVP.** Core, the Vitest adapter and reporter, steps, tagged templates with source
-   reading, phrases, `fmt` and `literal`, `attach`, `scenario` and `scenario.each`, grouping,
+   reading, phrases, `fmt` and `literal`, `attach`, `When.helper`, `scenario(…)` on `test` and
+   `test.for`, `named`, grouping,
    unique slugs and the report writer, with the TypeScript and the plain JavaScript examples. Term
    refs through `Pg['Guest']` against a hand-written module, resolved against the Markdown
    glossary.
@@ -727,10 +841,11 @@ how to write one (`output`) and then point to them.
    one in the body, so the recorder can record `error`?
 3. **Shared steps.** Can the Vitest adapter learn which `describe` block's `beforeAll` hook is
    running?
-4. **`task.meta` at definition.** Can `scenario` reach the task Vitest just created through
-   `vitest/suite`'s public API, to store the metadata on it?
-5. **Title types.** Do template literal types that check a title's placeholders against the row
-   type give readable errors, and how do they slow the type checker on a suite of 500 titles?
+4. **The row of a `test.for` case.** How does the adapter learn which row a case runs, when Vitest
+   hands the row only to the body? Failing that, `scenario.for` (see
+   [Parameterized scenarios](#parameterized-scenarios)).
+5. **Soft assertions per step.** Can the recorder tell which step was open when an `expect.soft`
+   failed, for instance by reading the task's errors each time a step opens?
 6. **Merged shards.** Does `vitest --merge-reports` hand the reporter each case's `task.meta` and
    its task ID, as an unsharded run does?
 
@@ -749,6 +864,9 @@ how to write one (`output`) and then point to them.
   term with two IDs.
 - **TypeScript 7.** The native compiler ships with a different, still-settling API, which is why
   the recorder parses with a parser of its own.
+- **Steps as statements meet lint configs.** typescript-eslint's `recommended` configs report a
+  tagged template standing alone, so every project using them sets `allowTaggedTemplates` until the
+  narration lint's `recommended` config does it (see [Steps](#steps)).
 - **Runner churn.** Vitest has changed its reporter API in recent majors. The adapter keeps
   Vitest-specific code to its setup file and reporter.
 - **Version skew** between an npm release and a PyPI release. A report that uses a v1 addition
@@ -758,8 +876,11 @@ how to write one (`output`) and then point to them.
 
 - **Concurrent tests.** A body that receives the test context could bind its steps to it, as
   Vitest asks of `expect` in concurrent tests. Worth it only if users ask.
-- **Array rows.** `scenario.each` could read column names from the body's parameter list, as the
-  source reader already parses the file, to accept `[1, false]` rows.
+- **Array rows.** A `test.for` scenario could read column names from the body's parameter list,
+  as the source reader already parses the file, to accept `[1, false]` rows.
+- **Nesting in a test body.** A callback form beside the step lines, ``When`…`(() => …)``, would
+  nest steps in a test body. Removing it restructures a test, which is why the design leaves it
+  out. Worth it only if users ask.
 - **A Vite plugin** that passes hole source text at transform time, for Vitest suites where source
   maps are switched off.
 - **A shared conformance corpus.** Report JSON files that pytest-given's readers accept or refuse,
