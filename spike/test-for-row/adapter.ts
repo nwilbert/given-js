@@ -1,82 +1,65 @@
-// Spike 4: throwaway. Three ways for the adapter to learn the row of a test.for case.
-import { test, type TestOptions } from 'vitest';
+// Spike 4: throwaway. Route C: `cases(…)` hands a test.for's rows to its `scenario(…)`.
+import type { TestOptions } from 'vitest';
+import { type AnyNode, type CallSite, calleeName, callSite, findCall, where } from './source.ts';
 
-export interface ScenarioMeta {
-  scenario: { title?: string; caseIndex?: number; row?: string };
+interface Pending {
+  rows: readonly unknown[];
+  site: CallSite | undefined;
 }
 
-/** A worker-side handle, shared by every case of one `test.for`, since Vitest copies `meta`'s values by reference. */
-export interface Handle {
-  rows?: readonly unknown[];
-  metaReads: number;
-}
+let pending: Pending | undefined;
+let nextId = 0;
+/** Rows by scenario ID, in the worker. `meta` carries only the ID, a string, so how Vitest copies it does not matter. */
+export const rowsById = new Map<string, readonly unknown[]>();
 
-export const handles = new WeakMap<object, Handle>();
-let pendingRows: readonly unknown[] | undefined;
-
-/** Route C: rows marked with `cases(…)`, handed to the next `scenario(…)` call. */
 export function cases<T>(rows: readonly T[]): T[] {
-  pendingRows = rows;
+  if (pending) throw unclaimed(pending);
+  pending = { rows, site: callSite(cases) };
   return rows as T[];
 }
 
 export function scenario(): TestOptions {
-  const shared = {};
-  const handle: Handle = { metaReads: 0, ...(pendingRows ? { rows: pendingRows } : {}) };
-  pendingRows = undefined;
-  handles.set(shared, handle);
-  let index = 0;
-  // Route A: Vitest reads `meta` once per test it registers, so a getter numbers the cases.
-  return {
-    get meta() {
-      handle.metaReads++;
-      if (!handle.rows && pendingPatchedRows) handle.rows = pendingPatchedRows;
-      return { scenario: { caseIndex: index++ }, given: shared } as unknown as TestOptions['meta'];
-    },
-  } as TestOptions;
+  const site = callSite(scenario);
+  const found = site ? findCall(site, 'scenario') : undefined;
+  if (site && found) check(site, found);
+  const id = `scenario-${String(nextId++)}`;
+  if (pending) rowsById.set(id, pending.rows);
+  pending = undefined;
+  return { meta: { given: { scenario: id } } } as TestOptions;
 }
 
-/** Route B: wrap `test.for` and `test.each` so they see the rows, and `extend` so extended tests do too. */
-export function patchFor(): string[] {
-  const patched: string[] = [];
-  type Fn = ((...args: unknown[]) => unknown) & { __given?: true };
-  const wrapRows = (owner: Record<string, unknown>, key: "for" | "each", name: string) => {
-    const original = owner[key] as Fn;
-    if (typeof original !== "function" || original.__given) return;
-    const wrapped = function (this: unknown, rows: unknown, ...rest: unknown[]) {
-      const register = original.call(this, rows, ...rest) as Fn;
-      return (title: unknown, optionsOrFn: unknown, fnOrOptions: unknown) => {
-        if (Array.isArray(rows) && optionsOrFn && typeof optionsOrFn === "object") pendingPatchedRows = rows;
-        try {
-          return register(title, optionsOrFn, fnOrOptions);
-        } finally {
-          pendingPatchedRows = undefined;
-        }
-      };
-    };
-    Object.assign(wrapped, { __given: true });
-    owner[key] = wrapped;
-    patched.push(name);
-  };
-  const patchChain = (chain: Record<string, unknown>, name: string) => {
-    const fn = chain.fn as Record<string, unknown>;
-    for (const key of ["for", "each"] as const) {
-      wrapRows(chain, key, `${name}.${key}`);
-      wrapRows(fn, key, `${name}.fn.${key}`);
+/** Throws where `cases(…)` is missing or misplaced. Without readable source, nothing is checked here. */
+function check(site: CallSite, found: { node: AnyNode; ancestors: AnyNode[] }): void {
+  const enclosing = found.ancestors.findLast((a) => a.type === 'CallExpression');
+  const callee = enclosing?.callee as AnyNode | undefined;
+  const table =
+    callee?.type === 'CallExpression' && ['for', 'each'].includes(calleeName(callee) ?? '') ? callee : undefined;
+  if (!table) {
+    if (pending) {
+      throw new Error(
+        `${pending.site ? where(pending.site) : 'cases(…)'}: cases(…) belongs inside the parentheses of the test.for(…) or test.each(…) whose scenario(…) takes its rows, but the next scenario(…) is a plain test's, at ${where(site)}.`,
+      );
     }
-    const extend = fn.extend as Fn;
-    if (extend.__given) return;
-    const wrappedExtend = function (this: unknown, ...args: unknown[]) {
-      const extended = extend.apply(this, args) as Record<string, unknown>;
-      patchChain(extended, `${name}.extend()`);
-      return extended;
-    };
-    Object.assign(wrappedExtend, { __given: true });
-    fn.extend = wrappedExtend;
-    chain.extend = wrappedExtend;
-  };
-  patchChain(test as unknown as Record<string, unknown>, "test");
-  return patched;
+    return;
+  }
+  const rowsArgument = (table.arguments as AnyNode[])[0];
+  const kind = calleeName(table) ?? 'for';
+  if (rowsArgument?.type !== 'CallExpression' || calleeName(rowsArgument) !== 'cases') {
+    throw new Error(`${where(site)}: wrap the rows of this test.${kind}(…) in cases(…), so Given.js knows each case's row.`);
+  }
+  const casesCall = pending?.site ? findCall(pending.site, 'cases') : undefined;
+  if (pending?.site && casesCall?.node.start !== rowsArgument.start) throw unclaimed(pending);
 }
 
-export let pendingPatchedRows: readonly unknown[] | undefined;
+function unclaimed(p: Pending): Error {
+  return new Error(
+    `${p.site ? where(p.site) : 'cases(…)'}: these cases(…) rows were never taken by a scenario(…). Give their test.for(…) a scenario(…).`,
+  );
+}
+
+/** For the setup file: rows that no `scenario(…)` took once the file is collected. */
+export function takeUnclaimed(): Error | undefined {
+  const p = pending;
+  pending = undefined;
+  return p ? unclaimed(p) : undefined;
+}

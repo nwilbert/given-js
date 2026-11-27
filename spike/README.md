@@ -25,7 +25,9 @@ Call sites the parsed file located correctly:
 | Vite module runner (default), forks | 1/44 | 0/44, no map | 1/44 | **44/44** |
 | the same, Node's source maps switched on in a setup file | 1/44 | 0/44, no map | 1/44 | **44/44** |
 | threads, vmForks (Node's maps on) | 1/44 | 0/44 | 1/44 | **44/44** |
-| `experimental.viteModuleRunner: false` | **44/44** | 0/44, `?vitest=` in the URL | **44/44** | 44/44 |
+| `experimental.viteModuleRunner: false` | **44/44** | 0/44, `?vitest=` in the URL | **44/44** | **44/44** |
+| `node:test`, Node 26 type stripping (12 calls) | **12/12** | 0/12 | **12/12** | **12/12** |
+| Playwright Test 1.65.1 (17 calls) | 0/17 | 0/17 | 0/17 | **17/17** |
 
 - **Under Vite's module runner**, Vitest evaluates each module with `vm.runInThisContext` and maps
   frames in Vite's own `Error.prepareStackTrace` interceptor. Node never registers those maps, even
@@ -35,7 +37,10 @@ Call sites the parsed file located correctly:
   writes. Vitest reads its own task locations the same way (`findTestFileStackTrace`).
 - **Under the native module runner**, Node strips types in place, so the raw frame is already the
   original position, and the stack text agrees with it.
-- **One reader serves both.** It captures one frame (`Error.stackTraceLimit = 1`) with
+- **Other runners agree.** `node:test` strips types in place, as Vitest's native runner does. Playwright Test transforms files with Babel and maps stack traces in its own `Error.prepareStackTrace`, as Vite does, so only the stack text is right there. `cases-other/` holds both suites:
+  `SPIKE_MODE=node-test node --test spike/source-reading/cases-other/steps.node.test.ts` and
+  `SPIKE_MODE=playwright pnpm exec playwright test --config spike/source-reading/playwright.config.ts`.
+- **One reader serves all of them.** It captures one frame (`Error.stackTraceLimit = 1`) with
   `Error.captureStackTrace(holder, Step)`, reads `file:line:column` from the last line of the
   `stack` text (a path or a `file://` URL, with Vitest's `?vitest=` query dropped), takes the
   innermost `TaggedTemplateExpression` containing that offset, and checks its quasis against
@@ -65,26 +70,35 @@ default isolation each test file re-imports Core, so the caches last one file.
 
 `test-for-row/` prototypes the adapter's side. Vitest 5.1.2 keeps the row only in a closure:
 `cases.forEach((item, idx) => test(title, options, (ctx) => handler(item, ctx)))`. Nothing on the
-task, its context or its `meta` holds it.
+task, its context or its `meta` holds it, and a custom runner's hooks see tasks, not rows.
 
-- **The case index is free.** Every case of one `test.for` gets the same options object, and
-  Vitest copies `options.meta`'s values into each task's own `meta` by reference. An object that
-  `scenario(…)` puts in `meta` is therefore shared by exactly the cases of one `test.for`, and a
-  case's position among its siblings that share it is its row index. This holds for `test.for`,
-  `test.each`, `it.for`, chained modifiers, `test.extend(…).for` and a spread
-  `{ ...scenario(), timeout }`.
-- **A getter on `meta` cannot number the cases.** Vitest reads `meta` twice per case
-  (`assignDefined` reads each key twice).
-- **Route B: wrap `for`, `each` and `extend` from the setup file.** The setup file runs before the
-  test file in the same worker and sees the same `test` object. Wrapping `test.for` and
-  `test.each`, the same pair on `test.fn` (from which `test.skip`, `test.only` and the other chains
-  copy theirs), and `extend` so that extended tests are wrapped too, gives the rows to every
-  variant tried. Each case's row reaches the reporter through `task.meta` and `testCase.meta()`.
-  The test files stay untouched. The cost is reliance on Vitest internals: the non-enumerable
-  `test.fn`, and chains that copy its properties when they are created.
-- **Route C: a `cases(rows)` marker**, as in ``test.for(cases([…]))``, which hands its rows to the
-  next `scenario(…)` call. It works on every variant and needs no Vitest internals. It is a wrapper
-  to unwrap, like `named(…)`, and a `cases(…)` called away from its `test.for` would hand its rows
-  to the wrong scenario.
-- `test.concurrent.for` resolves the right row into each case's `meta`. A worker-global "current
-  case" is clobbered there, which is the documented non-goal.
+```bash
+pnpm exec vitest run --config spike/test-for-row/vitest.config.ts
+SPIKE_NO_SOURCE=1 pnpm exec vitest run --config spike/test-for-row/vitest.config.ts
+```
+
+**The chosen route: `test.for(cases(rows))(title, scenario(), body)`.** `cases(…)` returns its
+rows unchanged and hands them to the next `scenario(…)` call, which JavaScript evaluates after it.
+`scenario(…)` puts a scenario ID, a string, in the documented `meta` option. Every case of one
+`test.for` carries that ID, and a case's position among the siblings carrying it is its row index,
+since Vitest registers the cases in row order. Every variant tried resolves its row: `test.for`,
+`it.for`, `test.each`, rows from a variable, equal rows, a single row, a spread
+`{ ...scenario(), timeout }`, `skip`, `concurrent`, `test.extend(…).for` and nested
+`describe` blocks. Each case's row reaches the reporter through `task.meta`.
+
+**Misuse fails loudly.**
+
+| Misuse | With source reading | Without it |
+|---|---|---|
+| `test.for(rows)` without `cases(…)` | collection error at the `scenario(…)` line | each case fails: several cases share a scenario but have no rows |
+| the same with a single row | collection error at the `scenario(…)` line | **not caught**: reports as a plain scenario |
+| `cases(…)` away from its `test.for`, a plain scenario next | collection error at the `cases(…)` line | the cases fail on the row count |
+| `cases(…)` that no `scenario(…)` takes | file error at the `cases(…)` line, from the setup file's `beforeAll` | the same, without the line |
+
+With source reading, `scenario(…)` reads its own call site, takes the enclosing call, and checks
+that a `test.for(…)` or `test.each(…)` there has a `cases(…)` call as its argument, the one
+whose rows are pending.
+
+**Rejected: wrapping `test.for`, `test.each` and `extend` from the setup file** (commit
+`ac598ed`). It gives the rows with test files untouched, but relies on Vitest internals: the
+non-enumerable `test.fn`, and chains that copy its properties when they are created.

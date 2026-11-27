@@ -105,7 +105,7 @@ function callSiteFromStackText(): Position | undefined {
   // Whatever Error.prepareStackTrace is installed (Vite's interceptor, Node's source maps) maps it.
   const lines = (new Error().stack ?? '').split('\n');
   // [0] message, [1] this function, [2] record, [3] probe or Then, [4] the caller
-  const match = /(?:\(|at )((?:[A-Za-z]:)?[^():]+):(\d+):(\d+)\)?$/.exec(lines[4] ?? '');
+  const match = /(?:\(|at )((?:file:\/\/\/)?(?:[A-Za-z]:)?[^():?]+)(?:\?[^:]*)?:(\d+):(\d+)\)?$/.exec(lines[4] ?? '');
   if (!match) return undefined;
   return { file: match[1] ?? '', line: Number(match[2]), column: Number(match[3]) };
 }

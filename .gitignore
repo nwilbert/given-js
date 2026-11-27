@@ -7,3 +7,4 @@ coverage/
 .claude/settings.local.json
 spike/*/out/
 spike/source-reading/bulk/
+test-results/

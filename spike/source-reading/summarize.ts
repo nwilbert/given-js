@@ -5,8 +5,8 @@ import { collect } from './probe.ts';
 
 const here = import.meta.dirname;
 const expected = new Map<string, { line: number; holes: string[] }[]>();
-for (const name of readdirSync(join(here, 'cases'))) {
-  const source = readFileSync(join(here, 'cases', name), 'utf8');
+for (const name of ['cases', 'cases-other'].flatMap((d) => readdirSync(join(here, d)).filter((n) => /.(ts|js)$/.test(n)).map((n) => join(d, n)))) {
+  const source = readFileSync(join(here, name), 'utf8');
   const lineStarts = [0];
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') lineStarts.push(i + 1);
   for (const node of collect(name, source)) {
