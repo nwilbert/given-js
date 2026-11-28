@@ -5,7 +5,7 @@ import {
   buildReport,
   collectMetadata,
   findProjectRoot,
-  GroupingError,
+  GivenError,
   renderCommand,
   renderFormats,
   requestedFormats,
@@ -85,7 +85,7 @@ export class GivenReporter implements Reporter {
         internalPaths: [SOURCE_DIR],
       });
     } catch (error) {
-      if (!(error instanceof GroupingError)) throw error;
+      if (!(error instanceof GivenError)) throw error;
       // A report the recorder knows to be false is never written, and the run fails.
       vitest.logger.error(error.message);
       process.exitCode = 1;

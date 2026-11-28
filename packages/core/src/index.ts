@@ -20,3 +20,5 @@ export { writeReport } from './report/write.ts';
 export { GroupingError } from './grouping/errors.ts';
 export { renderCommand, renderFormats, requestedFormats, type Format } from './report/render.ts';
 export { isTerm, term, type TermHandle, type TermRef } from './glossary/term.ts';
+export { GivenError } from './errors.ts';
+export { readGlossary, resolveName, type GlossaryOptions } from './glossary/read.ts';

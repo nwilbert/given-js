@@ -1,0 +1,178 @@
+// The Markdown a glossary is written in. Spans port pytest-given's markdown/spans.py, which reads
+// the inline subset itself (underscores never format); blocks read markdown-it's tokens, as
+// pytest-given's markdown/blocks.py reads markdown-it-py's.
+import MarkdownIt from 'markdown-it';
+
+export type InlineSpan =
+  | { kind: 'plain'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'emphasis'; strong: boolean; content: { kind: 'plain' | 'code'; text: string }[] };
+
+export interface LocatedSpan {
+  span: InlineSpan;
+  start: number;
+  end: number;
+}
+
+/** Each span of plain text, code, or bold or italic holding only those, with its place in `text`. */
+export function locatedSpans(text: string): LocatedSpan[] {
+  if (!text.includes('*') && !text.includes('`')) return locatedPlain(text, 0, text.length);
+  const padded = ` ${text} `;
+  const out: LocatedSpan[] = [];
+  const pattern = new RegExp(SPAN.source, SPAN.flags);
+  pattern.lastIndex = 1;
+  let end = 0;
+  for (let match = pattern.exec(padded); match; match = pattern.exec(padded)) {
+    const start = match.index - 1;
+    out.push(...locatedPlain(text, end, start));
+    end = match.index + match[0].length - 1;
+    const [, code, strong, italic] = match;
+    if (code !== undefined)
+      out.push({ span: { kind: 'code', text: code.slice(1, -1) }, start, end });
+    else {
+      const inner = strong ?? italic ?? '';
+      out.push({
+        span: { kind: 'emphasis', strong: strong !== undefined, content: codeSpans(inner) },
+        start,
+        end,
+      });
+    }
+    if (pattern.lastIndex > padded.length - 1) break;
+  }
+  out.push(...locatedPlain(text, end, text.length));
+  return out;
+}
+
+/** `text` with its markers unwrapped. */
+export function unwrappedText(text: string): string {
+  return locatedSpans(text)
+    .map(({ span }) => spanText(span))
+    .join('');
+}
+
+export function spanText(span: InlineSpan): string {
+  return span.kind === 'emphasis' ? span.content.map((part) => part.text).join('') : span.text;
+}
+
+// A lone backtick, never one of a run, so no two code spans touch.
+const CODE_SPAN = '(?<!`)`[^`]+`(?!`)';
+// A letter or digit; CommonMark counts `_` as punctuation.
+const ALNUM = '[\\p{L}\\p{N}]';
+
+function emphasis(marker: string, content: string): string {
+  const e = marker.replace(/\*/g, '\\*');
+  const opener = `(?<!\\*)(?:(?<!${ALNUM})${e}(?=[^\\s*])|${e}(?=${ALNUM}))`;
+  const closer = `(?:(?<=${ALNUM})${e}|(?<=[^\\s*])${e}(?!${ALNUM}))(?!\\*)`;
+  const unmarked = `${CODE_SPAN}|[^*\`]|(?!${CODE_SPAN})\``;
+  return `${opener}((?:${unmarked}|${content})+?)${closer}`;
+}
+
+// Bold content may hold a lone `*`; either may hold a marker between spaces.
+const SPAN = new RegExp(
+  `(${CODE_SPAN})|${emphasis('**', '(?<!\\*)\\*(?!\\*)|(?<=\\s)\\*\\*(?=\\s)')}|${emphasis('*', '(?<=\\s)\\*(?=\\s)')}`,
+  'gsu',
+);
+
+function codeSpans(text: string): { kind: 'plain' | 'code'; text: string }[] {
+  const spans: { kind: 'plain' | 'code'; text: string }[] = [];
+  let end = 0;
+  for (const match of text.matchAll(new RegExp(CODE_SPAN, 'gu'))) {
+    if (match.index > end) spans.push({ kind: 'plain', text: text.slice(end, match.index) });
+    spans.push({ kind: 'code', text: match[0].slice(1, -1) });
+    end = match.index + match[0].length;
+  }
+  if (end < text.length) spans.push({ kind: 'plain', text: text.slice(end) });
+  return spans;
+}
+
+function locatedPlain(text: string, start: number, end: number): LocatedSpan[] {
+  return end > start ? [{ span: { kind: 'plain', text: text.slice(start, end) }, start, end }] : [];
+}
+
+export interface Heading {
+  kind: 'heading';
+  level: number;
+  text: string;
+  line: number;
+}
+
+export interface Paragraph {
+  kind: 'paragraph';
+  /** The paragraph's lines, without their indentation. */
+  lines: string[];
+  line: number;
+}
+
+export interface TableRow {
+  cells: string[];
+  line: number;
+}
+
+export interface Table {
+  kind: 'table';
+  header: TableRow;
+  rows: TableRow[];
+}
+
+export interface DocumentBlock {
+  block: Heading | Paragraph | Table;
+  /** Outside any list or block quote. */
+  topLevel: boolean;
+}
+
+/** The headings, paragraphs and tables of a document, in document order. */
+export function documentBlocks(source: string): DocumentBlock[] {
+  const lines = source.split(/\r?\n/);
+  const tokens = new MarkdownIt('commonmark').enable('table').parse(source, {});
+  const blocks: DocumentBlock[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (!token?.map) continue;
+    const topLevel = token.level === 0;
+    const line = token.map[0] + 1;
+    if (token.type === 'heading_open') {
+      const text = tokens[i + 1]?.content ?? '';
+      blocks.push({
+        block: { kind: 'heading', level: Number(token.tag.slice(1)), text, line },
+        topLevel,
+      });
+    } else if (token.type === 'paragraph_open') {
+      const content = tokens[i + 1]?.content ?? '';
+      blocks.push({
+        block: { kind: 'paragraph', lines: content.split('\n').map((l) => l.trimStart()), line },
+        topLevel,
+      });
+    } else if (token.type === 'table_open') {
+      const rows: TableRow[] = [];
+      for (let j = i + 1; j < tokens.length && tokens[j]?.type !== 'table_close'; j++) {
+        const row = tokens[j];
+        if (row?.type !== 'tr_open' || !row.map) continue;
+        const raw = lines[row.map[0]] ?? '';
+        rows.push({
+          cells: tableCellSpans(raw).map(([a, b]) => cellContent(raw.slice(a, b))),
+          line: row.map[0] + 1,
+        });
+      }
+      const [header, ...body] = rows;
+      if (header) blocks.push({ block: { kind: 'table', header, rows: body }, topLevel });
+    }
+  }
+  return blocks;
+}
+
+/** Each cell's span in a GFM table row, its outer pipes left out; `\|` belongs to its cell. */
+function tableCellSpans(row: string): [number, number][] {
+  const pipes: number[] = [];
+  for (let i = 0; i < row.length; i++) if (row[i] === '|' && row[i - 1] !== '\\') pipes.push(i);
+  const edges = [-1, ...pipes, row.length];
+  let spans = edges.slice(1).map((right, i): [number, number] => [(edges[i] ?? -1) + 1, right]);
+  const first = spans[0];
+  if (first && !row.slice(0, first[1]).trim()) spans = spans.slice(1);
+  const last = spans.at(-1);
+  if (last && !row.slice(last[0]).trim()) spans = spans.slice(0, -1);
+  return spans;
+}
+
+function cellContent(text: string): string {
+  return text.replaceAll('\\|', '|').replaceAll('\0', '�').trim();
+}

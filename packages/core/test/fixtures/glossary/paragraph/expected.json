@@ -1,0 +1,237 @@
+[
+  {
+    "id": "member",
+    "kind": null,
+    "canonical": "Member",
+    "definition": {
+      "text": "A person registered to borrow from the library.",
+      "parts": [
+        {
+          "value": "A person registered to borrow from the library."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 9
+    },
+    "section": "Lending",
+    "avoid": [
+      "Patron",
+      "Customer"
+    ]
+  },
+  {
+    "id": "item",
+    "kind": null,
+    "canonical": "Item",
+    "definition": {
+      "text": "A single physical copy that a **Member** can borrow.",
+      "parts": [
+        {
+          "value": "A single physical copy that a "
+        },
+        {
+          "term_id": "member",
+          "display": "Member"
+        },
+        {
+          "value": " can borrow."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 13
+    },
+    "section": "Lending",
+    "avoid": [
+      "Book (items include DVDs and games)"
+    ]
+  },
+  {
+    "id": "loan",
+    "kind": null,
+    "canonical": "Loan",
+    "definition": {
+      "text": "The period in which a **Member** holds an **Item**.",
+      "parts": [
+        {
+          "value": "The period in which a "
+        },
+        {
+          "term_id": "member",
+          "display": "Member"
+        },
+        {
+          "value": " holds an "
+        },
+        {
+          "term_id": "item",
+          "display": "Item"
+        },
+        {
+          "value": "."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 17
+    },
+    "section": "Lending",
+    "avoid": [
+      "Checkout",
+      "Rental (in billing exports only)"
+    ]
+  },
+  {
+    "id": "lend",
+    "kind": null,
+    "canonical": "lend",
+    "definition": {
+      "text": "Hand an **Item** to a **Member** as a **Loan**.",
+      "parts": [
+        {
+          "value": "Hand an "
+        },
+        {
+          "term_id": "item",
+          "display": "Item"
+        },
+        {
+          "value": " to a "
+        },
+        {
+          "term_id": "member",
+          "display": "Member"
+        },
+        {
+          "value": " as a "
+        },
+        {
+          "term_id": "loan",
+          "display": "Loan"
+        },
+        {
+          "value": "."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 21
+    },
+    "section": "Lending",
+    "avoid": []
+  },
+  {
+    "id": "due-date",
+    "kind": null,
+    "canonical": "Due Date",
+    "definition": {
+      "text": "The day a **Loan** ends, after which a **Fine** accrues.",
+      "parts": [
+        {
+          "value": "The day a "
+        },
+        {
+          "term_id": "loan",
+          "display": "Loan"
+        },
+        {
+          "value": " ends, after which a "
+        },
+        {
+          "term_id": "fine",
+          "display": "Fine"
+        },
+        {
+          "value": " accrues."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 24
+    },
+    "section": "Lending",
+    "avoid": []
+  },
+  {
+    "id": "fine",
+    "kind": null,
+    "canonical": "Fine",
+    "definition": {
+      "text": "A charge on a **Member** for keeping a **Loan** past its **Due Date**.",
+      "parts": [
+        {
+          "value": "A charge on a "
+        },
+        {
+          "term_id": "member",
+          "display": "Member"
+        },
+        {
+          "value": " for keeping a "
+        },
+        {
+          "term_id": "loan",
+          "display": "Loan"
+        },
+        {
+          "value": " past its "
+        },
+        {
+          "term_id": "due-date",
+          "display": "Due Date"
+        },
+        {
+          "value": "."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 29
+    },
+    "section": "Penalties",
+    "avoid": [
+      "Penalty",
+      "Late Fee"
+    ]
+  },
+  {
+    "id": "renewal",
+    "kind": null,
+    "canonical": "Renewal",
+    "definition": {
+      "text": "An extension of a **Loan**, which moves its **Due Date** later.",
+      "parts": [
+        {
+          "value": "An extension of a "
+        },
+        {
+          "term_id": "loan",
+          "display": "Loan"
+        },
+        {
+          "value": ", which moves its "
+        },
+        {
+          "term_id": "due-date",
+          "display": "Due Date"
+        },
+        {
+          "value": " later."
+        }
+      ]
+    },
+    "source": {
+      "relpath": "GLOSSARY.md",
+      "line": 35
+    },
+    "section": "Q&A",
+    "avoid": []
+  }
+]
