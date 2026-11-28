@@ -1,4 +1,7 @@
 {
   "name": "fixture-runner",
-  "private": true
+  "private": true,
+  "imports": {
+    "#base-runner": "./base-runner.ts"
+  }
 }

@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vitest/config';
 import type { Reporter, TestModule } from 'vitest/node';
 import { startVitest } from 'vitest/node';
 
@@ -10,7 +11,7 @@ export const runner = fileURLToPath(new URL('../src/runner.ts', import.meta.url)
 export async function runFixtures(
   dir: string,
   include: string[],
-  options: { runner?: string; reporters?: Reporter[] } = {},
+  options: { runner?: string; reporters?: Reporter[]; plugins?: Plugin[] } = {},
 ): Promise<TestModule[]> {
   const root = fileURLToPath(new URL(`fixtures/${dir}/`, import.meta.url));
   const vitest = await startVitest(
@@ -23,7 +24,7 @@ export async function runFixtures(
       reporters: options.reporters ?? [],
       ...(options.runner ? { runner: options.runner } : {}),
     },
-    { resolve: { conditions }, ssr: { resolve: { conditions } } },
+    { plugins: options.plugins ?? [], resolve: { conditions }, ssr: { resolve: { conditions } } },
   );
   const modules = vitest.state.getTestModules();
   const unhandled = vitest.state.getUnhandledErrors();

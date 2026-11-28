@@ -7,7 +7,7 @@ import type { Report } from '@given-js/core';
 import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../core/test/validate.ts';
 import { given } from '../src/plugin.ts';
-import { GivenReporter } from '../src/reporter.ts';
+import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from './golden.ts';
 import { runFixtures, runner } from './run-fixtures.ts';
 
@@ -143,61 +143,73 @@ describe('the reporter', () => {
 });
 
 describe('the plugin', () => {
-  function configure(test: Record<string, unknown>, root = process.cwd()) {
-    const config = { root, test };
-    const plugin = given({ output: 'reports/given' });
-    (plugin.config as unknown as (c: typeof config) => void)(config);
-    return { plugin, test: config.test as { runner: string; reporters?: unknown } };
+  interface ResolvedProject {
+    root: string;
+    runner?: string;
   }
 
-  /** What Vitest hands configureVitest: the resolved reporters, after the CLI's. */
-  function resolveReporters(plugin: ReturnType<typeof given>, reporters: unknown[]): unknown[] {
+  /** Runs the plugin's hooks as Vitest does: config on the user's config, then configureVitest. */
+  function install(
+    project: ResolvedProject,
+    options: GivenOptions = {},
+    reporters: unknown[] = [],
+  ) {
+    const plugin = given(options);
+    const user: { test?: { server?: { deps?: { inline?: unknown } } } } = {};
+    (plugin.config as unknown as (c: typeof user) => void)(user);
     const configureVitest = plugin.configureVitest as unknown as (c: {
       vitest: { config: { reporters: unknown[] } };
+      project: { config: ResolvedProject };
     }) => void;
-    const vitest = { config: { reporters } };
-    configureVitest({ vitest });
-    configureVitest({ vitest });
-    return vitest.config.reporters;
+    const config = { ...project };
+    configureVitest({ vitest: { config: { reporters } }, project: { config } });
+    return { user, config, reporters };
   }
 
+  const root = resolve('project-root');
+
   afterEach(() => {
-    delete process.env.GIVEN_BASE_RUNNER;
+    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE', 'GIVEN_GLOSSARY']) {
+      Reflect.deleteProperty(process.env, name);
+    }
   });
 
   test('installs the runner', () => {
-    const { test } = configure({});
-    expect(test.runner.replaceAll('\\', '/')).toMatch(/\/src\/runner\.ts$/);
+    process.env.GIVEN_BASE_RUNNER = 'left over from another Vitest';
+    const { config } = install({ root });
+    expect(config.runner?.replaceAll('\\', '/')).toMatch(/\/src\/runner\.ts$/);
     expect(process.env.GIVEN_BASE_RUNNER).toBeUndefined();
   });
 
-  test('keeps a configured runner as the base', () => {
-    const root = resolve('project-root');
-    configure({ runner: './custom-runner.ts' }, root);
+  test('keeps the runner the project configured, as Vitest resolved it, as the base', () => {
+    install({ root, runner: join(root, 'custom-runner.ts') });
     expect(process.env.GIVEN_BASE_RUNNER).toBe(join(root, 'custom-runner.ts'));
   });
 
-  test('hands the workers the glossary, its file resolved against the root', () => {
-    const root = resolve('project-root');
-    const config = { root, test: {} };
-    const plugin = given({
-      glossary: { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' },
-    });
-    (plugin.config as unknown as (c: typeof config) => void)(config);
+  test('has Vite process its own package, so its runner shares the worker’s Vitest', () => {
+    expect(install({ root }).user.test?.server?.deps?.inline).toEqual(['@given-js/vitest']);
+  });
+
+  test('hands the workers the locale and the glossary, its file resolved against the root', () => {
+    install(
+      { root },
+      { locale: 'de-DE', glossary: { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' } },
+    );
+    expect(process.env.GIVEN_LOCALE).toBe('de-DE');
     expect(JSON.parse(process.env.GIVEN_GLOSSARY ?? '{}')).toEqual({
       file: join(root, 'GLOSSARY.md'),
       format: 'table',
       avoidColumn: 'Avoid',
     });
-    delete process.env.GIVEN_GLOSSARY;
   });
 
   test('adds its reporter once beside the resolved ones, those of a --reporter flag included', () => {
-    const { plugin, test } = configure({ reporters: ['verbose'] });
-    expect(test.reporters).toEqual(['verbose']);
-    const reporters = resolveReporters(plugin, [['dot', {}]]);
-    expect(reporters[0]).toEqual(['dot', {}]);
-    expect(reporters[1]).toBeInstanceOf(GivenReporter);
+    const reporters: unknown[] = [['dot', {}], new GivenReporter()];
+    install({ root }, {}, reporters);
     expect(reporters).toHaveLength(2);
+    const { reporters: added } = install({ root }, {}, [['dot', {}]]);
+    expect(added[0]).toEqual(['dot', {}]);
+    expect(added[1]).toBeInstanceOf(GivenReporter);
+    expect(added).toHaveLength(2);
   });
 });

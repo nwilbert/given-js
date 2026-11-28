@@ -1,49 +1,52 @@
-import { realpathSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
-// The real path: under a second spelling of it, such as a Windows 8.3 short name, the runner
-// would import a second copy of the Vitest whose TestRunner it extends.
-const RUNNER = realpathSync.native(
-  fileURLToPath(
-    new URL(import.meta.url.endsWith('.ts') ? './runner.ts' : './runner.js', import.meta.url),
-  ),
+const RUNNER = fileURLToPath(
+  new URL(import.meta.url.endsWith('.ts') ? './runner.ts' : './runner.js', import.meta.url),
 );
 
 interface ConfigWithTest {
-  root?: string;
-  test?: { runner?: string };
+  test?: { server?: { deps?: { inline?: (string | RegExp)[] | true } } };
 }
 
 /** Installs Given.js's runner and reporter: `plugins: [given({ output: 'reports/given' })]`. */
 export function given(options: GivenOptions = {}): Plugin {
-  const reporter = new GivenReporter(options);
+  let reporter: GivenReporter | undefined;
   return {
     name: 'given-js',
     config(config: ConfigWithTest) {
-      const test = (config.test ??= {});
-      if (test.runner && test.runner !== RUNNER) {
-        const configured = test.runner;
-        process.env.GIVEN_BASE_RUNNER =
-          configured.startsWith('.') || isAbsolute(configured)
-            ? resolve(config.root ?? process.cwd(), configured)
-            : configured;
-      }
-      test.runner = RUNNER;
-      if (options.locale) process.env.GIVEN_LOCALE = options.locale;
-      if (options.glossary) {
-        const file = resolve(config.root ?? process.cwd(), options.glossary.file);
-        process.env.GIVEN_GLOSSARY = JSON.stringify({ ...options.glossary, file });
-      }
+      // Vite processes the runner as it does test files, so the runner's `vitest` is the worker's
+      // own copy, not a second one Node loads under another spelling of the path.
+      const deps = (((config.test ??= {}).server ??= {}).deps ??= {});
+      if (deps.inline !== true) deps.inline = [...(deps.inline ?? []), '@given-js/vitest'];
     },
-    // After the CLI's options are applied and before Vitest builds its reporters, so a
-    // --reporter flag, which replaces the configured ones, keeps Given.js's.
-    configureVitest({ vitest }) {
+    // After Vitest resolved each project's config: its root is absolute, and a runner the project
+    // configured is resolved as it would be without Given.js. Workers inherit the environment.
+    configureVitest({ vitest, project }) {
+      const config = project.config;
+      const base = config.runner && resolve(config.runner) !== RUNNER ? config.runner : undefined;
+      config.runner = RUNNER;
+      const glossary = options.glossary && {
+        ...options.glossary,
+        file: resolve(config.root, options.glossary.file),
+      };
+      setEnv('GIVEN_BASE_RUNNER', base);
+      setEnv('GIVEN_LOCALE', options.locale);
+      setEnv('GIVEN_GLOSSARY', glossary && JSON.stringify(glossary));
+      // After the CLI's options are applied and before Vitest builds its reporters, so a
+      // --reporter flag, which replaces the configured ones, keeps Given.js's.
+      reporter ??= new GivenReporter(glossary ? { ...options, glossary } : options);
       const reporters = vitest.config.reporters as unknown[];
       if (!reporters.some((r) => r instanceof GivenReporter)) reporters.push(reporter);
     },
   };
+}
+
+// Always set or cleared, so one Vitest in a process cannot hand its options to the next.
+function setEnv(name: string, value: string | undefined): void {
+  if (value === undefined) Reflect.deleteProperty(process.env, name);
+  else process.env[name] = value;
 }

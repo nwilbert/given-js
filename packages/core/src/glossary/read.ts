@@ -18,7 +18,7 @@ import { derivedId, nameKey, nameKeys } from './text.ts';
 type ColumnSpec = string | number;
 
 export interface GlossaryOptions {
-  /** The Markdown file, relative to the project root. */
+  /** The Markdown file: absolute, or relative to the root `readGlossary` is given. */
   file: string;
   format: 'table' | 'paragraph';
   termColumn?: ColumnSpec;

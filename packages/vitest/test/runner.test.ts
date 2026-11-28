@@ -1,8 +1,8 @@
-import { fileURLToPath } from 'node:url';
 import { narrationText } from '@given-js/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { TestModule } from 'vitest/node';
 import type { GivenResult } from '../src/meta.ts';
+import { given } from '../src/plugin.ts';
 import { moduleErrors, runFixtures, runner } from './run-fixtures.ts';
 
 function results(modules: TestModule[]) {
@@ -100,21 +100,19 @@ describe('rows no scenario(…) takes', () => {
 });
 
 describe('a runner the project configured', () => {
-  const previous = process.env.GIVEN_BASE_RUNNER;
-
-  beforeAll(() => {
-    process.env.GIVEN_BASE_RUNNER = fileURLToPath(
-      new URL('fixtures/runner/base-runner.ts', import.meta.url),
-    );
-  });
-
   afterAll(() => {
-    if (previous === undefined) delete process.env.GIVEN_BASE_RUNNER;
-    else process.env.GIVEN_BASE_RUNNER = previous;
+    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE', 'GIVEN_GLOSSARY']) {
+      Reflect.deleteProperty(process.env, name);
+    }
   });
 
-  test('still has its hooks called, beneath Given.js', async () => {
-    const byName = results(await runFixtures('runner', ['outcomes.test.ts'], { runner }));
+  // `#base-runner` is a package import of the fixture project, so only the project resolves it.
+  test('still has its hooks called, beneath Given.js, resolved from the project', async () => {
+    const modules = await runFixtures('runner', ['outcomes.test.ts'], {
+      runner: '#base-runner',
+      plugins: [given()],
+    });
+    const byName = results(modules);
     expect(byName.get('passes')?.base).toEqual([
       'onBeforeRunTask',
       'onBeforeTryTask',
