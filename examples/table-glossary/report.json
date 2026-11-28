@@ -1,0 +1,420 @@
+{
+  "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
+  "metadata": {
+    "project": "table-glossary-example",
+    "timestamp": "<timestamp>",
+    "tools": [
+      {
+        "role": "language",
+        "name": "TypeScript",
+        "version": "<version>"
+      },
+      {
+        "role": "runtime",
+        "name": "Node.js",
+        "version": "<version>"
+      },
+      {
+        "role": "runner",
+        "name": "vitest",
+        "version": "<version>"
+      },
+      {
+        "role": "recorder",
+        "name": "@given-js/vitest",
+        "version": "<version>"
+      }
+    ],
+    "commit_sha": "<sha>",
+    "title": "Table Glossary Example",
+    "report_url": null,
+    "kind": "report",
+    "schema_version": 1
+  },
+  "scenarios": [
+    {
+      "id": "table-glossary.test.ts > A Guest booking an available room receives a Confirmation",
+      "narration": {
+        "text": "A Guest booking an available room receives a Confirmation",
+        "parts": []
+      },
+      "suite": [
+        "table-glossary.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "table-glossary/a-guest-booking-an-available-room-receives-a-confirmation",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "the Room is available",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "room",
+                "display": "Room"
+              },
+              {
+                "value": " is available"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Guest books the Room",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Guest"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "book",
+                "display": "books"
+              },
+              {
+                "value": " the "
+              },
+              {
+                "term_id": "room",
+                "display": "Room"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Guest receives a Confirmation",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "guest",
+                "display": "Guest"
+              },
+              {
+                "value": " receives a "
+              },
+              {
+                "term_id": "confirmation",
+                "display": "Confirmation"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Cancellation Policy applies to the Room",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "cancellation-policy",
+                "display": "Cancellation Policy"
+              },
+              {
+                "value": " applies to the "
+              },
+              {
+                "term_id": "room",
+                "display": "Room"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "table-glossary.test.ts",
+        "line": 21
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "table-glossary.test.ts > A Guest cannot book an unavailable room",
+      "narration": {
+        "text": "A Guest cannot book an unavailable room",
+        "parts": []
+      },
+      "suite": [
+        "table-glossary.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "table-glossary/a-guest-cannot-book-an-unavailable-room",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "no Room is available",
+            "parts": [
+              {
+                "value": "no "
+              },
+              {
+                "term_id": "room",
+                "display": "Room"
+              },
+              {
+                "value": " is available"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Guest books a Room",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Guest"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "book",
+                "display": "books"
+              },
+              {
+                "value": " a "
+              },
+              {
+                "term_id": "room",
+                "display": "Room"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "no Confirmation is issued",
+            "parts": [
+              {
+                "value": "no "
+              },
+              {
+                "term_id": "confirmation",
+                "display": "Confirmation"
+              },
+              {
+                "value": " is issued"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "table-glossary.test.ts",
+        "line": 32
+      },
+      "story_ids": [],
+      "pins": null
+    }
+  ],
+  "glossary": {
+    "terms": [
+      {
+        "id": "guest",
+        "kind": null,
+        "canonical": "Guest",
+        "definition": {
+          "text": "A person making a **room** reservation.",
+          "parts": [
+            {
+              "value": "A person making a "
+            },
+            {
+              "term_id": "room",
+              "display": "room"
+            },
+            {
+              "value": " reservation."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 7
+        },
+        "section": null,
+        "avoid": [
+          "Customer",
+          "Client"
+        ]
+      },
+      {
+        "id": "room",
+        "kind": null,
+        "canonical": "Room",
+        "definition": {
+          "text": "A bookable hotel room.",
+          "parts": [
+            {
+              "value": "A bookable hotel room."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 8
+        },
+        "section": null,
+        "avoid": []
+      },
+      {
+        "id": "book",
+        "kind": null,
+        "canonical": "book",
+        "definition": {
+          "text": "Reserve a **Room** for a given stay.",
+          "parts": [
+            {
+              "value": "Reserve a "
+            },
+            {
+              "term_id": "room",
+              "display": "Room"
+            },
+            {
+              "value": " for a given stay."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 9
+        },
+        "section": null,
+        "avoid": []
+      },
+      {
+        "id": "confirmation",
+        "kind": null,
+        "canonical": "Confirmation",
+        "definition": {
+          "text": "A notification acknowledging a successful reservation.",
+          "parts": [
+            {
+              "value": "A notification acknowledging a successful reservation."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 10
+        },
+        "section": null,
+        "avoid": [
+          "Receipt"
+        ]
+      },
+      {
+        "id": "cancellation-policy",
+        "kind": null,
+        "canonical": "Cancellation Policy",
+        "definition": {
+          "text": "The rules governing *how* and *when* a booking may be cancelled.<br>Applies to every **Room** rate, such as `flexible` or `non-refundable`.",
+          "parts": [
+            {
+              "value": "The rules governing *how* and *when* a booking may be cancelled.<br>Applies to every "
+            },
+            {
+              "term_id": "room",
+              "display": "Room"
+            },
+            {
+              "value": " rate, such as `flexible` or `non-refundable`."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 11
+        },
+        "section": null,
+        "avoid": [
+          "Refund Rules (in partner contracts only)"
+        ]
+      },
+      {
+        "id": "overbooking",
+        "kind": null,
+        "canonical": "Overbooking",
+        "definition": {
+          "text": "Accepting more reservations than there are **rooms** available.",
+          "parts": [
+            {
+              "value": "Accepting more reservations than there are "
+            },
+            {
+              "term_id": "room",
+              "display": "rooms"
+            },
+            {
+              "value": " available."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 12
+        },
+        "section": null,
+        "avoid": []
+      }
+    ]
+  },
+  "stories": []
+}

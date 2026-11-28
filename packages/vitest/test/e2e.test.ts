@@ -70,6 +70,7 @@ function withoutInternalFrames(error: ErrorInfo): ErrorInfo {
 describe.for([
   ['coffeeshop', 'vitest.config.ts'],
   ['coffeeshop-js', 'vitest.config.js'],
+  ['table-glossary', 'vitest.config.ts'],
 ] as const)('the %s example', ([name, config]) => {
   test('writes the committed report', { timeout: 120_000 }, async () => {
     const report = await runExample(name, config);
