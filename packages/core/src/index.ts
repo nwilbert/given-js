@@ -17,3 +17,4 @@ export { buildReport, type BuildContext, type ScenarioResult } from './report/bu
 export { toErrorInfo, type ErrorContext, type RunnerError } from './report/errors.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';
 export { writeReport } from './report/write.ts';
+export { GroupingError } from './grouping/errors.ts';

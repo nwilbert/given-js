@@ -24,7 +24,9 @@ export async function runFixtures(
     { resolve: { conditions }, ssr: { resolve: { conditions } } },
   );
   const modules = vitest.state.getTestModules();
+  const unhandled = vitest.state.getUnhandledErrors();
   await vitest.close();
+  if (unhandled.length > 0) throw unhandled[0] as Error;
   return modules;
 }
 

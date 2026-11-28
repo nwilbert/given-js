@@ -71,6 +71,28 @@ describe('the reporter', () => {
     expect(hook?.error?.message).toBe('database down');
   });
 
+  test('a refused grouping fails the run and writes no report', async () => {
+    const modules = await runFixtures('runner', ['refused.test.ts'], { runner });
+    const output = outputDir();
+    const reporter = new GivenReporter({ output });
+    const errors: string[] = [];
+    const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
+    const logger = { error: (m: string) => errors.push(m), warn: () => undefined };
+    reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
+    const previous = process.exitCode;
+    try {
+      reporter.onTestRunEnd(modules);
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = previous;
+    }
+    expect(errors.join(' ')).toContain(
+      "'order.total' in 'refused.test.ts > Refused $euros' varies across cases",
+    );
+    expect(reporter.written).toBeNull();
+    expect(existsSync(join(output, 'report.json'))).toBe(false);
+  });
+
   test('writes nothing without an output', async () => {
     vi.stubEnv('GIVEN_OUTPUT', '');
     const reporter = new GivenReporter({});

@@ -5,6 +5,7 @@ import {
   buildReport,
   collectMetadata,
   findProjectRoot,
+  GroupingError,
   type RunnerError,
   type ScenarioMeta,
   type ScenarioResult,
@@ -68,14 +69,24 @@ export class GivenReporter implements Reporter {
         recorder: { name: '@given-js/vitest', version: VERSION },
       },
     );
-    const { report, warnings } = buildReport(results, {
-      root,
-      ...metadata,
-      timestamp: new Date().toISOString(),
-      title: this.options.title ?? null,
-      reportUrl: this.options.reportUrl ?? null,
-      internalPaths: [SOURCE_DIR],
-    });
+    let built: ReturnType<typeof buildReport>;
+    try {
+      built = buildReport(results, {
+        root,
+        ...metadata,
+        timestamp: new Date().toISOString(),
+        title: this.options.title ?? null,
+        reportUrl: this.options.reportUrl ?? null,
+        internalPaths: [SOURCE_DIR],
+      });
+    } catch (error) {
+      if (!(error instanceof GroupingError)) throw error;
+      // A report the recorder knows to be false is never written, and the run fails.
+      vitest.logger.error(error.message);
+      process.exitCode = 1;
+      return;
+    }
+    const { report, warnings } = built;
     for (const warning of warnings) vitest.logger.warn(warning);
     this.written = writeReport(report, resolve(config.root, output));
   }
