@@ -61,7 +61,7 @@
     "@given-js/core": "workspace:*"
   },
   "peerDependencies": {
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.0"
   },
   "devDependencies": {
     "vitest": "catalog:"

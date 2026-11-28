@@ -27,3 +27,19 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+
+  vitest-minimum:
+    name: Lowest supported Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Installs the lower bound of @given-js/vitest's peer range into the packed project.
+      - run: pnpm test:packed
+        env:
+          GIVEN_PACKED_VITEST: minimum

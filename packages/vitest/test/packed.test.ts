@@ -17,10 +17,11 @@ interface Manifest {
   name: string;
   version: string;
   packageManager?: string;
+  peerDependencies?: Record<string, string>;
 }
 
 const packages = ['core', 'vitest'] as const;
-const vitestVersion = (createRequire(import.meta.url)('vitest/package.json') as Manifest).version;
+const vitestVersion = packedVitestVersion(process.env.GIVEN_PACKED_VITEST);
 
 const root = mkdtempSync(join(tmpdir(), 'given-packed-'));
 const project = join(root, 'project');
@@ -99,6 +100,21 @@ describe.for(examples)('the %s example against the packed packages', ([name, con
     expect(normalized(report)).toEqual(readGolden(name));
   });
 });
+
+/**
+ * The Vitest the project installs: the workspace's own by default, `minimum` for the lower bound
+ * of @given-js/vitest's peer range, or any version.
+ */
+function packedVitestVersion(requested: string | undefined): string {
+  if (requested === undefined) {
+    return (createRequire(import.meta.url)('vitest/package.json') as Manifest).version;
+  }
+  if (requested !== 'minimum') return requested;
+  const range = readManifest(join(repo, 'packages', 'vitest')).peerDependencies?.vitest ?? '';
+  const minimum = /^\^(\d+\.\d+\.\d+)$/.exec(range)?.[1];
+  if (!minimum) throw new Error(`Cannot read a lower bound from the Vitest peer range '${range}'`);
+  return minimum;
+}
 
 /** Runs the pnpm that runs this suite. `pnpm test:packed` names it in npm_execpath. */
 async function pnpm(args: string[], cwd: string): Promise<void> {

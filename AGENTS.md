@@ -30,7 +30,7 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 
 `pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `test:packed`.
 **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
-release.
+release, and runs `test:packed` once more against the lowest Vitest the peer range allows.
 
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
@@ -62,7 +62,7 @@ examples/          Example suites as workspace packages, each with its golden re
 - **Packed packages.** `pnpm test:packed` builds, packs both packages with `pnpm pack`, checks the
   tarballs with publint and attw, installs them into a project in the temp directory and runs the
   examples there against the same golden reports. It is the only test that sees `dist/` and
-  `publishConfig`.
+  `publishConfig`. `GIVEN_PACKED_VITEST=minimum` installs the peer range's lower bound instead.
 
 ## Dependencies
 
@@ -74,6 +74,8 @@ examples/          Example suites as workspace packages, each with its golden re
   under 7 (`erasableSyntaxOnly`, no deprecated options), so the upgrade is a version bump.
 - Every package a package's `src/` imports is declared in its own `package.json`. pnpm's
   strict `node_modules` catches the rest.
+- The Vitest peer range starts at the lowest version CI proves (`GIVEN_PACKED_VITEST=minimum`).
+  Raise its lower bound when the code starts using a newer Vitest API.
 
 ## Conventions
 
