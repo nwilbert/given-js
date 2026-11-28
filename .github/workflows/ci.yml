@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Renovate merges its branches into main only once CI passes on them.
+    branches: [main, 'renovate/**']
   pull_request:
 
 permissions:
@@ -13,7 +14,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Actions are pinned to commit SHAs, since a tag can be moved.
+# Actions are pinned to commit SHAs, since a tag can be moved; Renovate updates both.
 jobs:
   check:
     name: ${{ matrix.os }}, Node ${{ matrix.node }}

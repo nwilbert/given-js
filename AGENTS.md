@@ -76,7 +76,11 @@ examples/          Example suites as workspace packages, each with its golden re
   strict `node_modules` catches the rest.
 - The Vitest peer range starts at the lowest version CI proves (`GIVEN_PACKED_VITEST=minimum`).
   Raise its lower bound when the code starts using a newer Vitest API.
-- GitHub Actions are pinned to commit SHAs with the version in a comment.
+- Renovate (`renovate.json`) updates dependencies weekly. Non-major updates merge into main by
+  themselves once CI passes on their branch; majors open a pull request. Its `allowedVersions`
+  rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js.
+- GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
+  current.
 
 ## Conventions
 
