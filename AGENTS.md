@@ -28,13 +28,17 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 
 ## Quality gates
 
-`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `test:packed`.
-**Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
+`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `test:packed`,
+`audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
 release, and runs `test:packed` once more against the lowest Vitest the peer range allows.
 
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.
+- `pnpm audit` is pnpm's own command, not a script: it checks every locked package against the
+  npm registry's advisories and fails on any. A new advisory can fail an unchanged commit. Fix it
+  by bumping the dependency, or for a transitive one with `pnpm audit --fix`, which writes an
+  override into `pnpm-workspace.yaml`.
 
 ## Architecture
 
@@ -76,7 +80,8 @@ examples/          Example suites as workspace packages, each with its golden re
   strict `node_modules` catches the rest.
 - The Vitest peer range starts at the lowest version CI proves (`GIVEN_PACKED_VITEST=minimum`).
   Raise its lower bound when the code starts using a newer Vitest API.
-- Renovate (`renovate.json`) updates dependencies weekly. Non-major updates merge into main by
+- Renovate (`renovate.json`) updates dependencies weekly once its GitHub App is installed on the
+  repository, which it is not yet. Non-major updates merge into main by
   themselves once CI passes on their branch; majors open a pull request. Its `allowedVersions`
   rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
