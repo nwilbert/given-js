@@ -87,6 +87,19 @@ describe('the runner', () => {
   });
 });
 
+describe('concurrent tests', () => {
+  test('without scenario run as they would without Given.js', async () => {
+    const modules = await runFixtures('runner', ['plain-concurrent.test.ts'], { runner });
+    const states = modules.flatMap((m) =>
+      [...m.children.allTests()].map((t) => [t.name, t.result().state]),
+    );
+    expect(states).toEqual([
+      ['plain, runs first', 'passed'],
+      ['plain, starts while the first runs', 'passed'],
+    ]);
+  });
+});
+
 describe('rows no scenario(…) takes', () => {
   test('fail their file once it is collected', async () => {
     const modules = await runFixtures('runner', ['unclaimed.test.ts'], { runner });

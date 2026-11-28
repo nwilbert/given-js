@@ -71,6 +71,20 @@ describe('the reporter', () => {
     expect(hook?.error?.message).toBe('database down');
   });
 
+  test('two scenarios running at once in one worker both fail, naming test.concurrent', async () => {
+    const concurrent = await report(['concurrent.test.ts']);
+    expect(
+      concurrent.scenarios.map((s) => [
+        s.id,
+        s.status,
+        s.error?.message.includes('test.concurrent'),
+      ]),
+    ).toEqual([
+      ['concurrent.test.ts > runs first', 'error', true],
+      ['concurrent.test.ts > starts while the first runs', 'error', true],
+    ]);
+  });
+
   test('a refused grouping fails the run and writes no report', async () => {
     const modules = await runFixtures('runner', ['refused.test.ts'], { runner });
     const output = outputDir();

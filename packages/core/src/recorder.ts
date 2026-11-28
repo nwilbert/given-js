@@ -16,7 +16,8 @@ export interface TestIdentity {
 
 export function startTest(identity: TestIdentity): void {
   const s = slot();
-  if (s.recorder) {
+  // Two tests without scenario record nothing, so neither can take the other's steps.
+  if (s.recorder && (s.recorder.scenario || identity.scenario)) {
     const other = s.recorder.testId;
     s.recorder = null;
     throw new Error(

@@ -175,6 +175,23 @@ describe('the current test', () => {
     }).toThrow('test.concurrent');
   });
 
+  test('two tests without scenario may overlap, the later one current', () => {
+    startTest({ testId: 'plain1', scenario: false, row: null });
+    startTest({ testId: 'plain2', scenario: false, row: null });
+    expect(currentRecorder()?.testId).toBe('plain2');
+  });
+
+  test('a test without scenario overlapping a scenario, or the reverse, names test.concurrent', () => {
+    startTest({ testId: 'plain', scenario: false, row: null });
+    expect(() => {
+      start();
+    }).toThrow('test.concurrent');
+    start();
+    expect(() => {
+      startTest({ testId: 'plain', scenario: false, row: null });
+    }).toThrow('test.concurrent');
+  });
+
   test('warns once per key', () => {
     const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
     warnOnce('outside', 'a step outside any test records nothing');

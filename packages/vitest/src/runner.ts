@@ -3,6 +3,7 @@
 import { isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
+  currentRecorder,
   customIdOf,
   finishTest,
   printValue,
@@ -38,6 +39,9 @@ interface Attempt {
 }
 
 let attempt: Attempt | null = null;
+// A test whose attempt another test's attempt overlapped, with the error that failed the other:
+// it fails with the same error as its own attempt ends.
+const overlapped = new Map<RunnerTestCase, Error>();
 
 export default class GivenRunner extends Base {
   async onCollected(files: RunnerTestFile[]): Promise<void> {
@@ -62,8 +66,14 @@ export default class GivenRunner extends Base {
     super.onBeforeTryTask(test, options);
     const row = test.meta.givenResult?.row ?? null;
     const values = row ? rowValues(test, row.index) : null;
+    const running = attempt?.test;
     attempt = { test, errorsAtStart: errorCount(test), errorsAtFinish: null, bodyStarted: false };
-    startTest({ testId: test.id, scenario: test.meta.given !== undefined, row: values });
+    try {
+      startTest({ testId: test.id, scenario: test.meta.given !== undefined, row: values });
+    } catch (error) {
+      if (running && running !== test) overlapped.set(running, error as Error);
+      throw error;
+    }
   }
 
   // Replaces Vitest's call of the test function, once every beforeEach hook has passed.
@@ -82,12 +92,26 @@ export default class GivenRunner extends Base {
   // After every after hook of the attempt.
   override async onAfterRetryTask(test: RunnerTestCase, options: TestTryOptions): Promise<void> {
     await super.onAfterRetryTask(test, options);
+    const overlap = overlapped.get(test);
+    if (overlap) {
+      // Its recording went with the overlap. Vitest fails a test with the error its hook throws.
+      overlapped.delete(test);
+      test.meta.givenResult = {
+        ...emptyResult(test.meta.givenResult?.row ?? null),
+        bodyStarted: true,
+      };
+      throw overlap;
+    }
     const current = attempt?.test === test ? attempt : null;
     attempt = null;
     const atFinish = current?.errorsAtFinish ?? errorCount(test);
     const errorsBeforeTeardown = atFinish - (current?.errorsAtStart ?? 0);
     const bodyStarted = current?.bodyStarted ?? false;
-    const recorded = finishTest(bodyStarted && errorsBeforeTeardown > 0);
+    // A test without scenario that overlapped a later one leaves the slot to it.
+    const recorded =
+      currentRecorder()?.testId === test.id
+        ? finishTest(bodyStarted && errorsBeforeTeardown > 0)
+        : null;
     test.meta.givenResult = {
       recorded,
       bodyStarted,

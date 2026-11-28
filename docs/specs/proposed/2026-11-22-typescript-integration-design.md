@@ -665,8 +665,10 @@ custom ID, found through the scenario ID in `meta` (see
 [Parameterized scenarios](#parameterized-scenarios)). The reporter receives the same task ID, so
 the two meet without matching names.
 
-An attempt that starts while a test is current means two tests share the worker concurrently,
-which fails both with a message naming `test.concurrent` (see [Open questions](#open-questions)).
+An attempt that starts while a test is current means two tests share the worker concurrently.
+When either is a scenario, one could record the other's steps, so both fail with a message naming
+`test.concurrent` (see [Open questions](#open-questions)). Two tests without scenario record
+nothing and run concurrently as they would without Given.js.
 
 ### Recorders
 
