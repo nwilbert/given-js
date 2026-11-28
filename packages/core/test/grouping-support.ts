@@ -49,7 +49,7 @@ export function step(
 ): CapturedStep {
   return {
     phase,
-    narration: { parts, holes: parts.some((p) => p.kind === 'value') },
+    narration: { parts, holes: parts.some((p) => p.kind !== 'literal') },
     children: extra.children ?? [],
     attachments: extra.attachments ?? [],
   };

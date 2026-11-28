@@ -159,6 +159,21 @@ describe('the plugin', () => {
     expect(process.env.GIVEN_BASE_RUNNER).toBe(join(root, 'custom-runner.ts'));
   });
 
+  test('hands the workers the glossary, its file resolved against the root', () => {
+    const root = resolve('project-root');
+    const config = { root, test: {} };
+    const plugin = given({
+      glossary: { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' },
+    });
+    (plugin.config as unknown as (c: typeof config) => void)(config);
+    expect(JSON.parse(process.env.GIVEN_GLOSSARY ?? '{}')).toEqual({
+      file: join(root, 'GLOSSARY.md'),
+      format: 'table',
+      avoidColumn: 'Avoid',
+    });
+    delete process.env.GIVEN_GLOSSARY;
+  });
+
   test('adds its reporter once beside the resolved ones, those of a --reporter flag included', () => {
     const { plugin, test } = configure({ reporters: ['verbose'] });
     expect(test.reporters).toEqual(['verbose']);

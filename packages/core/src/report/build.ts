@@ -1,13 +1,18 @@
-import type {
-  CapturedCase,
-  CapturedNarration,
-  CapturedStep,
-  CaseRow,
-  ScenarioMeta,
+import {
+  type CapturedCase,
+  type CapturedNarration,
+  type CapturedStep,
+  type CaseRow,
+  partText,
+  type ScenarioMeta,
 } from '../capture.ts';
+import { narrationOf } from '../grouping/templatize.ts';
+import { parseShownTitle } from '../grouping/title.ts';
 import { printValue } from '../printer.ts';
 import {
   REPORT_SCHEMA_URL,
+  type Glossary,
+  type Narration,
   type NarrationPart,
   type Report,
   type Scenario,
@@ -19,6 +24,7 @@ import { type CaseInput, type GroupedScenario, groupScenarios } from '../groupin
 import { type RunnerError, toErrorInfo } from './errors.ts';
 import { joinName, relPath, slugName, slugParents, suiteOf } from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';
+import { type TermResolver, termResolver } from './terms.ts';
 
 /** What an adapter hands Core for each scenario test, after the run. */
 export interface ScenarioResult {
@@ -50,6 +56,8 @@ export interface BuildContext {
   reportUrl: string | null;
   /** Directories whose frames count as internal, such as the adapter's own. */
   internalPaths: string[];
+  /** The glossary term refs resolve against, and the report carries. */
+  glossary?: Glossary | null;
 }
 
 export function buildReport(
@@ -62,9 +70,12 @@ export function buildReport(
   const inputs = results.map((result, i) =>
     caseInput(result, titles[i] ?? result.title, caseIds[i] ?? null, context),
   );
-  const entries = groupScenarios(inputs, warnings);
+  const resolveTerm = termResolver(context.glossary ?? null);
+  const entries = groupScenarios(inputs, warnings, resolveTerm);
   const scenarios = entries.map((entry) =>
-    'kind' in entry ? fromGroup(entry, context) : toScenario(entry, context),
+    'kind' in entry
+      ? fromGroup(entry, context, resolveTerm)
+      : toScenario(entry, context, resolveTerm),
   );
   const slugs = uniqueSlugs(
     new Map(
@@ -90,7 +101,7 @@ export function buildReport(
         schema_version: 1,
       },
       scenarios,
-      glossary: null,
+      glossary: context.glossary ?? null,
       stories: [],
     },
     warnings,
@@ -153,9 +164,13 @@ function caseInput(
   };
 }
 
-function fromGroup(group: GroupedScenario, context: BuildContext): Scenario {
+function fromGroup(
+  group: GroupedScenario,
+  context: BuildContext,
+  resolveTerm: TermResolver,
+): Scenario {
   return {
-    ...toScenario(group.anchor, context),
+    ...toScenario(group.anchor, context, resolveTerm),
     narration: group.narration,
     case_identity: null,
     status: group.status,
@@ -167,19 +182,19 @@ function fromGroup(group: GroupedScenario, context: BuildContext): Scenario {
   };
 }
 
-function toScenario(input: CaseInput, context: BuildContext): Scenario {
+function toScenario(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Scenario {
   const { result, caseId, nodeId } = input;
   const relpath = relPath(context.root, result.file);
   return {
     id: input.id,
-    narration: { text: input.shown, parts: [] },
+    narration: shownTitle(input, resolveTerm),
     suite: suiteOf(relpath, result.describes),
     case_identity: caseId === null || nodeId === null ? null : { id: caseId, node_id: nodeId },
     slug: '',
     tags: result.meta.tags,
     status: result.status,
     duration_ms: Math.round(result.durationMs),
-    steps: (result.recorded?.steps ?? []).map(toStep),
+    steps: (result.recorded?.steps ?? []).map((step) => toStep(step, resolveTerm, input.id)),
     parameters: null,
     error: input.error,
     reason: result.reason,
@@ -214,11 +229,28 @@ function slugParts(
   };
 }
 
-function toStep(step: CapturedStep): Step {
+/** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
+function shownTitle(input: CaseInput, resolveTerm: TermResolver): Narration {
+  const parts = parseShownTitle(input.shown, input.result.row?.cells ?? null).map(
+    (part): NarrationPart =>
+      part.kind === 'term'
+        ? resolveTerm(part.name, part.display, input.id)
+        : { value: part.kind === 'literal' ? part.value : part.name },
+  );
+  return narrationOf(
+    parts,
+    parts.some((part) => 'term_id' in part),
+  );
+}
+
+function toStep(step: CapturedStep, resolveTerm: TermResolver, where: string): Step {
   return {
     phase: step.phase,
-    narration: { text: narrationText(step.narration), parts: narrationParts(step.narration) },
-    children: step.children.map(toStep),
+    narration: {
+      text: step.narration.parts.map(partText).join(''),
+      parts: narrationParts(step.narration, resolveTerm, where),
+    },
+    children: step.children.map((child) => toStep(child, resolveTerm, where)),
     attachments: step.attachments.map((a) => ({
       label: a.label,
       content: a.content,
@@ -229,13 +261,17 @@ function toStep(step: CapturedStep): Step {
   };
 }
 
-function narrationText(narration: CapturedNarration): string {
-  return narration.parts.map((p) => (p.kind === 'literal' ? p.value : p.rendered)).join('');
-}
-
-function narrationParts(narration: CapturedNarration): NarrationPart[] {
+function narrationParts(
+  narration: CapturedNarration,
+  resolveTerm: TermResolver,
+  where: string,
+): NarrationPart[] {
   if (!narration.holes) return [];
   return narration.parts.map((p) =>
-    p.kind === 'literal' ? { value: p.value } : { rendered: p.rendered },
+    p.kind === 'term'
+      ? resolveTerm(p.name, p.display, where)
+      : p.kind === 'literal'
+        ? { value: p.value }
+        : { rendered: p.rendered },
   );
 }

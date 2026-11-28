@@ -2,6 +2,7 @@
 // walk agree on which cases are in play. A port of pytest-given's grouping/context.py.
 import type { CapturedPart, CapturedStep } from '../capture.ts';
 import type { ScenarioResult } from '../report/build.ts';
+import type { TermResolver } from '../report/terms.ts';
 import type { ErrorInfo, Phase } from '../schema.ts';
 
 /** A step's position in a tree: its index among its siblings at each level, joined by `.`. */
@@ -31,6 +32,7 @@ export interface Group {
   comparable: GroupCase[];
   /** ` (file:line)` of the scenario(…) call, for messages. */
   at: string;
+  resolveTerm: TermResolver;
 }
 
 /** Where the walk is: one narration part in the baseline tree. */

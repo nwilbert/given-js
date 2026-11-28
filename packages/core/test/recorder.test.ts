@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import type { CapturedNarration, CapturedStep } from '../src/capture.ts';
+import { type CapturedNarration, type CapturedStep, partText } from '../src/capture.ts';
 import { currentRecorder, finishTest, startTest, warnOnce } from '../src/recorder.ts';
 
 function text(value: string): CapturedNarration {
@@ -9,7 +9,7 @@ function text(value: string): CapturedNarration {
 /** Each step as `phase text`, children indented. */
 function outline(steps: CapturedStep[], depth = 0): string[] {
   return steps.flatMap((s) => [
-    `${'  '.repeat(depth)}${s.phase} ${s.narration.parts.map((p) => (p.kind === 'literal' ? p.value : p.rendered)).join('')}`,
+    `${'  '.repeat(depth)}${s.phase} ${s.narration.parts.map(partText).join('')}`,
     ...outline(s.children, depth + 1),
   ]);
 }

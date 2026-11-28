@@ -1,7 +1,10 @@
 import type { CapturedNarration, CapturedPart, CapturedValue } from './capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from './printer.ts';
 import { currentRecorder, type Recorder, warnOnce } from './recorder.ts';
-import type { Phase } from './schema.ts';
+import { GivenError } from './errors.ts';
+import { type GlossaryOptions, readGlossary, resolveName } from './glossary/read.ts';
+import { isTerm, type TermRef } from './glossary/term.ts';
+import type { Glossary, Phase } from './schema.ts';
 import { captureCallSite } from './source/call-site.ts';
 import { functionParams, type HoleShape, readTemplate, type TemplateRead } from './source/parse.ts';
 
@@ -79,11 +82,12 @@ function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args
   return (...args: A): T => {
     const recorder = recording();
     if (!recorder) return fn(...args);
-    const parts: CapturedPart[] = template.map((piece) =>
-      typeof piece === 'string'
-        ? { kind: 'literal', value: piece }
-        : valuePart(printValue(args[piece.index]), piece.name, recorder, (v) => printValue(v)),
-    );
+    const parts: CapturedPart[] = template.map((piece) => {
+      if (typeof piece === 'string') return { kind: 'literal', value: piece };
+      const arg = args[piece.index];
+      if (isTerm(arg)) return termPart(arg, piece.name);
+      return valuePart(printValue(arg), piece.name, recorder, (v) => printValue(v));
+    });
     const holes = template.some((piece) => typeof piece !== 'string');
     return recorder.runHelper(phase, { parts, holes }, () => fn(...args));
   };
@@ -171,6 +175,7 @@ function narration(
 }
 
 function holePart(value: unknown, shape: HoleShape | undefined, recorder: Recorder): CapturedPart {
+  if (isTerm(value)) return termPart(value, expressionOf(shape));
   if (isLiteral(value)) {
     const part = valuePart(printValue(value.value), expressionOf(shape), recorder, printValue);
     return { ...part, literal: true };
@@ -200,6 +205,25 @@ function valuePart(
     expression !== null && row && expression in row ? render(row[expression]) : null;
   return { kind: 'value', rendered, expression, literal: false, phrases: null, rowRendered };
 }
+
+/** A term ref, checked against the glossary when the plugin handed the workers one. */
+function termPart(ref: TermRef, expression: string | null): CapturedPart {
+  const raw = process.env.GIVEN_GLOSSARY;
+  if (raw) {
+    if (workerGlossary?.raw !== raw) {
+      const options = JSON.parse(raw) as GlossaryOptions;
+      workerGlossary = { raw, file: options.file, glossary: readGlossary(options, process.cwd()) };
+    }
+    if (!resolveName(workerGlossary.glossary, ref.name)) {
+      throw new GivenError(
+        `Given.js: ${expression ?? `term('${ref.name}')`} names no term of ${workerGlossary.file}.`,
+      );
+    }
+  }
+  return { kind: 'term', name: ref.name, display: ref.display, expression };
+}
+
+let workerGlossary: { raw: string; file: string; glossary: Glossary } | undefined;
 
 function expressionOf(shape: HoleShape | undefined): string | null {
   if (!shape) return null;

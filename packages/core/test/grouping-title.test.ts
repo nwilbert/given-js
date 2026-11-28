@@ -59,3 +59,22 @@ describe('parseTitle', () => {
     ]);
   });
 });
+
+describe('term tokens', () => {
+  test('read {@Term}, its .l and .s forms and another form', () => {
+    expect(parseTitle('{@Guest} books {@Room.l.s} under {@Guest:Alice}', [])).toEqual([
+      { kind: 'term', name: 'Guest', display: 'Guest' },
+      { kind: 'literal', value: ' books ' },
+      { kind: 'term', name: 'Room', display: 'rooms' },
+      { kind: 'literal', value: ' under ' },
+      { kind: 'term', name: 'Guest', display: 'Alice' },
+    ]);
+  });
+
+  test('read a multi-word term', () => {
+    expect(parseTitle('{@Cancellation Policy} applies', [])).toEqual([
+      { kind: 'term', name: 'Cancellation Policy', display: 'Cancellation Policy' },
+      { kind: 'literal', value: ' applies' },
+    ]);
+  });
+});

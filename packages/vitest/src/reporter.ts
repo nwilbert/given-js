@@ -6,6 +6,8 @@ import {
   collectMetadata,
   findProjectRoot,
   GivenError,
+  type GlossaryOptions,
+  readGlossary,
   renderCommand,
   renderFormats,
   requestedFormats,
@@ -25,6 +27,8 @@ export interface GivenOptions {
   reportUrl?: string;
   /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
   formats?: ('html' | 'md')[];
+  /** The Markdown glossary term refs resolve against, its file relative to Vitest's root. */
+  glossary?: GlossaryOptions;
   /** The locale `fmt`'s Intl options use, `en-US` by default. */
   locale?: string;
 }
@@ -76,7 +80,12 @@ export class GivenReporter implements Reporter {
     );
     let built: ReturnType<typeof buildReport>;
     try {
+      const options = this.options.glossary;
+      const glossary = options
+        ? readGlossary({ ...options, file: resolve(config.root, options.file) }, root)
+        : null;
       built = buildReport(results, {
+        glossary,
         root,
         ...metadata,
         timestamp: new Date().toISOString(),

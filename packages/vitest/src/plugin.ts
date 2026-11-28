@@ -29,6 +29,10 @@ export function given(options: GivenOptions = {}): Plugin {
       }
       test.runner = RUNNER;
       if (options.locale) process.env.GIVEN_LOCALE = options.locale;
+      if (options.glossary) {
+        const file = resolve(config.root ?? process.cwd(), options.glossary.file);
+        process.env.GIVEN_GLOSSARY = JSON.stringify({ ...options.glossary, file });
+      }
     },
     // After the CLI's options are applied and before Vitest builds its reporters, so a
     // --reporter flag, which replaces the configured ones, keeps Given.js's.

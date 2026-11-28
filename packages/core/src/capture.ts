@@ -13,9 +13,26 @@ export type CapturedPart =
       phrases: Phrases | null;
       /** The row's value under `expression`, rendered the way this hole renders it. */
       rowRendered: string | null;
+    }
+  | {
+      kind: 'term';
+      /** The term's name as the handle names it. */
+      name: string;
+      display: string;
+      expression: string | null;
     };
 
 export type CapturedValue = Extract<CapturedPart, { kind: 'value' }>;
+export type CapturedTerm = Extract<CapturedPart, { kind: 'term' }>;
+
+/** How a part reads in the step's text. */
+export function partText(part: CapturedPart): string {
+  return part.kind === 'literal'
+    ? part.value
+    : part.kind === 'value'
+      ? part.rendered
+      : part.display;
+}
 
 export interface CapturedNarration {
   parts: CapturedPart[];

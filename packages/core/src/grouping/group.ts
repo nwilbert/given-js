@@ -1,6 +1,7 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult } from '../report/build.ts';
+import type { TermResolver } from '../report/terms.ts';
 import type { ErrorInfo, Narration, ParameterTable, Status, Step } from '../schema.ts';
 import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
 import { ColumnBuilder, narratedOrder } from './columns.ts';
@@ -38,6 +39,7 @@ export interface GroupedScenario {
 export function groupScenarios(
   inputs: CaseInput[],
   warnings: string[],
+  resolveTerm: TermResolver,
 ): (CaseInput | GroupedScenario)[] {
   const groups = new Map<string, CaseInput[]>();
   const out: (CaseInput | GroupedScenario | string)[] = [];
@@ -65,15 +67,17 @@ export function groupScenarios(
       out.push(meta.scenarioId);
     }
   }
-  return out.map((entry) => (typeof entry === 'string' ? grouped(groups.get(entry) ?? []) : entry));
+  return out.map((entry) =>
+    typeof entry === 'string' ? grouped(groups.get(entry) ?? [], resolveTerm) : entry,
+  );
 }
 
-function grouped(inputs: CaseInput[]): GroupedScenario {
+function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenario {
   const anchor = inputs[0];
   if (!anchor) throw new Error('Given.js: a group without cases');
   const rowKeys = anchor.result.meta.rowKeys ?? Object.keys(anchor.result.row?.cells ?? {});
   const group = buildGroup(
-    { id: anchor.id, title: anchor.title, rowKeys, at: anchor.at },
+    { id: anchor.id, title: anchor.title, rowKeys, at: anchor.at, resolveTerm },
     inputs.map((input): Omit<GroupCase, 'indexed' | 'steps'> => ({
       result: input.result,
       caseId: input.caseId ?? '',
@@ -87,7 +91,7 @@ function grouped(inputs: CaseInput[]): GroupedScenario {
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
   const steps = templatizeSteps(group.baseline.steps, '', builder);
-  const narration = templatizeTitle(title);
+  const narration = templatizeTitle(title, group);
   const table = builder.table(narratedOrder(narration, steps));
   return {
     kind: 'grouped',

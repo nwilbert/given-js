@@ -1,4 +1,6 @@
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { currentRecorder, finishTest, startTest } from '../src/recorder.ts';
@@ -199,5 +201,53 @@ describe('attach', () => {
     expect(() => {
       attach(1 as unknown as string, 'x');
     }).toThrow('attachment labels are plain text');
+  });
+});
+
+describe('term refs', () => {
+  const Pg = { Guest: term('Guest'), Room: term('Room') };
+
+  test('a term hole records the term and how it reads', () => {
+    const recorded = record(() => {
+      Given`${Pg.Guest} books a ${Pg.Room.l}`;
+      When`${Pg.Guest('Alice')} arrives`;
+    });
+    expect(parts(recorded)[0]).toEqual({
+      kind: 'term',
+      name: 'Guest',
+      display: 'Guest',
+      expression: 'Pg.Guest',
+    });
+    expect(parts(recorded)[2]).toEqual({
+      kind: 'term',
+      name: 'Room',
+      display: 'room',
+      expression: 'Pg.Room.l',
+    });
+    expect(parts(recorded, 1)[0]).toMatchObject({ kind: 'term', name: 'Guest', display: 'Alice' });
+  });
+
+  test('a helper argument that is a term records a term part', () => {
+    const greet = When.helper('I greet {guest}', (guest: unknown) => guest);
+    const recorded = record(() => {
+      greet(Pg.Guest);
+    });
+    expect(parts(recorded)[1]).toEqual({
+      kind: 'term',
+      name: 'Guest',
+      display: 'Guest',
+      expression: 'guest',
+    });
+  });
+
+  test('a term the glossary lacks raises in the step', () => {
+    const file = fileURLToPath(new URL('fixtures/glossary/table/GLOSSARY.md', import.meta.url));
+    vi.stubEnv('GIVEN_GLOSSARY', JSON.stringify({ file, format: 'table', avoidColumn: 'Avoid' }));
+    const Stale = term('Guestt');
+    startTest({ testId: 'stale', scenario: true, row: null });
+    expect(() => {
+      Given`${Stale} arrives`;
+    }).toThrow(`Given.js: Stale names no term of ${file}.`);
+    vi.unstubAllEnvs();
   });
 });

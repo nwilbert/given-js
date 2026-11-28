@@ -34,14 +34,14 @@ export function templatizeSteps(
   });
 }
 
-export function templatizeTitle(parts: TitlePart[]): Narration {
+export function templatizeTitle(parts: TitlePart[], group: Group): Narration {
   return narrationOf(
-    parts.map((part): NarrationPart =>
-      part.kind === 'literal'
-        ? { value: part.value }
-        : { name: part.name, column_id: part.name, literal: false, phrases: part.phrases },
-    ),
-    parts.some((part) => part.kind === 'slot'),
+    parts.map((part): NarrationPart => {
+      if (part.kind === 'literal') return { value: part.value };
+      if (part.kind === 'term') return group.resolveTerm(part.name, part.display, group.id);
+      return { name: part.name, column_id: part.name, literal: false, phrases: part.phrases };
+    }),
+    parts.some((part) => part.kind !== 'literal'),
   );
 }
 
@@ -90,6 +90,9 @@ function templatizeNarration(step: CapturedStep, path: string, builder: ColumnBu
 
 function templatizePart(part: CapturedPart, site: PartSite, builder: ColumnBuilder): NarrationPart {
   if (part.kind === 'literal') return { value: part.value };
+  if (part.kind === 'term') {
+    return builder.group.resolveTerm(part.name, part.display, builder.group.id);
+  }
   if (part.expression !== null && builder.group.rowKeys.includes(part.expression)) {
     const cells = caseCells(site, builder);
     if (builder.readsAs(part.expression, cells)) {

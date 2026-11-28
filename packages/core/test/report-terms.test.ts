@@ -1,0 +1,78 @@
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import type { CapturedPart } from '../src/capture.ts';
+import { GivenError } from '../src/errors.ts';
+import { readGlossary } from '../src/glossary/read.ts';
+import { buildReport } from '../src/report/build.ts';
+import { validateReport } from './validate.ts';
+import { cases, context, literal, step } from './grouping-support.ts';
+
+const glossaryRoot = fileURLToPath(new URL('fixtures/glossary/table/', import.meta.url));
+const glossary = readGlossary(
+  { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' },
+  glossaryRoot,
+);
+
+function termPart(name: string, display = name): CapturedPart {
+  return { kind: 'term', name, display, expression: `Pg.${name}` };
+}
+
+function plainScenario(parts: CapturedPart[], title = 'A {@Guest} books') {
+  const [result] = cases(title, [{ cells: {}, steps: [step('when', parts)] }]);
+  if (!result) throw new Error('no case');
+  return { ...result, row: null, meta: { ...result.meta, rowKeys: null } };
+}
+
+describe('term refs in the report', () => {
+  test('resolve against the glossary, and the report carries it', () => {
+    const { report } = buildReport(
+      [plainScenario([termPart('Guest'), literal(' books a '), termPart('Room', 'room')])],
+      { ...context, glossary },
+    );
+    expect(validateReport(report)).toEqual([]);
+    expect(report.glossary).toBe(glossary);
+    expect(report.scenarios[0]?.steps[0]?.narration).toEqual({
+      text: 'Guest books a room',
+      parts: [
+        { term_id: 'guest', display: 'Guest' },
+        { value: ' books a ' },
+        { term_id: 'room', display: 'room' },
+      ],
+    });
+  });
+
+  test('a plain title reads its term tokens', () => {
+    const { report } = buildReport([plainScenario([literal('x')])], { ...context, glossary });
+    expect(report.scenarios[0]?.narration).toEqual({
+      text: 'A Guest books',
+      parts: [{ value: 'A ' }, { term_id: 'guest', display: 'Guest' }, { value: ' books' }],
+    });
+  });
+
+  test('a per-case title reads its phrase tokens with the case’s row', () => {
+    const results = cases('The coffee {served:is served|is refused}', [
+      { cells: { served: true }, steps: [step('then', [literal('done')])] },
+      { cells: { served: false }, steps: [step('then', [literal('done')])] },
+    ]).map((r) => ({ ...r, meta: { ...r.meta, groupCases: false } }));
+    const { report } = buildReport(results, context);
+    expect(report.scenarios.map((s) => s.narration.text)).toEqual([
+      'The coffee is served',
+      'The coffee is refused',
+    ]);
+  });
+
+  test('a term the glossary lacks fails the run', () => {
+    expect(() =>
+      buildReport([plainScenario([termPart('Customer')], 'Plain')], { ...context, glossary }),
+    ).toThrow(GivenError);
+    expect(() =>
+      buildReport([plainScenario([termPart('Customer')], 'Plain')], { ...context, glossary }),
+    ).toThrow("names the term 'Customer', which the glossary does not have");
+  });
+
+  test('a term without a configured glossary fails the run', () => {
+    expect(() => buildReport([plainScenario([termPart('Guest')], 'Plain')], context)).toThrow(
+      "Given.js: a step names the term 'Guest', but no glossary is configured: given({ glossary: { file: … } }).",
+    );
+  });
+});

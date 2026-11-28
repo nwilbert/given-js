@@ -1,6 +1,6 @@
 // The authoring forms a grouped scenario would misreport, each failing the run with its
 // TypeScript fix. A port of pytest-given's grouping/checks.py, which numbers the rules.
-import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
+import { type CapturedPart, type CapturedStep, type CapturedValue, partText } from '../capture.ts';
 import { byLabel } from './attachments.ts';
 import { type Group, type GroupCase, type PartSite, walkSteps } from './context.ts';
 import { GroupingError } from './errors.ts';
@@ -125,6 +125,7 @@ type PartKey = [kind: string, label: string, detail: string];
 /** A part reduced to its template: never what it rendered, which grouping promotes. */
 function partKey(part: CapturedPart): PartKey {
   if (part.kind === 'literal') return ['literal', part.value, ''];
+  if (part.kind === 'term') return ['term', part.expression ?? part.name, ''];
   const detail = part.literal
     ? 'literal'
     : part.phrases
@@ -165,5 +166,5 @@ function tagOf(phase: string): string {
 }
 
 function text(parts: CapturedPart[]): string {
-  return parts.map((p) => (p.kind === 'literal' ? p.value : p.rendered)).join('');
+  return parts.map(partText).join('');
 }

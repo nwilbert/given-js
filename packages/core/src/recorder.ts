@@ -1,9 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type {
-  CapturedAttachment,
-  CapturedCase,
-  CapturedNarration,
-  CapturedStep,
+import {
+  type CapturedAttachment,
+  type CapturedCase,
+  type CapturedNarration,
+  type CapturedStep,
+  partText,
 } from './capture.ts';
 import type { Phase } from './schema.ts';
 
@@ -170,7 +171,7 @@ function newStep(phase: Phase, narration: CapturedNarration): CapturedStep {
 }
 
 function plainText(step: CapturedStep): string {
-  return step.narration.parts.map((p) => (p.kind === 'literal' ? p.value : p.rendered)).join('');
+  return step.narration.parts.map(partText).join('');
 }
 
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
