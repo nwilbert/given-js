@@ -1,7 +1,7 @@
 {
   "name": "@given-js/vitest",
   "version": "0.0.0",
-  "description": "Given.js for Vitest: scenario, setup file, reporter and Vite plugin.",
+  "description": "Given.js for Vitest: scenario, runner, reporter and Vite plugin.",
   "license": "MIT",
   "repository": {
     "type": "git",

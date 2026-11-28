@@ -172,7 +172,7 @@ and this design's choice speaks for it.
 │                   recorder, grouping, glossary,     │      pytest-given report  → HTML / MD
 │                   kind inference, slugs, report     │─────▶ pytest-given delta
 │                   writer, glossary generator        │ JSON  pytest-given citations
-│ @given-js/vitest  scenario, setup file, reporter,   │       pytest-given coverage
+│ @given-js/vitest  scenario, runner, reporter,       │       pytest-given coverage
 │                   Vite plugin                       │
 └─────────────────────────────────────────────────────┘
 ```
@@ -261,7 +261,7 @@ test('Buying a coffee', scenario({ tags: ['checkout'] }), () => { … });
 ```
 
 It puts the scenario's metadata in the options' `meta`, which Vitest copies onto the task it
-creates, where the setup file and the reporter read it. The body, fixtures, timeouts, the test
+creates, where the runner and the reporter read it. The body, fixtures, timeouts, the test
 context and the modifiers are Vitest's own: `test.skip`, `test.only`, `test.todo`, and
 `test.fails`, which records `xfailed` when the body fails. A body may call `ctx.skip(note)` as
 usual. Other test options combine by spreading: `{ ...scenario({ tags: ['slow'] }), timeout:
@@ -314,7 +314,8 @@ open before it.
 
 **A step fails** when an error escapes the test while it is open. No later step opens, so the
 test's error belongs to the step open last. A soft assertion (`expect.soft`) that fails marks the
-step open when it failed, which [spike 5](#spikes) confirms the adapter can tell.
+step open when it failed: Vitest adds the failure to the task's errors at once, and each step that
+opens gives the errors added since the step before it to that step.
 
 **Code before the first step** belongs to no step, as code outside any `with` block does in
 pytest-given. Code after the last step belongs to it.
@@ -445,7 +446,7 @@ same way and is treated the same. Removing Given.js unwraps `cases(…)`, as it 
 The alternatives were worse. `scenario.for`, a function of ours with `test.for`'s signature, would
 need a counterpart for every modifier, could not see the fixtures of a suite's own
 `test.extend(…)`, and renames on removal. Wrapping Vitest's `test.for`, `test.each` and `extend`
-from the setup file keeps test files untouched but relies on Vitest internals. A Vitest API that
+from the adapter keeps test files untouched but relies on Vitest internals. A Vitest API that
 hands a case's row to the adapter would make `cases(…)` a no-op that authors can delete (see
 [Open questions](#open-questions)).
 
@@ -510,16 +511,23 @@ message and sets a failing exit code. A report known to be false is never writte
 
 - **Per-test setup** (`beforeEach`, test-scoped fixtures of Vitest's `test.extend`) runs while the
   test is current, so `Given` steps record directly. A step there lasts until the next one or the
-  end of the hook or fixture setup. Only `given` steps are allowed there, by a runtime check.
-- **Shared setup** (`beforeAll`, file-scoped and worker-scoped fixtures) runs outside any test. A
-  `Given` step during a `beforeAll` hook is recorded once and leads every scenario of that hook's
-  `describe` block that runs after it, as a cached pytest fixture's step does. Whether Vitest tells
-  the adapter which block's hook is running is spike 3. Where it cannot, and in a file-scoped or
-  worker-scoped fixture, the step records nothing and warns once.
+  end of the hook or fixture setup. Only `given` steps are allowed in a `beforeEach` hook, by a
+  runtime check. Vitest sets fixtures up inside the test function it calls, so nothing tells a
+  fixture's steps from the body's, and they go unchecked.
+- **Shared setup** (`beforeAll`) runs outside any test. A `Given` step during a `beforeAll` hook is
+  recorded once and leads every scenario of that hook's `describe` block that runs after it, as a
+  cached pytest fixture's step does. The runner keeps a stack of the running blocks, and the hook's
+  block is the innermost ([spike 3](#spikes)). Concurrent blocks (`describe.concurrent`) run their
+  hooks at once. The runner sees a block start while its parent is not the innermost running one,
+  and a step in such a block's `beforeAll` records nothing and warns once.
+- **File-scoped and worker-scoped fixtures** are set up inside the first test that uses them, and
+  nothing tells their code from that test's, so their steps land in that test alone. Shared setup
+  that narrates belongs in `beforeAll`.
 
 The order in a scenario is shared steps (outermost block first), then `beforeEach` steps and
 fixture steps in the order the runner runs them, then the body. A step in `afterEach`, `afterAll`
-or a fixture's teardown raises, as a step after a fixture's `yield` does.
+or a fixture's teardown raises, as a step after a fixture's `yield` does. The runner knows a block's
+`beforeAll` hooks are over once its first child starts.
 
 ### Helpers
 
@@ -636,17 +644,23 @@ does.
 
 ### Finding the current test
 
-Vitest runs one test at a time per worker, so the current test is one slot per worker, which the
-adapter sets before each test's hooks and clears after its teardown. The Vite plugin adds a setup
-file whose `beforeEach` runs before the file's own and takes `ctx.task`. `scenario(…)` put the
+Vitest runs one test at a time per worker, so the current test is one slot per worker. The Vite
+plugin sets Vitest's `runner` option to Given.js's runner. It extends the `TestRunner` that Vitest
+exports and overrides only hooks of Vitest's [runner API](https://vitest.dev/advanced/runner). It
+sets the current test in `onBeforeTryTask`, before each attempt's hooks, and clears it in
+`onAfterRetryTask`, after the attempt's teardown. Vitest loads the runner once per worker but
+imports Core once per test file, so the slot lives on the global object. `scenario(…)` put the
 scenario's metadata in the test options' `meta`, which Vitest copied onto the task at definition.
+
+A project that sets a `runner` of its own extends Given.js's runner instead. The plugin fails the
+run, naming the option, when the configured runner does not.
 
 The current test is a `TestIdentity`: Vitest's task ID and, for a `test.for` case, its row and
 custom ID, found through the scenario ID in `meta` (see
 [Parameterized scenarios](#parameterized-scenarios)). The reporter receives the same task ID, so
 the two meet without matching names.
 
-A `beforeEach` that fires while a test is current means two tests share the worker concurrently,
+An attempt that starts while a test is current means two tests share the worker concurrently,
 which fails both with a message naming `test.concurrent` (see [Open questions](#open-questions)).
 
 ### Recorders
@@ -664,9 +678,9 @@ test.
 
 ### From worker to reporter
 
-Tests run in workers, and the reporter runs in the main process. The setup file's `afterEach`
-writes the recorded case into `task.meta`, which Vitest serializes to the main process, and the
-reporter reads it from `testCase.meta()`.
+Tests run in workers, and the reporter runs in the main process. The runner's `onAfterRetryTask`,
+after every hook and teardown of the attempt, writes the recorded case into `task.meta`, which
+Vitest serializes to the main process, and the reporter reads it from `testCase.meta()`.
 
 What crosses is Core's own recorded case: steps with each hole's expression, the case's row and
 its outcome. It never leaves the run, so it carries no version, as pytest-given's pytest-xdist
@@ -682,27 +696,34 @@ Then it builds the report.
 
 ### Shards
 
-Vitest's `--shard` splits one run across machines, and the cases of one `test.for` scenario can land
-on different shards. Grouping needs all of a scenario's cases, so a shard writes no report of its
+Vitest's `--shard` splits one run across machines by test file, so the cases of one `test.for`
+stay together. The report still holds every file's scenarios, and a shard writes no report of its
 own. Vitest merges sharded runs through its blob reporter: `vitest --merge-reports` replays every
-shard's results into the configured reporters, `task.meta` included. The reporter then builds one
-report from the merged results, as it does for an unsharded run. Whether the replay carries
-everything the reporter reads is spike 6.
+shard's results into the configured reporters, with the task IDs, `task.meta`, suite errors and
+`fails` flags of an unsharded run ([spike 6](#spikes)). The reporter then builds one report from
+the merged results, as it does for an unsharded run.
 
 ### Outcomes
 
 | Runner outcome | Status |
 |---|---|
 | passed | `passed` |
-| failed, timed out | `failed`, or `error` when the error came from a `beforeEach` hook or a fixture's setup, or from an `afterEach` hook or a teardown after a passing body |
+| failed, timed out | `failed`, or `error` when the error came from a `beforeEach` or `aroundEach` hook, or from an `afterEach` hook, a cleanup, `onTestFinished` or a fixture's teardown after a passing body |
 | `test.fails` whose body failed | `xfailed` |
 | `test.fails` whose body passed | `failed` |
+| `test.fails` whose `beforeEach` hook failed | `error` |
 | skipped, `test.todo` | `skipped`, with Vitest's note or `todo` as `reason` |
 | a `beforeAll` hook that failed | `error` for each scenario under it that never started, with the hook's error |
 
-Vitest reports a `test.fails` that failed as passed, and the reporter reads the task's `fails`
-flag beside it, so `xfailed` is never guessed. Whether Vitest tells a hook's error from the body's
-is spike 2. Where it does not, the status is `failed`.
+Vitest reports a `test.fails` that failed as passed, a `beforeEach` hook's error included, and the
+reporter reads the task's `fails` flag beside it, so `xfailed` is never guessed.
+
+The runner tells a hook's error from the body's ([spike 2](#spikes)). Vitest calls its `runTask` in
+place of the test function once every `beforeEach` hook has passed, which marks that the body
+started, and its `onTaskFinished` before the after hooks, where the runner counts the task's
+errors. Vitest sets test-scoped fixtures up inside the test function, so a fixture's setup error
+records `failed`. A fixture a `beforeEach` hook uses is set up in that hook, and its error records
+`error`.
 
 A test Vitest retried records its last attempt, by the schema spec's rule for
 [retries](../2026-11-22-language-neutral-schema-design.md#statuses): a test that failed once and
@@ -878,17 +899,22 @@ how to write one (`output`) and then point to them.
    the stack text that Vite's interceptor writes maps every call site, a plain `.js` file's
    included. The same holds under Playwright Test, and `node:test` needs no mapping. The cost is
    in [Source reading](#source-reading).
-2. **Hook errors.** Can the Vitest adapter tell an error from a `beforeEach` hook or a fixture from
-   one in the body, so the recorder can record `error`?
-3. **Shared steps.** Can the Vitest adapter learn which `describe` block's `beforeAll` hook is
-   running?
+2. **Hook errors.** *Done.* A custom runner tells a `beforeEach`, `aroundEach` or `afterEach` hook's
+   error, a cleanup's and a fixture teardown's from the body's, through `runTask` and
+   `onTaskFinished`, under every pool and the native module runner. A test-scoped fixture's setup
+   error cannot be told apart and records `failed` (see [Outcomes](#outcomes)).
+3. **Shared steps.** *Done.* The same runner keeps a stack of running blocks through
+   `onBeforeRunSuite` and `onAfterRunSuite`, whose innermost is the block whose `beforeAll` hook is
+   running. Concurrent blocks break the stack, which the runner detects (see
+   [Setup as `given` steps](#setup-as-given-steps)).
 4. **The row of a `test.for` case.** *Done.* Vitest keeps the row in a closure, so the rows go
    through `cases(…)` and each case's index comes from its position among the tests carrying its
    scenario ID (see [Parameterized scenarios](#parameterized-scenarios)).
-5. **Soft assertions per step.** Can the recorder tell which step was open when an `expect.soft`
-   failed, for instance by reading the task's errors each time a step opens?
-6. **Merged shards.** Does `vitest --merge-reports` hand the reporter each case's `task.meta` and
-   its task ID, as an unsharded run does?
+5. **Soft assertions per step.** *Done.* `expect.soft` adds its failure to the task's errors when
+   it fails, so counting them each time a step opens gives every failure to its step, awaited soft
+   assertions and retries included.
+6. **Merged shards.** *Done.* `vitest --merge-reports` hands the reporter the task IDs, `task.meta`,
+   suite errors and `fails` flags of an unsharded run, identical down to the reporter's output.
 
 ## Risks
 
@@ -910,8 +936,10 @@ how to write one (`output`) and then point to them.
 - **Steps as statements meet lint configs.** typescript-eslint's `recommended` configs report a
   tagged template standing alone, so every project using them sets `allowTaggedTemplates` until the
   narration lint's `recommended` config does it (see [Steps](#steps)).
-- **Runner churn.** Vitest has changed its reporter API in recent majors. The adapter keeps
-  Vitest-specific code to its setup file and reporter.
+- **Runner churn.** Vitest has changed its reporter API in recent majors, and its `TestRunner`
+  export too, which earlier majors named `VitestTestRunner` under `vitest/runners`. The adapter
+  keeps Vitest-specific code to its runner and reporter, and the runner overrides only hooks the
+  runner API documents.
 - **Version skew** between an npm release and a PyPI release. A report that uses a v1 addition
   needs a `pytest-given` that knows it, which the packages document and the `formats` command pins.
 

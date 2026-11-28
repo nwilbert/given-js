@@ -32,7 +32,7 @@ and Vitest is the first runner.
 | Package            | Contents                                                              |
 | ------------------ | --------------------------------------------------------------------- |
 | `@given-js/core`   | Steps, recorder, grouping, glossary and the report writer. No runner. |
-| `@given-js/vitest` | The Vitest adapter: `scenario`, setup file, reporter and Vite plugin. |
+| `@given-js/vitest` | The Vitest adapter: `scenario`, runner, reporter and Vite plugin.     |
 
 ## Contributing
 

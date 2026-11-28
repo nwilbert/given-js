@@ -61,8 +61,8 @@ table has one row per project. A row key named `project` then fails the run.
 
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture runs outside any test, so its step
-records nothing and warns once, as the TypeScript integration's shared setup does where the runner
-cannot say which block a hook belongs to.
+records nothing and warns once, as a shared step in the TypeScript integration's concurrent blocks
+does.
 
 ## Runtime capture
 
