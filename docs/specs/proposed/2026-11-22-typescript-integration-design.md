@@ -904,7 +904,8 @@ how to write one (`output`) and then point to them.
    glossary.
 3. **Domain model.** The glossary generator, code glossaries, kind inference, stories and pins,
    shared steps.
-4. **Shards and the skills.** Merged shards, the authoring and reviewing skills.
+4. **Shards and the skills.** Merged shards, the authoring and reviewing skills, and Vitest
+   projects (see [Open questions](#open-questions)).
 
 ## Spikes
 
@@ -971,6 +972,13 @@ how to write one (`output`) and then point to them.
   out. Worth it only if users ask.
 - **A Vite plugin** that passes hole source text at transform time, for Vitest suites where source
   maps are switched off.
+- **Vitest projects.** The plugin hands its workers the glossary, the locale and a configured
+  runner through `GIVEN_GLOSSARY`, `GIVEN_LOCALE` and `GIVEN_BASE_RUNNER`, which the whole process
+  shares. In a config with several `projects`, the last project's options reach every project's
+  workers, so a project can resolve its term refs against another's glossary. Per-project
+  settings, perhaps through `test.env`, need a spike to show the runner reads them in time, and
+  one question the spec leaves open: one report per project, or one report with a glossary per
+  project. Decided with Phase 4, which settles a report's scope for shards.
 - **A shared conformance corpus.** Report JSON files that pytest-given's readers accept or refuse,
   published by pytest-given, would let every recorder test against the same cases.
 
