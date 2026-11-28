@@ -6,3 +6,4 @@ coverage/
 .vscode/
 .claude/settings.local.json
 spike/
+.superpowers/
