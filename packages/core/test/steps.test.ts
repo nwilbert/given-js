@@ -4,6 +4,7 @@ import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { currentRecorder, finishTest, startTest } from '../src/recorder.ts';
+import { configure } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/steps.ts';
 
 function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
@@ -240,14 +241,17 @@ describe('term refs', () => {
     });
   });
 
-  test('a term the glossary lacks raises in the step', () => {
+  test('a term the configured glossary lacks raises in the step', () => {
     const file = fileURLToPath(new URL('fixtures/glossary/table/GLOSSARY.md', import.meta.url));
-    vi.stubEnv('GIVEN_GLOSSARY', JSON.stringify({ file, format: 'table', avoidColumn: 'Avoid' }));
+    configure({ glossary: { file, format: 'table', avoidColumn: 'Avoid' } });
     const Stale = term('Guestt');
     startTest({ testId: 'stale', scenario: true, row: null });
-    expect(() => {
-      Given`${Stale} arrives`;
-    }).toThrow(`Given.js: Stale names no term of ${file}.`);
-    vi.unstubAllEnvs();
+    try {
+      expect(() => {
+        Given`${Stale} arrives`;
+      }).toThrow(`Given.js: Stale names no term of ${file}.`);
+    } finally {
+      configure({});
+    }
   });
 });

@@ -4,9 +4,11 @@ import { isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   type CaseRow,
+  configure,
   currentRecorder,
   customIdOf,
   finishTest,
+  type GlossaryOptions,
   printValue,
   rowsFor,
   startTest,
@@ -15,7 +17,13 @@ import {
 import { TestRunner, type RunnerTestCase, type RunnerTestFile, type TestTryOptions } from 'vitest';
 import type { GivenResult } from './meta.ts';
 
-// The plugin moves a configured runner here; workers inherit the environment.
+// What the plugin hands this worker through the environment: the options Core's steps use, and
+// the file of a runner the project configured, which Given.js's runner extends.
+const glossary = process.env.GIVEN_GLOSSARY;
+configure({
+  ...(process.env.GIVEN_LOCALE ? { locale: process.env.GIVEN_LOCALE } : {}),
+  glossary: glossary ? (JSON.parse(glossary) as GlossaryOptions) : null,
+});
 const configured = process.env.GIVEN_BASE_RUNNER;
 const Base = configured
   ? (

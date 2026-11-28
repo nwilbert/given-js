@@ -1,5 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { fmt, isFormatted, isLiteral, literal, printValue } from '../src/printer.ts';
+import { configure } from '../src/settings.ts';
 
 describe('printValue', () => {
   test.for([
@@ -25,6 +26,16 @@ describe('printValue', () => {
 });
 
 describe('fmt', () => {
+  afterEach(() => {
+    configure({});
+  });
+
+  test('uses the locale the adapter configured, en-US by default', () => {
+    expect(fmt(1234.5, {}).text).toBe('1,234.5');
+    configure({ locale: 'de-DE' });
+    expect(fmt(1234.5, {}).text).toBe('1.234,5');
+  });
+
   test('formats a number with Intl options', () => {
     expect(fmt(2, { minimumFractionDigits: 2 }).text).toBe('2.00');
   });

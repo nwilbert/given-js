@@ -2,6 +2,7 @@ export * from './schema.ts';
 export * from './capture.ts';
 export { fmt, literal, printValue, type Format, type Formatted, type Literal } from './printer.ts';
 export { currentRecorder, finishTest, startTest, type TestIdentity } from './recorder.ts';
+export { configure, type WorkerSettings } from './settings.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './steps.ts';
 export {
   cases,

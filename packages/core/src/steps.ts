@@ -2,10 +2,10 @@ import { type CapturedNarration, type CapturedPart, type CapturedValue, tagOf } 
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from './printer.ts';
 import { currentRecorder, type Recorder, warnOnce } from './recorder.ts';
 import { GivenError } from './errors.ts';
-import { type GlossaryOptions, readGlossary, resolveName } from './glossary/read.ts';
+import { resolveName } from './glossary/read.ts';
 import { isTerm, type TermRef } from './glossary/term.ts';
-import type { Glossary, Phase } from './schema.ts';
-import { shared } from './shared.ts';
+import type { Phase } from './schema.ts';
+import { workerGlossary } from './settings.ts';
 import { captureCallSite } from './source/call-site.ts';
 import { functionParams, type HoleShape, readTemplate, type TemplateRead } from './source/parse.ts';
 
@@ -205,28 +205,15 @@ function valuePart(
   return { kind: 'value', rendered, expression, literal: false, phrases: null, rowRendered };
 }
 
-/** A term ref, checked against the glossary when the plugin handed the workers one. */
+/** A term ref, checked against the glossary when the adapter configured one. */
 function termPart(ref: TermRef, expression: string | null): CapturedPart {
-  const raw = process.env.GIVEN_GLOSSARY;
-  if (raw) {
-    const cache = shared<{ worker?: WorkerGlossary }>('given-js.glossary', () => ({}));
-    if (cache.worker?.raw !== raw) {
-      const options = JSON.parse(raw) as GlossaryOptions;
-      cache.worker = { raw, file: options.file, glossary: readGlossary(options, process.cwd()) };
-    }
-    if (!resolveName(cache.worker.glossary, ref.name)) {
-      throw new GivenError(
-        `Given.js: ${expression ?? `term('${ref.name}')`} names no term of ${cache.worker.file}.`,
-      );
-    }
+  const worker = workerGlossary();
+  if (worker && !resolveName(worker.glossary, ref.name)) {
+    throw new GivenError(
+      `Given.js: ${expression ?? `term('${ref.name}')`} names no term of ${worker.file}.`,
+    );
   }
   return { kind: 'term', name: ref.name, display: ref.display, expression };
-}
-
-interface WorkerGlossary {
-  raw: string;
-  file: string;
-  glossary: Glossary;
 }
 
 function expressionOf(shape: HoleShape | undefined): string | null {

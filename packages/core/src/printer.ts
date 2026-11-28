@@ -1,4 +1,5 @@
 import { inspect } from 'node:util';
+import { workerLocale } from './settings.ts';
 
 // Symbol.for, since each test file imports its own copy of Core.
 const FORMATTED = Symbol.for('given-js.formatted');
@@ -19,8 +20,6 @@ export interface Literal {
 
 export type Format<T> =
   Intl.NumberFormatOptions | Intl.DateTimeFormatOptions | ((value: T) => string);
-
-const locale = process.env.GIVEN_LOCALE ?? 'en-US';
 
 /** One rendering for every value, so a report reads the same on every machine. */
 export function printValue(value: unknown): string {
@@ -46,9 +45,9 @@ export function fmt<T extends number | bigint | Date>(value: T, format: Format<T
 
 export function formatWith<T>(value: T, format: Format<T>): string {
   if (typeof format === 'function') return format(value);
-  if (value instanceof Date) return new Intl.DateTimeFormat(locale, format).format(value);
+  if (value instanceof Date) return new Intl.DateTimeFormat(workerLocale(), format).format(value);
   if (typeof value === 'number' || typeof value === 'bigint') {
-    return new Intl.NumberFormat(locale, format).format(value);
+    return new Intl.NumberFormat(workerLocale(), format).format(value);
   }
   return printValue(value);
 }
