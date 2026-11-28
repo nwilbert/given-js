@@ -1,8 +1,14 @@
 // The authoring forms a grouped scenario would misreport, each failing the run with its
 // TypeScript fix. A port of pytest-given's grouping/checks.py, which numbers the rules.
-import { type CapturedPart, type CapturedStep, type CapturedValue, partText } from '../capture.ts';
+import {
+  type CapturedPart,
+  type CapturedStep,
+  type CapturedTerm,
+  type CapturedValue,
+  partText,
+} from '../capture.ts';
 import { byLabel } from './attachments.ts';
-import { type Group, type GroupCase, type PartSite, walkSteps } from './context.ts';
+import { type Group, type GroupCase, type PartSite, partsAt, walkSteps } from './context.ts';
 import { GroupingError } from './errors.ts';
 import type { TitlePart } from './title.ts';
 
@@ -73,6 +79,21 @@ export function checkPromotable(part: CapturedValue, site: PartSite, group: Grou
     group,
     `'${expression}' in '${group.id}' varies across cases — ${fix}: const value = ${expression}; ${tagOf(site.phase)}\`… ${local} …\`.`,
   );
+}
+
+/** Rule 4: a term ref names the same term and reads the same in every passed case. */
+export function checkConstantTerm(part: CapturedTerm, site: PartSite, group: Group): void {
+  for (const [, other] of partsAt(group, site)) {
+    if (other.kind === 'term' && other.name === part.name && other.display === part.display) {
+      continue;
+    }
+    const term = '${Pg.Term}';
+    const value = '${value}';
+    throw error(
+      group,
+      `the term ref ${part.expression ?? part.display} in '${group.id}' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: ${tagOf(site.phase)}\`${term} ${value} …\`, or use ${PER_CASE}.`,
+    );
+  }
 }
 
 /** Rule 5: a step attaches the same labels in every passed case. */

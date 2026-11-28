@@ -10,7 +10,7 @@ import type {
   Step,
 } from '../schema.ts';
 import { templatizeAttachments } from './attachments.ts';
-import { checkAttachmentLabels, checkPromotable } from './checks.ts';
+import { checkAttachmentLabels, checkConstantTerm, checkPromotable } from './checks.ts';
 import { type CellValue, cellText, type ColumnBuilder } from './columns.ts';
 import { type Group, type PartSite, partsAt, walkSteps } from './context.ts';
 import type { TitlePart } from './title.ts';
@@ -91,6 +91,7 @@ function templatizeNarration(step: CapturedStep, path: string, builder: ColumnBu
 function templatizePart(part: CapturedPart, site: PartSite, builder: ColumnBuilder): NarrationPart {
   if (part.kind === 'literal') return { value: part.value };
   if (part.kind === 'term') {
+    checkConstantTerm(part, site, builder.group);
     return builder.group.resolveTerm(part.name, part.display, builder.group.id);
   }
   if (part.expression !== null && builder.group.rowKeys.includes(part.expression)) {
