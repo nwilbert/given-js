@@ -43,19 +43,22 @@ describe('step lines', () => {
 
   test('When…Then records the then after the when', () => {
     start();
-    recorder().openLine('when', text('I try'), text('it refuses'));
+    recorder().openLine('when', text('I try'));
+    recorder().chainThen(text('it refuses'));
     expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I try', 'then it refuses']);
   });
 
   test('When…Then keeps only the when when an error escapes it', () => {
     start();
-    recorder().openLine('when', text('I try'), text('it refuses'));
+    recorder().openLine('when', text('I try'));
+    recorder().chainThen(text('it refuses'));
     expect(outline(finishTest(true)?.steps ?? [])).toEqual(['when I try']);
   });
 
   test('When…Then followed by another line keeps both', () => {
     start();
-    recorder().openLine('when', text('I try'), text('it refuses'));
+    recorder().openLine('when', text('I try'));
+    recorder().chainThen(text('it refuses'));
     recorder().openLine('then', text('nothing changed'));
     expect(outline(finishTest(true)?.steps ?? [])).toEqual([
       'when I try',

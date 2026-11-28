@@ -72,13 +72,19 @@ export class Recorder {
     this.row = identity.row;
   }
 
-  openLine(phase: Phase, narration: CapturedNarration, chainThen?: CapturedNarration): void {
+  openLine(phase: Phase, narration: CapturedNarration): void {
     const frame = this.frame();
     this.checkPhase(frame, phase);
     close(frame, false);
     const step = newStep(phase, narration);
     frame.list.push(step);
-    frame.open = { step, pendingThen: chainThen ?? null };
+    frame.open = { step, pendingThen: null };
+  }
+
+  /** The `.Then` of a `When` line: a `then` follows the `when` once it closes without an error. */
+  chainThen(narration: CapturedNarration): void {
+    const open = this.frame().open;
+    if (open?.step.phase === 'when') open.pendingThen = narration;
   }
 
   runHelper<R>(phase: Phase, narration: CapturedNarration, fn: () => R): R {

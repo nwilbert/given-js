@@ -1,0 +1,189 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { CapturedCase, CapturedPart } from '../src/capture.ts';
+import { fmt, literal } from '../src/printer.ts';
+import { currentRecorder, finishTest, startTest } from '../src/recorder.ts';
+import { attach, Given, Then, When } from '../src/steps.ts';
+
+function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
+  startTest({ testId: 'steps', scenario: true, row });
+  body();
+  const recorded = finishTest(false);
+  if (!recorded) throw new Error('nothing recorded');
+  return recorded;
+}
+
+function parts(recorded: CapturedCase, index = 0): CapturedPart[] {
+  return recorded.steps[index]?.narration.parts ?? [];
+}
+
+function value(rendered: string, expression: string | null, extra: Partial<CapturedPart> = {}) {
+  return {
+    kind: 'value',
+    rendered,
+    expression,
+    literal: false,
+    phrases: null,
+    rowRendered: null,
+    ...extra,
+  };
+}
+
+afterEach(() => {
+  if (currentRecorder()) finishTest(false);
+});
+
+describe('step lines', () => {
+  test('a template records its literal parts and each hole with its expression', () => {
+    const euros = 2;
+    const recorded = record(() => {
+      When`I pay ${euros} €`;
+    });
+    expect(recorded.steps[0]?.phase).toBe('when');
+    expect(recorded.steps[0]?.narration.holes).toBe(true);
+    expect(parts(recorded)).toEqual([
+      { kind: 'literal', value: 'I pay ' },
+      value('2', 'euros'),
+      { kind: 'literal', value: ' €' },
+    ]);
+  });
+
+  test('a plain string records one literal and no holes', () => {
+    const recorded = record(() => {
+      When('I buy a coffee');
+    });
+    expect(recorded.steps[0]?.narration).toEqual({
+      parts: [{ kind: 'literal', value: 'I buy a coffee' }],
+      holes: false,
+    });
+  });
+
+  test('a template without holes records no holes', () => {
+    const recorded = record(() => {
+      Given`a coffee machine`;
+    });
+    expect(recorded.steps[0]?.narration.holes).toBe(false);
+  });
+
+  test('a phrase records the chosen phrase and both phrases', () => {
+    const served = false;
+    const recorded = record(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a phrase over a known value
+      Then`the coffee ${served ? 'is served' : 'is refused'}`;
+    });
+    expect(parts(recorded)[1]).toEqual(
+      value('is refused', 'served', { phrases: { true: 'is served', false: 'is refused' } }),
+    );
+  });
+
+  test('fmt renders its text under its argument as the expression', () => {
+    const price = 2;
+    const recorded = record(() => {
+      Then`it costs ${fmt(price, { minimumFractionDigits: 2 })}`;
+    });
+    expect(parts(recorded)[1]).toEqual(value('2.00', 'price'));
+  });
+
+  test('literal marks the value', () => {
+    const name = ' Ann ';
+    const recorded = record(() => {
+      Given`a guest named ${literal(name)}`;
+    });
+    expect(parts(recorded)[1]).toEqual(value(' Ann ', 'name', { literal: true }));
+  });
+
+  test('a hole naming a row key renders the row value the way the hole does', () => {
+    const recorded = record(
+      () => {
+        const euros = 4;
+        When`I pay ${fmt(euros, { minimumFractionDigits: 1 })}`;
+      },
+      { euros: 2 },
+    );
+    expect(parts(recorded)[1]).toEqual(value('4.0', 'euros', { rowRendered: '2.0' }));
+  });
+
+  test('When…Then records both steps', () => {
+    const recorded = record(() => {
+      When`a customer tries to buy`.Then`the machine reports it is sold out`;
+    });
+    expect(recorded.steps.map((s) => s.phase)).toEqual(['when', 'then']);
+    expect(recorded.unread).toEqual([]);
+  });
+
+  test('warns once for a step outside any test', () => {
+    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
+    When`nobody records this`;
+    When`nor this`;
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(String(emit.mock.calls[0]?.[0])).toContain('outside any test');
+    emit.mockRestore();
+  });
+
+  test('a step in a test without scenario records nothing and warns', () => {
+    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
+    startTest({ testId: 'plain', scenario: false, row: null });
+    When`I buy`;
+    expect(finishTest(false)).toBeNull();
+    expect(String(emit.mock.calls[0]?.[0])).toContain('without scenario');
+    emit.mockRestore();
+  });
+});
+
+describe('helpers', () => {
+  const insertCoins = When.helper('I insert {amount} coins', (amount: number) => amount * 2);
+
+  test('a helper call records its text with the argument and returns its result', () => {
+    let result = 0;
+    const recorded = record(() => {
+      result = insertCoins(3);
+    });
+    expect(result).toBe(6);
+    expect(parts(recorded)).toEqual([
+      { kind: 'literal', value: 'I insert ' },
+      value('3', 'amount'),
+      { kind: 'literal', value: ' coins' },
+    ]);
+  });
+
+  test('a placeholder naming no parameter throws when the helper is defined', () => {
+    expect(() => When.helper('I insert {coins}', (amount: number) => amount)).toThrow(
+      'When.helper: {coins} names no parameter of the function',
+    );
+  });
+
+  test('a destructured parameter throws when the helper is defined', () => {
+    expect(() =>
+      When.helper('I insert {amount}', ({ amount }: { amount: number }) => amount),
+    ).toThrow('destructured');
+  });
+});
+
+describe('attach', () => {
+  test('a string attaches as text, anything else as JSON', () => {
+    const recorded = record(() => {
+      Then`the receipt`;
+      attach('Receipt', 'x');
+      attach('State', { a: 1 });
+    });
+    expect(recorded.steps[0]?.attachments).toEqual([
+      { label: 'Receipt', content: 'x', contentType: 'text' },
+      { label: 'State', content: '{\n  "a": 1\n}', contentType: 'json' },
+    ]);
+  });
+
+  test('bytes are refused until image attachments arrive', () => {
+    startTest({ testId: 'bytes', scenario: true, row: null });
+    Then`a screenshot`;
+    expect(() => {
+      attach('Screen', new Uint8Array([1]));
+    }).toThrow('images');
+  });
+
+  test('a label is plain text', () => {
+    startTest({ testId: 'label', scenario: true, row: null });
+    Then`a label`;
+    expect(() => {
+      attach(1 as unknown as string, 'x');
+    }).toThrow('attachment labels are plain text');
+  });
+});

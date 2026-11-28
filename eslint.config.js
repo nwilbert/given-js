@@ -16,5 +16,11 @@ export default defineConfig(
       },
     },
   },
+  {
+    // Step lines are tagged templates standing as statements of their own.
+    rules: {
+      '@typescript-eslint/no-unused-expressions': ['error', { allowTaggedTemplates: true }],
+    },
+  },
   prettier,
 );

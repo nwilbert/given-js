@@ -15,6 +15,8 @@ export type CapturedPart =
       rowRendered: string | null;
     };
 
+export type CapturedValue = Extract<CapturedPart, { kind: 'value' }>;
+
 export interface CapturedNarration {
   parts: CapturedPart[];
   /** False for a plain string or a template without holes. */

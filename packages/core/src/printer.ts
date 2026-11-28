@@ -8,6 +8,8 @@ export interface Formatted {
   readonly [FORMATTED]: true;
   readonly value: unknown;
   readonly text: string;
+  /** Kept so a row's value can be rendered the way this hole rendered its own. */
+  readonly format: Format<never>;
 }
 
 export interface Literal {
@@ -38,7 +40,12 @@ export function printValue(value: unknown): string {
 }
 
 export function fmt<T extends number | bigint | Date>(value: T, format: Format<T>): Formatted {
-  return { [FORMATTED]: true, value, text: formatWith(value, format) };
+  return {
+    [FORMATTED]: true,
+    value,
+    text: formatWith(value, format),
+    format,
+  };
 }
 
 export function formatWith<T>(value: T, format: Format<T>): string {
