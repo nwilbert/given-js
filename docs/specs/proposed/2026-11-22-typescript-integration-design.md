@@ -652,8 +652,9 @@ sets the current test in `onBeforeTryTask`, before each attempt's hooks, and cle
 imports Core once per test file, so the slot lives on the global object. `scenario(…)` put the
 scenario's metadata in the test options' `meta`, which Vitest copied onto the task at definition.
 
-A project that sets a `runner` of its own extends Given.js's runner instead. The plugin fails the
-run, naming the option, when the configured runner does not.
+Vitest has one `runner` slot, which a project or a tool may already fill. The plugin then hands the
+configured runner to Given.js's, which extends it instead of Vitest's `TestRunner`, so its hooks
+still run where Vitest would run them, beneath Given.js's.
 
 The current test is a `TestIdentity`: Vitest's task ID and, for a `test.for` case, its row and
 custom ID, found through the scenario ID in `meta` (see
