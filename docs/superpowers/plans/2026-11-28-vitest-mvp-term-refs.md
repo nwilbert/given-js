@@ -10,7 +10,8 @@ definition ref, and writes the report's glossary.
 `term` part, a Markdown reader on markdown-it (ports of pytest-given's `markdown/blocks.py`,
 `markdown/spans.py`, `capture/markdown_glossary.py`, `capture/file_glossary.py`,
 `capture/definition_refs.py`), and resolution in `buildReport`. The plugin's `glossary` option
-names the file; the generator, code glossaries, kinds by inference and stories are Phase 3.
+names the file; the generator and code glossaries are Phase 3, stories and kinds by inference
+Phase 4.
 
 **Tech Stack:** as before, plus markdown-it (pinned), the port of markdown-it-py.
 

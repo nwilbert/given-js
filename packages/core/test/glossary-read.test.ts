@@ -28,7 +28,7 @@ describe('readGlossary', () => {
     expect(glossary.terms).toEqual(expected('paragraph'));
   });
 
-  test('without a kind column, kinds stay null until Phase 3 infers them', () => {
+  test('without a kind column, kinds stay null until stories infer them (Phase 4)', () => {
     const root = fixture('table');
     const glossary = readGlossary(
       { file: 'GLOSSARY.md', format: 'table', termColumn: 'Term', definitionColumn: 'Meaning' },
