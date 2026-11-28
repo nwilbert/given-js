@@ -28,8 +28,9 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 
 ## Quality gates
 
-`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `build`. **Run it
-before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current release.
+`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `test:packed`.
+**Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
+release.
 
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
@@ -58,6 +59,10 @@ examples/          Example suites as workspace packages, each with its golden re
 - **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI
   and compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
   them; read the diff before committing.
+- **Packed packages.** `pnpm test:packed` builds, packs both packages with `pnpm pack`, checks the
+  tarballs with publint and attw, installs them into a project in the temp directory and runs the
+  examples there against the same golden reports. It is the only test that sees `dist/` and
+  `publishConfig`.
 
 ## Dependencies
 

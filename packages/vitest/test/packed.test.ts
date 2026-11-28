@@ -1,0 +1,125 @@
+// Tests the packages as published. pnpm packs them, applying publishConfig and files, and a
+// project of its own installs the tarballs, so nothing resolves to src/ or to the workspace.
+// Run it with `pnpm test:packed`, which builds dist/ first.
+import { execFile } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { publint } from 'publint';
+import { formatMessage } from 'publint/utils';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { validateReport } from '../../core/test/validate.ts';
+import { examples, normalized, readGolden, repo, runForReport } from './golden.ts';
+
+interface Manifest {
+  name: string;
+  version: string;
+  packageManager?: string;
+}
+
+const packages = ['core', 'vitest'] as const;
+const vitestVersion = (createRequire(import.meta.url)('vitest/package.json') as Manifest).version;
+
+const root = mkdtempSync(join(tmpdir(), 'given-packed-'));
+const project = join(root, 'project');
+// The file names pnpm pack gives the tarballs in root.
+const tarballs = Object.fromEntries(
+  packages.map((name) => {
+    const { version } = readManifest(join(repo, 'packages', name));
+    return [name, `given-js-${name}-${version}.tgz`];
+  }),
+) as Record<(typeof packages)[number], string>;
+
+beforeAll(async () => {
+  for (const name of packages) {
+    await pnpm(['pack', '--pack-destination', root], join(repo, 'packages', name));
+  }
+  mkdirSync(project);
+  writeJson(join(project, 'package.json'), {
+    name: 'given-packed',
+    private: true,
+    type: 'module',
+    packageManager: readManifest(repo).packageManager,
+    devDependencies: {
+      '@given-js/vitest': `file:../${tarballs.vitest}`,
+      vitest: vitestVersion,
+    },
+  });
+  // The packed @given-js/vitest depends on @given-js/core at a version npm need not have.
+  writeFileSync(
+    join(project, 'pnpm-workspace.yaml'),
+    `overrides:\n  '@given-js/core': 'file:../${tarballs.core}'\n`,
+  );
+  // pnpm defaults to a frozen lockfile in CI, and this project has none.
+  await pnpm(['install', '--no-frozen-lockfile'], project);
+}, 300_000);
+
+afterAll(() => {
+  rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+});
+
+describe.for(packages)('the packed %s package', (name) => {
+  test('passes publint', async () => {
+    const tarball = new Uint8Array(readFileSync(join(root, tarballs[name]))).buffer;
+    const { messages, pkg } = await publint({ pack: { tarball }, strict: true });
+    expect(messages.map((message) => formatMessage(message, pkg, { color: false }))).toEqual([]);
+  });
+
+  test('resolves to types and code in Node and bundlers', async () => {
+    // esm-only skips the CommonJS resolutions, which an ESM-only package cannot serve.
+    const tarball = join(root, tarballs[name]);
+    await pnpm(['exec', 'attw', tarball, '--profile', 'esm-only', '--format', 'ascii'], repo);
+  });
+});
+
+describe.for(examples)('the %s example against the packed packages', ([name, config]) => {
+  test('writes the committed report', { timeout: 120_000 }, async () => {
+    const example = join(project, name);
+    cpSync(join(repo, 'examples', name), example, {
+      recursive: true,
+      filter: (source) => !/[\\/](node_modules|report\.json)$/.test(source),
+    });
+    // The project's own package.json installs the dependencies; the example keeps its name.
+    writeJson(join(example, 'package.json'), {
+      name: readManifest(example).name,
+      private: true,
+      type: 'module',
+    });
+    const report = await runForReport(project, [
+      join(project, 'node_modules', 'vitest', 'vitest.mjs'),
+      'run',
+      // A --reporter flag replaces the configured reporters; Given.js's must stay.
+      '--reporter=dot',
+      '--config',
+      join(name, config),
+    ]);
+    expect(validateReport(report)).toEqual([]);
+    expect(normalized(report)).toEqual(readGolden(name));
+  });
+});
+
+/** Runs the pnpm that runs this suite. `pnpm test:packed` names it in npm_execpath. */
+async function pnpm(args: string[], cwd: string): Promise<void> {
+  const pnpmPath = process.env.npm_execpath;
+  if (!pnpmPath) throw new Error('Run this suite through pnpm: pnpm test:packed');
+  // pnpm is either a script for Node or a standalone executable.
+  const [file, fileArgs] = /\.[cm]?js$/.test(pnpmPath)
+    ? [process.execPath, [pnpmPath, ...args]]
+    : [pnpmPath, args];
+  try {
+    await promisify(execFile)(file, fileArgs, { cwd });
+  } catch (error) {
+    const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
+    throw new Error(`pnpm ${args.join(' ')} failed:\n${stdout}${stderr}`, { cause: error });
+  }
+}
+
+function readManifest(dir: string): Manifest {
+  return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest;
+}
+
+function writeJson(path: string, value: unknown): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+}

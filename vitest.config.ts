@@ -6,7 +6,12 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['@given-js/source'] } },
   test: {
     include: ['packages/*/test/**/*.test.ts'],
-    exclude: ['**/node_modules/**', 'packages/*/test/fixtures/**'],
+    // packed.test.ts needs dist/ and runs on its own (pnpm test:packed).
+    exclude: [
+      '**/node_modules/**',
+      'packages/*/test/fixtures/**',
+      'packages/*/test/packed.test.ts',
+    ],
     passWithNoTests: true,
   },
 });
