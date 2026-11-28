@@ -3,3 +3,5 @@ pnpm-lock.yaml
 docs/specs/
 # Vendored from pytest-given, kept byte for byte.
 packages/core/test/fixtures/report-v1.schema.json
+# Parsed by tests, never formatted.
+packages/*/test/fixtures/

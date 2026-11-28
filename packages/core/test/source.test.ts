@@ -1,0 +1,161 @@
+import { readFileSync } from 'node:fs';
+import { normalize } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import { captureCallSite, type CallSite, parseCallSiteLine } from '../src/source/call-site.ts';
+import {
+  functionParams,
+  nodeStartAt,
+  readScenarioCall,
+  readTemplate,
+} from '../src/source/parse.ts';
+
+const fixture = fileURLToPath(new URL('fixtures/source/steps.ts', import.meta.url));
+const text = readFileSync(fixture, 'utf8');
+
+/** The call site V8 would report for the first occurrence of `needle`. */
+function siteOf(needle: string): CallSite {
+  const offset = text.indexOf(needle);
+  if (offset < 0) throw new Error(`no ${needle} in the fixture`);
+  const before = text.slice(0, offset);
+  const line = before.split('\n').length;
+  return { file: fixture, line, column: offset - before.lastIndexOf('\n') };
+}
+
+describe('parseCallSiteLine', () => {
+  test('parses Windows paths, file URLs and the ?vitest= query', () => {
+    expect(parseCallSiteLine(String.raw`    at C:\Users\a b\x.test.ts:3:7`)).toEqual({
+      file: String.raw`C:\Users\a b\x.test.ts`,
+      line: 3,
+      column: 7,
+    });
+    const url = pathToFileURL(fixture).href;
+    expect(parseCallSiteLine(`    at fn (${url}?vitest=1:10:2)`)).toEqual({
+      file: fixture,
+      line: 10,
+      column: 2,
+    });
+    expect(parseCallSiteLine('    at /home/u/t.test.ts:1:1')).toEqual({
+      file: '/home/u/t.test.ts',
+      line: 1,
+      column: 1,
+    });
+    expect(parseCallSiteLine('    at new Promise (<anonymous>)')).toBeNull();
+  });
+
+  test('captures the caller of a function', () => {
+    function step(): CallSite | null {
+      return captureCallSite(step);
+    }
+    const site = step();
+    expect(normalize(site?.file ?? '')).toBe(fileURLToPath(import.meta.url));
+  });
+});
+
+describe('readTemplate', () => {
+  test('reads a bare name', () => {
+    expect(readTemplate(siteOf('When`I pay'), ['I pay ', ' €'])).toEqual({
+      holes: [{ kind: 'name', text: 'euros' }],
+    });
+  });
+
+  test('reads a phrase', () => {
+    expect(readTemplate(siteOf('Then`the coffee'), ['the coffee ', ''])).toEqual({
+      holes: [{ kind: 'phrase', name: 'served', whenTrue: 'is served', whenFalse: 'is refused' }],
+    });
+  });
+
+  test('reads a compound expression', () => {
+    expect(readTemplate(siteOf('Then`it costs'), ['it costs ', ''])).toEqual({
+      holes: [{ kind: 'expression', text: 'order.total' }],
+    });
+  });
+
+  test('reads fmt and literal by their first argument', () => {
+    expect(readTemplate(siteOf('Then`it shows'), ['it shows ', ''])).toEqual({
+      holes: [{ kind: 'fmt', text: 'price' }],
+    });
+    expect(readTemplate(siteOf('Given`a guest'), ['a guest named ', ''])).toEqual({
+      holes: [{ kind: 'literal', text: 'name' }],
+    });
+  });
+
+  test('counts UTF-16 columns after non-ASCII text on the line', () => {
+    expect(readTemplate(siteOf('When`after unicode'), ['after unicode ', ''])).toEqual({
+      holes: [{ kind: 'name', text: 'x' }],
+    });
+  });
+
+  test('reads a multi-line template', () => {
+    expect(readTemplate(siteOf('When`a multi-line'), ['a multi-line\n  template ', ''])).toEqual({
+      holes: [{ kind: 'name', text: 'y' }],
+    });
+  });
+
+  test('reports a template that no longer matches', () => {
+    expect(readTemplate(siteOf('When`I pay'), ['I owe ', ' €'])).toEqual({
+      unread: expect.stringContaining('no longer matches') as string,
+    });
+  });
+
+  test('reports an unreadable file', () => {
+    const site = { file: fixture + '.missing', line: 1, column: 1 };
+    expect(readTemplate(site, ['x'])).toEqual({
+      unread: expect.stringContaining('cannot read') as string,
+    });
+  });
+});
+
+describe('readScenarioCall', () => {
+  test('reads a plain test title', () => {
+    expect(readScenarioCall(siteOf('scenario({ tags'))).toMatchObject({
+      title: 'Buying a coffee',
+      table: null,
+      casesArgument: null,
+    });
+  });
+
+  test('reads a template title without holes, and none with holes', () => {
+    expect(readScenarioCall(siteOf('scenario(), () => {});\n  test(`Held'))).toMatchObject({
+      title: 'Template title',
+    });
+    expect(readScenarioCall(siteOf('scenario(), () => {});\n  test.for'))).toMatchObject({
+      title: null,
+    });
+  });
+
+  test('reads a test.for with cases(…)', () => {
+    const read = readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n  test.each'));
+    expect(read).toMatchObject({ title: 'Paying for a coffee', table: 'for' });
+    expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases(['), 'cases'));
+  });
+
+  test('reads a test.each without cases(…)', () => {
+    expect(readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n});'))).toMatchObject({
+      title: 'Each without cases',
+      table: 'each',
+      casesArgument: null,
+    });
+  });
+});
+
+describe('functionParams', () => {
+  test('reads names from a Babel-like arrow without parentheses', () => {
+    const babelLike = Object.assign((amount: number) => amount, {
+      toString: () => 'amount => amount',
+    });
+    expect(functionParams(babelLike)).toEqual(['amount']);
+  });
+
+  test('reads names with defaults', () => {
+    expect(
+      functionParams(async function f(a: number, b = 2) {
+        return Promise.resolve(a + b);
+      }),
+    ).toEqual(['a', 'b']);
+  });
+
+  test('returns null for a destructured parameter', () => {
+    expect(functionParams(({ a }: { a: number }) => a)).toBeNull();
+  });
+});

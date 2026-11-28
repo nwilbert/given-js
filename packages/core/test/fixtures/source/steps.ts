@@ -1,0 +1,19 @@
+// Parsed by source.test.ts, never run.
+interface Order { total: number }
+const order: Order = { total: 3 };
+When`I pay ${euros} €`;
+Then`the coffee ${served ? 'is served' : 'is refused'}`;
+Then`it costs ${order.total}`;
+Then`it shows ${fmt(price, { minimumFractionDigits: 2 })}`;
+Given`a guest named ${literal(name)}`;
+const s: string = '€😀漢'; When`after unicode ${x}`;
+When`a multi-line
+  template ${y}`;
+
+describe('Coffee machine', () => {
+  test('Buying a coffee', scenario({ tags: ['checkout'] }), () => {});
+  test(`Template title`, scenario(), () => {});
+  test(`Held ${1}`, scenario(), () => {});
+  test.for(cases([{ euros: 2 }]))('Paying for a coffee', scenario(), ({ euros }) => {});
+  test.each([{ euros: 2 }])('Each without cases', scenario(), ({ euros }) => {});
+});
