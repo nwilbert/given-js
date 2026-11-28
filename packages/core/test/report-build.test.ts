@@ -262,6 +262,33 @@ describe('toErrorInfo', () => {
     });
   });
 
+  test('shows a frame under node_modules from its last node_modules segment', () => {
+    const outside = join(
+      root,
+      '..',
+      '..',
+      'node_modules',
+      '.pnpm',
+      'vitest@5.1.2_abc',
+      'node_modules',
+      'vitest',
+      'dist',
+      'run.js',
+    );
+    const info = toErrorInfo(
+      {
+        name: 'Error',
+        message: 'x',
+        diff: null,
+        frames: [{ file: outside, line: 1, column: 1, func: 'run' }],
+        cause: null,
+      },
+      [],
+      { root, internalPaths: [] },
+    );
+    expect(info.frames[0]?.path).toBe('node_modules/vitest/dist/run.js');
+  });
+
   test('marks frames under an internal path', () => {
     const info = toErrorInfo(
       {

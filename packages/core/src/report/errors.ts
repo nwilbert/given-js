@@ -57,8 +57,12 @@ function frames(error: RunnerError, context: ErrorContext): TracebackFrame[] {
   }));
 }
 
+/** Relative to the root; a dependency's frame from its last `node_modules/`, as pytest-given shows `site-packages/`. */
 function displayPath(file: string, root: string): string {
   if (!isAbsolute(file)) return posix(file);
+  const path = posix(file);
+  const dependency = path.lastIndexOf('/node_modules/');
+  if (dependency >= 0) return path.slice(dependency + 1);
   const rel = relative(root, file);
   return rel.startsWith('..') || isAbsolute(rel) ? posix(file) : posix(rel);
 }
