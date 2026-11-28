@@ -254,11 +254,8 @@
       "suite": [
         "coffeeshop.test.ts"
       ],
-      "case_identity": {
-        "id": "a-euro-short",
-        "node_id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table) [a-euro-short]"
-      },
-      "slug": "coffeeshop/parametrized-test-renders-as-a-parameter-table[a-euro-short]",
+      "case_identity": null,
+      "slug": "coffeeshop/parametrized-test-renders-as-a-parameter-table",
       "tags": [
         "pricing"
       ],
@@ -279,13 +276,16 @@
         {
           "phase": "when",
           "narration": {
-            "text": "I insert $1",
+            "text": "I insert ${euros}",
             "parts": [
               {
                 "value": "I insert $"
               },
               {
-                "rendered": "1"
+                "name": "euros",
+                "column_id": "euros",
+                "literal": false,
+                "phrases": null
               }
             ]
           },
@@ -297,13 +297,19 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the purchase is refused",
+            "text": "the purchase {is allowed / is refused}",
             "parts": [
               {
                 "value": "the purchase "
               },
               {
-                "rendered": "is refused"
+                "name": "allowed",
+                "column_id": "allowed",
+                "literal": false,
+                "phrases": {
+                  "true": "is allowed",
+                  "false": "is refused"
+                }
               }
             ]
           },
@@ -313,163 +319,58 @@
           "fixture_name": null
         }
       ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "coffeeshop.test.ts",
-        "line": 80
-      },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table)",
-      "narration": {
-        "text": "Parametrized test (renders as a parameter table)",
-        "parts": []
-      },
-      "suite": [
-        "coffeeshop.test.ts"
-      ],
-      "case_identity": {
-        "id": "2, true",
-        "node_id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table) [2, true]"
-      },
-      "slug": "coffeeshop/parametrized-test-renders-as-a-parameter-table[2,-true]",
-      "tags": [
-        "pricing"
-      ],
-      "status": "passed",
-      "duration_ms": 0,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a coffee machine with 10 coffees",
-            "parts": []
+      "parameters": {
+        "columns": [
+          {
+            "id": "euros",
+            "name": "euros",
+            "kind": "param"
           },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "I insert $2",
-            "parts": [
-              {
-                "value": "I insert $"
-              },
-              {
-                "rendered": "2"
-              }
-            ]
+          {
+            "id": "allowed",
+            "name": "allowed",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "a-euro-short",
+            "node_id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table) [a-euro-short]",
+            "values": [
+              "1",
+              false
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": true,
+            "reason": null
           },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "the purchase is allowed",
-            "parts": [
-              {
-                "value": "the purchase "
-              },
-              {
-                "rendered": "is allowed"
-              }
-            ]
+          {
+            "id": "2, true",
+            "node_id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table) [2, true]",
+            "values": [
+              "2",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
           },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "coffeeshop.test.ts",
-        "line": 80
+          {
+            "id": "3, true",
+            "node_id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table) [3, true]",
+            "values": [
+              "3",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
       },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table)",
-      "narration": {
-        "text": "Parametrized test (renders as a parameter table)",
-        "parts": []
-      },
-      "suite": [
-        "coffeeshop.test.ts"
-      ],
-      "case_identity": {
-        "id": "3, true",
-        "node_id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table) [3, true]"
-      },
-      "slug": "coffeeshop/parametrized-test-renders-as-a-parameter-table[3,-true]",
-      "tags": [
-        "pricing"
-      ],
-      "status": "passed",
-      "duration_ms": 0,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a coffee machine with 10 coffees",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "I insert $3",
-            "parts": [
-              {
-                "value": "I insert $"
-              },
-              {
-                "rendered": "3"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "the purchase is allowed",
-            "parts": [
-              {
-                "value": "the purchase "
-              },
-              {
-                "rendered": "is allowed"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
       "error": null,
       "reason": null,
       "source": {
@@ -488,11 +389,8 @@
       "suite": [
         "coffeeshop.test.ts"
       ],
-      "case_identity": {
-        "id": "200",
-        "node_id": "coffeeshop.test.ts > Row value surfaced as a given [200]"
-      },
-      "slug": "coffeeshop/row-value-surfaced-as-a-given[200]",
+      "case_identity": null,
+      "slug": "coffeeshop/row-value-surfaced-as-a-given",
       "tags": [],
       "status": "passed",
       "duration_ms": 0,
@@ -511,13 +409,16 @@
         {
           "phase": "given",
           "narration": {
-            "text": "an order for a 200 ml cup",
+            "text": "an order for a {cupSize} ml cup",
             "parts": [
               {
                 "value": "an order for a "
               },
               {
-                "rendered": "200"
+                "name": "cupSize",
+                "column_id": "cupSize",
+                "literal": false,
+                "phrases": null
               },
               {
                 "value": " ml cup"
@@ -552,90 +453,39 @@
           "fixture_name": null
         }
       ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "coffeeshop.test.ts",
-        "line": 91
+      "parameters": {
+        "columns": [
+          {
+            "id": "cupSize",
+            "name": "cupSize",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "200",
+            "node_id": "coffeeshop.test.ts > Row value surfaced as a given [200]",
+            "values": [
+              "200"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "350",
+            "node_id": "coffeeshop.test.ts > Row value surfaced as a given [350]",
+            "values": [
+              "350"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
       },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "coffeeshop.test.ts > Row value surfaced as a given",
-      "narration": {
-        "text": "Row value surfaced as a given",
-        "parts": []
-      },
-      "suite": [
-        "coffeeshop.test.ts"
-      ],
-      "case_identity": {
-        "id": "350",
-        "node_id": "coffeeshop.test.ts > Row value surfaced as a given [350]"
-      },
-      "slug": "coffeeshop/row-value-surfaced-as-a-given[350]",
-      "tags": [],
-      "status": "passed",
-      "duration_ms": 0,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a coffee machine with 10 coffees",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "given",
-          "narration": {
-            "text": "an order for a 350 ml cup",
-            "parts": [
-              {
-                "value": "an order for a "
-              },
-              {
-                "rendered": "350"
-              },
-              {
-                "value": " ml cup"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "I brew the cup",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "the machine has one fewer coffee",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
       "error": null,
       "reason": null,
       "source": {
@@ -735,17 +585,27 @@
     {
       "id": "coffeeshop.test.ts > Brew $cupSize ml (templated scenario title)",
       "narration": {
-        "text": "Brew 200 ml (templated scenario title)",
-        "parts": []
+        "text": "Brew {cupSize} ml (templated scenario title)",
+        "parts": [
+          {
+            "value": "Brew "
+          },
+          {
+            "name": "cupSize",
+            "column_id": "cupSize",
+            "literal": false,
+            "phrases": null
+          },
+          {
+            "value": " ml (templated scenario title)"
+          }
+        ]
       },
       "suite": [
         "coffeeshop.test.ts"
       ],
-      "case_identity": {
-        "id": "200",
-        "node_id": "coffeeshop.test.ts > Brew 200 ml (templated scenario title) [200]"
-      },
-      "slug": "coffeeshop/brew-cupsize-ml-templated-scenario-title[200]",
+      "case_identity": null,
+      "slug": "coffeeshop/brew-cupsize-ml-templated-scenario-title",
       "tags": [],
       "status": "passed",
       "duration_ms": 0,
@@ -764,13 +624,16 @@
         {
           "phase": "when",
           "narration": {
-            "text": "I brew a 200 ml cup",
+            "text": "I brew a {cupSize} ml cup",
             "parts": [
               {
                 "value": "I brew a "
               },
               {
-                "rendered": "200"
+                "name": "cupSize",
+                "column_id": "cupSize",
+                "literal": false,
+                "phrases": null
               },
               {
                 "value": " ml cup"
@@ -785,13 +648,16 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the tank is down 200 ml and the machine has one fewer coffee",
+            "text": "the tank is down {cupSize} ml and the machine has one fewer coffee",
             "parts": [
               {
                 "value": "the tank is down "
               },
               {
-                "rendered": "200"
+                "name": "cupSize",
+                "column_id": "cupSize",
+                "literal": false,
+                "phrases": null
               },
               {
                 "value": " ml and the machine has one fewer coffee"
@@ -804,89 +670,39 @@
           "fixture_name": null
         }
       ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "coffeeshop.test.ts",
-        "line": 113
-      },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "coffeeshop.test.ts > Brew $cupSize ml (templated scenario title)",
-      "narration": {
-        "text": "Brew 300 ml (templated scenario title)",
-        "parts": []
-      },
-      "suite": [
-        "coffeeshop.test.ts"
-      ],
-      "case_identity": {
-        "id": "300",
-        "node_id": "coffeeshop.test.ts > Brew 300 ml (templated scenario title) [300]"
-      },
-      "slug": "coffeeshop/brew-cupsize-ml-templated-scenario-title[300]",
-      "tags": [],
-      "status": "passed",
-      "duration_ms": 0,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a coffee machine with 10 coffees",
-            "parts": []
+      "parameters": {
+        "columns": [
+          {
+            "id": "cupSize",
+            "name": "cupSize",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "200",
+            "node_id": "coffeeshop.test.ts > Brew 200 ml (templated scenario title) [200]",
+            "values": [
+              "200"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
           },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "I brew a 300 ml cup",
-            "parts": [
-              {
-                "value": "I brew a "
-              },
-              {
-                "rendered": "300"
-              },
-              {
-                "value": " ml cup"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "the tank is down 300 ml and the machine has one fewer coffee",
-            "parts": [
-              {
-                "value": "the tank is down "
-              },
-              {
-                "rendered": "300"
-              },
-              {
-                "value": " ml and the machine has one fewer coffee"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
+          {
+            "id": "300",
+            "node_id": "coffeeshop.test.ts > Brew 300 ml (templated scenario title) [300]",
+            "values": [
+              "300"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
       "error": null,
       "reason": null,
       "source": {
@@ -1074,17 +890,27 @@
     {
       "id": "coffeeshop.test.ts > Brew a $flavor coffee (per-case columns)",
       "narration": {
-        "text": "Brew a vanilla coffee (per-case columns)",
-        "parts": []
+        "text": "Brew a {flavor} coffee (per-case columns)",
+        "parts": [
+          {
+            "value": "Brew a "
+          },
+          {
+            "name": "flavor",
+            "column_id": "flavor",
+            "literal": false,
+            "phrases": null
+          },
+          {
+            "value": " coffee (per-case columns)"
+          }
+        ]
       },
       "suite": [
         "coffeeshop.test.ts"
       ],
-      "case_identity": {
-        "id": "vanilla",
-        "node_id": "coffeeshop.test.ts > Brew a vanilla coffee (per-case columns) [vanilla]"
-      },
-      "slug": "coffeeshop/brew-a-flavor-coffee-per-case-columns[vanilla]",
+      "case_identity": null,
+      "slug": "coffeeshop/brew-a-flavor-coffee-per-case-columns",
       "tags": [
         "pricing"
       ],
@@ -1105,13 +931,16 @@
         {
           "phase": "given",
           "narration": {
-            "text": "the machine is primed for vanilla",
+            "text": "the machine is primed for {flavor}",
             "parts": [
               {
                 "value": "the machine is primed for "
               },
               {
-                "rendered": "vanilla"
+                "name": "flavor",
+                "column_id": "flavor",
+                "literal": false,
+                "phrases": null
               }
             ]
           },
@@ -1119,8 +948,8 @@
           "attachments": [
             {
               "label": "brew log",
-              "content": "00:00  purge vanilla line, 40 ml at 92.8C\n00:04  dose 18.5 g, grind 12, hopper: vanilla\n00:09  pre-infuse at 3.0 bar for 4.0 s\n00:13  ramp to 9.0 bar\n00:27  stop at 36.0 g yield, ratio 1:1.95\n00:31  purge group head, vanilla residue cleared",
-              "content_type": "text"
+              "content_type": "text",
+              "column_id": "attachment:0"
             }
           ],
           "pins": null,
@@ -1129,13 +958,16 @@
         {
           "phase": "when",
           "narration": {
-            "text": "I brew a vanilla coffee",
+            "text": "I brew a {flavor} coffee",
             "parts": [
               {
                 "value": "I brew a "
               },
               {
-                "rendered": "vanilla"
+                "name": "flavor",
+                "column_id": "flavor",
+                "literal": false,
+                "phrases": null
               },
               {
                 "value": " coffee"
@@ -1150,13 +982,16 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the drink costs 2 euros",
+            "text": "the drink costs {price} euros",
             "parts": [
               {
                 "value": "the drink costs "
               },
               {
-                "rendered": "2"
+                "name": "price",
+                "column_id": "derived:0",
+                "literal": false,
+                "phrases": null
               },
               {
                 "value": " euros"
@@ -1169,115 +1004,61 @@
           "fixture_name": null
         }
       ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "coffeeshop.test.ts",
-        "line": 142
+      "parameters": {
+        "columns": [
+          {
+            "id": "flavor",
+            "name": "flavor",
+            "kind": "param"
+          },
+          {
+            "id": "attachment:0",
+            "name": "brew log",
+            "kind": "attachment"
+          },
+          {
+            "id": "derived:0",
+            "name": "price",
+            "kind": "derived"
+          }
+        ],
+        "cases": [
+          {
+            "id": "vanilla",
+            "node_id": "coffeeshop.test.ts > Brew a vanilla coffee (per-case columns) [vanilla]",
+            "values": [
+              "vanilla",
+              {
+                "label": "brew log",
+                "content": "00:00  purge vanilla line, 40 ml at 92.8C\n00:04  dose 18.5 g, grind 12, hopper: vanilla\n00:09  pre-infuse at 3.0 bar for 4.0 s\n00:13  ramp to 9.0 bar\n00:27  stop at 36.0 g yield, ratio 1:1.95\n00:31  purge group head, vanilla residue cleared",
+                "content_type": "text"
+              },
+              "2"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "mocha",
+            "node_id": "coffeeshop.test.ts > Brew a mocha coffee (per-case columns) [mocha]",
+            "values": [
+              "mocha",
+              {
+                "label": "brew log",
+                "content": "00:00  purge mocha line, 40 ml at 92.8C\n00:04  dose 18.5 g, grind 12, hopper: mocha\n00:09  pre-infuse at 3.0 bar for 4.0 s\n00:13  ramp to 9.0 bar\n00:27  stop at 36.0 g yield, ratio 1:1.95\n00:31  purge group head, mocha residue cleared",
+                "content_type": "text"
+              },
+              "3"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
       },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "coffeeshop.test.ts > Brew a $flavor coffee (per-case columns)",
-      "narration": {
-        "text": "Brew a mocha coffee (per-case columns)",
-        "parts": []
-      },
-      "suite": [
-        "coffeeshop.test.ts"
-      ],
-      "case_identity": {
-        "id": "mocha",
-        "node_id": "coffeeshop.test.ts > Brew a mocha coffee (per-case columns) [mocha]"
-      },
-      "slug": "coffeeshop/brew-a-flavor-coffee-per-case-columns[mocha]",
-      "tags": [
-        "pricing"
-      ],
-      "status": "passed",
-      "duration_ms": 0,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a coffee machine with 10 coffees",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "given",
-          "narration": {
-            "text": "the machine is primed for mocha",
-            "parts": [
-              {
-                "value": "the machine is primed for "
-              },
-              {
-                "rendered": "mocha"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [
-            {
-              "label": "brew log",
-              "content": "00:00  purge mocha line, 40 ml at 92.8C\n00:04  dose 18.5 g, grind 12, hopper: mocha\n00:09  pre-infuse at 3.0 bar for 4.0 s\n00:13  ramp to 9.0 bar\n00:27  stop at 36.0 g yield, ratio 1:1.95\n00:31  purge group head, mocha residue cleared",
-              "content_type": "text"
-            }
-          ],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "I brew a mocha coffee",
-            "parts": [
-              {
-                "value": "I brew a "
-              },
-              {
-                "rendered": "mocha"
-              },
-              {
-                "value": " coffee"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "the drink costs 3 euros",
-            "parts": [
-              {
-                "value": "the drink costs "
-              },
-              {
-                "rendered": "3"
-              },
-              {
-                "value": " euros"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
       "error": null,
       "reason": null,
       "source": {
@@ -1940,11 +1721,8 @@
       "suite": [
         "coffeeshop.test.ts"
       ],
-      "case_identity": {
-        "id": "1",
-        "node_id": "coffeeshop.test.ts > All cases skipped [1]"
-      },
-      "slug": "coffeeshop/all-cases-skipped[1]",
+      "case_identity": null,
+      "slug": "coffeeshop/all-cases-skipped",
       "tags": [],
       "status": "skipped",
       "duration_ms": 0,
@@ -1961,49 +1739,41 @@
           "fixture_name": null
         }
       ],
-      "parameters": null,
-      "error": null,
-      "reason": "awaiting fixture",
-      "source": {
-        "relpath": "coffeeshop.test.ts",
-        "line": 323
-      },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "coffeeshop.test.ts > All cases skipped",
-      "narration": {
-        "text": "All cases skipped",
-        "parts": []
-      },
-      "suite": [
-        "coffeeshop.test.ts"
-      ],
-      "case_identity": {
-        "id": "2",
-        "node_id": "coffeeshop.test.ts > All cases skipped [2]"
-      },
-      "slug": "coffeeshop/all-cases-skipped[2]",
-      "tags": [],
-      "status": "skipped",
-      "duration_ms": 0,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a coffee machine with 10 coffees",
-            "parts": []
+      "parameters": {
+        "columns": [
+          {
+            "id": "n",
+            "name": "n",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "1",
+            "node_id": "coffeeshop.test.ts > All cases skipped [1]",
+            "values": [
+              "1"
+            ],
+            "status": "skipped",
+            "error": null,
+            "custom_id": false,
+            "reason": "awaiting fixture"
           },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
+          {
+            "id": "2",
+            "node_id": "coffeeshop.test.ts > All cases skipped [2]",
+            "values": [
+              "2"
+            ],
+            "status": "skipped",
+            "error": null,
+            "custom_id": false,
+            "reason": "awaiting fixture"
+          }
+        ]
+      },
       "error": null,
-      "reason": "awaiting fixture",
+      "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
         "line": 323

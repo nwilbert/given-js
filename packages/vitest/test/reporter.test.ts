@@ -46,7 +46,7 @@ describe('the reporter', () => {
       'outcomes.test.ts > a failing afterEach > passes, then its teardown fails': ['error', null],
       'outcomes.test.ts > fails in its body': ['failed', null],
       'outcomes.test.ts > passes on its retry': ['passed', null],
-      'outcomes.test.ts > rows > Paying 1 [a-euro-short]': ['passed', null],
+      'outcomes.test.ts > rows > Paying $euros': ['passed', null],
       'statuses.test.ts > expected to fail, and fails': ['xfailed', null],
       'statuses.test.ts > expected to fail, but passes': ['failed', null],
       'statuses.test.ts > skipped': ['skipped', null],

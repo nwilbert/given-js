@@ -89,6 +89,7 @@ function caseResult(
     meta: {
       ...result().meta,
       scenarioId: 'pay',
+      groupCases: false,
       title: 'Paying $euros',
       rowKeys: Object.keys(cells),
     },

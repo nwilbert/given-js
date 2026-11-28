@@ -1,0 +1,269 @@
+import { describe, expect, test } from 'vitest';
+import { buildReport } from '../src/report/build.ts';
+import type { Scenario } from '../src/schema.ts';
+import { validateReport } from './validate.ts';
+import { cases, context, hole, literal, plain, step } from './grouping-support.ts';
+
+const phrases = { true: 'is served', false: 'is refused' };
+
+function paying(euros: string, served: boolean) {
+  return {
+    cells: { euros, served },
+    steps: [
+      step('when', [
+        literal('I pay '),
+        hole(euros, 'euros', { rowRendered: euros }),
+        literal(' €'),
+      ]),
+      step('then', [
+        literal('the coffee '),
+        hole(served ? phrases.true : phrases.false, 'served', {
+          phrases,
+          rowRendered: served ? phrases.true : phrases.false,
+        }),
+      ]),
+    ],
+  };
+}
+
+function grouped(results: Parameters<typeof buildReport>[0]): Scenario {
+  const { report } = buildReport(results, context);
+  expect(validateReport(report)).toEqual([]);
+  expect(report.scenarios).toHaveLength(1);
+  const scenario = report.scenarios[0];
+  if (!scenario) throw new Error('no scenario');
+  return scenario;
+}
+
+describe('grouping a test.for', () => {
+  test('merges the cases into one scenario with a parameter table', () => {
+    const scenario = grouped(cases('Paying $euros', [paying('1', false), paying('2', true)]));
+    expect(scenario.id).toBe('coffee.test.ts > Paying $euros');
+    expect(scenario.case_identity).toBeNull();
+    expect(scenario.narration).toEqual({
+      text: 'Paying {euros}',
+      parts: [
+        { value: 'Paying ' },
+        { name: 'euros', column_id: 'euros', literal: false, phrases: null },
+      ],
+    });
+    expect(scenario.steps.map((s) => s.narration.text)).toEqual([
+      'I pay {euros} €',
+      'the coffee {is served / is refused}',
+    ]);
+    expect(scenario.steps[1]?.narration.parts[1]).toEqual({
+      name: 'served',
+      column_id: 'served',
+      literal: false,
+      phrases,
+    });
+    expect(scenario.parameters?.columns).toEqual([
+      { id: 'euros', name: 'euros', kind: 'param' },
+      { id: 'served', name: 'served', kind: 'param' },
+    ]);
+    expect(scenario.parameters?.cases.map((c) => [c.id, c.values, c.status])).toEqual([
+      ['1, false', ['1', false], 'passed'],
+      ['2, true', ['2', true], 'passed'],
+    ]);
+    expect(scenario.parameters?.cases[0]?.node_id).toBe('coffee.test.ts > Paying 1 [1, false]');
+    expect(scenario.slug).toBe('coffee/paying-euros');
+    expect(scenario.duration_ms).toBe(20);
+  });
+
+  test('promotes a varying local to a derived column', () => {
+    const scenario = grouped(
+      cases(
+        'Pricing $flavor',
+        ['vanilla', 'mocha'].map((flavor, i) => ({
+          cells: { flavor },
+          steps: [step('then', [literal('it costs '), hole(String(2 + i), 'price')])],
+        })),
+      ),
+    );
+    expect(scenario.steps[0]?.narration.text).toBe('it costs {price}');
+    expect(scenario.parameters?.columns.at(-1)).toEqual({
+      id: 'derived:0',
+      name: 'price',
+      kind: 'derived',
+    });
+    expect(scenario.parameters?.cases.map((c) => c.values)).toEqual([
+      ['vanilla', '2'],
+      ['mocha', '3'],
+    ]);
+  });
+
+  test('keeps a value inline that every case renders the same', () => {
+    const scenario = grouped(
+      cases(
+        'Pricing $flavor',
+        ['vanilla', 'mocha'].map((flavor) => ({
+          cells: { flavor },
+          steps: [step('then', [literal('it costs '), hole('2', 'price')])],
+        })),
+      ),
+    );
+    expect(scenario.steps[0]?.narration).toEqual({
+      text: 'it costs 2',
+      parts: [{ value: 'it costs ' }, { rendered: '2' }],
+    });
+  });
+
+  test('two derived columns with one name get distinct names', () => {
+    const scenario = grouped(
+      cases(
+        'Pricing $flavor',
+        ['vanilla', 'mocha'].map((flavor, i) => ({
+          cells: { flavor },
+          steps: [
+            step('when', [literal('I pay '), hole(String(1 + i), 'price')]),
+            step('then', [literal('it costs '), hole(String(5 + i), 'price')]),
+          ],
+        })),
+      ),
+    );
+    expect(scenario.parameters?.columns.map((c) => [c.id, c.name])).toEqual([
+      ['flavor', 'flavor'],
+      ['derived:0', 'price'],
+      ['derived:1', 'price #2'],
+    ]);
+    expect(scenario.steps.map((s) => s.narration.text)).toEqual([
+      'I pay {price}',
+      'it costs {price #2}',
+    ]);
+  });
+
+  test('promotes a varying attachment to a column and keeps an identical one inline', () => {
+    const scenario = grouped(
+      cases(
+        'Brewing $flavor',
+        ['vanilla', 'mocha'].map((flavor) => ({
+          cells: { flavor },
+          steps: [
+            step(
+              'given',
+              [
+                literal('the machine is primed for '),
+                hole(flavor, 'flavor', { rowRendered: flavor }),
+              ],
+              {
+                attachments: [
+                  { label: 'brew log', content: `purge ${flavor}`, contentType: 'text' },
+                  { label: 'settings', content: '{}', contentType: 'json' },
+                ],
+              },
+            ),
+          ],
+        })),
+      ),
+    );
+    expect(scenario.steps[0]?.attachments).toEqual([
+      { label: 'brew log', content_type: 'text', column_id: 'attachment:0' },
+      { label: 'settings', content: '{}', content_type: 'json' },
+    ]);
+    expect(scenario.parameters?.cases.map((c) => c.values[1])).toEqual([
+      { label: 'brew log', content: 'purge vanilla', content_type: 'text' },
+      { label: 'brew log', content: 'purge mocha', content_type: 'text' },
+    ]);
+  });
+
+  test('an extra occurrence of a label gets a column of its own with a blank baseline cell', () => {
+    const log = (content: string) => ({ label: 'log', content, contentType: 'text' as const });
+    const scenario = grouped(
+      cases('Logging $n', [
+        {
+          cells: { n: '1' },
+          steps: [step('then', [literal('it logs')], { attachments: [log('a')] })],
+        },
+        {
+          cells: { n: '2' },
+          steps: [step('then', [literal('it logs')], { attachments: [log('a'), log('b')] })],
+        },
+      ]),
+    );
+    expect(scenario.parameters?.columns.map((c) => c.id)).toEqual(['n', 'attachment:0']);
+    expect(scenario.parameters?.cases.map((c) => c.values[1])).toEqual([
+      null,
+      { label: 'log', content: 'b', content_type: 'text' },
+    ]);
+  });
+
+  test('a param column takes the rendering every slot bound to it agrees on', () => {
+    const scenario = grouped(
+      cases(
+        'Paying $euros',
+        ['1', '2'].map((euros) => ({
+          cells: { euros },
+          steps: [
+            step('when', [
+              literal('I pay '),
+              hole(`${euros}.00`, 'euros', { rowRendered: `${euros}.00` }),
+            ]),
+          ],
+        })),
+      ),
+    );
+    expect(scenario.steps[0]?.narration.text).toBe('I pay {euros}');
+    expect(scenario.parameters?.cases.map((c) => c.values)).toEqual([['1.00'], ['2.00']]);
+  });
+
+  test('no case passed: the first case that recorded steps leads, and no rule fires', () => {
+    const scenario = grouped(
+      cases('Paying $euros', [
+        { ...paying('1', false), status: 'skipped', reason: 'later' },
+        { ...paying('2', true), status: 'failed' },
+      ]),
+    );
+    expect(scenario.status).toBe('failed');
+    expect(scenario.steps).toHaveLength(2);
+    expect(
+      scenario.parameters?.cases.map((c) => [c.status, c.reason, c.error?.message ?? null]),
+    ).toEqual([
+      ['skipped', 'later', null],
+      ['failed', null, 'boom'],
+    ]);
+  });
+
+  test('rolls up the status: failed before error before xfailed before passed', () => {
+    expect(
+      grouped(
+        cases('Paying $euros', [paying('1', false), { ...paying('2', true), status: 'failed' }]),
+      ).status,
+    ).toBe('failed');
+    expect(
+      grouped(
+        cases('Paying $euros', [paying('1', false), { ...paying('2', true), status: 'skipped' }]),
+      ).status,
+    ).toBe('passed');
+  });
+
+  test('cells print objects with the value printer', () => {
+    const scenario = grouped(
+      cases('Opening at $when', [
+        { cells: { when: '2026-01-02T00:00:00.000Z' }, steps: [plain('when', 'the shop opens')] },
+        { cells: { when: '2026-01-03T00:00:00.000Z' }, steps: [plain('when', 'the shop opens')] },
+      ]),
+    );
+    expect(scenario.parameters?.cases.map((c) => c.values)).toEqual([
+      ['2026-01-02T00:00:00.000Z'],
+      ['2026-01-03T00:00:00.000Z'],
+    ]);
+  });
+
+  test('a title that could not be read reports one scenario per case, with a warning', () => {
+    const results = cases('Paying $euros', [paying('1', false), paying('2', true)]).map((r) => ({
+      ...r,
+      meta: { ...r.meta, title: null },
+    }));
+    const { report, warnings } = buildReport(results, context);
+    expect(report.scenarios.map((s) => s.case_identity?.id)).toEqual(['1, false', '2, true']);
+    expect(warnings.join('\n')).toContain('could not be read');
+  });
+
+  test('groupCases: false reports one scenario per case', () => {
+    const results = cases('Paying $euros', [paying('1', false), paying('2', true)]).map((r) => ({
+      ...r,
+      meta: { ...r.meta, groupCases: false },
+    }));
+    expect(buildReport(results, context).report.scenarios).toHaveLength(2);
+  });
+});

@@ -15,6 +15,7 @@ import {
   type Step,
   type Tool,
 } from '../schema.ts';
+import { type CaseInput, type GroupedScenario, groupScenarios } from '../grouping/group.ts';
 import { type RunnerError, toErrorInfo } from './errors.ts';
 import { joinName, relPath, slugName, slugParents, suiteOf } from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';
@@ -58,12 +59,20 @@ export function buildReport(
   const warnings: string[] = [];
   const titles = declaredTitles(results, context.root, warnings);
   const caseIds = uniqueCaseIds(results);
-  const scenarios = results.map((result, i) =>
-    toScenario(result, titles[i] ?? result.title, caseIds[i] ?? null, context),
+  const inputs = results.map((result, i) =>
+    caseInput(result, titles[i] ?? result.title, caseIds[i] ?? null, context),
+  );
+  const entries = groupScenarios(inputs, warnings);
+  const scenarios = entries.map((entry) =>
+    'kind' in entry ? fromGroup(entry, context) : toScenario(entry, context),
   );
   const slugs = uniqueSlugs(
     new Map(
-      scenarios.map((s, i) => [i, slugParts(s, results[i]?.file ?? '', titles[i] ?? '', context)]),
+      scenarios.map((s, i) => {
+        const entry = entries[i];
+        const input = entry && 'kind' in entry ? entry.anchor : entry;
+        return [i, slugParts(s, input?.result.file ?? '', input?.title ?? '', context)];
+      }),
     ),
   );
   scenarios.forEach((s, i) => (s.slug = slugs.get(i) ?? s.slug));
@@ -123,30 +132,56 @@ function uniqueCaseIds(results: ScenarioResult[]): (string | null)[] {
   });
 }
 
-function toScenario(
+function caseInput(
   result: ScenarioResult,
   title: string,
   caseId: string | null,
   context: BuildContext,
-): Scenario {
+): CaseInput {
   const relpath = relPath(context.root, result.file);
-  const id = joinName(relpath, result.describes, title);
   const shown = caseId === null ? title : suffixed(result.title, title, result.meta.title);
+  const site = result.meta.site;
   return {
-    id,
-    narration: { text: shown, parts: [] },
+    result,
+    id: joinName(relpath, result.describes, title),
+    title,
+    shown,
+    caseId,
+    nodeId: caseId === null ? null : `${joinName(relpath, result.describes, shown)} [${caseId}]`,
+    error: result.error ? toErrorInfo(result.error, result.further, context) : null,
+    at: site ? ` (${relPath(context.root, site.file)}:${String(site.line)})` : '',
+  };
+}
+
+function fromGroup(group: GroupedScenario, context: BuildContext): Scenario {
+  return {
+    ...toScenario(group.anchor, context),
+    narration: group.narration,
+    case_identity: null,
+    status: group.status,
+    duration_ms: Math.round(group.durationMs),
+    steps: group.steps,
+    parameters: group.table,
+    error: null,
+    reason: null,
+  };
+}
+
+function toScenario(input: CaseInput, context: BuildContext): Scenario {
+  const { result, caseId, nodeId } = input;
+  const relpath = relPath(context.root, result.file);
+  return {
+    id: input.id,
+    narration: { text: input.shown, parts: [] },
     suite: suiteOf(relpath, result.describes),
-    case_identity:
-      caseId === null
-        ? null
-        : { id: caseId, node_id: `${joinName(relpath, result.describes, shown)} [${caseId}]` },
+    case_identity: caseId === null || nodeId === null ? null : { id: caseId, node_id: nodeId },
     slug: '',
     tags: result.meta.tags,
     status: result.status,
     duration_ms: Math.round(result.durationMs),
     steps: (result.recorded?.steps ?? []).map(toStep),
     parameters: null,
-    error: result.error ? toErrorInfo(result.error, result.further, context) : null,
+    error: input.error,
     reason: result.reason,
     source: result.meta.site
       ? { relpath: relPath(context.root, result.meta.site.file), line: result.meta.site.line }

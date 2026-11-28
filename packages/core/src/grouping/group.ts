@@ -1,0 +1,103 @@
+// The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
+// A port of pytest-given's grouping/group.py.
+import type { ScenarioResult } from '../report/build.ts';
+import type { ErrorInfo, Narration, ParameterTable, Status, Step } from '../schema.ts';
+import { ColumnBuilder, narratedOrder } from './columns.ts';
+import { buildGroup, type GroupCase } from './context.ts';
+import { paramFormats, templatizeSteps, templatizeTitle } from './templatize.ts';
+import { parseTitle } from './title.ts';
+
+/** One scenario test as report building sees it, before grouping. */
+export interface CaseInput {
+  result: ScenarioResult;
+  /** The scenario `id`. */
+  id: string;
+  /** The declared title, with any ` (n)` its id got. */
+  title: string;
+  /** The title a per-case scenario shows: the runner's formatted one. */
+  shown: string;
+  caseId: string | null;
+  nodeId: string | null;
+  error: ErrorInfo | null;
+  /** ` (file:line)` of the scenario(…) call, for messages. */
+  at: string;
+}
+
+export interface GroupedScenario {
+  kind: 'grouped';
+  anchor: CaseInput;
+  narration: Narration;
+  steps: Step[];
+  table: ParameterTable;
+  status: Status;
+  durationMs: number;
+}
+
+/** The inputs with each groupable test.for's cases replaced by one grouped scenario, in order. */
+export function groupScenarios(
+  inputs: CaseInput[],
+  warnings: string[],
+): (CaseInput | GroupedScenario)[] {
+  const groups = new Map<string, CaseInput[]>();
+  const out: (CaseInput | GroupedScenario | string)[] = [];
+  const warned = new Set<string>();
+  for (const input of inputs) {
+    const { meta, row } = input.result;
+    if (!row || !meta.groupCases) {
+      out.push(input);
+      continue;
+    }
+    if (meta.title === null) {
+      if (!warned.has(meta.scenarioId)) {
+        warned.add(meta.scenarioId);
+        warnings.push(
+          `Given.js: the title of ${input.id} could not be read, so its cases report one scenario each.`,
+        );
+      }
+      out.push(input);
+      continue;
+    }
+    const members = groups.get(meta.scenarioId);
+    if (members) members.push(input);
+    else {
+      groups.set(meta.scenarioId, [input]);
+      out.push(meta.scenarioId);
+    }
+  }
+  return out.map((entry) => (typeof entry === 'string' ? grouped(groups.get(entry) ?? []) : entry));
+}
+
+function grouped(inputs: CaseInput[]): GroupedScenario {
+  const anchor = inputs[0];
+  if (!anchor) throw new Error('Given.js: a group without cases');
+  const rowKeys = anchor.result.meta.rowKeys ?? Object.keys(anchor.result.row?.cells ?? {});
+  const group = buildGroup(
+    { id: anchor.id, title: anchor.title, rowKeys, at: anchor.at },
+    inputs.map((input): Omit<GroupCase, 'indexed' | 'steps'> => ({
+      result: input.result,
+      caseId: input.caseId ?? '',
+      nodeId: input.nodeId ?? '',
+      error: input.error,
+    })),
+  );
+  const builder = ColumnBuilder.forParams(group, paramFormats(group));
+  const steps = templatizeSteps(group.baseline.steps, '', builder);
+  const narration = templatizeTitle(parseTitle(group.title, rowKeys));
+  const table = builder.table(narratedOrder(narration, steps));
+  return {
+    kind: 'grouped',
+    anchor,
+    narration,
+    steps,
+    table,
+    status: rolledUp(table.cases.map((c) => c.status)),
+    durationMs: inputs.reduce((sum, input) => sum + input.result.durationMs, 0),
+  };
+}
+
+const PRECEDENCE: Status[] = ['failed', 'error', 'xfailed', 'passed'];
+
+/** A group whose cases are all skipped is skipped. */
+function rolledUp(statuses: Status[]): Status {
+  return PRECEDENCE.find((status) => statuses.includes(status)) ?? 'skipped';
+}
