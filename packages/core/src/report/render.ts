@@ -1,7 +1,7 @@
 import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 
-export type Format = 'html' | 'md';
+export type ReportFormat = 'html' | 'md';
 
 // Unpinned until a pytest-given release reads v1 reports; pin it to the tested release then.
 const DEFAULT_COMMAND = ['uvx', 'pytest-given', 'report'];
@@ -13,7 +13,7 @@ export function renderCommand(): string[] {
 }
 
 /** Renders each format beside the JSON; a failure is a warning with the manual command. */
-export function renderFormats(json: string, formats: Format[], command: string[]): string[] {
+export function renderFormats(json: string, formats: ReportFormat[], command: string[]): string[] {
   const warnings: string[] = [];
   const [executable, ...leading] = command;
   for (const format of formats) {
@@ -37,10 +37,10 @@ function failureOf(result: SpawnSyncReturns<string> | null): string {
 }
 
 /** `formats` from the option, else `GIVEN_FORMATS` (comma-separated). */
-export function requestedFormats(option: Format[] | undefined): Format[] {
+export function requestedFormats(option: ReportFormat[] | undefined): ReportFormat[] {
   if (option) return option;
   return (process.env.GIVEN_FORMATS ?? '')
     .split(',')
     .map((f) => f.trim())
-    .filter((f): f is Format => f === 'html' || f === 'md');
+    .filter((f): f is ReportFormat => f === 'html' || f === 'md');
 }

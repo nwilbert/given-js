@@ -11,6 +11,7 @@ import {
   readGlossary,
   renderCommand,
   renderFormats,
+  type ReportFormat,
   requestedFormats,
   type RunnerError,
   type ScenarioMeta,
@@ -27,7 +28,7 @@ export interface GivenOptions {
   title?: string;
   reportUrl?: string;
   /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
-  formats?: ('html' | 'md')[];
+  formats?: ReportFormat[];
   /** The Markdown glossary term refs resolve against, its file relative to Vitest's root. */
   glossary?: GlossaryOptions;
   /** The locale `fmt`'s Intl options use, `en-US` by default. */
