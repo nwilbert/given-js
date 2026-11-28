@@ -205,3 +205,68 @@ The merged run hands the reporter the same 39 tests as an unsharded run, with th
 `meta` (written in `onAfterRetryTask`, after every hook), suite errors and `fails` options: the
 two `report.json` files are identical. Vitest shards by test file, so the cases of one `test.for`
 never land on different shards.
+
+## Playwright spikes 2 and 3
+
+The spikes of [the Playwright spec](../docs/specs/proposed/2026-11-27-typescript-playwright-design.md#spikes),
+on Playwright Test 1.65.1 with two projects, one retry and `fullyParallel`. No browser is needed:
+the cases use no `page`. `playwright/recorder.ts` has step lines and `.helper`, which wraps each
+call in `test.step(text, fn, { location })`. `playwright/fixtures.ts` extends `test` with an
+automatic fixture that starts the recorder and attaches the case as `_given-js.case`.
+`playwright/reporter.ts` compares each attempt's helper tree with Playwright's `test.step` tree
+and writes what a Given.js reporter would read.
+
+```bash
+SPIKE_CONTEXT=stack pnpm exec playwright test --config spike/playwright/playwright.config.ts
+SPIKE_CONTEXT=als pnpm exec playwright test --config spike/playwright/playwright.config.ts
+SPIKE_LINE_MARKS=step SPIKE_CONTEXT=als pnpm exec playwright test --config spike/playwright/playwright.config.ts --project alpha
+```
+
+### Spike 2: `.helper` under `test.step`
+
+- **The trees agree** for a helper inside a step line, helpers in helpers, recursion three deep, a
+  helper of another phase (a sibling in both), a helper in `beforeEach`, a failing helper, a soft
+  failure inside a helper, a retry and `test.fail`.
+- **Except under `Promise.all`** when the recorder keeps helper frames on a stack: the second
+  helper nests inside the first, while Playwright, which follows the async call tree, shows them
+  as siblings. Keeping the frame in an `AsyncLocalStorage` (`SPIKE_CONTEXT=als`) makes all of them
+  agree, and soft failures still go to the right step.
+- **Location.** Without the `location` option every step points at the wrapper inside the
+  recorder. Reading the helper's caller from the stack text, as source reading does, puts each
+  step on its call site. `box: true` then reports a helper's error at the call site instead of
+  the line that threw.
+- **Parameter names.** Babel drops the parentheses of a lone arrow parameter
+  (`amount => …`). The names survive, so the recorder parses the function's text (oxc-parser on
+  `(${fn})`) rather than matching it.
+- **A sync helper** returns a promise once wrapped, since `test.step` always does.
+- **Step lines in Playwright's views.** An unawaited, empty `test.step` per step line shows in
+  Playwright's step tree in order, nested in the helper whose call opened it, with no warning. An
+  annotation per step line also arrives, but annotations hold no order relative to steps.
+
+### Setup
+
+- **A worker-scoped fixture** is set up inside the first test that uses it, after the automatic
+  fixture, so its step lands in that test, as a Vitest file fixture's does.
+- **`beforeAll`** runs before the test's fixtures, so no case is current. `test.info()` there
+  names the block's first test, and in `afterAll` its last. Nothing public names the hook's own
+  block.
+
+### Spike 3: merged shards
+
+```bash
+SPIKE_CONTEXT=als SPIKE_OUT=spike/playwright/out/unsharded.json pnpm exec playwright test --config spike/playwright/playwright.config.ts
+SPIKE_CONTEXT=als SPIKE_BLOB=out/blob-1 pnpm exec playwright test --config spike/playwright/playwright.config.ts --shard=1/2
+SPIKE_CONTEXT=als SPIKE_BLOB=out/blob-2 pnpm exec playwright test --config spike/playwright/playwright.config.ts --shard=2/2
+# copy both zips into out/blobs, then
+SPIKE_OUT=spike/playwright/out/merged.json pnpm exec playwright merge-reports --reporter ./spike/playwright/reporter.ts spike/playwright/out/blobs
+```
+
+- **Shards merge exactly.** The merged run hands the reporter the same 36 attempts as the
+  unsharded one: test IDs, the reserved attachment of every attempt, step trees and locations,
+  statuses, retries, annotations and tags.
+- **Separate runs do not.** Merging two full runs (one per operating system, say) hands the
+  reporter every test twice. `merge-reports` appends the blob's index to the second copy's test ID
+  (`IdsPatcher`), so the ID written in the worker no longer matches. The reporter has to key a
+  case by the `TestCase` the attachment arrived with, never by an ID inside it.
+- **Hidden from Playwright's reports.** Its HTML report leaves out attachments and annotations
+  whose name starts with `_`, and so does the terminal's failure output for attachments.
