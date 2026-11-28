@@ -171,6 +171,20 @@ describe('attach', () => {
     ]);
   });
 
+  test('a bigint or a cycle never fails the test', () => {
+    const cyclic: Record<string, unknown> = { n: 10n };
+    cyclic.self = cyclic;
+    const recorded = record(() => {
+      Then`the state`;
+      attach('State', cyclic);
+    });
+    expect(recorded.steps[0]?.attachments[0]).toEqual({
+      label: 'State',
+      content: '{\n  "n": "10",\n  "self": "[Circular]"\n}',
+      contentType: 'json',
+    });
+  });
+
   test('bytes are refused until image attachments arrive', () => {
     startTest({ testId: 'bytes', scenario: true, row: null });
     Then`a screenshot`;

@@ -35,9 +35,26 @@ export function attach(label: string, content: unknown): void {
     recorder.attach({ label, content, contentType: 'text' });
     return;
   }
-  const json: string | undefined = JSON.stringify(content, null, 2);
+  recorder.attach({ label, content: toJson(content), contentType: 'json' });
+}
+
+/** JSON that never throws: a bigint as its digits, a cycle as `[Circular]`. */
+function toJson(content: unknown): string {
+  const ancestors: unknown[] = [];
+  const json: string | undefined = JSON.stringify(
+    content,
+    function (this: unknown, _key: string, value: unknown) {
+      if (typeof value === 'bigint') return value.toString();
+      if (typeof value !== 'object' || value === null) return value;
+      while (ancestors.length > 0 && ancestors.at(-1) !== this) ancestors.pop();
+      if (ancestors.includes(value)) return '[Circular]';
+      ancestors.push(value);
+      return value;
+    },
+    2,
+  );
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- undefined for undefined and functions, whatever the typings say
-  recorder.attach({ label, content: json ?? 'null', contentType: 'json' });
+  return json ?? 'null';
 }
 
 function stepTag(phase: Phase, chains: boolean) {
