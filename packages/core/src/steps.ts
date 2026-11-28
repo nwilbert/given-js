@@ -5,6 +5,7 @@ import { GivenError } from './errors.ts';
 import { type GlossaryOptions, readGlossary, resolveName } from './glossary/read.ts';
 import { isTerm, type TermRef } from './glossary/term.ts';
 import type { Glossary, Phase } from './schema.ts';
+import { shared } from './shared.ts';
 import { captureCallSite } from './source/call-site.ts';
 import { functionParams, type HoleShape, readTemplate, type TemplateRead } from './source/parse.ts';
 
@@ -208,20 +209,25 @@ function valuePart(
 function termPart(ref: TermRef, expression: string | null): CapturedPart {
   const raw = process.env.GIVEN_GLOSSARY;
   if (raw) {
-    if (workerGlossary?.raw !== raw) {
+    const cache = shared<{ worker?: WorkerGlossary }>('given-js.glossary', () => ({}));
+    if (cache.worker?.raw !== raw) {
       const options = JSON.parse(raw) as GlossaryOptions;
-      workerGlossary = { raw, file: options.file, glossary: readGlossary(options, process.cwd()) };
+      cache.worker = { raw, file: options.file, glossary: readGlossary(options, process.cwd()) };
     }
-    if (!resolveName(workerGlossary.glossary, ref.name)) {
+    if (!resolveName(cache.worker.glossary, ref.name)) {
       throw new GivenError(
-        `Given.js: ${expression ?? `term('${ref.name}')`} names no term of ${workerGlossary.file}.`,
+        `Given.js: ${expression ?? `term('${ref.name}')`} names no term of ${cache.worker.file}.`,
       );
     }
   }
   return { kind: 'term', name: ref.name, display: ref.display, expression };
 }
 
-let workerGlossary: { raw: string; file: string; glossary: Glossary } | undefined;
+interface WorkerGlossary {
+  raw: string;
+  file: string;
+  glossary: Glossary;
+}
 
 function expressionOf(shape: HoleShape | undefined): string | null {
   if (!shape) return null;

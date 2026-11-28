@@ -59,13 +59,15 @@ interface Frame {
   owner: CapturedStep | null;
 }
 
+// A helper's frame follows the async call tree, so concurrent helper calls stay siblings. One for
+// all recorders: every live AsyncLocalStorage slows each later async operation in the process.
+const helperFrames = new AsyncLocalStorage<{ recorder: Recorder; frame: Frame }>();
+
 export class Recorder {
   readonly testId: string;
   readonly scenario: boolean;
   readonly row: Record<string, unknown> | null;
   private readonly root: Frame = { list: [], open: null, owner: null };
-  // A helper's frame follows the async call tree, so concurrent helper calls stay siblings.
-  private readonly frames = new AsyncLocalStorage<Frame>();
   private readonly unreadSites: string[] = [];
 
   constructor(identity: TestIdentity) {
@@ -101,7 +103,7 @@ export class Recorder {
     const inner: Frame = { list: step.children, open: null, owner: step };
     let result: R;
     try {
-      result = this.frames.run(inner, fn);
+      result = helperFrames.run({ recorder: this, frame: inner }, fn);
     } catch (error) {
       close(inner, true);
       throw error;
@@ -141,7 +143,8 @@ export class Recorder {
   }
 
   private frame(): Frame {
-    return this.frames.getStore() ?? this.root;
+    const store = helperFrames.getStore();
+    return store?.recorder === this ? store.frame : this.root;
   }
 
   private checkPhase(frame: Frame, phase: Phase): void {

@@ -57,6 +57,7 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
   }
   const relpath = relPath(root, path);
   const terms: GlossaryTerm[] = [];
+  const ids = new Set<string>();
   for (const row of rows) {
     const id = derivedId(row.term);
     const where = `Given.js: ${path}:${String(row.line)}:`;
@@ -65,11 +66,12 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
         `${where} derived id is empty for '${row.term}'; provide a name with at least one ASCII alphanumeric character.`,
       );
     }
-    if (terms.some((t) => t.id === id)) {
+    if (ids.has(id)) {
       throw new GivenError(
         `${where} term '${row.term}' (id '${id}') conflicts with an earlier row.`,
       );
     }
+    ids.add(id);
     const definition = row.definition.trim();
     terms.push({
       id,
@@ -89,9 +91,19 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
 
 /** The term a name spells: its canonical name or S-form, in any case. */
 export function resolveName(glossary: Glossary, name: string): GlossaryTerm | null {
-  const key = nameKey(name);
-  return glossary.terms.find((t) => nameKeys(t.canonical).has(key)) ?? null;
+  let byKey = termsByKey.get(glossary);
+  if (!byKey) {
+    byKey = new Map();
+    for (const term of glossary.terms) {
+      for (const key of nameKeys(term.canonical)) if (!byKey.has(key)) byKey.set(key, term);
+    }
+    termsByKey.set(glossary, byKey);
+  }
+  return byKey.get(nameKey(name)) ?? null;
 }
+
+// Every step's term ref resolves through here.
+const termsByKey = new WeakMap<Glossary, Map<string, GlossaryTerm>>();
 
 /** Bold spans of plain text that name a term become term refs; the rest stays literal. */
 function resolvedDefinition(text: string, glossary: Glossary): Definition {
