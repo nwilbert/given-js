@@ -6,6 +6,9 @@ import {
   collectMetadata,
   findProjectRoot,
   GroupingError,
+  renderCommand,
+  renderFormats,
+  requestedFormats,
   type RunnerError,
   type ScenarioMeta,
   type ScenarioResult,
@@ -20,6 +23,8 @@ export interface GivenOptions {
   output?: string;
   title?: string;
   reportUrl?: string;
+  /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
+  formats?: ('html' | 'md')[];
   /** The locale `fmt`'s Intl options use, `en-US` by default. */
   locale?: string;
 }
@@ -89,6 +94,12 @@ export class GivenReporter implements Reporter {
     const { report, warnings } = built;
     for (const warning of warnings) vitest.logger.warn(warning);
     this.written = writeReport(report, resolve(config.root, output));
+    const formats = requestedFormats(this.options.formats);
+    if (formats.length > 0) {
+      for (const warning of renderFormats(this.written, formats, renderCommand()).warnings) {
+        vitest.logger.warn(warning);
+      }
+    }
   }
 }
 

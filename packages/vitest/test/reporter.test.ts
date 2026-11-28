@@ -93,6 +93,19 @@ describe('the reporter', () => {
     expect(existsSync(join(output, 'report.json'))).toBe(false);
   });
 
+  test('renders the requested formats, warning when it cannot', async () => {
+    vi.stubEnv('GIVEN_REPORT_COMMAND', 'given-js-no-such-command');
+    const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
+    const reporter = new GivenReporter({ output: outputDir(), formats: ['md'] });
+    const warnings: string[] = [];
+    const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
+    const logger = { error: () => undefined, warn: (m: string) => warnings.push(m) };
+    reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
+    reporter.onTestRunEnd(modules);
+    expect(reporter.written).not.toBeNull();
+    expect(warnings.join(' ')).toContain('could not render the md report');
+  });
+
   test('writes nothing without an output', async () => {
     vi.stubEnv('GIVEN_OUTPUT', '');
     const reporter = new GivenReporter({});

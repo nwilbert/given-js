@@ -18,3 +18,4 @@ export { toErrorInfo, type ErrorContext, type RunnerError } from './report/error
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';
 export { writeReport } from './report/write.ts';
 export { GroupingError } from './grouping/errors.ts';
+export { renderCommand, renderFormats, requestedFormats, type Format } from './report/render.ts';
