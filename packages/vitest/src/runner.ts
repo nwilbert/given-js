@@ -1,5 +1,6 @@
 // Given.js's runner (vitest.dev/advanced/runner): Vitest's TestRunner, or a runner the project
 // configured, with documented hooks added that set the current test and tell hook errors apart.
+import { isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   customIdOf,
@@ -15,8 +16,10 @@ import type { GivenResult } from './meta.ts';
 
 // The plugin moves a configured runner here; workers inherit the environment.
 const configured = process.env.GIVEN_BASE_RUNNER;
+const specifier =
+  configured && isAbsolute(configured) ? pathToFileURL(configured).href : configured;
 const Base = configured
-  ? ((await import(pathToFileURL(configured).href)) as { default: typeof TestRunner }).default
+  ? ((await import(specifier ?? configured)) as { default: typeof TestRunner }).default
   : TestRunner;
 
 // Hooks Vitest's TestRunner leaves undefined, which a configured runner may define.

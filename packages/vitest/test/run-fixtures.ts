@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import type { TestModule } from 'vitest/node';
+import type { Reporter, TestModule } from 'vitest/node';
 import { startVitest } from 'vitest/node';
 
 const conditions = ['@given-js/source'];
@@ -8,7 +8,7 @@ const conditions = ['@given-js/source'];
 export async function runFixtures(
   dir: string,
   include: string[],
-  options: { runner?: string } = {},
+  options: { runner?: string; reporters?: Reporter[] } = {},
 ): Promise<TestModule[]> {
   const root = fileURLToPath(new URL(`fixtures/${dir}/`, import.meta.url));
   const vitest = await startVitest(
@@ -18,7 +18,7 @@ export async function runFixtures(
       config: false,
       root,
       include,
-      reporters: [],
+      reporters: options.reporters ?? [],
       ...(options.runner ? { runner: options.runner } : {}),
     },
     { resolve: { conditions }, ssr: { resolve: { conditions } } },

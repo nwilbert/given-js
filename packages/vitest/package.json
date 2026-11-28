@@ -22,6 +22,16 @@
       "@given-js/source": "./src/runner.ts",
       "types": "./dist/runner.d.ts",
       "default": "./dist/runner.js"
+    },
+    "./plugin": {
+      "@given-js/source": "./src/plugin.ts",
+      "types": "./dist/plugin.d.ts",
+      "default": "./dist/plugin.js"
+    },
+    "./reporter": {
+      "@given-js/source": "./src/reporter.ts",
+      "types": "./dist/reporter.d.ts",
+      "default": "./dist/reporter.js"
     }
   },
   "publishConfig": {
@@ -33,6 +43,14 @@
       "./runner": {
         "types": "./dist/runner.d.ts",
         "default": "./dist/runner.js"
+      },
+      "./plugin": {
+        "types": "./dist/plugin.d.ts",
+        "default": "./dist/plugin.js"
+      },
+      "./reporter": {
+        "types": "./dist/reporter.d.ts",
+        "default": "./dist/reporter.js"
       }
     }
   },

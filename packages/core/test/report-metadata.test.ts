@@ -1,0 +1,60 @@
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { collectMetadata, findProjectRoot } from '../src/report/metadata.ts';
+import { writeReport } from '../src/report/write.ts';
+import type { Report } from '../src/schema.ts';
+
+const project = fileURLToPath(new URL('fixtures/project/', import.meta.url));
+const unnamed = fileURLToPath(new URL('fixtures/unnamed/', import.meta.url));
+const versions = {
+  runner: { name: 'vitest', version: '5.1.2' },
+  recorder: { name: '@given-js/vitest', version: '0.0.0' },
+};
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('collectMetadata', () => {
+  test('names each language in first-met order, then runtime, runner and recorder', () => {
+    const { tools } = collectMetadata(project, ['b.test.js', 'a.test.ts', 'c.test.mjs'], versions);
+    expect(tools.map((t) => [t.role, t.name])).toEqual([
+      ['language', 'JavaScript'],
+      ['language', 'TypeScript'],
+      ['runtime', 'Node.js'],
+      ['runner', 'vitest'],
+      ['recorder', '@given-js/vitest'],
+    ]);
+    expect(tools[0]?.version).toMatch(/^ES20\d\d$/);
+    expect(tools[2]?.version).toBe(process.versions.node);
+    expect(tools[3]?.version).toBe('5.1.2');
+  });
+
+  test('takes the commit from CI variables first', () => {
+    vi.stubEnv('GITHUB_SHA', 'abc123');
+    expect(collectMetadata(project, [], versions).commitSha).toBe('abc123');
+  });
+
+  test('takes the project from package.json, else the directory name', () => {
+    expect(collectMetadata(project, [], versions).project).toBe('coffee');
+    expect(collectMetadata(unnamed, [], versions).project).toBe('unnamed');
+  });
+});
+
+describe('findProjectRoot', () => {
+  test('is the nearest directory holding a package.json', () => {
+    expect(findProjectRoot(join(project, 'sub'))).toBe(resolve(project));
+  });
+});
+
+describe('writeReport', () => {
+  test('creates the directory and writes report.json with a final newline', () => {
+    const dir = join(mkdtempSync(join(tmpdir(), 'given-')), 'reports', 'given');
+    const path = writeReport({ scenarios: [] } as unknown as Report, dir);
+    expect(path).toBe(join(dir, 'report.json'));
+    expect(readFileSync(path, 'utf8')).toBe('{\n  "scenarios": []\n}\n');
+  });
+});

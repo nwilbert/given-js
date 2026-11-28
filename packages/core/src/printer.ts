@@ -20,7 +20,7 @@ export interface Literal {
 export type Format<T> =
   Intl.NumberFormatOptions | Intl.DateTimeFormatOptions | ((value: T) => string);
 
-let locale = 'en-US';
+let locale = process.env.GIVEN_LOCALE ?? 'en-US';
 
 export function setLocale(next: string): void {
   locale = next;
