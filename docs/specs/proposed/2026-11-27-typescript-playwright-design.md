@@ -124,8 +124,10 @@ a screenshot, two projects and a retried test, and runs sharded and not.
 
 ## Spikes
 
-1. **Source reading under Playwright's transform.** Does `module.findSourceMap` map a step's call
-   site to the `.ts` line and column?
+1. **Source reading under Playwright's transform.** *Answered by the integration design's spike 1.*
+   `module.findSourceMap` maps nothing under Playwright Test 1.65, and the stack text that
+   Playwright's own `Error.prepareStackTrace` writes maps every call site, as Core reads it under
+   Vitest.
 2. **`.helper` under `test.step`.** Does Playwright's step tree follow ours when a helper's step
    nests inside another?
 3. **Merged shards.** Does `npx playwright merge-reports` hand the reporter each case's reserved
