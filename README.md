@@ -25,8 +25,9 @@ test.for(
 The tests stay plain Vitest tests: removing Given.js deletes the step lines and the `scenario()`
 argument, unwraps `cases(…)`, and nothing else changes.
 
-**Status:** in development. Nothing is published yet. Recording and the report work; parameter
-tables, term refs and the glossary are next. The design is
+**Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables and
+term refs resolved against a Markdown glossary work; a glossary module generated from the Markdown
+file is next. The design is
 [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner.
 
@@ -45,7 +46,10 @@ export default defineConfig({
 A run then writes `reports/given/report.json` (or the directory in `GIVEN_OUTPUT`), and
 `pytest-given report reports/given/report.json` renders it. Without an output, nothing is
 written. [examples/coffeeshop](examples/coffeeshop/coffeeshop.test.ts) shows every authoring form,
-with the report it writes beside it.
+with the report it writes beside it, and [examples/table-glossary](examples/table-glossary/table-glossary.test.ts)
+names glossary terms through a hand-written [`Pg` module](examples/table-glossary/pg.ts) and the
+plugin's `glossary` option. Rendering needs a pytest-given that reads report schema v1, which is
+not released yet.
 
 ## Packages
 
