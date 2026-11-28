@@ -98,8 +98,6 @@ export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): Sce
     further: [],
     durationMs: 10,
     recorded:
-      spec.status === 'skipped'
-        ? null
-        : { steps: spec.steps ?? [], warnings: [], unread: spec.unread ?? [] },
+      spec.status === 'skipped' ? null : { steps: spec.steps ?? [], unread: spec.unread ?? [] },
   }));
 }

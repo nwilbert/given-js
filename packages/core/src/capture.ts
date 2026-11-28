@@ -55,7 +55,6 @@ export interface CapturedStep {
 
 export interface CapturedCase {
   steps: CapturedStep[];
-  warnings: string[];
   /** Call sites whose source could not be read, each with the reason. */
   unread: string[];
 }

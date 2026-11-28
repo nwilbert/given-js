@@ -49,7 +49,6 @@ const recorded: CapturedCase = {
       attachments: [],
     },
   ],
-  warnings: [],
   unread: [],
 };
 

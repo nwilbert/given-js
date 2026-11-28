@@ -65,7 +65,6 @@ export class Recorder {
   private readonly root: Frame = { list: [], open: null, owner: null };
   // A helper's frame follows the async call tree, so concurrent helper calls stay siblings.
   private readonly frames = new AsyncLocalStorage<Frame>();
-  private readonly warnings: string[] = [];
   private readonly unreadSites: string[] = [];
 
   constructor(identity: TestIdentity) {
@@ -130,10 +129,6 @@ export class Recorder {
     target.attachments.push(attachment);
   }
 
-  warn(message: string): void {
-    this.warnings.push(message);
-  }
-
   unread(reason: string): void {
     if (!this.unreadSites.includes(reason)) this.unreadSites.push(reason);
   }
@@ -141,7 +136,7 @@ export class Recorder {
   finish(errored: boolean): CapturedCase | null {
     close(this.root, errored);
     if (!this.scenario) return null;
-    return { steps: this.root.list, warnings: this.warnings, unread: this.unreadSites };
+    return { steps: this.root.list, unread: this.unreadSites };
   }
 
   private frame(): Frame {
