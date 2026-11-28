@@ -678,9 +678,13 @@ sets the current test in `onBeforeTryTask`, before each attempt's hooks, and cle
 imports Core once per test file, so the slot lives on the global object. `scenario(…)` put the
 scenario's metadata in the test options' `meta`, which Vitest copied onto the task at definition.
 
-Vitest has one `runner` slot, which a project or a tool may already fill. The plugin then hands the
-configured runner to Given.js's, which extends it instead of Vitest's `TestRunner`, so its hooks
-still run where Vitest would run them, beneath Given.js's.
+Vitest has one `runner` slot, which a project or a tool may already fill. The plugin lets Vitest
+resolve the configured runner from the project, as it would without Given.js, and swaps in its own
+in `configureVitest`. It hands the configured runner to Given.js's, which extends it instead of
+Vitest's `TestRunner`, so its hooks still run where Vitest would run them, beneath Given.js's. The
+plugin has Vite process `@given-js/vitest` as it processes test files, so the runner imports the
+worker's own copy of Vitest; one that Node loaded from `node_modules` under another spelling of the
+path, such as a Windows 8.3 short name, would see none of the worker's tests.
 
 The current test is a `TestIdentity`: Vitest's task ID and, for a `test.for` case, its row and
 custom ID, found through the scenario ID in `meta` (see
@@ -1000,10 +1004,14 @@ how to write one (`output`) and then point to them.
 - **Vitest projects.** The plugin hands its workers the glossary, the locale and a configured
   runner through `GIVEN_GLOSSARY`, `GIVEN_LOCALE` and `GIVEN_BASE_RUNNER`, which the whole process
   shares. In a config with several `projects`, the last project's options reach every project's
-  workers, so a project can resolve its term refs against another's glossary. Per-project
-  settings, perhaps through `test.env`, need a spike to show the runner reads them in time, and
-  one question the spec leaves open: one report per project, or one report with a glossary per
-  project. Decided with Phase 6, which settles a report's scope for shards.
+  workers, so a project can resolve its term refs against another's glossary. A lead for the
+  spike: `configureVitest` receives each project, and the serialized config a project's runner is
+  constructed with carries that project's `env` (Vitest 5.1). The plugin could put the glossary
+  and the locale into `project.config.env`, and the runner's constructor hand them to Core's
+  `configure(…)`, so only the adapter changes. The base runner is harder: Given.js's runner
+  extends it when its module loads, which happens once per worker, not per project. Open besides:
+  one report per project, or one report with a glossary per project. Decided with Phase 6, which
+  settles a report's scope for shards.
 - **A shared conformance corpus.** Report JSON files that pytest-given's readers accept or refuse,
   published by pytest-given, would let every recorder test against the same cases.
 
