@@ -1,0 +1,127 @@
+// Given.js's runner (vitest.dev/advanced/runner): Vitest's TestRunner, or a runner the project
+// configured, with documented hooks added that set the current test and tell hook errors apart.
+import { pathToFileURL } from 'node:url';
+import {
+  customIdOf,
+  finishTest,
+  printValue,
+  rowsFor,
+  startTest,
+  takeUnclaimedRows,
+} from '@given-js/core';
+import { TestRunner, type RunnerTestCase, type RunnerTestFile, type TestTryOptions } from 'vitest';
+import type { CaseRow, GivenResult } from './meta.ts';
+
+// The plugin moves a configured runner here; workers inherit the environment.
+const configured = process.env.GIVEN_BASE_RUNNER;
+const Base = configured
+  ? ((await import(pathToFileURL(configured).href)) as { default: typeof TestRunner }).default
+  : TestRunner;
+
+// Hooks Vitest's TestRunner leaves undefined, which a configured runner may define.
+interface OptionalHooks {
+  runTask?: (test: RunnerTestCase) => Promise<void>;
+  onTaskFinished?: (test: RunnerTestCase) => unknown;
+  onCollected?: (files: RunnerTestFile[]) => unknown;
+}
+const baseHooks = Base.prototype as OptionalHooks;
+
+interface Attempt {
+  test: RunnerTestCase;
+  errorsAtStart: number;
+  errorsAtFinish: number | null;
+  bodyStarted: boolean;
+}
+
+let attempt: Attempt | null = null;
+
+export default class GivenRunner extends Base {
+  async onCollected(files: RunnerTestFile[]): Promise<void> {
+    await baseHooks.onCollected?.call(this, files);
+    const unclaimed = takeUnclaimedRows();
+    const file = files.at(-1);
+    if (!unclaimed || !file) return;
+    file.result = {
+      state: 'fail',
+      errors: [{ name: unclaimed.name, message: unclaimed.message, stack: unclaimed.stack ?? '' }],
+    };
+  }
+
+  // Before aroundEach hooks, so a test whose attempt never began still says its body never ran.
+  override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
+    await super.onBeforeRunTask(test);
+    test.meta.givenResult = emptyResult(caseRow(test));
+  }
+
+  // Before the beforeEach hooks of each attempt.
+  override onBeforeTryTask(test: RunnerTestCase, options: TestTryOptions): void {
+    super.onBeforeTryTask(test, options);
+    const row = test.meta.givenResult?.row ?? null;
+    const values = row ? rowValues(test, row.index) : null;
+    attempt = { test, errorsAtStart: errorCount(test), errorsAtFinish: null, bodyStarted: false };
+    startTest({ testId: test.id, scenario: test.meta.given !== undefined, row: values });
+  }
+
+  // Replaces Vitest's call of the test function, once every beforeEach hook has passed.
+  async runTask(test: RunnerTestCase): Promise<void> {
+    if (attempt?.test === test) attempt.bodyStarted = true;
+    if (baseHooks.runTask) await baseHooks.runTask.call(this, test);
+    else await TestRunner.getTestFn(test)();
+  }
+
+  // After the body and its error, before afterEach hooks, cleanups and fixture teardown.
+  async onTaskFinished(test: RunnerTestCase): Promise<void> {
+    await baseHooks.onTaskFinished?.call(this, test);
+    if (attempt?.test === test) attempt.errorsAtFinish = errorCount(test);
+  }
+
+  // After every after hook of the attempt.
+  override async onAfterRetryTask(test: RunnerTestCase, options: TestTryOptions): Promise<void> {
+    await super.onAfterRetryTask(test, options);
+    const current = attempt?.test === test ? attempt : null;
+    attempt = null;
+    const atFinish = current?.errorsAtFinish ?? errorCount(test);
+    const errorsBeforeTeardown = atFinish - (current?.errorsAtStart ?? 0);
+    const bodyStarted = current?.bodyStarted ?? false;
+    const recorded = finishTest(bodyStarted && errorsBeforeTeardown > 0);
+    test.meta.givenResult = {
+      recorded,
+      bodyStarted,
+      errorsBeforeTeardown,
+      errorsInTeardown: errorCount(test) - atFinish,
+      row: test.meta.givenResult?.row ?? null,
+    };
+  }
+}
+
+function emptyResult(row: CaseRow | null): GivenResult {
+  return { recorded: null, bodyStarted: false, errorsBeforeTeardown: 0, errorsInTeardown: 0, row };
+}
+
+function errorCount(test: RunnerTestCase): number {
+  return test.result?.errors?.length ?? 0;
+}
+
+/** A test.for case's row: its position among the tests carrying its scenario ID. */
+function caseRow(test: RunnerTestCase): CaseRow | null {
+  const scenarioId = test.meta.given?.scenarioId;
+  const rows = scenarioId ? rowsFor(scenarioId) : undefined;
+  if (!scenarioId || !rows) return null;
+  const siblings = (test.suite ?? test.file).tasks.filter(
+    (t) => t.meta.given?.scenarioId === scenarioId,
+  );
+  const index = siblings.indexOf(test);
+  const row = rows[index];
+  if (!row) return null;
+  const cells: Record<string, string | boolean> = {};
+  for (const [key, value] of Object.entries(row)) {
+    cells[key] = typeof value === 'boolean' ? value : printValue(value);
+  }
+  return { cells, customId: customIdOf(row), index };
+}
+
+function rowValues(test: RunnerTestCase, index: number): Record<string, unknown> | null {
+  const scenarioId = test.meta.given?.scenarioId;
+  const row = scenarioId ? rowsFor(scenarioId)?.[index] : undefined;
+  return row ? { ...row } : null;
+}

@@ -17,6 +17,11 @@
       "@given-js/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./runner": {
+      "@given-js/source": "./src/runner.ts",
+      "types": "./dist/runner.d.ts",
+      "default": "./dist/runner.js"
     }
   },
   "publishConfig": {
@@ -24,6 +29,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./runner": {
+        "types": "./dist/runner.d.ts",
+        "default": "./dist/runner.js"
       }
     }
   },
