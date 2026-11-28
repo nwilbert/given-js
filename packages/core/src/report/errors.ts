@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ErrorCause, ErrorInfo, TracebackFrame } from '../schema.ts';
-import { posix, relPath } from './identity.ts';
+import { inside, posix } from './identity.ts';
 
 /** An error as a runner reports it, its frames innermost first and already source-mapped. */
 export interface RunnerError {
@@ -21,7 +21,7 @@ export interface ErrorContext {
 
 const CONNECTOR = 'The error above caused the one below.';
 // Core's own sources (src/ or dist/), whose frames a reader never needs.
-const CORE_DIR = posix(fileURLToPath(new URL('..', import.meta.url)));
+const CORE_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 export function toErrorInfo(
   error: RunnerError,
@@ -64,18 +64,17 @@ function displayPath(file: string, root: string): string {
   if (!isAbsolute(file)) return path;
   const dependency = path.lastIndexOf('/node_modules/');
   if (dependency >= 0) return path.slice(dependency + 1);
-  const rel = relPath(root, file);
-  return rel.startsWith('..') || isAbsolute(rel) ? path : rel;
+  return inside(root, file) ?? path;
 }
 
 function isInternal(file: string, context: ErrorContext): boolean {
   const path = posix(file);
+  if (path.startsWith('node:') || path.includes('/node_modules/') || path.includes('/@given-js/')) {
+    return true;
+  }
   return (
-    path.startsWith('node:') ||
-    path.includes('/node_modules/') ||
-    path.includes('/@given-js/') ||
-    path.startsWith(CORE_DIR) ||
-    context.internalPaths.some((p) => path.startsWith(posix(p)))
+    isAbsolute(file) &&
+    [CORE_DIR, ...context.internalPaths].some((dir) => inside(dir, file) !== null)
   );
 }
 

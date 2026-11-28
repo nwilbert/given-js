@@ -1,11 +1,16 @@
+import { realpathSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
-const RUNNER = fileURLToPath(
-  new URL(import.meta.url.endsWith('.ts') ? './runner.ts' : './runner.js', import.meta.url),
+// The real path: under a second spelling of it, such as a Windows 8.3 short name, the runner
+// would import a second copy of the Vitest whose TestRunner it extends.
+const RUNNER = realpathSync.native(
+  fileURLToPath(
+    new URL(import.meta.url.endsWith('.ts') ? './runner.ts' : './runner.js', import.meta.url),
+  ),
 );
 
 interface ConfigWithTest {
