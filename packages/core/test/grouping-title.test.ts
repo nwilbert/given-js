@@ -1,0 +1,61 @@
+import { describe, expect, test } from 'vitest';
+import { parseTitle } from '../src/grouping/title.ts';
+
+describe('parseTitle', () => {
+  test('reads $name as a slot', () => {
+    expect(parseTitle('Paying $euros €', ['euros'])).toEqual([
+      { kind: 'literal', value: 'Paying ' },
+      { kind: 'slot', name: 'euros', phrases: null },
+      { kind: 'literal', value: ' €' },
+    ]);
+  });
+
+  test('reads a camelCase key', () => {
+    expect(parseTitle('Brew $cupSize ml', ['cupSize'])).toEqual([
+      { kind: 'literal', value: 'Brew ' },
+      { kind: 'slot', name: 'cupSize', phrases: null },
+      { kind: 'literal', value: ' ml' },
+    ]);
+  });
+
+  test('reads {name:a|b} as a phrased slot', () => {
+    expect(parseTitle('the coffee {served:is served|is refused}', ['served'])).toEqual([
+      { kind: 'literal', value: 'the coffee ' },
+      { kind: 'slot', name: 'served', phrases: { true: 'is served', false: 'is refused' } },
+    ]);
+  });
+
+  test('reads doubled braces as braces', () => {
+    expect(parseTitle('{{literal}} braces', [])).toEqual([
+      { kind: 'literal', value: '{literal} braces' },
+    ]);
+  });
+
+  test('stops a $name at the first character a key cannot hold', () => {
+    expect(parseTitle('$euros.amount', ['euros'])).toEqual([
+      { kind: 'slot', name: 'euros', phrases: null },
+      { kind: 'literal', value: '.amount' },
+    ]);
+  });
+
+  test('a token naming no row key fails the run', () => {
+    expect(() => parseTitle('Paying $cents', ['euros'])).toThrow(
+      'Given.js: $cents in the title "Paying $cents" names no row key (euros).',
+    );
+    expect(() => parseTitle('the coffee {hot:hot|iced}', ['served'])).toThrow(
+      'Given.js: {hot:hot|iced} in the title "the coffee {hot:hot|iced}" names no row key (served).',
+    );
+  });
+
+  test('two equal phrases fail the run', () => {
+    expect(() => parseTitle('{served:yes|yes}', ['served'])).toThrow(
+      'words true and false the same',
+    );
+  });
+
+  test('leaves a lone $ and other braces as written', () => {
+    expect(parseTitle('costs $ 2 {not a token}', [])).toEqual([
+      { kind: 'literal', value: 'costs $ 2 {not a token}' },
+    ]);
+  });
+});
