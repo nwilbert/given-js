@@ -128,6 +128,26 @@ The results are the same under the forks, threads and vmThreads pools and the na
 - **State lives on `globalThis`.** Vitest loads the runner once per worker and re-imports the
   recorder for every test file, so a module-level variable in the recorder is not the runner's.
 
+### A runner the project configured
+
+Vitest has one `runner` slot. When a project or a tool already fills it, Given.js's runner extends
+that runner instead of Vitest's `TestRunner`: it imports the class named in `GIVEN_BASE_RUNNER`
+with a top-level `await` and uses it as its base, and calls the base's `runTask` and
+`onTaskFinished`, which Vitest's `TestRunner` leaves undefined, when it has them. The plugin would
+move `test.runner` into that variable, which workers inherit.
+
+```bash
+SPIKE_BASE=1 pnpm exec vitest run --config spike/runner/vitest.config.ts
+```
+
+`base-runner.ts` overrides the same hooks, `runTask` included, and stamps each in `meta`. With it
+as the base, every check gives the same result as without it, under Vite's module runner and the
+native one, and the base's hooks run where Vitest would run them alone: all of them in 32 tests, no
+`runTask` where a `beforeEach` failed, only `onBeforeRunTask` where `aroundEach` failed, twice in
+a retried test, none under a failed `beforeAll`. It is about 15 lines. A base that does not extend
+Vitest's `TestRunner` lacks the methods Given.js's runner calls through to, so those calls would
+need to be optional.
+
 ### Spike 2: hook errors
 
 The runner marks whether `runTask` ran and counts the task's errors at `onTaskFinished`, and the

@@ -29,6 +29,12 @@ export default class SpikeReporter implements Reporter {
       }
     }
     console.log(`[reporter] ${String(mismatches)} mismatches`);
+    const sequences = new Map<string, number>();
+    for (const row of rows as { meta: { base?: string[] } }[]) {
+      const key = JSON.stringify(row.meta.base ?? null);
+      sequences.set(key, (sequences.get(key) ?? 0) + 1);
+    }
+    for (const [key, n] of sequences) console.log(`[reporter] base runner hooks ${key}: ${String(n)} tests`);
     const out = resolve(import.meta.dirname, process.env.SPIKE_OUT ?? 'out/report.json');
     mkdirSync(dirname(out), { recursive: true });
     rows.sort((a, b) => ((a as { id: string }).id < (b as { id: string }).id ? -1 : 1));

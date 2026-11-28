@@ -1,9 +1,24 @@
 // The custom runner (vitest.dev/advanced/runner) that spikes 2, 3 and 5 test: Vitest's own TestRunner
 // with a few documented hooks added.
+import { pathToFileURL } from 'node:url';
 import { TestRunner, type RunnerTestCase, type RunnerTestSuite, type TestTryOptions } from 'vitest';
 import { attribute, errorCount, sharedStepsFor, state, type GivenMeta } from './recorder.ts';
 
-export default class GivenRunner extends TestRunner {
+// A runner the project configured itself becomes the base class, so its hooks run beneath ours. The
+// plugin would move it from `test.runner` to this variable; workers inherit the environment.
+const configured = process.env.GIVEN_BASE_RUNNER;
+const Base = configured
+  ? ((await import(pathToFileURL(configured).href)) as { default: typeof TestRunner }).default
+  : TestRunner;
+
+// Hooks Vitest's TestRunner leaves undefined, which a configured base runner may define.
+interface OptionalHooks {
+  runTask?: (test: RunnerTestCase) => Promise<void>;
+  onTaskFinished?: (test: RunnerTestCase) => unknown;
+}
+const baseHooks = Base.prototype as OptionalHooks;
+
+export default class GivenRunner extends Base {
   override async onBeforeRunSuite(suite: RunnerTestSuite): Promise<void> {
     await super.onBeforeRunSuite(suite);
     // Run in order, a block starts only while its parent is the innermost running one.
@@ -50,11 +65,13 @@ export default class GivenRunner extends TestRunner {
       state.attempt.phase = 'body';
       state.attempt.bodyStarted = true;
     }
-    await TestRunner.getTestFn(test)();
+    if (baseHooks.runTask) await baseHooks.runTask.call(this, test);
+    else await TestRunner.getTestFn(test)();
   }
 
   // After the body and its error, before afterEach hooks, cleanups and fixture teardown.
-  onTaskFinished(test: RunnerTestCase): void {
+  async onTaskFinished(test: RunnerTestCase): Promise<void> {
+    await baseHooks.onTaskFinished?.call(this, test);
     const attempt = state.attempt;
     if (attempt?.test !== test) return;
     attribute(attempt);
