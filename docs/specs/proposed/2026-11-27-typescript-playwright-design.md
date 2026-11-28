@@ -43,10 +43,19 @@ requires, plus `@given`, and the report shows each tag without the `@`. `--grep 
 scenarios, as `-m pytest_given` does under pytest.
 
 **Steps** are the TypeScript integration's step lines, synchronous as under Vitest. Playwright's
-`test.step` takes a callback, so a step line cannot wrap its code in one, and Playwright's trace
-viewer and HTML report do not show the step lines' text (see [Open questions](#open-questions)). A
-`.helper` step does run inside `test.step(text, fn)`, so helpers show there. Such a helper returns
-a promise, since Playwright's steps are asynchronous.
+`test.step` takes a callback, so a step line cannot wrap its code in one. Each step line opens an
+empty `test.step` at its own line instead, unawaited, so Playwright's step tree, which its HTML
+report shows, marks where each step began, nested in the helper step whose call opened it.
+[Spike 2](#spikes) found it ordered and warning-free.
+
+A `.helper` step runs inside `test.step(text, fn, { location })`, with the helper's call site as
+the location, read from the stack text as source reading reads it. Without it every step would
+point at Given.js's wrapper. Playwright's step tree then follows the recorder's: helpers in
+helpers, a helper inside a step line, a helper of another phase as a sibling, and helpers under
+`Promise.all`, since the recorder's helper frames follow the async call tree as Playwright's
+steps do (see the TypeScript integration's [Recorders](2026-11-22-typescript-integration-design.md#recorders)).
+Such a helper returns a promise, even for a synchronous `fn`, since Playwright's steps are
+asynchronous. `box` stays off, so a helper's error points at the line that threw, as under Vitest.
 
 **Screenshots.** `attach` takes a `Uint8Array` or a `Buffer` as an image, by the rules of the
 [image attachments spec](2026-11-27-image-attachments-design.md#writing):
@@ -60,24 +69,35 @@ project, each case carries a `project` parameter, so a plain scenario becomes a 
 table has one row per project. A row key named `project` then fails the run.
 
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
-their `Given` steps record directly. A worker-scoped fixture runs outside any test, so its step
-records nothing and warns once, as a shared step in the TypeScript integration's concurrent blocks
-does.
+their `Given` steps record directly. A worker-scoped fixture is set up inside the first test that
+uses it, after the automatic fixture, so its step lands in that test, as a Vitest file fixture's
+does. A `beforeAll` hook runs before the test's fixtures, while `test.info()` already names the
+first test of the hook's block, and nothing public names the block itself. Its step records
+nothing and warns once, as does an `afterAll` step, so shared setup goes unnarrated under
+Playwright (see [Open questions](#open-questions)).
 
 ## Runtime capture
 
 **The current test.** `@given-js/playwright` exports `test`, Playwright's `test` extended with an
-automatic fixture that takes `testInfo` and sets the current test, a `TestIdentity` keyed by
-`testInfo.testId`. The reporter receives the same test ID.
+automatic fixture that takes `testInfo` and sets the current test. The reporter does not match
+cases by ID: it reads each case from the result it arrives with (see [Shards](#shards)).
 
 **From worker to reporter.** The automatic fixture attaches the recorded case to the test result
-as a JSON attachment under a reserved name. It reaches the reporter with the result, and the
-reporter leaves it out of Playwright's own HTML report. Each retry's attachment replaces the one
-before, so what is left is the last attempt.
+as a JSON attachment under a reserved name starting with `_`. It reaches the reporter with the
+result. Playwright's HTML report, and its terminal output for a failure, leave out attachments
+whose name starts with `_`, and the HTML report annotations whose type does, which is where the
+scenario's metadata goes. Each attempt carries its own attachment, so the reporter reads the last
+attempt's.
 
 **Shards.** `npx playwright merge-reports` replays every shard's blob report into the configured
 reporters, attachments included, so the reporter builds one report from a sharded run as it does
-for Vitest.
+for Vitest. [Spike 3](#spikes) found a merged run identical to an unsharded one.
+
+Merging blobs of separate full runs, one per operating system say, is not sharding: the reporter
+receives every test twice, and `merge-reports` appends a suffix to the second copy's test ID, so
+an ID written in the worker no longer matches. Hence the reporter takes each case from the result
+its attachment arrived with. Two cases with the same node ID fail the run with a message naming
+both blobs' tests, and a report per environment is the way to keep both.
 
 **Outcomes.** Playwright's add these rows to the TypeScript integration's table:
 
@@ -128,19 +148,26 @@ a screenshot, two projects and a retried test, and runs sharded and not.
    `module.findSourceMap` maps nothing under Playwright Test 1.65, and the stack text that
    Playwright's own `Error.prepareStackTrace` writes maps every call site, as Core reads it under
    Vitest.
-2. **`.helper` under `test.step`.** Does Playwright's step tree follow ours when a helper's step
-   nests inside another?
-3. **Merged shards.** Does `npx playwright merge-reports` hand the reporter each case's reserved
-   attachment and test ID, as an unsharded run does?
+2. **`.helper` under `test.step`.** *Done.* Playwright's step tree follows the recorder's for
+   nested and recursive helpers, other phases, hooks, failures, soft failures, retries and
+   `test.fail`. Under `Promise.all` it does only when the recorder's helper frames follow the
+   async call tree (`AsyncLocalStorage`), not a stack. The `location` option puts each step on its
+   call site. Babel keeps a helper's parameter names but not its text, so the recorder parses it.
+   An empty `test.step` per step line shows in order. A worker fixture's step lands in the first
+   test that uses it, and no case is current in `beforeAll`.
+3. **Merged shards.** *Done.* `merge-reports` hands the reporter the same test IDs, attachments,
+   step trees, statuses and retries as an unsharded run. Merging separate full runs salts the
+   second copy's test IDs.
 
 ## Open questions
 
-- **Step lines in Playwright's own views.** An empty `test.step` per step line, or an entry in
-  `testInfo.annotations`, could mark in the trace viewer and HTML report where each step began.
+- **Shared setup.** A `beforeAll` step needs the hook's block, which no public API names.
+  Source reading could find the `test.describe` call around the step's call site when the step
+  is written in the hook itself, but not in a helper the hook calls.
 - **Parameterized scenarios.** A Playwright suite loops over its rows and declares one test per
   row. `scenario({ row })` in the loop could name each case's row, and removing Given.js deletes it
   with the argument.
 
 ## Left to the builder
 
-- The reserved attachment's name.
+- The reserved attachment's name and the scenario annotation's type, both starting with `_`.

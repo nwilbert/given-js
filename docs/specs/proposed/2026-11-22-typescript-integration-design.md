@@ -63,8 +63,8 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 - Image attachments. A report holds them once the
   [image attachments spec](2026-11-27-image-attachments-design.md) lands, and the Playwright spec
   brings them to TypeScript.
-- Concurrent scenarios within one worker (`test.concurrent`, `describe.concurrent`), and concurrent
-  branches within one test that each open steps. See
+- Concurrent scenarios within one worker (`test.concurrent`, `describe.concurrent`), and step
+  lines in concurrent branches of one test. See
   [Finding the current test](#finding-the-current-test).
 - Steps nested inside steps of a test body. A helper nests its steps through `When.helper`
   (see [Helpers](#helpers)).
@@ -322,8 +322,9 @@ pytest-given. Code after the last step belongs to it.
 
 **Steps do not nest** in a test body: each step closes the one before it. A helper that narrates
 steps of its own below its caller's step does it through `When.helper` (see [Helpers](#helpers)).
-Concurrent branches of one test that each open steps (`Promise.all` over functions that open them)
-close each other's steps, so such branches go unnarrated.
+Step lines in concurrent branches of one test (`Promise.all` over functions that open them)
+close each other's steps, so such branches go unnarrated. Concurrent `When.helper` calls do not:
+each is a step of its own (see [Recorders](#recorders)).
 
 **They are capitalized** because a module that exports `then` turns its namespace object into a
 thenable: `await import('@given-js/vitest')` and Vitest's `importOriginal` in a `vi.mock` factory
@@ -554,9 +555,10 @@ const insertCoins = When.helper('I insert {amount} coins', (amount: number) => {
 
 - **The text** is template-shaped, as pytest-given's `Template` on a helper is: `{amount}` names a
   parameter of `fn`, and the title tokens for phrases and term refs apply. The recorder reads the
-  parameter names from the function's own text (`Function.prototype.toString`), which every
-  runner's transform keeps. A placeholder naming no parameter, or a destructured parameter, raises
-  when the helper is defined.
+  parameter names from the function's own text (`Function.prototype.toString`), parsed with the
+  parser source reading uses: a runner's transform keeps the names but not the text, and Babel,
+  under Playwright, drops the parentheses of a lone arrow parameter (`amount => …`). A placeholder
+  naming no parameter, or a destructured parameter, raises when the helper is defined.
 - **Nesting.** Called while a step of the same phase is open, the helper's step nests inside it,
   and steps opened during the call nest inside the helper's step. Called while a step of another
   phase is open, the helper's step closes that one and follows it as a sibling, since in a test
@@ -669,9 +671,15 @@ which fails both with a message naming `test.concurrent` (see [Open questions](#
 One recorder per test, created by the first step and emptied whenever the test starts, so a
 retry records afresh. It holds the open step: the one the last step line opened, or a
 `When.helper` call's while the call runs, which restores the step open before it when the call
-returns or its promise settles. Steps never nest across concurrent branches (see
-[Steps](#steps)), so the open step is one slot per test, as the current test is one per worker,
-and no `AsyncLocalStorage` is needed.
+returns or its promise settles.
+
+A helper call's step and the step lines inside it live in a frame that an `AsyncLocalStorage`
+carries through the call, so it follows the async call tree, not the order calls start in. Two
+helper calls under `Promise.all` are then siblings, each holding its own steps, where one slot per
+test would nest the second inside the first. Playwright's `test.step` follows the same tree, so a
+helper's step sits where Playwright's own step tree puts it, as the
+[Playwright spec's spike 2](2026-11-27-typescript-playwright-design.md#spikes) found. Step lines
+of one frame still share its open step (see [Steps](#steps)).
 
 A step outside any test (an unawaited promise from a finished test, a module's top level) records
 nothing and warns once. A step in a test without `scenario` records nothing and warns once per
