@@ -1,8 +1,169 @@
-// The authoring forms a grouped scenario would misreport, each failing the run with its fix.
-// A port of pytest-given's grouping/checks.py.
-import type { CapturedValue } from '../capture.ts';
+// The authoring forms a grouped scenario would misreport, each failing the run with its
+// TypeScript fix. A port of pytest-given's grouping/checks.py, which numbers the rules.
+import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
+import { byLabel } from './attachments.ts';
+import { type Group, type GroupCase, type PartSite, walkSteps } from './context.ts';
+import { GroupingError } from './errors.ts';
+import type { TitlePart } from './title.ts';
 
-/** The column name for a varying hole about to be promoted. */
-export function checkPromotable(part: CapturedValue): string {
-  return part.expression ?? 'value';
+const PER_CASE = 'scenario({ groupCases: false }) to report one scenario per case';
+
+/** Rules 6 and 1: every passed case narrates the baseline's template. */
+export function checkSameTemplate(group: Group): void {
+  const baseline = [...group.baseline.indexed];
+  const shape = baseline.map(([path, step]) => `${path}:${step.phase}`).join(' ');
+  for (const c of group.comparable) {
+    if (c === group.baseline) continue;
+    const steps = [...c.indexed];
+    if (steps.map(([path, step]) => `${path}:${step.phase}`).join(' ') !== shape) {
+      throw divergence(c, 'a different step structure', group);
+    }
+    for (const [path, step] of baseline) {
+      const other = c.indexed.get(path);
+      if (other) checkNarration(c, step, other, group);
+    }
+  }
+  // A case that did not pass is held to the steps it shares with the baseline, up to where it
+  // parts from it: from there on it stopped, and its own error says why.
+  for (const c of group.cases) {
+    if (c.result.status === 'passed' || c === group.baseline) continue;
+    const steps = [...c.indexed];
+    for (const [i, [path, step]] of baseline.entries()) {
+      const [otherPath, other] = steps[i] ?? [];
+      if (!other || otherPath !== path || other.phase !== step.phase) break;
+      checkNarration(c, step, other, group);
+    }
+  }
+}
+
+/** Rule 3: a hole naming a row key narrates exactly what the row holds. */
+export function checkRowValues(group: Group): void {
+  for (const c of group.comparable) {
+    for (const [, step] of walkSteps(c.steps)) {
+      for (const part of step.narration.parts) {
+        if (part.kind !== 'value' || part.expression === null) continue;
+        if (!group.rowKeys.includes(part.expression) || part.rowRendered === null) continue;
+        if (part.rendered === part.rowRendered) continue;
+        throw error(
+          group,
+          `'${part.expression}' in '${group.id}' matches a row key but narrates a value that row does not hold (case [${c.caseId}] narrates '${part.rendered}') — the cell and the step would disagree. Either a local rebinds the row key, in which case rename the local; or the body changes the value before narrating it, in which case bind the result to its own name and narrate that.`,
+        );
+      }
+    }
+  }
+}
+
+/** Rule 2, and an unread hole: a varying hole about to become a column needs a bare name. */
+export function checkPromotable(part: CapturedValue, site: PartSite, group: Group): string {
+  const expression = part.expression;
+  if (expression === null) {
+    const reasons = [...new Set(group.cases.flatMap((c) => c.result.recorded?.unread ?? []))];
+    throw error(
+      group,
+      `a hole in '${group.id}' varies across cases, but its source could not be read (${reasons.join('; ') || 'no call site'}), so nothing names its column. Use ${PER_CASE}.`,
+    );
+  }
+  if (/^[A-Za-z_$][\w$]*$/.test(expression)) return expression;
+  const fix =
+    site.phase === 'then'
+      ? 'add the expected outcome to the rows as a column of its own; otherwise bind it to a local and narrate that'
+      : 'bind it to a local and narrate that';
+  const local = '${value}';
+  throw error(
+    group,
+    `'${expression}' in '${group.id}' varies across cases — ${fix}: const value = ${expression}; ${tagOf(site.phase)}\`… ${local} …\`.`,
+  );
+}
+
+/** Rule 5: a step attaches the same labels in every passed case. */
+export function checkAttachmentLabels(step: CapturedStep, path: string, group: Group): void {
+  const baseline = new Set(byLabel(step).keys());
+  for (const c of group.comparable) {
+    const other = new Set(byLabel(c.indexed.get(path)).keys());
+    const differing = [...baseline, ...other].filter((l) => !(baseline.has(l) && other.has(l)));
+    const label = differing.sort()[0];
+    if (label === undefined) continue;
+    throw error(
+      group,
+      `attachment label '${label}' in '${group.id}' is attached in case [${c.caseId}] but not case [${group.baseline.caseId}] (or the other way round) — a label names the payload and must read the same in every case. Use a constant label and let the content vary: attach('<constant>', …).`,
+    );
+  }
+}
+
+/** Rule 7: a phrased title token words a Boolean, so every case's row value is one. */
+export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
+  for (const part of parts) {
+    if (part.kind !== 'slot' || !part.phrases) continue;
+    for (const c of group.comparable) {
+      const value = c.result.row?.cells[part.name];
+      if (typeof value === 'boolean') continue;
+      const token = `{${part.name}:${part.phrases.true}|${part.phrases.false}}`;
+      throw error(
+        group,
+        `${token} in the title of '${group.id}' words a Boolean, but case [${c.caseId}] binds it to '${String(value)}'. Make the row value a Boolean, or drop the phrase and let the column hold the value.`,
+      );
+    }
+  }
+}
+
+function checkNarration(c: GroupCase, step: CapturedStep, other: CapturedStep, group: Group): void {
+  const ours = step.narration;
+  const theirs = other.narration;
+  if (!ours.holes && !theirs.holes) {
+    if (text(ours.parts) === text(theirs.parts)) return;
+    throw error(
+      group,
+      `step narration in '${group.id}' varies across cases but records no holes — a plain string bakes case [${group.baseline.caseId}]'s values. Use a tagged template: ${tagOf(step.phase)}\`…\`, or ${PER_CASE}.`,
+    );
+  }
+  const difference = narrationDifference(ours.parts, theirs.parts);
+  if (difference) throw divergence(c, `${difference} in its ${step.phase} step`, group);
+}
+
+type PartKey = [kind: string, label: string, detail: string];
+
+/** A part reduced to its template: never what it rendered, which grouping promotes. */
+function partKey(part: CapturedPart): PartKey {
+  if (part.kind === 'literal') return ['literal', part.value, ''];
+  const detail = part.literal
+    ? 'literal'
+    : part.phrases
+      ? `${part.phrases.true}|${part.phrases.false}`
+      : '';
+  return ['value', part.expression ?? '', detail];
+}
+
+function narrationDifference(ours: CapturedPart[], theirs: CapturedPart[]): string | null {
+  const a = ours.map(partKey);
+  const b = theirs.map(partKey);
+  if (a.map((k) => k[0]).join() !== b.map((k) => k[0]).join()) {
+    return 'a differently shaped narration';
+  }
+  for (const [i, key] of a.entries()) {
+    const other = b[i];
+    if (!other || key.join('\0') === other.join('\0')) continue;
+    if (key[1] === other[1]) return `a different formatting of '${key[1]}'`;
+    if (key[0] === 'literal') return `different wording ('${key[1]}' vs '${other[1]}')`;
+    return `a different expression ('${key[1]}' vs '${other[1]}')`;
+  }
+  return null;
+}
+
+function divergence(c: GroupCase, difference: string, group: Group): GroupingError {
+  return error(
+    group,
+    `case [${c.caseId}] of '${group.id}' narrates ${difference} than case [${group.baseline.caseId}] — a grouped scenario renders one tree for every row, so the cases cannot be merged honestly. Use ${PER_CASE}.`,
+  );
+}
+
+function error(group: Group, body: string): GroupingError {
+  return new GroupingError(`Given.js: ${body}${group.at}`);
+}
+
+function tagOf(phase: string): string {
+  return `${phase.charAt(0).toUpperCase()}${phase.slice(1)}`;
+}
+
+function text(parts: CapturedPart[]): string {
+  return parts.map((p) => (p.kind === 'literal' ? p.value : p.rendered)).join('');
 }

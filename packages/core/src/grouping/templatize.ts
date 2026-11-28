@@ -10,7 +10,7 @@ import type {
   Step,
 } from '../schema.ts';
 import { templatizeAttachments } from './attachments.ts';
-import { checkPromotable } from './checks.ts';
+import { checkAttachmentLabels, checkPromotable } from './checks.ts';
 import { type CellValue, cellText, type ColumnBuilder } from './columns.ts';
 import { type Group, type PartSite, partsAt, walkSteps } from './context.ts';
 import type { TitlePart } from './title.ts';
@@ -22,6 +22,7 @@ export function templatizeSteps(
 ): Step[] {
   return steps.map((step, index) => {
     const path = prefix ? `${prefix}.${String(index)}` : String(index);
+    checkAttachmentLabels(step, path, builder.group);
     return {
       phase: step.phase,
       narration: templatizeNarration(step, path, builder),
@@ -99,7 +100,7 @@ function templatizePart(part: CapturedPart, site: PartSite, builder: ColumnBuild
   const cells = caseCells(site, builder);
   const own = cellOf(part);
   if ([...cells.values()].every((cell) => cell === own)) return { rendered: part.rendered };
-  const expression = checkPromotable(part);
+  const expression = checkPromotable(part, site, builder.group);
   const column = part.phrases
     ? builder.sharedDerived(expression, cells)
     : builder.derived(expression, cells);

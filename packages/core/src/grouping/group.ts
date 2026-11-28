@@ -2,6 +2,7 @@
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult } from '../report/build.ts';
 import type { ErrorInfo, Narration, ParameterTable, Status, Step } from '../schema.ts';
+import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
 import { paramFormats, templatizeSteps, templatizeTitle } from './templatize.ts';
@@ -80,9 +81,13 @@ function grouped(inputs: CaseInput[]): GroupedScenario {
       error: input.error,
     })),
   );
+  checkSameTemplate(group);
+  checkRowValues(group);
+  const title = parseTitle(group.title, rowKeys);
+  checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
   const steps = templatizeSteps(group.baseline.steps, '', builder);
-  const narration = templatizeTitle(parseTitle(group.title, rowKeys));
+  const narration = templatizeTitle(title);
   const table = builder.table(narratedOrder(narration, steps));
   return {
     kind: 'grouped',

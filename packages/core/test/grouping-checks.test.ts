@@ -1,0 +1,141 @@
+import { describe, expect, test } from 'vitest';
+import { GroupingError } from '../src/grouping/errors.ts';
+import { buildReport } from '../src/report/build.ts';
+import { cases, context, hole, literal, plain, step } from './grouping-support.ts';
+
+function refusal(results: Parameters<typeof buildReport>[0]): string {
+  try {
+    buildReport(results, context);
+  } catch (error) {
+    expect(error).toBeInstanceOf(GroupingError);
+    return (error as Error).message;
+  }
+  throw new Error('grouping accepted the cases');
+}
+
+const id = "'coffee.test.ts > Pricing $flavor'";
+const at = ' (coffee.test.ts:3)';
+
+function pricing(
+  build: (flavor: string, i: number) => Parameters<typeof step>[1] | ReturnType<typeof plain>,
+) {
+  return cases(
+    'Pricing $flavor',
+    ['vanilla', 'mocha'].map((flavor, i) => {
+      const built = build(flavor, i);
+      return { cells: { flavor }, steps: [Array.isArray(built) ? step('when', built) : built] };
+    }),
+  );
+}
+
+describe('the rejected forms', () => {
+  test('rule 1: a plain-string step whose text varies', () => {
+    expect(refusal(pricing((flavor) => plain('when', `I brew ${flavor}`)))).toBe(
+      `Given.js: step narration in ${id} varies across cases but records no holes — a plain string bakes case [vanilla]'s values. Use a tagged template: When\`…\`, or scenario({ groupCases: false }) to report one scenario per case.${at}`,
+    );
+  });
+
+  test('rule 2: a varying hole whose expression is not a bare name', () => {
+    expect(
+      refusal(pricing((_f, i) => [literal('it costs '), hole(String(2 + i), 'order.total')])),
+    ).toBe(
+      `Given.js: 'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,
+    );
+  });
+
+  test('an unread varying hole names its call site', () => {
+    const results = pricing((_f, i) => [literal('it costs '), hole(String(2 + i), null)]).map(
+      (r) => ({
+        ...r,
+        recorded: r.recorded && {
+          ...r.recorded,
+          unread: ['no tagged template at coffee.test.ts:9:5'],
+        },
+      }),
+    );
+    expect(refusal(results)).toBe(
+      `Given.js: a hole in ${id} varies across cases, but its source could not be read (no tagged template at coffee.test.ts:9:5), so nothing names its column. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+    );
+  });
+
+  test('rule 3: a hole naming a row key that narrates another value', () => {
+    const results = cases(
+      'Paying $euros',
+      ['1', '2'].map((euros) => ({
+        cells: { euros },
+        steps: [
+          step('when', [
+            literal('I pay '),
+            hole(String(Number(euros) * 2), 'euros', { rowRendered: euros }),
+          ]),
+        ],
+      })),
+    );
+    expect(refusal(results)).toBe(
+      `Given.js: 'euros' in 'coffee.test.ts > Paying $euros' matches a row key but narrates a value that row does not hold (case [1] narrates '2') — the cell and the step would disagree. Either a local rebinds the row key, in which case rename the local; or the body changes the value before narrating it, in which case bind the result to its own name and narrate that.${at}`,
+    );
+  });
+
+  test('rule 5: an attachment label in some cases only', () => {
+    const results = cases(
+      'Pricing $flavor',
+      ['vanilla', 'mocha'].map((flavor) => ({
+        cells: { flavor },
+        steps: [
+          step('given', [literal('primed')], {
+            attachments: [{ label: `${flavor} log`, content: 'x', contentType: 'text' }],
+          }),
+        ],
+      })),
+    );
+    expect(refusal(results)).toBe(
+      `Given.js: attachment label 'mocha log' in ${id} is attached in case [mocha] but not case [vanilla] (or the other way round) — a label names the payload and must read the same in every case. Use a constant label and let the content vary: attach('<constant>', …).${at}`,
+    );
+  });
+
+  test('rule 6: a different step structure', () => {
+    const results = cases('Pricing $flavor', [
+      { cells: { flavor: 'vanilla' }, steps: [plain('when', 'I brew')] },
+      { cells: { flavor: 'mocha' }, steps: [plain('given', 'a cup'), plain('when', 'I brew')] },
+    ]);
+    expect(refusal(results)).toBe(
+      `Given.js: case [mocha] of ${id} narrates a different step structure than case [vanilla] — a grouped scenario renders one tree for every row, so the cases cannot be merged honestly. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+    );
+  });
+
+  test('rule 6: different wording or a different expression', () => {
+    expect(
+      refusal(
+        pricing((flavor, i) => [
+          literal(i ? 'I owe ' : 'I pay '),
+          hole(flavor, 'flavor', { rowRendered: flavor }),
+        ]),
+      ),
+    ).toContain(
+      "narrates different wording ('I pay ' vs 'I owe ') in its when step than case [vanilla]",
+    );
+    expect(
+      refusal(
+        pricing((flavor, i) => [
+          literal('I pay '),
+          hole(flavor, i ? 'other' : 'flavor', { rowRendered: flavor }),
+        ]),
+      ),
+    ).toContain("narrates a different expression ('flavor' vs 'other') in its when step");
+  });
+
+  test('rule 7: a phrased title token over a row value that is not a Boolean', () => {
+    const results = cases('The coffee {served:is served|is refused}', [
+      { cells: { served: 'yes' }, steps: [plain('then', 'done')] },
+      { cells: { served: 'no' }, steps: [plain('then', 'done')] },
+    ]);
+    expect(refusal(results)).toBe(
+      `Given.js: {served:is served|is refused} in the title of 'coffee.test.ts > The coffee {served:is served|is refused}' words a Boolean, but case [yes] binds it to 'yes'. Make the row value a Boolean, or drop the phrase and let the column hold the value.${at}`,
+    );
+  });
+
+  test('none fires when the text is constant across cases', () => {
+    const results = pricing(() => [literal('it costs '), hole('2', 'order.total')]);
+    expect(() => buildReport(results, context)).not.toThrow();
+  });
+});
