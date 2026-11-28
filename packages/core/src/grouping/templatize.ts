@@ -12,7 +12,7 @@ import type {
 import { templatizeAttachments } from './attachments.ts';
 import { checkAttachmentLabels, checkConstantTerm, checkPromotable } from './checks.ts';
 import { type CellValue, cellText, type ColumnBuilder } from './columns.ts';
-import { type Group, type PartSite, partsAt, walkSteps } from './context.ts';
+import { childPath, type Group, type PartSite, partsAt } from './context.ts';
 import type { TitlePart } from './title.ts';
 
 export function templatizeSteps(
@@ -21,7 +21,7 @@ export function templatizeSteps(
   builder: ColumnBuilder,
 ): Step[] {
   return steps.map((step, index) => {
-    const path = prefix ? `${prefix}.${String(index)}` : String(index);
+    const path = childPath(prefix, index);
     checkAttachmentLabels(step, path, builder.group);
     return {
       phase: step.phase,
@@ -41,7 +41,6 @@ export function templatizeTitle(parts: TitlePart[], group: Group): Narration {
       if (part.kind === 'term') return group.resolveTerm(part.name, part.display, group.id);
       return { name: part.name, column_id: part.name, literal: false, phrases: part.phrases };
     }),
-    parts.some((part) => part.kind !== 'literal'),
   );
 }
 
@@ -58,7 +57,7 @@ export function paramFormats(group: Group): Map<string, Map<string, string>> {
     let differs = false;
     for (const c of group.cases) {
       const seen = new Set<string>();
-      for (const [, step] of walkSteps(c.steps)) {
+      for (const step of c.indexed.values()) {
         for (const part of step.narration.parts) {
           if (
             part.kind === 'value' &&
@@ -82,10 +81,11 @@ export function paramFormats(group: Group): Map<string, Map<string, string>> {
 }
 
 function templatizeNarration(step: CapturedStep, path: string, builder: ColumnBuilder): Narration {
-  const parts = step.narration.parts.map((part, index) =>
-    templatizePart(part, { path, index, phase: step.phase }, builder),
+  return narrationOf(
+    step.narration.parts.map((part, index) =>
+      templatizePart(part, { path, index, phase: step.phase }, builder),
+    ),
   );
-  return narrationOf(parts, step.narration.holes);
 }
 
 function templatizePart(part: CapturedPart, site: PartSite, builder: ColumnBuilder): NarrationPart {
@@ -133,9 +133,9 @@ function placeholder(
 }
 
 /** A narration with its text derived from its parts; a narration without holes keeps none. */
-export function narrationOf(parts: NarrationPart[], holes: boolean): Narration {
+export function narrationOf(parts: NarrationPart[]): Narration {
   const text = parts.map(partText).join('');
-  return { text, parts: holes ? parts : [] };
+  return { text, parts: parts.every((part) => 'value' in part) ? [] : parts };
 }
 
 function partText(part: NarrationPart): string {

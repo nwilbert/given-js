@@ -35,9 +35,21 @@ export function partText(part: CapturedPart): string {
 }
 
 export interface CapturedNarration {
+  /** Only literals for a plain string or a template without holes. */
   parts: CapturedPart[];
-  /** False for a plain string or a template without holes. */
-  holes: boolean;
+}
+
+export function narrationText(narration: CapturedNarration): string {
+  return narration.parts.map(partText).join('');
+}
+
+export function hasHoles(narration: CapturedNarration): boolean {
+  return narration.parts.some((part) => part.kind !== 'literal');
+}
+
+/** The tag that narrates a phase: `When` for `when`. */
+export function tagOf(phase: Phase): string {
+  return `${phase.charAt(0).toUpperCase()}${phase.slice(1)}`;
 }
 
 export interface CapturedAttachment {

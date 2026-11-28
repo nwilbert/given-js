@@ -24,8 +24,6 @@ export interface Group {
   title: string;
   rowKeys: string[];
   cases: GroupCase[];
-  /** The first case: the grouped scenario's identity and place in the report. */
-  anchor: GroupCase;
   /** The case whose tree defines the shared structure. */
   baseline: GroupCase;
   /** The passed cases; a skipped one records no steps and a failed one may stop mid-tree. */
@@ -43,7 +41,7 @@ export interface PartSite {
 }
 
 export function buildGroup(
-  base: Omit<Group, 'anchor' | 'baseline' | 'comparable' | 'cases'>,
+  base: Omit<Group, 'baseline' | 'comparable' | 'cases'>,
   cases: Omit<GroupCase, 'indexed' | 'steps'>[],
 ): Group {
   const indexedCases: GroupCase[] = cases.map((c) => {
@@ -56,7 +54,6 @@ export function buildGroup(
   return {
     ...base,
     cases: indexedCases,
-    anchor: first,
     baseline: comparable[0] ?? indexedCases.find((c) => c.steps.length > 0) ?? first,
     comparable,
   };
@@ -65,9 +62,13 @@ export function buildGroup(
 /** Each step with its path, depth first in pre-order. */
 export function walkSteps(steps: CapturedStep[], prefix = ''): [StepPath, CapturedStep][] {
   return steps.flatMap((step, index) => {
-    const path = prefix ? `${prefix}.${String(index)}` : String(index);
+    const path = childPath(prefix, index);
     return [[path, step] as [StepPath, CapturedStep], ...walkSteps(step.children, path)];
   });
+}
+
+export function childPath(prefix: StepPath, index: number): StepPath {
+  return prefix ? `${prefix}.${String(index)}` : String(index);
 }
 
 /** Each comparable case's part at the baseline's position; rule 6 makes every lookup succeed. */

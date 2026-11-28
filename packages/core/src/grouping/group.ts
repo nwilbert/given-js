@@ -12,6 +12,8 @@ import { parseTitle } from './title.ts';
 /** One scenario test as report building sees it, before grouping. */
 export interface CaseInput {
   result: ScenarioResult;
+  /** The test file's path relative to the project root, POSIX. */
+  relpath: string;
   /** The scenario `id`. */
   id: string;
   /** The declared title, with any ` (n)` its id got. */

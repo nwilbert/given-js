@@ -1,5 +1,5 @@
-import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { relPath } from '../report/identity.ts';
 
 export interface CallSite {
   file: string;
@@ -33,6 +33,6 @@ export function parseCallSiteLine(line: string): CallSite | null {
 
 /** `file:line` relative to the working directory, for messages. */
 export function describeSite(site: CallSite, withColumn = false): string {
-  const path = relative(process.cwd(), site.file).replaceAll('\\', '/');
+  const path = relPath(process.cwd(), site.file);
   return `${path}:${String(site.line)}${withColumn ? `:${String(site.column)}` : ''}`;
 }

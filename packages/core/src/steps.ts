@@ -1,4 +1,4 @@
-import type { CapturedNarration, CapturedPart, CapturedValue } from './capture.ts';
+import { type CapturedNarration, type CapturedPart, type CapturedValue, tagOf } from './capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from './printer.ts';
 import { currentRecorder, type Recorder, warnOnce } from './recorder.ts';
 import { GivenError } from './errors.ts';
@@ -86,10 +86,9 @@ function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args
       if (typeof piece === 'string') return { kind: 'literal', value: piece };
       const arg = args[piece.index];
       if (isTerm(arg)) return termPart(arg, piece.name);
-      return valuePart(printValue(arg), piece.name, recorder, (v) => printValue(v));
+      return valuePart(printValue(arg), piece.name, recorder, printValue);
     });
-    const holes = template.some((piece) => typeof piece !== 'string');
-    return recorder.runHelper(phase, { parts, holes }, () => fn(...args));
+    return recorder.runHelper(phase, { parts }, () => fn(...args));
   };
 }
 
@@ -101,7 +100,7 @@ function helperTemplate(
   text: string,
   fn: (...args: never[]) => unknown,
 ): TemplatePiece[] {
-  const label = `${phase[0]?.toUpperCase() ?? ''}${phase.slice(1)}.helper`;
+  const label = `${tagOf(phase)}.helper`;
   const pieces: TemplatePiece[] = [];
   let params: string[] | null | undefined;
   let literal = '';
@@ -153,10 +152,9 @@ function narration(
   recorder: Recorder,
   tag: (...args: never[]) => unknown,
 ): CapturedNarration {
-  if (typeof strings === 'string')
-    return { parts: [{ kind: 'literal', value: strings }], holes: false };
+  if (typeof strings === 'string') return { parts: [{ kind: 'literal', value: strings }] };
   if (values.length === 0) {
-    return { parts: [{ kind: 'literal', value: strings[0] ?? '' }], holes: false };
+    return { parts: [{ kind: 'literal', value: strings[0] ?? '' }] };
   }
   let read = reads.get(strings);
   if (!read) {
@@ -171,7 +169,7 @@ function narration(
     if (literal) parts.push({ kind: 'literal', value: literal });
     if (i < values.length) parts.push(holePart(values[i], shapes[i], recorder));
   });
-  return { parts, holes: true };
+  return { parts };
 }
 
 function holePart(value: unknown, shape: HoleShape | undefined, recorder: Recorder): CapturedPart {

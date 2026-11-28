@@ -20,11 +20,7 @@ export interface Literal {
 export type Format<T> =
   Intl.NumberFormatOptions | Intl.DateTimeFormatOptions | ((value: T) => string);
 
-let locale = process.env.GIVEN_LOCALE ?? 'en-US';
-
-export function setLocale(next: string): void {
-  locale = next;
-}
+const locale = process.env.GIVEN_LOCALE ?? 'en-US';
 
 /** One rendering for every value, so a report reads the same on every machine. */
 export function printValue(value: unknown): string {

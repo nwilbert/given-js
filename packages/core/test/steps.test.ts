@@ -41,7 +41,6 @@ describe('step lines', () => {
       When`I pay ${euros} €`;
     });
     expect(recorded.steps[0]?.phase).toBe('when');
-    expect(recorded.steps[0]?.narration.holes).toBe(true);
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I pay ' },
       value('2', 'euros'),
@@ -55,7 +54,6 @@ describe('step lines', () => {
     });
     expect(recorded.steps[0]?.narration).toEqual({
       parts: [{ kind: 'literal', value: 'I buy a coffee' }],
-      holes: false,
     });
   });
 
@@ -63,7 +61,9 @@ describe('step lines', () => {
     const recorded = record(() => {
       Given`a coffee machine`;
     });
-    expect(recorded.steps[0]?.narration.holes).toBe(false);
+    expect(recorded.steps[0]?.narration).toEqual({
+      parts: [{ kind: 'literal', value: 'a coffee machine' }],
+    });
   });
 
   test('a phrase records the chosen phrase and both phrases', () => {

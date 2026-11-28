@@ -5,10 +5,12 @@ import {
   type CapturedStep,
   type CapturedTerm,
   type CapturedValue,
-  partText,
+  hasHoles,
+  narrationText,
+  tagOf,
 } from '../capture.ts';
 import { byLabel } from './attachments.ts';
-import { type Group, type GroupCase, type PartSite, partsAt, walkSteps } from './context.ts';
+import { type Group, type GroupCase, type PartSite, partsAt } from './context.ts';
 import { GroupingError } from './errors.ts';
 import type { TitlePart } from './title.ts';
 
@@ -45,7 +47,7 @@ export function checkSameTemplate(group: Group): void {
 /** Rule 3: a hole naming a row key narrates exactly what the row holds. */
 export function checkRowValues(group: Group): void {
   for (const c of group.comparable) {
-    for (const [, step] of walkSteps(c.steps)) {
+    for (const step of c.indexed.values()) {
       for (const part of step.narration.parts) {
         if (part.kind !== 'value' || part.expression === null) continue;
         if (!group.rowKeys.includes(part.expression) || part.rowRendered === null) continue;
@@ -130,8 +132,8 @@ export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
 function checkNarration(c: GroupCase, step: CapturedStep, other: CapturedStep, group: Group): void {
   const ours = step.narration;
   const theirs = other.narration;
-  if (!ours.holes && !theirs.holes) {
-    if (text(ours.parts) === text(theirs.parts)) return;
+  if (!hasHoles(ours) && !hasHoles(theirs)) {
+    if (narrationText(ours) === narrationText(theirs)) return;
     throw error(
       group,
       `step narration in '${group.id}' varies across cases but records no holes — a plain string bakes case [${group.baseline.caseId}]'s values. Use a tagged template: ${tagOf(step.phase)}\`…\`, or ${PER_CASE}.`,
@@ -180,12 +182,4 @@ function divergence(c: GroupCase, difference: string, group: Group): GroupingErr
 
 function error(group: Group, body: string): GroupingError {
   return new GroupingError(`Given.js: ${body}${group.at}`);
-}
-
-function tagOf(phase: string): string {
-  return `${phase.charAt(0).toUpperCase()}${phase.slice(1)}`;
-}
-
-function text(parts: CapturedPart[]): string {
-  return parts.map(partText).join('');
 }

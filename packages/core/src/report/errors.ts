@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { isAbsolute, relative } from 'node:path';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ErrorCause, ErrorInfo, TracebackFrame } from '../schema.ts';
+import { posix, relPath } from './identity.ts';
 
 /** An error as a runner reports it, its frames innermost first and already source-mapped. */
 export interface RunnerError {
@@ -38,7 +39,7 @@ export function toErrorInfo(
       error_tail: tail(cause),
       connector: CONNECTOR,
     })),
-    further: further.map((e) => ({ ...toErrorInfo(e, [], context), further: [] })),
+    further: further.map((e) => toErrorInfo(e, [], context)),
   };
 }
 
@@ -59,12 +60,12 @@ function frames(error: RunnerError, context: ErrorContext): TracebackFrame[] {
 
 /** Relative to the root; a dependency's frame from its last `node_modules/`, as pytest-given shows `site-packages/`. */
 function displayPath(file: string, root: string): string {
-  if (!isAbsolute(file)) return posix(file);
   const path = posix(file);
+  if (!isAbsolute(file)) return path;
   const dependency = path.lastIndexOf('/node_modules/');
   if (dependency >= 0) return path.slice(dependency + 1);
-  const rel = relative(root, file);
-  return rel.startsWith('..') || isAbsolute(rel) ? posix(file) : posix(rel);
+  const rel = relPath(root, file);
+  return rel.startsWith('..') || isAbsolute(rel) ? path : rel;
 }
 
 function isInternal(file: string, context: ErrorContext): boolean {
@@ -91,8 +92,4 @@ function sourceLine(file: string, line: number): string {
     sources.set(file, lines);
   }
   return lines?.[line - 1] ?? '';
-}
-
-function posix(path: string): string {
-  return path.replaceAll('\\', '/');
 }

@@ -49,19 +49,14 @@ export function step(
 ): CapturedStep {
   return {
     phase,
-    narration: { parts, holes: parts.some((p) => p.kind !== 'literal') },
+    narration: { parts },
     children: extra.children ?? [],
     attachments: extra.attachments ?? [],
   };
 }
 
 export function plain(phase: Phase, text: string): CapturedStep {
-  return {
-    phase,
-    narration: { parts: [literal(text)], holes: false },
-    children: [],
-    attachments: [],
-  };
+  return step(phase, [literal(text)]);
 }
 
 export interface CaseSpec {

@@ -1,53 +1,24 @@
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import type { CapturedCase } from '../src/capture.ts';
 import { type BuildContext, buildReport, type ScenarioResult } from '../src/report/build.ts';
 import { toErrorInfo } from '../src/report/errors.ts';
+import { context as groupingContext, hole, literal, root, step } from './grouping-support.ts';
 import { validateReport } from './validate.ts';
 
-const root = fileURLToPath(new URL('fixtures/report/', import.meta.url));
 const file = join(root, 'tests', 'coffee.test.ts');
 
 const context: BuildContext = {
-  root,
-  project: 'coffee',
-  timestamp: '2026-11-28T00:00:00.000Z',
+  ...groupingContext,
   tools: [{ role: 'runner', name: 'vitest', version: '5.1.2' }],
-  commitSha: null,
-  title: null,
-  reportUrl: null,
-  internalPaths: [],
 };
 
 const recorded: CapturedCase = {
   steps: [
-    {
-      phase: 'when',
-      narration: { parts: [{ kind: 'literal', value: 'I buy a coffee' }], holes: false },
-      children: [],
+    step('when', [literal('I buy a coffee')], {
       attachments: [{ label: 'State', content: '{}', contentType: 'json' }],
-    },
-    {
-      phase: 'then',
-      narration: {
-        parts: [
-          { kind: 'literal', value: 'I pay ' },
-          {
-            kind: 'value',
-            rendered: '2',
-            expression: 'euros',
-            literal: false,
-            phrases: null,
-            rowRendered: null,
-          },
-          { kind: 'literal', value: ' €' },
-        ],
-        holes: true,
-      },
-      children: [],
-      attachments: [],
-    },
+    }),
+    step('then', [literal('I pay '), hole('2', 'euros'), literal(' €')]),
   ],
   unread: [],
 };

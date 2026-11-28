@@ -4,9 +4,10 @@ import {
   type CapturedCase,
   type CapturedNarration,
   type CapturedStep,
-  partText,
+  narrationText,
 } from './capture.ts';
 import type { Phase } from './schema.ts';
+import { shared } from './shared.ts';
 
 export interface TestIdentity {
   testId: string;
@@ -146,7 +147,7 @@ export class Recorder {
   private checkPhase(frame: Frame, phase: Phase): void {
     if (frame.owner && frame.owner.phase !== phase) {
       throw new Error(
-        `Given.js: a ${phase} step inside a ${frame.owner.phase} helper ("${plainText(frame.owner)}"). ` +
+        `Given.js: a ${phase} step inside a ${frame.owner.phase} helper ("${narrationText(frame.owner.narration)}"). ` +
           'A helper narrates steps of its own phase only.',
       );
     }
@@ -166,10 +167,6 @@ function newStep(phase: Phase, narration: CapturedNarration): CapturedStep {
   return { phase, narration, children: [], attachments: [] };
 }
 
-function plainText(step: CapturedStep): string {
-  return step.narration.parts.map(partText).join('');
-}
-
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
     (typeof value === 'object' || typeof value === 'function') &&
@@ -183,11 +180,6 @@ interface Slot {
   warned: Set<string>;
 }
 
-// On the global object: the runner and each test file import separate copies of Core.
-const SLOT = Symbol.for('given-js.current');
-
 function slot(): Slot {
-  const holder = globalThis as unknown as Record<symbol, Slot | undefined>;
-  holder[SLOT] ??= { recorder: null, warned: new Set() };
-  return holder[SLOT];
+  return shared('given-js.current', () => ({ recorder: null, warned: new Set() }));
 }

@@ -1,8 +1,12 @@
 import { basename, relative } from 'node:path';
 
-/** A test file's path relative to the project root, POSIX. */
+/** `file` relative to `root`, POSIX. */
 export function relPath(root: string, file: string): string {
-  return relative(root, file).replaceAll('\\', '/');
+  return posix(relative(root, file));
+}
+
+export function posix(path: string): string {
+  return path.replaceAll('\\', '/');
 }
 
 /** The file's directory segments, the file name, then each `describe` title. */

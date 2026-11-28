@@ -1,18 +1,18 @@
 import { captureCallSite, type CallSite, describeSite } from './source/call-site.ts';
 import { nodeStartAt, readScenarioCall } from './source/parse.ts';
+import { shared } from './shared.ts';
 
 // Symbol.for: rows go in through the test file's copy of Core and come out through the runner's.
 const CUSTOM_ID = Symbol.for('given-js.case-id');
-const STATE = Symbol.for('given-js.rows');
 
 /** Hands a `test.for` or `test.each`'s rows to the `scenario(…)` that JavaScript evaluates next. */
 export function cases<T extends object>(rows: readonly T[]): T[] {
   const s = state();
   if (s.pending) throw unclaimed(s.pending);
   const first = rows[0];
-  const keys = first ? keysOf(first) : [];
+  const keys = first ? Object.keys(first) : [];
   for (const row of rows) {
-    if (!isObjectRow(row) || keysOf(row).join('\0') !== keys.join('\0')) {
+    if (!isObjectRow(row) || Object.keys(row).join('\0') !== keys.join('\0')) {
       throw new TypeError(
         'Given.js: cases(…): rows are objects with the same keys, which become the parameter table’s columns.',
       );
@@ -48,8 +48,9 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const pending = s.pending;
   s.pending = null;
   const scenarioId = `scenario-${String(s.nextId++)}`;
-  const read = site ? readScenarioCall(site) : null;
-  if (read && !('unread' in read)) {
+  const attempted = site ? readScenarioCall(site) : null;
+  const read = attempted && !('unread' in attempted) ? attempted : null;
+  if (read) {
     if (read.table && !read.casesArgument) {
       throw new Error(
         `${read.at}: wrap the rows of this test.${read.table}(…) in cases(…), so Given.js knows each case's row.`,
@@ -69,8 +70,8 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const first = pending?.rows[0];
   return {
     scenarioId,
-    title: read && !('unread' in read) ? read.title : null,
-    rowKeys: first ? keysOf(first) : null,
+    title: read?.title ?? null,
+    rowKeys: first ? Object.keys(first) : null,
   };
 }
 
@@ -98,9 +99,7 @@ interface State {
 }
 
 function state(): State {
-  const holder = globalThis as unknown as Record<symbol, State | undefined>;
-  holder[STATE] ??= { pending: null, rows: new Map(), nextId: 0 };
-  return holder[STATE];
+  return shared('given-js.rows', () => ({ pending: null, rows: new Map(), nextId: 0 }));
 }
 
 function unclaimed(pending: Pending): Error {
@@ -115,8 +114,4 @@ function where(pending: Pending): string {
 
 function isObjectRow(row: unknown): row is object {
   return typeof row === 'object' && row !== null && !Array.isArray(row);
-}
-
-function keysOf(row: object): string[] {
-  return Array.isArray(row) ? [] : Object.keys(row);
 }
