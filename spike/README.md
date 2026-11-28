@@ -1,6 +1,6 @@
-# Phase 1 spikes 1 and 4
+# Phase 1 spikes
 
-Throwaway code for spikes 1 and 4 of
+Throwaway code for the spikes of
 [the integration design](../docs/specs/proposed/2026-11-22-typescript-integration-design.md#spikes),
 run on Vitest 5.1.2, Vite 8.4.0, Node.js 26.13 and Windows 11. Nothing here ships.
 
@@ -102,3 +102,86 @@ whose rows are pending.
 **Rejected: wrapping `test.for`, `test.each` and `extend` from the setup file** (commit
 `ac598ed`). It gives the rows with test files untouched, but relies on Vitest internals: the
 non-enumerable `test.fn`, and chains that copy its properties when they are created.
+
+## Spikes 2, 3 and 5: a custom runner
+
+`runner/` answers all three with one piece: a custom runner (`test.runner`, Vitest's documented
+[Runner API](https://vitest.dev/advanced/runner)) that extends the `TestRunner` Vitest 5 exports
+from `vitest` and overrides only documented hooks. A setup file cannot answer them: its
+`beforeEach` runs first, not last, nothing marks where the body starts, and it sees no
+`describe` block's `beforeAll`. `recorder.ts` stands in for Core's recorder. Each case carries
+its expectation in `meta`, and `reporter.ts` checks it.
+
+```bash
+pnpm exec vitest run --config spike/runner/vitest.config.ts
+```
+
+The results are the same under the forks, threads and vmThreads pools and the native module runner.
+
+- **The runner's hooks, in the order Vitest calls them for one test:** `onBeforeRunTask`, then
+  `aroundEach`'s setup, `onBeforeTryTask` (once per attempt), the `beforeEach` hooks, `runTask`
+  (which replaces Vitest's call of the test function and runs only once every `beforeEach` hook
+  passed), the test-scoped fixtures and the body, `onTaskFinished` (after the body's error is
+  recorded), `afterEach` hooks, cleanups, fixture teardown and `onTestFinished`, and
+  `onAfterRetryTask`. Suites get `onBeforeRunSuite` before their `beforeAll` hooks and
+  `onAfterRunSuite` after their `afterAll` hooks.
+- **State lives on `globalThis`.** Vitest loads the runner once per worker and re-imports the
+  recorder for every test file, so a module-level variable in the recorder is not the runner's.
+
+### Spike 2: hook errors
+
+The runner marks whether `runTask` ran and counts the task's errors at `onTaskFinished`, and the
+reporter derives the status from that:
+
+| Error from | Status | |
+|---|---|---|
+| `beforeEach`, its timeout, `aroundEach` before the test | `error` | the body never started |
+| the body: a throw, an assertion, only a soft assertion, a timeout | `failed` | |
+| `afterEach`, a `beforeEach` cleanup, `onTestFinished`, fixture teardown, after a passing body | `error` | errors only after `onTaskFinished` |
+| `afterEach` after a failing body | `failed` | |
+| a test-scoped fixture's setup, auto or not | **`failed`** | runs inside the test function |
+| a `beforeAll` hook | `error` | Vitest marks the tests skipped and leaves the error on the suite |
+| a retry that passes | `passed` | the last attempt's `meta` replaces the first's |
+| `test.fails` whose `beforeEach` failed | `error` | Vitest reports it **passed**, as for a failing body |
+
+**Fixture setup is the gap.** Vitest resolves test-scoped fixtures inside the test function it
+hands `runTask` ("treat fixture setup error as test failure", in its source). Only the raw stack
+tells them apart, by Vitest's internal `resolveFixtureFunction` frame, which the mapped frames
+drop. Fixtures a `beforeEach` hook uses are set up in that hook and record `error`.
+
+### Spike 3: shared steps
+
+The runner keeps a stack of running suites (`onBeforeRunSuite` and `onAfterRunSuite`). A step with
+no test current belongs to the innermost running suite, whose `beforeAll` hooks are the ones
+running. Each attempt collects its ancestors' shared steps, outermost first. Right: the file's own
+`beforeAll`, nested blocks, a block without a hook (inherits its parents'), a `beforeAll`
+declared after a test, an `await` before the step, a step in a helper, several steps in one hook.
+
+- **A step in `afterAll`** raises: once a block's first child has started, its `beforeAll` hooks
+  are over.
+- **Concurrent blocks break it.** Children of `describe.concurrent`, and sibling
+  `describe.concurrent` blocks, run at once, so the stack's top is any of them. The runner detects
+  it: a block that starts while the stack's top is not its parent.
+- **File-scoped fixtures** are set up inside the first test that uses them, so their steps land in
+  that test alone, and nothing tells them from that test's code.
+
+### Spike 5: soft assertions per step
+
+`expect.soft` pushes its error onto `task.result.errors` when it fails. Each step that opens, and
+`onTaskFinished`, gives the errors added since the last step opened to the step open until then.
+Right: one failure per step, before the first step, several in one step, awaited soft assertions
+(`resolves` and a rejection), a soft failure then a thrown error in a later step, the thrown error
+in the last step, a soft failure in a `beforeEach` step, and a retry (the last attempt's errors).
+
+## Spike 6: merged shards
+
+```bash
+pnpm exec vitest run --config spike/runner/vitest.config.ts --shard=1/2 --reporter=blob
+pnpm exec vitest run --config spike/runner/vitest.config.ts --shard=2/2 --reporter=blob
+SPIKE_OUT=out/merged.json pnpm exec vitest --config spike/runner/vitest.config.ts --merge-reports=spike/runner/.vitest/blob
+```
+
+The merged run hands the reporter the same 39 tests as an unsharded run, with the same IDs, states,
+`meta` (written in `onAfterRetryTask`, after every hook), suite errors and `fails` options: the
+two `report.json` files are identical. Vitest shards by test file, so the cases of one `test.for`
+never land on different shards.

@@ -8,3 +8,4 @@ coverage/
 spike/*/out/
 spike/source-reading/bulk/
 test-results/
+spike/*/.vitest/
