@@ -1,0 +1,9 @@
+{
+  "name": "coffeeshop-js-example",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@given-js/vitest": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

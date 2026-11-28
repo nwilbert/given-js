@@ -4,7 +4,15 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['**/dist/', '**/coverage/', 'spike/', 'packages/*/test/fixtures/'] },
+  {
+    ignores: [
+      '**/dist/',
+      '**/coverage/',
+      'spike/',
+      'packages/*/test/fixtures/',
+      'examples/coffeeshop-js/',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,

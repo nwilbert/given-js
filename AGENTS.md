@@ -44,6 +44,7 @@ packages/core/     @given-js/core: steps, the tag, source reading, recorder, gro
                    glossary, kind inference, slugs, report writer. Imports no test runner.
 packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. Depends on
                    Core, has Vitest as a peer dependency, re-exports Core's authoring API.
+examples/          Example suites as workspace packages, each with its golden report.json.
 ```
 
 - **Sources without a build.** Each package's `exports` has a `@given-js/source` condition pointing
@@ -52,7 +53,11 @@ packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. De
   replaces `exports` on publish, so the condition never ships.
 - **The build.** Each package's `tsconfig.build.json` emits `dist/` with declarations. `pnpm build`
   builds them in reference order with `tsc -b`.
-- **Tests** live in each package's `test/` and run from the root config (`pnpm test`).
+- **Tests** live in each package's `test/` and run from the root config (`pnpm test`). Fixture
+  suites under `test/fixtures/` run in a Vitest of their own (`test/run-fixtures.ts`).
+- **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI
+  and compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
+  them; read the diff before committing.
 
 ## Dependencies
 

@@ -6,6 +6,6 @@
     "checkJs": true,
     "customConditions": ["@given-js/source"]
   },
-  "include": ["packages/*/src", "packages/*/test", "*.ts", "*.js"],
+  "include": ["packages/*/src", "packages/*/test", "examples/coffeeshop", "*.ts", "*.js"],
   "exclude": ["packages/*/test/fixtures"]
 }

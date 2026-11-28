@@ -9,10 +9,12 @@ a parameter table. It writes pytest-given's report JSON, which `pytest-given rep
 HTML or Markdown.
 
 ```ts
-test.for([
-  { euros: 1, served: false },
-  { euros: 2, served: true },
-])('Paying for a coffee', scenario(), ({ euros, served }) => {
+test.for(
+  cases([
+    { euros: 1, served: false },
+    { euros: 2, served: true },
+  ]),
+)('Paying for a coffee', scenario(), ({ euros, served }) => {
   When`I pay ${euros} €`;
   const paid = machine.pay(euros);
   Then`the coffee ${served ? 'is served' : 'is refused'}`;
@@ -21,11 +23,29 @@ test.for([
 ```
 
 The tests stay plain Vitest tests: removing Given.js deletes the step lines and the `scenario()`
-argument, and nothing else changes.
+argument, unwraps `cases(…)`, and nothing else changes.
 
-**Status:** in design. Nothing is published yet. The design is
+**Status:** in development. Nothing is published yet. Recording and the report work; parameter
+tables, term refs and the glossary are next. The design is
 [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner.
+
+## Using it
+
+```ts
+// vitest.config.ts
+import { given } from '@given-js/vitest/plugin';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [given({ output: 'reports/given' })],
+});
+```
+
+A run then writes `reports/given/report.json` (or the directory in `GIVEN_OUTPUT`), and
+`pytest-given report reports/given/report.json` renders it. Without an output, nothing is
+written. [examples/coffeeshop](examples/coffeeshop/coffeeshop.test.ts) shows every authoring form,
+with the report it writes beside it.
 
 ## Packages
 

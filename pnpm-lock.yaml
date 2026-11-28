@@ -219,6 +219,24 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
+  examples/coffeeshop:
+    devDependencies:
+      '@given-js/vitest':
+        specifier: workspace:*
+        version: link:../../packages/vitest
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
+
+  examples/coffeeshop-js:
+    devDependencies:
+      '@given-js/vitest':
+        specifier: workspace:*
+        version: link:../../packages/vitest
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
+
   packages/core:
     dependencies:
       oxc-parser:
