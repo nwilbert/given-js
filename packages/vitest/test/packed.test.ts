@@ -2,7 +2,15 @@
 // project of its own installs the tarballs, so nothing resolves to src/ or to the workspace.
 // Run it with `pnpm test:packed`, which builds dist/ first.
 import { execFile } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,7 +31,9 @@ interface Manifest {
 const packages = ['core', 'vitest'] as const;
 const vitestVersion = packedVitestVersion(process.env.GIVEN_PACKED_VITEST);
 
-const root = mkdtempSync(join(tmpdir(), 'given-packed-'));
+// The long path: a Windows temp directory can be an 8.3 short name (C:\Users\RUNNER~1), which
+// Vitest expands for some paths and not others, loading its runner twice.
+const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'given-packed-')));
 const project = join(root, 'project');
 // The file names pnpm pack gives the tarballs in root.
 const tarballs = Object.fromEntries(
