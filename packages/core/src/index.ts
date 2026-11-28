@@ -19,3 +19,4 @@ export { collectMetadata, findProjectRoot, type CollectedMetadata } from './repo
 export { writeReport } from './report/write.ts';
 export { GroupingError } from './grouping/errors.ts';
 export { renderCommand, renderFormats, requestedFormats, type Format } from './report/render.ts';
+export { isTerm, term, type TermHandle, type TermRef } from './glossary/term.ts';
