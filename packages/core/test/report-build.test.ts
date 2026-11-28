@@ -1,0 +1,300 @@
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import type { CapturedCase } from '../src/capture.ts';
+import { type BuildContext, buildReport, type ScenarioResult } from '../src/report/build.ts';
+import { toErrorInfo } from '../src/report/errors.ts';
+import { validateReport } from './validate.ts';
+
+const root = fileURLToPath(new URL('fixtures/report/', import.meta.url));
+const file = join(root, 'tests', 'coffee.test.ts');
+
+const context: BuildContext = {
+  root,
+  project: 'coffee',
+  timestamp: '2026-11-28T00:00:00.000Z',
+  tools: [{ role: 'runner', name: 'vitest', version: '5.1.2' }],
+  commitSha: null,
+  title: null,
+  reportUrl: null,
+  internalPaths: [],
+};
+
+const recorded: CapturedCase = {
+  steps: [
+    {
+      phase: 'when',
+      narration: { parts: [{ kind: 'literal', value: 'I buy a coffee' }], holes: false },
+      children: [],
+      attachments: [{ label: 'State', content: '{}', contentType: 'json' }],
+    },
+    {
+      phase: 'then',
+      narration: {
+        parts: [
+          { kind: 'literal', value: 'I pay ' },
+          {
+            kind: 'value',
+            rendered: '2',
+            expression: 'euros',
+            literal: false,
+            phrases: null,
+            rowRendered: null,
+          },
+          { kind: 'literal', value: ' €' },
+        ],
+        holes: true,
+      },
+      children: [],
+      attachments: [],
+    },
+  ],
+  warnings: [],
+  unread: [],
+};
+
+function result(overrides: Partial<ScenarioResult> = {}): ScenarioResult {
+  return {
+    testId: 't1',
+    file,
+    describes: ['Coffee machine'],
+    title: 'Buying a coffee',
+    meta: {
+      scenarioId: 's1',
+      tags: ['checkout'],
+      groupCases: true,
+      title: 'Buying a coffee',
+      site: { file, line: 7, column: 40 },
+      rowKeys: null,
+    },
+    row: null,
+    status: 'passed',
+    reason: null,
+    error: null,
+    further: [],
+    durationMs: 12.4,
+    recorded,
+    ...overrides,
+  };
+}
+
+function caseResult(
+  index: number,
+  cells: Record<string, string | boolean>,
+  customId: string | null,
+) {
+  return result({
+    testId: `t-case-${String(index)}`,
+    title: `Paying ${String(cells.euros)}`,
+    meta: {
+      ...result().meta,
+      scenarioId: 'pay',
+      title: 'Paying $euros',
+      rowKeys: Object.keys(cells),
+    },
+    row: { cells, customId, index },
+  });
+}
+
+describe('buildReport', () => {
+  test('builds a plain scenario', () => {
+    const { report } = buildReport([result()], context);
+    expect(report.scenarios[0]).toEqual({
+      id: 'tests/coffee.test.ts > Coffee machine > Buying a coffee',
+      narration: { text: 'Buying a coffee', parts: [] },
+      suite: ['tests', 'coffee.test.ts', 'Coffee machine'],
+      case_identity: null,
+      slug: 'coffee/buying-a-coffee',
+      tags: ['checkout'],
+      status: 'passed',
+      duration_ms: 12,
+      steps: [
+        {
+          phase: 'when',
+          narration: { text: 'I buy a coffee', parts: [] },
+          children: [],
+          attachments: [{ label: 'State', content: '{}', content_type: 'json' }],
+          pins: null,
+          fixture_name: null,
+        },
+        {
+          phase: 'then',
+          narration: {
+            text: 'I pay 2 €',
+            parts: [{ value: 'I pay ' }, { rendered: '2' }, { value: ' €' }],
+          },
+          children: [],
+          attachments: [],
+          pins: null,
+          fixture_name: null,
+        },
+      ],
+      parameters: null,
+      error: null,
+      reason: null,
+      source: { relpath: 'tests/coffee.test.ts', line: 7 },
+      story_ids: [],
+      pins: null,
+    });
+    expect(validateReport(report)).toEqual([]);
+  });
+
+  test('fills the metadata', () => {
+    const { report } = buildReport([result()], context);
+    expect(report.metadata).toEqual({
+      project: 'coffee',
+      timestamp: '2026-11-28T00:00:00.000Z',
+      tools: [{ role: 'runner', name: 'vitest', version: '5.1.2' }],
+      commit_sha: null,
+      title: null,
+      report_url: null,
+      kind: 'report',
+      schema_version: 1,
+    });
+  });
+
+  test('a title declared twice in one block gets (2), with a warning', () => {
+    const { report, warnings } = buildReport(
+      [result(), result({ testId: 't2', meta: { ...result().meta, scenarioId: 's2' } })],
+      context,
+    );
+    expect(report.scenarios.map((s) => s.id)).toEqual([
+      'tests/coffee.test.ts > Coffee machine > Buying a coffee',
+      'tests/coffee.test.ts > Coffee machine > Buying a coffee (2)',
+    ]);
+    expect(report.scenarios[1]?.narration.text).toBe('Buying a coffee (2)');
+    expect(warnings.join('\n')).toContain('Buying a coffee');
+    expect(validateReport(report)).toEqual([]);
+  });
+
+  test('reports each test.for case as a per-case scenario', () => {
+    const { report } = buildReport(
+      [
+        caseResult(0, { euros: '1', served: false }, 'a-euro-short'),
+        caseResult(1, { euros: '2', served: true }, null),
+        caseResult(2, { euros: '2', served: true }, null),
+      ],
+      context,
+    );
+    expect(report.scenarios.map((s) => [s.id, s.narration.text, s.case_identity, s.slug])).toEqual([
+      [
+        'tests/coffee.test.ts > Coffee machine > Paying $euros',
+        'Paying 1',
+        {
+          id: 'a-euro-short',
+          node_id: 'tests/coffee.test.ts > Coffee machine > Paying 1 [a-euro-short]',
+        },
+        'coffee/paying-euros[a-euro-short]',
+      ],
+      [
+        'tests/coffee.test.ts > Coffee machine > Paying $euros',
+        'Paying 2',
+        { id: '2, true', node_id: 'tests/coffee.test.ts > Coffee machine > Paying 2 [2, true]' },
+        'coffee/paying-euros[2,-true]',
+      ],
+      [
+        'tests/coffee.test.ts > Coffee machine > Paying $euros',
+        'Paying 2',
+        {
+          id: '2, true (2)',
+          node_id: 'tests/coffee.test.ts > Coffee machine > Paying 2 [2, true (2)]',
+        },
+        'coffee/paying-euros[2,-true-(2)]',
+      ],
+    ]);
+    expect(validateReport(report)).toEqual([]);
+  });
+
+  test('folds titles to slugs keeping letters of every script', () => {
+    const { report } = buildReport(
+      [
+        result({ meta: { ...result().meta, title: 'Zahlen für Kaffee' } }),
+        result({
+          testId: 't2',
+          meta: { ...result().meta, scenarioId: 's2', title: 'コーヒーを 買う' },
+        }),
+      ],
+      context,
+    );
+    expect(report.scenarios.map((s) => s.slug)).toEqual([
+      'coffee/zahlen-für-kaffee',
+      'coffee/コーヒーを-買う',
+    ]);
+    expect(validateReport(report)).toEqual([]);
+  });
+});
+
+describe('toErrorInfo', () => {
+  const machine = join(root, 'machine.ts');
+
+  test('builds frames outermost first, relative to the root, with their source line', () => {
+    const info = toErrorInfo(
+      {
+        name: 'AssertionError',
+        message: 'expected 9 to be 10',
+        diff: '- Expected\n+ Received\n\n- 10\n+ 9',
+        frames: [
+          { file: machine, line: 2, column: 9, func: 'brew' },
+          { file: join(root, 'node_modules', 'lib', 'index.js'), line: 1, column: 1, func: 'run' },
+          { file: 'node:internal/process', line: 3, column: 1, func: 'tick' },
+        ],
+        cause: null,
+      },
+      [],
+      { root, internalPaths: [] },
+    );
+    expect(info).toEqual({
+      message: 'expected 9 to be 10',
+      frames: [
+        { path: 'node:internal/process', line: 3, func: 'tick', code: '', is_internal: true },
+        { path: 'node_modules/lib/index.js', line: 1, func: 'run', code: '', is_internal: true },
+        {
+          path: 'machine.ts',
+          line: 2,
+          func: 'brew',
+          code: "  throw new Error('no water');",
+          is_internal: false,
+        },
+      ],
+      error_tail: 'AssertionError: expected 9 to be 10\n\n- Expected\n+ Received\n\n- 10\n+ 9',
+      causes: [],
+      further: [],
+    });
+  });
+
+  test('marks frames under an internal path', () => {
+    const info = toErrorInfo(
+      {
+        name: 'Error',
+        message: 'x',
+        diff: null,
+        frames: [{ file: machine, line: 2, column: 9, func: 'brew' }],
+        cause: null,
+      },
+      [],
+      { root, internalPaths: [root] },
+    );
+    expect(info.frames[0]?.is_internal).toBe(true);
+  });
+
+  test('lists causes root first, and further errors after the first', () => {
+    const cause = { name: 'Error', message: 'disk full', frames: [], diff: null, cause: null };
+    const info = toErrorInfo(
+      {
+        name: 'Error',
+        message: 'save failed',
+        frames: [],
+        diff: null,
+        cause: { name: 'Error', message: 'write failed', frames: [], diff: null, cause },
+      },
+      [{ name: 'AssertionError', message: 'second', frames: [], diff: null, cause: null }],
+      { root, internalPaths: [] },
+    );
+    expect(info.causes.map((c) => c.error_tail)).toEqual([
+      'Error: disk full',
+      'Error: write failed',
+    ]);
+    expect(info.causes[0]?.connector).toBe('The error above caused the one below.');
+    expect(info.further.map((f) => [f.message, f.further])).toEqual([['second', []]]);
+  });
+});

@@ -53,3 +53,12 @@ export interface ScenarioMeta {
   site: CallSite | null;
   rowKeys: string[] | null;
 }
+
+/** A test.for case's row, as the runner hands it to the reporter. */
+export interface CaseRow {
+  /** Each row value printed, a Boolean kept as one: the parameter table's cells. */
+  cells: Record<string, string | boolean>;
+  customId: string | null;
+  /** The case's position among its test.for's cases. */
+  index: number;
+}

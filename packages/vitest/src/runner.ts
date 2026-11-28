@@ -10,7 +10,8 @@ import {
   takeUnclaimedRows,
 } from '@given-js/core';
 import { TestRunner, type RunnerTestCase, type RunnerTestFile, type TestTryOptions } from 'vitest';
-import type { CaseRow, GivenResult } from './meta.ts';
+import type { CaseRow } from '@given-js/core';
+import type { GivenResult } from './meta.ts';
 
 // The plugin moves a configured runner here; workers inherit the environment.
 const configured = process.env.GIVEN_BASE_RUNNER;

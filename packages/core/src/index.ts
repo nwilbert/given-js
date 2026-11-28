@@ -13,3 +13,5 @@ export {
   type ClaimedScenario,
 } from './cases.ts';
 export { captureCallSite, describeSite, type CallSite } from './source/call-site.ts';
+export { buildReport, type BuildContext, type ScenarioResult } from './report/build.ts';
+export { toErrorInfo, type ErrorContext, type RunnerError } from './report/errors.ts';
