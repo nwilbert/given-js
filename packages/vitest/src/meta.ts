@@ -5,7 +5,6 @@ export interface GivenResult {
   recorded: CapturedCase | null;
   bodyStarted: boolean;
   errorsBeforeTeardown: number;
-  errorsInTeardown: number;
   row: CaseRow | null;
 }
 

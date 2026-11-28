@@ -19,7 +19,7 @@ import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { validateReport } from '../../core/test/validate.ts';
-import { examples, normalized, readGolden, repo, runForReport } from './golden.ts';
+import { examples, normalized, readGolden, repo, runForReport, writeJson } from './golden.ts';
 
 interface Manifest {
   name: string;
@@ -144,8 +144,4 @@ async function pnpm(args: string[], cwd: string): Promise<void> {
 
 function readManifest(dir: string): Manifest {
   return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest;
-}
-
-function writeJson(path: string, value: unknown): void {
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }

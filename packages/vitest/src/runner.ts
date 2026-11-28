@@ -3,6 +3,7 @@
 import { isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
+  type CaseRow,
   currentRecorder,
   customIdOf,
   finishTest,
@@ -12,15 +13,16 @@ import {
   takeUnclaimedRows,
 } from '@given-js/core';
 import { TestRunner, type RunnerTestCase, type RunnerTestFile, type TestTryOptions } from 'vitest';
-import type { CaseRow } from '@given-js/core';
 import type { GivenResult } from './meta.ts';
 
 // The plugin moves a configured runner here; workers inherit the environment.
 const configured = process.env.GIVEN_BASE_RUNNER;
-const specifier =
-  configured && isAbsolute(configured) ? pathToFileURL(configured).href : configured;
 const Base = configured
-  ? ((await import(specifier ?? configured)) as { default: typeof TestRunner }).default
+  ? (
+      (await import(isAbsolute(configured) ? pathToFileURL(configured).href : configured)) as {
+        default: typeof TestRunner;
+      }
+    ).default
   : TestRunner;
 
 // Hooks Vitest's TestRunner leaves undefined, which a configured runner may define.
@@ -104,8 +106,8 @@ export default class GivenRunner extends Base {
     }
     const current = attempt?.test === test ? attempt : null;
     attempt = null;
-    const atFinish = current?.errorsAtFinish ?? errorCount(test);
-    const errorsBeforeTeardown = atFinish - (current?.errorsAtStart ?? 0);
+    const errorsBeforeTeardown =
+      (current?.errorsAtFinish ?? errorCount(test)) - (current?.errorsAtStart ?? 0);
     const bodyStarted = current?.bodyStarted ?? false;
     // A test without scenario that overlapped a later one leaves the slot to it.
     const recorded =
@@ -116,14 +118,13 @@ export default class GivenRunner extends Base {
       recorded,
       bodyStarted,
       errorsBeforeTeardown,
-      errorsInTeardown: errorCount(test) - atFinish,
       row: test.meta.givenResult?.row ?? null,
     };
   }
 }
 
 function emptyResult(row: CaseRow | null): GivenResult {
-  return { recorded: null, bodyStarted: false, errorsBeforeTeardown: 0, errorsInTeardown: 0, row };
+  return { recorded: null, bodyStarted: false, errorsBeforeTeardown: 0, row };
 }
 
 function errorCount(test: RunnerTestCase): number {

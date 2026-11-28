@@ -1,9 +1,16 @@
-import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { validateReport } from '../../core/test/validate.ts';
-import { examples, goldenPath, normalized, readGolden, repo, runForReport } from './golden.ts';
+import {
+  examples,
+  goldenPath,
+  normalized,
+  readGolden,
+  repo,
+  runForReport,
+  writeJson,
+} from './golden.ts';
 
 const vitestBin = join(
   dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
@@ -32,7 +39,7 @@ describe.for(examples)('the %s example', ([name, config]) => {
     ]);
     expect(validateReport(report)).toEqual([]);
     if (process.env.UPDATE_GOLDEN) {
-      writeFileSync(goldenPath(name), `${JSON.stringify(normalized(report), null, 2)}\n`);
+      writeJson(goldenPath(name), normalized(report));
     }
     expect(normalized(report)).toEqual(readGolden(name));
   });

@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url';
+import { narrationText } from '@given-js/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { TestModule } from 'vitest/node';
-import { moduleErrors, runFixtures } from './run-fixtures.ts';
-
-const runner = fileURLToPath(new URL('../src/runner.ts', import.meta.url));
+import type { GivenResult } from '../src/meta.ts';
+import { moduleErrors, runFixtures, runner } from './run-fixtures.ts';
 
 function results(modules: TestModule[]) {
   const byName = new Map<string, Record<string, unknown>>();
@@ -16,16 +16,8 @@ function results(modules: TestModule[]) {
 }
 
 function stepTexts(meta: Record<string, unknown> | undefined): string[] {
-  const result = meta?.givenResult as
-    | {
-        recorded: {
-          steps: { phase: string; narration: { parts: { value?: string; rendered?: string }[] } }[];
-        } | null;
-      }
-    | undefined;
-  return (result?.recorded?.steps ?? []).map(
-    (s) => `${s.phase} ${s.narration.parts.map((p) => p.value ?? p.rendered ?? '').join('')}`,
-  );
+  const result = meta?.givenResult as GivenResult | undefined;
+  return (result?.recorded?.steps ?? []).map((s) => `${s.phase} ${narrationText(s.narration)}`);
 }
 
 describe('the runner', () => {
@@ -39,7 +31,6 @@ describe('the runner', () => {
     expect(byName.get('passes')?.givenResult).toMatchObject({
       bodyStarted: true,
       errorsBeforeTeardown: 0,
-      errorsInTeardown: 0,
       row: null,
     });
     expect(stepTexts(byName.get('passes'))).toEqual(['when I buy a coffee', 'then it is served']);
@@ -58,7 +49,6 @@ describe('the runner', () => {
     expect(byName.get('passes, then its teardown fails')?.givenResult).toMatchObject({
       bodyStarted: true,
       errorsBeforeTeardown: 0,
-      errorsInTeardown: 1,
     });
   });
 

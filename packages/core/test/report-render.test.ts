@@ -20,7 +20,7 @@ afterEach(() => {
 describe('renderFormats', () => {
   test('renders each format beside the JSON', () => {
     const json = reportJson();
-    const { warnings } = renderFormats(json, ['md', 'html'], [process.execPath, fake]);
+    const warnings = renderFormats(json, ['md', 'html'], [process.execPath, fake]);
     expect(warnings).toEqual([]);
     const md = join(json, '..', 'report.md');
     expect(readFileSync(md, 'utf8')).toBe(`${json} --format md -o ${md}`);
@@ -29,7 +29,7 @@ describe('renderFormats', () => {
 
   test('a missing command is a warning with the manual command', () => {
     const json = reportJson();
-    const { warnings } = renderFormats(json, ['md'], ['given-js-no-such-command']);
+    const warnings = renderFormats(json, ['md'], ['given-js-no-such-command']);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain(`pytest-given report ${json} --format md`);
   });

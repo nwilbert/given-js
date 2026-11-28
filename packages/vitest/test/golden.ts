@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,15 @@ export async function runForReport(cwd: string, args: string[]): Promise<Report>
     // The examples hold one failing scenario on purpose, so Vitest exits with 1.
     if ((error as { code?: number }).code !== 1) throw error;
   });
-  return JSON.parse(readFileSync(join(output, 'report.json'), 'utf8')) as Report;
+  return readReport(output);
+}
+
+export function readReport(dir: string): Report {
+  return JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')) as Report;
+}
+
+export function writeJson(path: string, value: unknown): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
 export function goldenPath(name: string): string {

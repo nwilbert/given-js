@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import {
   buildReport,
   collectMetadata,
@@ -104,10 +105,8 @@ export class GivenReporter implements Reporter {
     for (const warning of warnings) vitest.logger.warn(warning);
     this.written = writeReport(report, resolve(config.root, output));
     const formats = requestedFormats(this.options.formats);
-    if (formats.length > 0) {
-      for (const warning of renderFormats(this.written, formats, renderCommand()).warnings) {
-        vitest.logger.warn(warning);
-      }
+    for (const warning of renderFormats(this.written, formats, renderCommand())) {
+      vitest.logger.warn(warning);
     }
   }
 }
@@ -123,6 +122,7 @@ function toResult(
   const status = statusOf(testCase, given, hookError !== null);
   const [first, ...further] =
     hookError && status === 'error' && errors.length === 0 ? [hookError] : errors;
+  const clean = status === 'passed' || status === 'skipped' || status === 'xfailed';
   return {
     testId: testCase.id,
     file: testCase.module.moduleId,
@@ -132,9 +132,8 @@ function toResult(
     row: given?.row ?? null,
     status,
     reason: status === 'skipped' ? reasonOf(testCase) : null,
-    error:
-      status === 'passed' || status === 'skipped' || status === 'xfailed' ? null : (first ?? null),
-    further: status === 'passed' || status === 'skipped' || status === 'xfailed' ? [] : further,
+    error: clean ? null : (first ?? null),
+    further: clean ? [] : further,
     durationMs: testCase.diagnostic()?.duration ?? 0,
     recorded: given?.recorded ?? null,
   };
@@ -197,12 +196,7 @@ function toRunnerError(error: ReportedError): RunnerError {
       column: s.column,
       func: s.method,
     })),
-    diff: error.diff ? stripAnsi(error.diff) : null,
+    diff: error.diff ? stripVTControlCharacters(error.diff) : null,
     cause: typeof cause === 'object' && cause !== null ? toRunnerError(cause) : null,
   };
-}
-
-function stripAnsi(text: string): string {
-  // eslint-disable-next-line no-control-regex -- ANSI color codes
-  return text.replace(/\u001b\[[0-9;]*m/g, '');
 }

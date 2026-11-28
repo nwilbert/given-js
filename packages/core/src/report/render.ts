@@ -13,11 +13,7 @@ export function renderCommand(): string[] {
 }
 
 /** Renders each format beside the JSON; a failure is a warning with the manual command. */
-export function renderFormats(
-  json: string,
-  formats: Format[],
-  command: string[],
-): { warnings: string[] } {
+export function renderFormats(json: string, formats: Format[], command: string[]): string[] {
   const warnings: string[] = [];
   const [executable, ...leading] = command;
   for (const format of formats) {
@@ -32,7 +28,7 @@ export function renderFormats(
       `Given.js: could not render the ${format} report (${reason}). Render it yourself: pytest-given report ${args.join(' ')}`,
     );
   }
-  return { warnings };
+  return warnings;
 }
 
 function failureOf(result: SpawnSyncReturns<string> | null): string {

@@ -4,6 +4,8 @@ import { startVitest } from 'vitest/node';
 
 const conditions = ['@given-js/source'];
 
+export const runner = fileURLToPath(new URL('../src/runner.ts', import.meta.url));
+
 /** Runs fixture files in a Vitest of their own and returns its test modules. */
 export async function runFixtures(
   dir: string,

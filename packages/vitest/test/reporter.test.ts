@@ -1,15 +1,15 @@
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import type { Report } from '@given-js/core';
+import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../core/test/validate.ts';
 import { given } from '../src/plugin.ts';
 import { GivenReporter } from '../src/reporter.ts';
-import { runFixtures } from './run-fixtures.ts';
-
-const runner = fileURLToPath(new URL('../src/runner.ts', import.meta.url));
+import { readReport } from './golden.ts';
+import { runFixtures, runner } from './run-fixtures.ts';
 
 function outputDir(): string {
   return join(mkdtempSync(join(tmpdir(), 'given-')), 'reports');
@@ -18,7 +18,18 @@ function outputDir(): string {
 async function report(files: string[]): Promise<Report> {
   const output = outputDir();
   await runFixtures('runner', files, { runner, reporters: [new GivenReporter({ output })] });
-  return JSON.parse(readFileSync(join(output, 'report.json'), 'utf8')) as Report;
+  return readReport(output);
+}
+
+/** Ends a run on a reporter outside Vitest, collecting what it logs. */
+function endRun(reporter: GivenReporter, modules: TestModule[]) {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
+  const logger = { error: (m: string) => errors.push(m), warn: (m: string) => warnings.push(m) };
+  reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
+  reporter.onTestRunEnd(modules);
+  return { errors, warnings };
 }
 
 afterEach(() => {
@@ -89,13 +100,10 @@ describe('the reporter', () => {
     const modules = await runFixtures('runner', ['refused.test.ts'], { runner });
     const output = outputDir();
     const reporter = new GivenReporter({ output });
-    const errors: string[] = [];
-    const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
-    const logger = { error: (m: string) => errors.push(m), warn: () => undefined };
-    reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
     const previous = process.exitCode;
+    let errors: string[];
     try {
-      reporter.onTestRunEnd(modules);
+      ({ errors } = endRun(reporter, modules));
       expect(process.exitCode).toBe(1);
     } finally {
       process.exitCode = previous;
@@ -111,11 +119,7 @@ describe('the reporter', () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', 'given-js-no-such-command');
     const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
     const reporter = new GivenReporter({ output: outputDir(), formats: ['md'] });
-    const warnings: string[] = [];
-    const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
-    const logger = { error: () => undefined, warn: (m: string) => warnings.push(m) };
-    reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
-    reporter.onTestRunEnd(modules);
+    const { warnings } = endRun(reporter, modules);
     expect(reporter.written).not.toBeNull();
     expect(warnings.join(' ')).toContain('could not render the md report');
   });
