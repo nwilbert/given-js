@@ -10,11 +10,12 @@ const RUNNER = fileURLToPath(
 
 interface ConfigWithTest {
   root?: string;
-  test?: { runner?: string; reporters?: unknown };
+  test?: { runner?: string };
 }
 
 /** Installs Given.js's runner and reporter: `plugins: [given({ output: 'reports/given' })]`. */
 export function given(options: GivenOptions = {}): Plugin {
+  const reporter = new GivenReporter(options);
   return {
     name: 'given-js',
     config(config: ConfigWithTest) {
@@ -28,8 +29,12 @@ export function given(options: GivenOptions = {}): Plugin {
       }
       test.runner = RUNNER;
       if (options.locale) process.env.GIVEN_LOCALE = options.locale;
-      const reporters = test.reporters === undefined ? ['default'] : [test.reporters].flat();
-      test.reporters = [...reporters, new GivenReporter(options)];
+    },
+    // After the CLI's options are applied and before Vitest builds its reporters, so a
+    // --reporter flag, which replaces the configured ones, keeps Given.js's.
+    configureVitest({ vitest }) {
+      const reporters = vitest.config.reporters as unknown[];
+      if (!reporters.some((r) => r instanceof GivenReporter)) reporters.push(reporter);
     },
   };
 }

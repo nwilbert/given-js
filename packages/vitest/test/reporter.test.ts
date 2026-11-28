@@ -94,26 +94,42 @@ describe('the plugin', () => {
     const config = { root, test };
     const plugin = given({ output: 'reports/given' });
     (plugin.config as unknown as (c: typeof config) => void)(config);
-    return config.test as { runner: string; reporters: unknown[] };
+    return { plugin, test: config.test as { runner: string; reporters?: unknown } };
+  }
+
+  /** What Vitest hands configureVitest: the resolved reporters, after the CLI's. */
+  function resolveReporters(plugin: ReturnType<typeof given>, reporters: unknown[]): unknown[] {
+    const configureVitest = plugin.configureVitest as unknown as (c: {
+      vitest: { config: { reporters: unknown[] } };
+    }) => void;
+    const vitest = { config: { reporters } };
+    configureVitest({ vitest });
+    configureVitest({ vitest });
+    return vitest.config.reporters;
   }
 
   afterEach(() => {
     delete process.env.GIVEN_BASE_RUNNER;
   });
 
-  test('installs the runner and adds the reporter beside the default one', () => {
-    const test = configure({});
+  test('installs the runner', () => {
+    const { test } = configure({});
     expect(test.runner.replaceAll('\\', '/')).toMatch(/\/src\/runner\.ts$/);
-    expect(test.reporters[0]).toBe('default');
-    expect(test.reporters[1]).toBeInstanceOf(GivenReporter);
     expect(process.env.GIVEN_BASE_RUNNER).toBeUndefined();
   });
 
-  test('keeps a configured runner as the base and the configured reporters', () => {
+  test('keeps a configured runner as the base', () => {
     const root = resolve('project-root');
-    const test = configure({ runner: './custom-runner.ts', reporters: ['verbose'] }, root);
+    configure({ runner: './custom-runner.ts' }, root);
     expect(process.env.GIVEN_BASE_RUNNER).toBe(join(root, 'custom-runner.ts'));
-    expect(test.reporters[0]).toBe('verbose');
-    expect(test.reporters[1]).toBeInstanceOf(GivenReporter);
+  });
+
+  test('adds its reporter once beside the resolved ones, those of a --reporter flag included', () => {
+    const { plugin, test } = configure({ reporters: ['verbose'] });
+    expect(test.reporters).toEqual(['verbose']);
+    const reporters = resolveReporters(plugin, [['dot', {}]]);
+    expect(reporters[0]).toEqual(['dot', {}]);
+    expect(reporters[1]).toBeInstanceOf(GivenReporter);
+    expect(reporters).toHaveLength(2);
   });
 });

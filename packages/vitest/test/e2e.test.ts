@@ -29,6 +29,11 @@ async function runExample(name: string, config: string): Promise<Report> {
       '--conditions=@given-js/source',
       vitestBin,
       'run',
+      // Node's own loader, so the config imports the plugin from source, not a stale dist/.
+      '--configLoader',
+      'native',
+      // A --reporter flag replaces the configured reporters; Given.js's must stay.
+      '--reporter=dot',
       '--config',
       join('examples', name, config),
     ],
