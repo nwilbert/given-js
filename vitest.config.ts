@@ -6,6 +6,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['@given-js/source'] } },
   test: {
     include: ['packages/*/test/**/*.test.ts'],
+    exclude: ['**/node_modules/**', 'packages/*/test/fixtures/**'],
     passWithNoTests: true,
   },
 });

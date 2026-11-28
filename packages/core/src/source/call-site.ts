@@ -1,3 +1,4 @@
+import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface CallSite {
@@ -28,4 +29,10 @@ export function parseCallSiteLine(line: string): CallSite | null {
   if (!match?.[1]) return null;
   const file = match[1].startsWith('file:') ? fileURLToPath(match[1]) : match[1];
   return { file, line: Number(match[2]), column: Number(match[3]) };
+}
+
+/** `file:line` relative to the working directory, for messages. */
+export function describeSite(site: CallSite, withColumn = false): string {
+  const path = relative(process.cwd(), site.file).replaceAll('\\', '/');
+  return `${path}:${String(site.line)}${withColumn ? `:${String(site.column)}` : ''}`;
 }

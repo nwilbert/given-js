@@ -1,0 +1,43 @@
+import { describe, expect, test } from 'vitest';
+import { cases, named, scenario } from '../src/index.ts';
+import { moduleErrors, runFixtures } from './run-fixtures.ts';
+
+describe('scenario', () => {
+  test('Buying a coffee', scenario({ tags: ['checkout'] }), ({ task }) => {
+    expect(task.meta.given).toMatchObject({
+      tags: ['checkout'],
+      groupCases: true,
+      title: 'Buying a coffee',
+      rowKeys: null,
+    });
+    expect(task.meta.given?.site?.file.replaceAll('\\', '/')).toMatch(/scenario\.test\.ts$/);
+  });
+
+  test.for(cases([named('a-euro-short', { euros: 1, served: false }), { euros: 2, served: true }]))(
+    'Paying $euros',
+    scenario({ groupCases: false }),
+    (_row, { task }) => {
+      expect(task.meta.given).toMatchObject({
+        groupCases: false,
+        title: 'Paying $euros',
+        rowKeys: ['euros', 'served'],
+      });
+    },
+  );
+});
+
+describe('misused cases(…)', () => {
+  test('a test.for without cases(…) fails its file', async () => {
+    const modules = await runFixtures('cases', ['forgot.test.ts']);
+    expect(moduleErrors(modules, 'forgot.test.ts').join('\n')).toContain(
+      "forgot.test.ts:4: wrap the rows of this test.for(…) in cases(…), so Given.js knows each case's row.",
+    );
+  });
+
+  test('rows pending at a plain test fail its file', async () => {
+    const modules = await runFixtures('cases', ['misplaced.test.ts']);
+    expect(moduleErrors(modules, 'misplaced.test.ts').join('\n')).toContain(
+      'cases(…) belongs inside the parentheses of the test.for(…) or test.each(…) whose scenario(…) takes its rows',
+    );
+  });
+});

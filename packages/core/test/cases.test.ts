@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, test } from 'vitest';
+import { cases, customIdOf, named, takeUnclaimedRows } from '../src/cases.ts';
+
+afterEach(() => {
+  takeUnclaimedRows();
+});
+
+describe('cases', () => {
+  test('returns its rows unchanged', () => {
+    const rows = [{ euros: 1 }, { euros: 2 }];
+    expect(cases(rows)).toBe(rows);
+  });
+
+  test('refuses array rows', () => {
+    expect(() => cases([[1, false]])).toThrow('rows are objects with the same keys');
+  });
+
+  test('refuses rows whose keys differ', () => {
+    expect(() => cases<object>([{ euros: 1 }, { cents: 100 }])).toThrow(
+      'rows are objects with the same keys',
+    );
+  });
+
+  test('rows no scenario(…) takes are reported once', () => {
+    cases([{ euros: 1 }]);
+    expect(takeUnclaimedRows()?.message).toContain('never taken by a scenario(…)');
+    expect(takeUnclaimedRows()).toBeNull();
+  });
+
+  test('a second cases(…) before any scenario(…) takes the first rows throws', () => {
+    cases([{ euros: 1 }]);
+    expect(() => cases([{ euros: 2 }])).toThrow('never taken by a scenario(…)');
+  });
+});
+
+describe('named', () => {
+  test('keeps the row and its own keys, with the custom ID beside them', () => {
+    const row = { euros: 1, served: false };
+    const result = named('a-euro-short', row);
+    expect(result).toBe(row);
+    expect(Object.keys(result)).toEqual(['euros', 'served']);
+    expect(customIdOf(result)).toBe('a-euro-short');
+    expect(customIdOf({ euros: 2 })).toBeNull();
+  });
+});

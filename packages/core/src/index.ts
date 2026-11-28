@@ -3,3 +3,13 @@ export * from './printer.ts';
 export * from './capture.ts';
 export { currentRecorder, finishTest, startTest, warnOnce, type TestIdentity } from './recorder.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './steps.ts';
+export {
+  cases,
+  claimScenario,
+  customIdOf,
+  named,
+  rowsFor,
+  takeUnclaimedRows,
+  type ClaimedScenario,
+} from './cases.ts';
+export { captureCallSite, describeSite, type CallSite } from './source/call-site.ts';

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
 import { parseSync } from 'oxc-parser';
-import type { CallSite } from './call-site.ts';
+import { type CallSite, describeSite as where } from './call-site.ts';
 
 export type HoleShape =
   | { kind: 'name' | 'expression' | 'fmt' | 'literal'; text: string }
@@ -218,9 +217,4 @@ function functionNode(code: string): Node | null {
     return true;
   });
   return found;
-}
-
-function where(site: CallSite, withColumn = false): string {
-  const path = relative(process.cwd(), site.file).replaceAll('\\', '/');
-  return `${path}:${String(site.line)}${withColumn ? `:${String(site.column)}` : ''}`;
 }
