@@ -312,10 +312,12 @@ A step hands the test nothing it needs, so removing Given.js deletes the step's 
 runs as it did. Opening a step is synchronous, and an `await` between two steps stays in the step
 open before it.
 
-**A step fails** when an error escapes the test while it is open. No later step opens, so the
-test's error belongs to the step open last. A soft assertion (`expect.soft`) that fails marks the
-step open when it failed: Vitest adds the failure to the task's errors at once, and each step that
-opens gives the errors added since the step before it to that step.
+**A failure belongs to the test, not to a step.** An error that escapes the test stops it, so no
+later step opens and the steps recorded show how far it got. The error goes on the scenario, or on
+its case in a grouped scenario, and a soft assertion (`expect.soft`) that fails goes there too, as
+a further error (see [Outcomes](#outcomes)). A step carries no status or error: pytest-given
+dropped step-level failure from the report in 0.2.0, since failure lives on the scenario and its
+cases, where both renderers read it.
 
 **Code before the first step** belongs to no step, as code outside any `with` block does in
 pytest-given. Code after the last step belongs to it.
@@ -919,9 +921,11 @@ how to write one (`output`) and then point to them.
 4. **The row of a `test.for` case.** *Done.* Vitest keeps the row in a closure, so the rows go
    through `cases(…)` and each case's index comes from its position among the tests carrying its
    scenario ID (see [Parameterized scenarios](#parameterized-scenarios)).
-5. **Soft assertions per step.** *Done.* `expect.soft` adds its failure to the task's errors when
-   it fails, so counting them each time a step opens gives every failure to its step, awaited soft
-   assertions and retries included.
+5. **Soft assertions per step.** *Done, and not used.* `expect.soft` adds its failure to the
+   task's errors when it fails, so counting them each time a step opens would give every failure
+   to its step, awaited soft assertions and retries included. The report has no place for it: a
+   step carries no error (see [Steps](#steps)), so soft failures record as the scenario's further
+   errors.
 6. **Merged shards.** *Done.* `vitest --merge-reports` hands the reporter the task IDs, `task.meta`,
    suite errors and `fails` flags of an unsharded run, identical down to the reporter's output.
 
