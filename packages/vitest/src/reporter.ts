@@ -45,6 +45,14 @@ export interface CodeGlossaryOptions {
   module: string;
 }
 
+/** Whether `glossary` is declared in code; a `module` left undefined is none. */
+export function isCodeGlossary(
+  glossary: GlossaryOptions | CodeGlossaryOptions,
+): glossary is CodeGlossaryOptions {
+  // A config may set `module` conditionally, leaving the key with undefined, which types miss.
+  return (glossary as { module?: unknown }).module !== undefined;
+}
+
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 // The adapter's own sources (src/ or dist/), whose frames a reader never needs.
 const SOURCE_DIR = fileURLToPath(new URL('.', import.meta.url));
@@ -122,7 +130,7 @@ export class GivenReporter implements Reporter {
   private async glossary(vitest: Vitest, root: string): Promise<Glossary | null> {
     const options = this.options.glossary;
     if (!options) return null;
-    if (!('module' in options)) {
+    if (!isCodeGlossary(options)) {
       return readGlossary({ ...options, file: resolve(vitest.config.root, options.file) }, root);
     }
     const path = resolve(vitest.config.root, options.module);
@@ -132,6 +140,9 @@ export class GivenReporter implements Reporter {
       // In the main process, through Vite, as test files load it; watch mode reloads it on change.
       exports = await vitest.import(path.replaceAll('\\', '/'));
     } catch (error) {
+      // A declaration the module's own copy of Core refused speaks for itself.
+      if (error instanceof Error && error.name === 'GivenError')
+        throw new GivenError(error.message);
       throw new GivenError(
         `Given.js: cannot load the glossary module ${shown}: ${error instanceof Error ? error.message : String(error)}`,
       );

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { GivenError } from '@given-js/core';
 import type { Plugin } from 'vitest/config';
 import { syncModule } from './glossary.ts';
-import { type GivenOptions, GivenReporter } from './reporter.ts';
+import { type GivenOptions, GivenReporter, isCodeGlossary } from './reporter.ts';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
 const RUNNER = fileURLToPath(
@@ -16,7 +16,7 @@ interface ConfigWithTest {
 
 /** Installs Given.js's runner and reporter: `plugins: [given({ output: 'reports/given' })]`. */
 export function given(options: GivenOptions = {}): Plugin {
-  if (options.glossary && 'module' in options.glossary && 'file' in options.glossary) {
+  if (options.glossary && isCodeGlossary(options.glossary) && 'file' in options.glossary) {
     throw new GivenError(
       'Given.js: given({ glossary }) takes a Markdown file or a code module, not both.',
     );
@@ -35,7 +35,7 @@ export function given(options: GivenOptions = {}): Plugin {
     // Under Vitest and under plain Vite alike, so a glossary edited while either runs regenerates.
     configureServer(server) {
       const glossary = options.glossary;
-      if (!glossary || 'module' in glossary || !glossary.generate) return;
+      if (!glossary || isCodeGlossary(glossary) || !glossary.generate) return;
       const root = server.config.root;
       syncModule(glossary, root, 'write');
       const file = resolve(root, glossary.file);
@@ -65,10 +65,11 @@ export function given(options: GivenOptions = {}): Plugin {
       const glossary = resolvedGlossary(options.glossary, config.root);
       setEnv('GIVEN_BASE_RUNNER', base);
       setEnv('GIVEN_LOCALE', options.locale);
-      // A code glossary's handles are its terms, so no step can name one it lacks.
+      // A code glossary's handles are its terms; a hand-written term() it lacks fails the run in the
+      // reporter instead of the step.
       setEnv(
         'GIVEN_GLOSSARY',
-        glossary && !('module' in glossary) ? JSON.stringify(glossary) : undefined,
+        glossary && !isCodeGlossary(glossary) ? JSON.stringify(glossary) : undefined,
       );
       // After the CLI's options are applied and before Vitest builds its reporters, so a
       // --reporter flag, which replaces the configured ones, keeps Given.js's.
@@ -84,7 +85,7 @@ function resolvedGlossary(
   root: string,
 ): GivenOptions['glossary'] {
   if (!glossary) return undefined;
-  return 'module' in glossary
+  return isCodeGlossary(glossary)
     ? { module: resolve(root, glossary.module) }
     : { ...glossary, file: resolve(root, glossary.file) };
 }
