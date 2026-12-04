@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { type CapturedNarration, type CapturedStep, narrationText } from '../src/capture.ts';
-import { currentRecorder, finishTest, startTest, warnOnce } from '../src/recorder.ts';
+import {
+  currentRecorder,
+  enterBody,
+  enterTeardown,
+  finishTest,
+  startTest,
+  warnOnce,
+} from '../src/recorder.ts';
 
 function text(value: string): CapturedNarration {
   return { parts: [{ kind: 'literal', value }] };
@@ -20,8 +27,10 @@ function recorder() {
   return r;
 }
 
+/** A scenario's test, in its body. */
 function start(): void {
   startTest({ testId: 't1', scenario: true, row: null });
+  enterBody();
 }
 
 afterEach(() => {
@@ -198,5 +207,56 @@ describe('the current test', () => {
     warnOnce('outside', 'a step outside any test records nothing');
     expect(emit).toHaveBeenCalledTimes(1);
     emit.mockRestore();
+  });
+});
+
+describe("a test's stages", () => {
+  test('setup records given steps and refuses a when or then, naming the beforeEach hook', () => {
+    startTest({ testId: 't3', scenario: true, row: null });
+    recorder().openLine('given', text('a machine'));
+    expect(() => {
+      recorder().openLine('when', text('I buy'));
+    }).toThrow(
+      'Given.js: a when step before the test body ("I buy"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
+    );
+    expect(() => {
+      recorder().runHelper('then', text('it is sold'), () => undefined);
+    }).toThrow('Given.js: a then step before the test body ("it is sold")');
+    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['given a machine']);
+  });
+
+  test('the body records every phase', () => {
+    startTest({ testId: 't4', scenario: true, row: null });
+    enterBody();
+    recorder().openLine('when', text('I buy'));
+    recorder().openLine('then', text('it is sold'));
+    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I buy', 'then it is sold']);
+  });
+
+  test('teardown refuses every step and attachment', () => {
+    start();
+    recorder().openLine('when', text('I buy'));
+    enterTeardown();
+    const message =
+      'Given.js: a step after the test body ("the machine is cleaned"), in an afterEach hook, a cleanup or a fixture\'s teardown. Narrate it in the body.';
+    expect(() => {
+      recorder().openLine('given', text('the machine is cleaned'));
+    }).toThrow(message);
+    expect(() => {
+      recorder().runHelper('given', text('the machine is cleaned'), () => undefined);
+    }).toThrow(message);
+    expect(() => {
+      recorder().attach({ label: 'Log', content: 'x', contentType: 'text' });
+    }).toThrow(
+      "Given.js: attach() after the test body, in an afterEach hook, a cleanup or a fixture's teardown. Attach in the body.",
+    );
+    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I buy']);
+  });
+
+  test('stages act on the current test only, and do nothing without one', () => {
+    expect(() => {
+      enterBody();
+      enterTeardown();
+    }).not.toThrow();
   });
 });

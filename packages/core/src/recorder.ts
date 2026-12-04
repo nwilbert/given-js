@@ -29,6 +29,16 @@ export function startTest(identity: TestIdentity): void {
   s.recorder = new Recorder(identity);
 }
 
+/** The current test's body begins: every phase may record from here on. */
+export function enterBody(): void {
+  slot().recorder?.enter('body');
+}
+
+/** The current test's body has ended: afterEach hooks, cleanups and fixture teardown follow. */
+export function enterTeardown(): void {
+  slot().recorder?.enter('teardown');
+}
+
 /** Ends the current test. `errored`: an error escaped the test after its body started. */
 export function finishTest(errored: boolean): CapturedCase | null {
   const s = slot();
@@ -47,6 +57,9 @@ export function warnOnce(key: string, message: string): void {
   s.warned.add(key);
   process.emitWarning(message, 'GivenJsWarning');
 }
+
+/** Before the body only given steps record; after it nothing does. */
+type Stage = 'setup' | 'body' | 'teardown';
 
 interface OpenStep {
   step: CapturedStep;
@@ -69,6 +82,7 @@ export class Recorder {
   readonly row: Record<string, unknown> | null;
   private readonly root: Frame = { list: [], open: null, owner: null };
   private readonly unreadSites: string[] = [];
+  private stage: Stage = 'setup';
 
   constructor(identity: TestIdentity) {
     this.testId = identity.testId;
@@ -76,8 +90,13 @@ export class Recorder {
     this.row = identity.row;
   }
 
+  enter(stage: Stage): void {
+    this.stage = stage;
+  }
+
   openLine(phase: Phase, narration: CapturedNarration): void {
     const frame = this.frame();
+    this.checkStage(phase, narration);
     this.checkPhase(frame, phase);
     close(frame, false);
     const step = newStep(phase, narration);
@@ -93,6 +112,7 @@ export class Recorder {
 
   runHelper<R>(phase: Phase, narration: CapturedNarration, fn: () => R): R {
     const frame = this.frame();
+    this.checkStage(phase, narration);
     this.checkPhase(frame, phase);
     const step = newStep(phase, narration);
     if (frame.open?.step.phase === phase) frame.open.step.children.push(step);
@@ -125,6 +145,9 @@ export class Recorder {
   }
 
   attach(attachment: CapturedAttachment): void {
+    if (this.stage === 'teardown') {
+      throw new Error(`Given.js: attach() after the test body, ${TEARDOWN}. Attach in the body.`);
+    }
     const frame = this.frame();
     const target = frame.open?.step ?? frame.owner;
     if (!target)
@@ -147,6 +170,20 @@ export class Recorder {
     return store?.recorder === this ? store.frame : this.root;
   }
 
+  private checkStage(phase: Phase, narration: CapturedNarration): void {
+    const text = narrationText(narration);
+    if (this.stage === 'teardown') {
+      throw new Error(
+        `Given.js: a step after the test body ("${text}"), ${TEARDOWN}. Narrate it in the body.`,
+      );
+    }
+    if (this.stage === 'setup' && phase !== 'given') {
+      throw new Error(
+        `Given.js: a ${phase} step before the test body ("${text}"), in a beforeEach hook. Setup narrates given steps only: Given\`…\`.`,
+      );
+    }
+  }
+
   private checkPhase(frame: Frame, phase: Phase): void {
     if (frame.owner && frame.owner.phase !== phase) {
       throw new Error(
@@ -156,6 +193,8 @@ export class Recorder {
     }
   }
 }
+
+const TEARDOWN = "in an afterEach hook, a cleanup or a fixture's teardown";
 
 /** Closes the frame's open step; a pending `.Then` is recorded unless an error escaped. */
 function close(frame: Frame, errored: boolean): void {

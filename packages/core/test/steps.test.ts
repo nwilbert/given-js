@@ -3,12 +3,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
-import { currentRecorder, finishTest, startTest } from '../src/recorder.ts';
+import { currentRecorder, enterBody, finishTest, startTest } from '../src/recorder.ts';
 import { configure } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/steps.ts';
 
 function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
   startTest({ testId: 'steps', scenario: true, row });
+  enterBody();
   body();
   const recorded = finishTest(false);
   if (!recorded) throw new Error('nothing recorded');
@@ -190,6 +191,7 @@ describe('attach', () => {
 
   test('bytes are refused until image attachments arrive', () => {
     startTest({ testId: 'bytes', scenario: true, row: null });
+    enterBody();
     Then`a screenshot`;
     expect(() => {
       attach('Screen', new Uint8Array([1]));
@@ -198,6 +200,7 @@ describe('attach', () => {
 
   test('a label is plain text', () => {
     startTest({ testId: 'label', scenario: true, row: null });
+    enterBody();
     Then`a label`;
     expect(() => {
       attach(1 as unknown as string, 'x');
@@ -246,6 +249,7 @@ describe('term refs', () => {
     configure({ glossary: { file, format: 'table', avoidColumn: 'Avoid' } });
     const Stale = term('Guestt');
     startTest({ testId: 'stale', scenario: true, row: null });
+    enterBody();
     try {
       expect(() => {
         Given`${Stale} arrives`;

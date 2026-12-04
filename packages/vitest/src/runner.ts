@@ -6,6 +6,8 @@ import {
   configure,
   currentRecorder,
   customIdOf,
+  enterBody,
+  enterTeardown,
   finishTest,
   type GlossaryOptions,
   printValue,
@@ -83,7 +85,10 @@ export default class GivenRunner extends Base {
 
   // Replaces Vitest's call of the test function, once every beforeEach hook has passed.
   async runTask(test: RunnerTestCase): Promise<void> {
-    if (attempt?.test === test) attempt.bodyStarted = true;
+    if (attempt?.test === test) {
+      attempt.bodyStarted = true;
+      enterBody();
+    }
     if (baseHooks.runTask) await baseHooks.runTask.call(this, test);
     else await TestRunner.getTestFn(test)();
   }
@@ -91,7 +96,10 @@ export default class GivenRunner extends Base {
   // After the body and its error, before afterEach hooks, cleanups and fixture teardown.
   async onTaskFinished(test: RunnerTestCase): Promise<void> {
     await baseHooks.onTaskFinished?.call(this, test);
-    if (attempt?.test === test) attempt.errorsAtFinish = errorCount(test);
+    if (attempt?.test === test) {
+      attempt.errorsAtFinish = errorCount(test);
+      enterTeardown();
+    }
   }
 
   // After every after hook of the attempt.

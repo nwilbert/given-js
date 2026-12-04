@@ -77,6 +77,45 @@ describe('the runner', () => {
   });
 });
 
+describe('hooks', () => {
+  let modules: TestModule[];
+  beforeAll(async () => {
+    modules = await runFixtures('runner', ['hooks.test.ts'], { runner });
+  });
+
+  function outcome(name: string) {
+    const testCase = modules
+      .flatMap((m) => [...m.children.allTests()])
+      .find((t) => t.name === name);
+    return {
+      steps: stepTexts(testCase?.meta() as Record<string, unknown> | undefined),
+      errors: (testCase?.result().errors ?? []).map((e) => e.message),
+    };
+  }
+
+  test('a when step in beforeEach fails its test', () => {
+    expect(outcome('is refused').errors).toEqual([
+      'Given.js: a when step before the test body ("I buy too early"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
+    ]);
+  });
+
+  test('a step in afterEach fails the test and records nothing', () => {
+    expect(outcome('fails the test')).toEqual({
+      steps: ['when I buy'],
+      errors: [
+        'Given.js: a step after the test body ("a cleaned machine"), in an afterEach hook, a cleanup or a fixture\'s teardown. Narrate it in the body.',
+      ],
+    });
+  });
+
+  test("a fixture's setup is the body's, so it narrates any phase", () => {
+    expect(outcome('a fixture narrates any phase')).toEqual({
+      steps: ['when the machine warms up', 'then it is warm: true'],
+      errors: [],
+    });
+  });
+});
+
 describe('concurrent tests', () => {
   test('without scenario run as they would without Given.js', async () => {
     const modules = await runFixtures('runner', ['plain-concurrent.test.ts'], { runner });
