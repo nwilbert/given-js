@@ -17,6 +17,7 @@ export { captureCallSite, type CallSite } from './source/call-site.ts';
 export { buildReport, type BuildContext, type ScenarioResult } from './report/build.ts';
 export type { RunnerError } from './report/errors.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';
+export { posix, relPath } from './report/identity.ts';
 export { writeReport } from './report/write.ts';
 export {
   renderCommand,

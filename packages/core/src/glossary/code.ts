@@ -5,9 +5,9 @@ import { relPath } from '../report/identity.ts';
 import type { Glossary, GlossaryTerm, TermKind } from '../schema.ts';
 import { type CallSite, captureCallSite, describeSite } from '../source/call-site.ts';
 import { unwrappedText } from './markdown.ts';
-import { resolvedDefinition } from './read.ts';
+import { requiredId, withResolvedDefinitions } from './read.ts';
 import { type TermHandle, term } from './term.ts';
-import { derivedId, nameKey, nameKeys } from './text.ts';
+import { nameKey, nameKeys } from './text.ts';
 
 export interface TermOptions {
   /** Words the team does not use for this term; a trailing parenthesized note is allowed. */
@@ -50,8 +50,11 @@ export function codeGlossary(
 ): Glossary {
   const registries = new Set(
     Object.values(exports)
-      .filter((value): value is CodeGlossary => typeof value === 'function' && GLOSSARY in value)
-      .map((value) => (value as unknown as Record<typeof GLOSSARY, Registry>)[GLOSSARY]),
+      .filter(
+        (value): value is { [GLOSSARY]: Registry } =>
+          typeof value === 'function' && GLOSSARY in value,
+      )
+      .map((value) => value[GLOSSARY]),
   );
   const [registry, ...others] = registries;
   if (!registry) {
@@ -62,20 +65,12 @@ export function codeGlossary(
   if (others.length > 0) {
     throw new GivenError(`Given.js: ${module} exports more than one glossary(); a suite has one.`);
   }
-  const result: Glossary = { terms: [] };
-  for (const registered of registry.values()) {
-    result.terms.push({
-      ...registered.term,
-      source: registered.site
-        ? { relpath: relPath(root, registered.site.file), line: registered.site.line }
-        : null,
-    });
-  }
-  // Late, since a definition may name a term declared after it.
-  for (const t of result.terms) {
-    if (t.definition) t.definition = resolvedDefinition(t.definition.text, result);
-  }
-  return result;
+  return withResolvedDefinitions({
+    terms: [...registry.values()].map(({ term, site }) => ({
+      ...term,
+      source: site ? { relpath: relPath(root, site.file), line: site.line } : null,
+    })),
+  });
 }
 
 // Symbol.for, since the reporter's copy of Core reads a glossary the suite's copy built.
@@ -84,6 +79,14 @@ const GLOSSARY = Symbol.for('given-js.glossary');
 interface Registered {
   term: GlossaryTerm;
   site: CallSite | null;
+  /** The name keys of the term's name, kept so each later declaration need not derive them. */
+  keys: Set<string>;
+  avoided: AvoidedWord[];
+}
+
+interface AvoidedWord {
+  entry: string;
+  keys: Set<string>;
 }
 
 type Registry = Map<string, Registered>;
@@ -110,13 +113,9 @@ interface Declaration {
 }
 
 function register(registry: Registry, d: Declaration, site: CallSite | null): TermHandle {
-  const id = derivedId(d.name);
-  if (id === null) {
-    throw new GivenError(
-      `Given.js: derived id is empty for '${d.name}'; provide a name with at least one ASCII alphanumeric character.`,
-    );
-  }
+  const id = requiredId(d.name, 'Given.js:');
   const definition = d.definition?.trim();
+  const avoided = avoidedWords(d.name, d.options?.avoid ?? []);
   const candidate: GlossaryTerm = {
     id,
     kind: d.kind,
@@ -124,12 +123,12 @@ function register(registry: Registry, d: Declaration, site: CallSite | null): Te
     definition: definition ? { text: definition, parts: [{ value: definition }] } : null,
     source: null,
     section: d.section,
-    avoid: avoidEntries(d.name, d.options?.avoid ?? []),
+    avoid: avoided.map((word) => word.entry),
   };
   const existing = registry.get(id);
   if (existing) {
     const differs = differences(existing.term, candidate);
-    if (differs.length === 0) return term(existing.term.canonical);
+    if (differs.length === 0) return term(d.name);
     const where = existing.site
       ? `its registration at ${describeSite(existing.site)}`
       : 'an earlier registration';
@@ -137,11 +136,9 @@ function register(registry: Registry, d: Declaration, site: CallSite | null): Te
       `Given.js: term '${d.name}' (id '${id}') conflicts with ${where} (${differs.join('; ')}).`,
     );
   }
-  checkAvoidedWords(
-    [...registry.values()].map((r) => r.term),
-    candidate,
-  );
-  registry.set(id, { term: candidate, site });
+  const added: Registered = { term: candidate, site, keys: nameKeys(d.name), avoided };
+  checkAvoidedWords(registry, added);
+  registry.set(id, added);
   return term(d.name);
 }
 
@@ -166,40 +163,41 @@ function shown(value: string | null | string[]): string {
 }
 
 /** The entries trimmed, each with an avoided word, a repeat of an earlier word dropped. */
-function avoidEntries(name: string, entries: string[]): string[] {
+function avoidedWords(name: string, entries: string[]): AvoidedWord[] {
   if (typeof entries === 'string') {
     throw new GivenError(
       `Given.js: term '${name}' takes its avoided words as a list, as avoid: ['${String(entries)}'].`,
     );
   }
-  const kept = new Map<string, string>();
+  const kept = new Map<string, AvoidedWord>();
   for (const raw of entries) {
     const entry = raw.trim();
     if (!entry) throw new GivenError(`Given.js: term '${name}' has an empty avoid entry.`);
     const word = avoidedWord(entry);
     if (!word) throw new GivenError(`Given.js: avoid entry '${entry}' has no avoided word.`);
-    if (!kept.has(nameKey(word))) kept.set(nameKey(word), entry);
+    if (!kept.has(nameKey(word))) kept.set(nameKey(word), { entry, keys: nameKeys(word) });
   }
   return [...kept.values()];
 }
 
 /** Refuses an avoided word of `added` naming a term, itself included, or one naming `added`. */
-function checkAvoidedWords(registered: GlossaryTerm[], added: GlossaryTerm): void {
-  for (const entry of added.avoid) {
-    for (const named of [added, ...registered]) {
-      if (overlaps(entry, named)) throw avoidedWordError(entry, added, named);
+function checkAvoidedWords(registry: Registry, added: Registered): void {
+  for (const word of added.avoided) {
+    for (const named of [added, ...registry.values()]) {
+      if (overlaps(word.keys, named.keys))
+        throw avoidedWordError(word.entry, added.term, named.term);
     }
   }
-  for (const avoiding of registered) {
-    for (const entry of avoiding.avoid) {
-      if (overlaps(entry, added)) throw avoidedWordError(entry, avoiding, added);
+  for (const avoiding of registry.values()) {
+    for (const word of avoiding.avoided) {
+      if (overlaps(word.keys, added.keys))
+        throw avoidedWordError(word.entry, avoiding.term, added.term);
     }
   }
 }
 
-function overlaps(entry: string, named: GlossaryTerm): boolean {
-  const keys = nameKeys(named.canonical);
-  return [...nameKeys(avoidedWord(entry))].some((key) => keys.has(key));
+function overlaps(a: Set<string>, b: Set<string>): boolean {
+  return [...a].some((key) => b.has(key));
 }
 
 function avoidedWordError(entry: string, avoiding: GlossaryTerm, named: GlossaryTerm): GivenError {

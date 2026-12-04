@@ -1,9 +1,8 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GivenError } from '@given-js/core';
 import type { Plugin } from 'vitest/config';
-import { syncModule } from './glossary.ts';
-import { type GivenOptions, GivenReporter, isCodeGlossary } from './reporter.ts';
+import { checkGlossary, isCodeGlossary, resolvedGlossary, syncModule } from './glossary.ts';
+import { type GivenOptions, GivenReporter } from './reporter.ts';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
 const RUNNER = fileURLToPath(
@@ -16,11 +15,7 @@ interface ConfigWithTest {
 
 /** Installs Given.js's runner and reporter: `plugins: [given({ output: 'reports/given' })]`. */
 export function given(options: GivenOptions = {}): Plugin {
-  if (options.glossary && isCodeGlossary(options.glossary) && 'file' in options.glossary) {
-    throw new GivenError(
-      'Given.js: given({ glossary }) takes a Markdown file or a code module, not both.',
-    );
-  }
+  checkGlossary(options.glossary);
   let reporter: GivenReporter | undefined;
   return {
     name: 'given-js',
@@ -35,7 +30,7 @@ export function given(options: GivenOptions = {}): Plugin {
     // Under Vitest and under plain Vite alike, so a glossary edited while either runs regenerates.
     configureServer(server) {
       const glossary = options.glossary;
-      if (!glossary || isCodeGlossary(glossary) || !glossary.generate) return;
+      if (isCodeGlossary(glossary) || !glossary?.generate) return;
       const root = server.config.root;
       syncModule(glossary, root, 'write');
       const file = resolve(root, glossary.file);
@@ -78,16 +73,6 @@ export function given(options: GivenOptions = {}): Plugin {
       if (!reporters.some((r) => r instanceof GivenReporter)) reporters.push(reporter);
     },
   };
-}
-
-function resolvedGlossary(
-  glossary: GivenOptions['glossary'],
-  root: string,
-): GivenOptions['glossary'] {
-  if (!glossary) return undefined;
-  return isCodeGlossary(glossary)
-    ? { module: resolve(root, glossary.module) }
-    : { ...glossary, file: resolve(root, glossary.file) };
 }
 
 // Always set or cleared, so one Vitest in a process cannot hand its options to the next.

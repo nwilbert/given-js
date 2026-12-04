@@ -4,8 +4,8 @@ import { relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { GivenError } from '@given-js/core';
 import { resolveConfig } from 'vitest/node';
-import { syncModule } from './glossary.ts';
-import { type GivenOptions, isCodeGlossary } from './reporter.ts';
+import { isCodeGlossary, syncModule } from './glossary.ts';
+import type { GivenOptions } from './reporter.ts';
 
 const USAGE =
   'Usage: given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]\n';
@@ -28,13 +28,13 @@ export async function main(argv: string[]): Promise<number> {
     const plugin = config.plugins.find((p) => p.name === 'given-js');
     if (!plugin) throw new GivenError('Given.js: the Vitest config has no given() plugin.');
     const { options } = plugin.api as { options: GivenOptions };
-    if (options.glossary && isCodeGlossary(options.glossary)) {
+    if (isCodeGlossary(options.glossary)) {
       throw new GivenError(
         'Given.js: a glossary declared in code has nothing to generate; its handles are its exports.',
       );
     }
     // Without a glossary, the generator's own refusal of a missing `generate` applies.
-    const glossary = options.glossary ?? { file: '', format: 'table' as const };
+    const glossary = options.glossary ?? { file: '', format: 'table' };
     const sync = syncModule(glossary, config.root, args.check ? 'check' : 'write');
     const shown = sync.files.map((f) => relative(cwd, f).replaceAll('\\', '/')).join(' and ');
     if (sync.status === 'stale') {

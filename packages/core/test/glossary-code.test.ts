@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { codeGlossary, glossary } from '../src/glossary/code.ts';
+import { type CodeGlossary, codeGlossary, glossary } from '../src/glossary/code.ts';
+import { parseCallSiteLine } from '../src/source/call-site.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 /** The report's terms of a glossary exported as `pg`. */
-function terms(pg: ReturnType<typeof glossary>) {
+function terms(pg: CodeGlossary) {
   return codeGlossary({ pg }, 'language.ts', root).terms;
 }
 
@@ -34,7 +35,7 @@ describe('glossary()', () => {
   test('a term records its definition, avoided words and the line that declared it', () => {
     const pg = glossary();
     pg.actor('Guest', 'Person booking accommodation.', { avoid: ['Customer'] });
-    const line = Number(new Error().stack?.split('\n')[1]?.match(/:(\d+):\d+\)?$/)?.[1]) - 1;
+    const line = (parseCallSiteLine(new Error().stack?.split('\n')[1] ?? '')?.line ?? 0) - 1;
     expect(terms(pg)).toEqual([
       {
         id: 'guest',
@@ -60,7 +61,7 @@ describe('glossary()', () => {
     expect(terms(pg)[0]?.source).toEqual(first);
   });
 
-  type Repeat = (pg: ReturnType<typeof glossary>) => unknown;
+  type Repeat = (pg: CodeGlossary) => unknown;
   test.for<[string, Repeat, string]>([
     ['another kind', (pg) => pg.workObject('Guest', 'A person.'), "kind 'actor', now 'object'"],
     [
@@ -82,16 +83,10 @@ describe('glossary()', () => {
   ])('a repeat with %s conflicts, naming what differs', ([, repeat, differs]) => {
     const pg = glossary();
     pg.actor('Guest', 'A person.');
-    let message = '';
-    try {
-      repeat(pg);
-    } catch (error) {
-      message = (error as Error).message;
-    }
-    expect(message).toMatch(
+    expect(() => repeat(pg)).toThrow(
       /^Given\.js: term '(Guest|guest)' \(id 'guest'\) conflicts with its registration at .*glossary-code\.test\.ts:\d+ /,
     );
-    expect(message.endsWith(` (${differs}).`)).toBe(true);
+    expect(() => repeat(pg)).toThrow(` (${differs}).`);
   });
 
   test('a name without an ASCII letter or digit is refused', () => {

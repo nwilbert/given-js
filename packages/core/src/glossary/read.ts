@@ -63,13 +63,8 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
   const terms: GlossaryTerm[] = [];
   const ids = new Set<string>();
   for (const row of rows) {
-    const id = derivedId(row.term);
     const where = `Given.js: ${path}:${String(row.line)}:`;
-    if (id === null) {
-      throw new GivenError(
-        `${where} derived id is empty for '${row.term}'; provide a name with at least one ASCII alphanumeric character.`,
-      );
-    }
+    const id = requiredId(row.term, where);
     if (ids.has(id)) {
       throw new GivenError(
         `${where} term '${row.term}' (id '${id}') conflicts with an earlier row.`,
@@ -87,8 +82,23 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
       avoid: [...new Set(row.avoid)],
     });
   }
-  const glossary: Glossary = { terms };
-  for (const term of terms)
+  return withResolvedDefinitions({ terms });
+}
+
+/** A term's ID, or the run fails: `where` prefixes the message. */
+export function requiredId(name: string, where: string): string {
+  const id = derivedId(name);
+  if (id === null) {
+    throw new GivenError(
+      `${where} derived id is empty for '${name}'; provide a name with at least one ASCII alphanumeric character.`,
+    );
+  }
+  return id;
+}
+
+/** Each definition's term refs resolved, once every term exists: one may name a later term. */
+export function withResolvedDefinitions(glossary: Glossary): Glossary {
+  for (const term of glossary.terms)
     if (term.definition) term.definition = resolvedDefinition(term.definition.text, glossary);
   return glossary;
 }
@@ -110,7 +120,7 @@ export function resolveName(glossary: Glossary, name: string): GlossaryTerm | nu
 const termsByKey = new WeakMap<Glossary, Map<string, GlossaryTerm>>();
 
 /** Bold spans of plain text that name a term become term refs; the rest stays literal. */
-export function resolvedDefinition(text: string, glossary: Glossary): Definition {
+function resolvedDefinition(text: string, glossary: Glossary): Definition {
   const parts: Definition['parts'] = [];
   let end = 0;
   for (const { span, start, end: stop } of locatedSpans(text)) {
