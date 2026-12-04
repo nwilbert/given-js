@@ -28,10 +28,9 @@ export async function main(argv: string[]): Promise<number> {
     const plugin = config.plugins.find((p) => p.name === 'given-js');
     if (!plugin) throw new GivenError('Given.js: the Vitest config has no given() plugin.');
     const { options } = plugin.api as { options: GivenOptions };
-    if (!options.glossary?.generate) {
-      throw new GivenError('Given.js: given({ glossary }) names no module to generate.');
-    }
-    const sync = syncModule(options.glossary, config.root, args.check ? 'check' : 'write');
+    // Without a glossary, the generator's own refusal of a missing `generate` applies.
+    const glossary = options.glossary ?? { file: '', format: 'table' };
+    const sync = syncModule(glossary, config.root, args.check ? 'check' : 'write');
     const shown = sync.files.map((f) => relative(cwd, f).replaceAll('\\', '/')).join(' and ');
     if (sync.status === 'stale') {
       process.stderr.write(`Given.js: ${shown} is stale; run npx given glossary.\n`);

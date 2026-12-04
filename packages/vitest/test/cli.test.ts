@@ -127,6 +127,12 @@ describe('npx given glossary', () => {
     );
   });
 
+  test('fails without a glossary', { timeout: 30_000 }, async () => {
+    expect((await given(project('given({})'), glossaryArgs)).stderr).toBe(
+      'Given.js: given({ glossary }) names no module to generate.\n',
+    );
+  });
+
   test('fails on an unreadable glossary', { timeout: 30_000 }, async () => {
     const root = project(
       `given({ glossary: { file: 'MISSING.md', format: 'table', generate: 'pg.ts' } })`,
