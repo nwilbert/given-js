@@ -13,6 +13,7 @@ export const examples = [
   ['coffeeshop', 'vitest.config.ts'],
   ['coffeeshop-js', 'vitest.config.js'],
   ['table-glossary', 'vitest.config.ts'],
+  ['hotel-booking', 'vitest.config.ts'],
 ] as const;
 
 /** Runs Node with `args` (the Vitest CLI and its arguments) and reads the report Given.js writes. */

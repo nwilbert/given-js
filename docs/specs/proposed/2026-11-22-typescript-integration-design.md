@@ -652,9 +652,15 @@ export const Guest = pg.actor('Guest', 'Person booking accommodation.');
 export const book = pg.activity('book', 'Reserve a room for a stay.');
 ```
 
-`actor`, `workObject`, `activity` and `section` mirror Python's. The adapter's `glossary: { module:
-'tests/language.ts' }` option registers it, and each term keeps its source location for the
-report. One glossary per suite, as in Python.
+`actor`, `workObject`, `activity` and `section` mirror Python's, and calling the glossary itself,
+`pg('redeems')`, declares a term whose kind inference settles later. The adapter's `glossary: {
+module: 'tests/language.ts' }` option registers it, and each term keeps its source location for
+the report. One glossary per suite, as in Python: the module exports exactly one. The reporter
+imports the module itself, in the main process, through `vitest.import`, which runs it through
+Vite as the workers run test files and maps its call sites the same way, so the report holds every
+term whether or not a test file imported the module. Workers check nothing for a code glossary:
+its handles are its terms, so no step can name one it lacks. TypeScript reaches a term through
+its variable, so there is no `pg['Guest']` lookup.
 
 **Stories** are objects whose keys name their sentences:
 

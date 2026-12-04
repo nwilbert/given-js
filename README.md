@@ -27,7 +27,7 @@ argument, unwraps `cases(…)`, and nothing else changes.
 
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables and
 term refs resolved against a Markdown glossary work, with a typed module of term handles generated
-from it; glossaries written in code are next. The design is
+from it, or against a glossary declared in code; stories are next. The design is
 [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner.
 
@@ -52,7 +52,9 @@ generates from its `GLOSSARY.md`. `npx given glossary` writes that module withou
 `npx given glossary --check` fails in CI when the committed copy is stale. Run the check before
 the tests, which regenerate the module first, and leave the module out of your formatter's reach
 (`*.generated.*` in `.prettierignore`), or the plugin rewrites the formatted file at every run.
-Rendering needs a pytest-given that reads report schema v1, which is not released yet.
+[examples/hotel-booking](examples/hotel-booking/hotel-booking.test.ts) declares its glossary in
+code instead, in [language.ts](examples/hotel-booking/language.ts), which the plugin's
+`glossary: { module: 'language.ts' }` registers. Rendering needs a pytest-given that reads report schema v1, which is not released yet.
 
 ## Packages
 

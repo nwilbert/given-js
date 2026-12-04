@@ -1,0 +1,1587 @@
+{
+  "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
+  "metadata": {
+    "project": "hotel-booking-example",
+    "timestamp": "<timestamp>",
+    "tools": [
+      {
+        "role": "language",
+        "name": "TypeScript",
+        "version": "<version>"
+      },
+      {
+        "role": "runtime",
+        "name": "Node.js",
+        "version": "<version>"
+      },
+      {
+        "role": "runner",
+        "name": "vitest",
+        "version": "<version>"
+      },
+      {
+        "role": "recorder",
+        "name": "@given-js/vitest",
+        "version": "<version>"
+      }
+    ],
+    "commit_sha": "<sha>",
+    "title": "Hotel Booking Example",
+    "report_url": null,
+    "kind": "report",
+    "schema_version": 1
+  },
+  "scenarios": [
+    {
+      "id": "hotel-booking.test.ts > A search offers only the available rooms",
+      "narration": {
+        "text": "A search offers only the available rooms",
+        "parts": []
+      },
+      "suite": [
+        "hotel-booking.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "hotel-booking/a-search-offers-only-the-available-rooms",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our organizer Carol",
+            "parts": [
+              {
+                "value": "our organizer "
+              },
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "the Deluxe Suite is listed as available",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              },
+              {
+                "value": " is listed as available"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Carol searches for a Room",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " searches for a "
+              },
+              {
+                "term_id": "room",
+                "display": "Room"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "only the Deluxe Suite is offered",
+            "parts": [
+              {
+                "value": "only the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              },
+              {
+                "value": " is offered"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Carol selects the Deluxe Suite",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " selects the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Deluxe Suite is selected for the group",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              },
+              {
+                "value": " is selected for the group"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "hotel-booking.test.ts",
+        "line": 78
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "hotel-booking.test.ts > A paid booking is confirmed to every guest",
+      "narration": {
+        "text": "A paid booking is confirmed to every guest",
+        "parts": []
+      },
+      "suite": [
+        "hotel-booking.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "hotel-booking/a-paid-booking-is-confirmed-to-every-guest",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our organizer Carol",
+            "parts": [
+              {
+                "value": "our organizer "
+              },
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Alice",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Bob",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "Carol has selected the Deluxe Suite",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " has selected the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Carol adds Alice and Bob to the Booking",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " adds "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " and "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              },
+              {
+                "value": " to the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Carol submits the Payment for the Booking",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " submits the "
+              },
+              {
+                "term_id": "payment",
+                "display": "Payment"
+              },
+              {
+                "value": " for the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Booking System confirms the Booking",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "booking-system",
+                "display": "Booking System"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "confirm",
+                "display": "confirms"
+              },
+              {
+                "value": " the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Booking System sends the Confirmation to Alice and Bob",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "booking-system",
+                "display": "Booking System"
+              },
+              {
+                "value": " sends the "
+              },
+              {
+                "term_id": "confirmation",
+                "display": "Confirmation"
+              },
+              {
+                "value": " to "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " and "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Alice and Bob check in to the Deluxe Suite",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " and "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              },
+              {
+                "value": " check in to the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "both guests are checked in",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "hotel-booking.test.ts",
+        "line": 93
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "hotel-booking.test.ts > A declined payment leaves the booking pending",
+      "narration": {
+        "text": "A declined payment leaves the booking pending",
+        "parts": []
+      },
+      "suite": [
+        "hotel-booking.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "hotel-booking/a-declined-payment-leaves-the-booking-pending",
+      "tags": [
+        "error-handling",
+        "ticket/HB-17"
+      ],
+      "status": "failed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our organizer Carol",
+            "parts": [
+              {
+                "value": "our organizer "
+              },
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Alice",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Bob",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "Carol has added Alice and Bob to the Booking",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " has added "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " and "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              },
+              {
+                "value": " to the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Carol submits the Payment by {paymentMethod} for the Booking",
+            "parts": [
+              {
+                "term_id": "organizer",
+                "display": "Carol"
+              },
+              {
+                "value": " submits the "
+              },
+              {
+                "term_id": "payment",
+                "display": "Payment"
+              },
+              {
+                "value": " by "
+              },
+              {
+                "name": "paymentMethod",
+                "column_id": "paymentMethod",
+                "literal": false,
+                "phrases": null
+              },
+              {
+                "value": " for the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Booking System declines the Payment because of {declineReason}",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "booking-system",
+                "display": "Booking System"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "decline",
+                "display": "declines"
+              },
+              {
+                "value": " the "
+              },
+              {
+                "term_id": "payment",
+                "display": "Payment"
+              },
+              {
+                "value": " because of "
+              },
+              {
+                "name": "declineReason",
+                "column_id": "declineReason",
+                "literal": false,
+                "phrases": null
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Booking stays pending and no Confirmation is sent to Alice or Bob",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              },
+              {
+                "value": " stays pending and no "
+              },
+              {
+                "term_id": "confirmation",
+                "display": "Confirmation"
+              },
+              {
+                "value": " is sent to "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " or "
+              },
+              {
+                "term_id": "guest",
+                "display": "Bob"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "paymentMethod",
+            "name": "paymentMethod",
+            "kind": "param"
+          },
+          {
+            "id": "declineReason",
+            "name": "declineReason",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "credit card, insufficient funds",
+            "node_id": "hotel-booking.test.ts > A declined payment leaves the booking pending [credit card, insufficient funds]",
+            "values": [
+              "credit card",
+              "insufficient funds"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "debit card, expired card",
+            "node_id": "hotel-booking.test.ts > A declined payment leaves the booking pending [debit card, expired card]",
+            "values": [
+              "debit card",
+              "expired card"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "bank transfer, fraud check failed",
+            "node_id": "hotel-booking.test.ts > A declined payment leaves the booking pending [bank transfer, fraud check failed]",
+            "values": [
+              "bank transfer",
+              "fraud check failed"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "gift card, partial balance",
+            "node_id": "hotel-booking.test.ts > A declined payment leaves the booking pending [gift card, partial balance]",
+            "values": [
+              "gift card",
+              "partial balance"
+            ],
+            "status": "failed",
+            "error": {
+              "message": "expected 'unsupported payment method' to be 'partial balance' // Object.is equality",
+              "frames": [
+                {
+                  "path": "hotel-booking.test.ts",
+                  "line": 142,
+                  "func": "",
+                  "code": "    expect(response).toBe(declineReason);",
+                  "is_internal": false
+                }
+              ],
+              "error_tail": "AssertionError: expected 'unsupported payment method' to be 'partial balance' // Object.is equality\n\nExpected: \"partial balance\"\nReceived: \"unsupported payment method\"",
+              "causes": [],
+              "further": []
+            },
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "hotel-booking.test.ts",
+        "line": 129
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "hotel-booking.test.ts > Cancelling a paid booking refunds it and notifies the guest",
+      "narration": {
+        "text": "Cancelling a paid booking refunds it and notifies the guest",
+        "parts": []
+      },
+      "suite": [
+        "hotel-booking.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Alice",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "Alice has a confirmed Booking she paid for",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " has a confirmed "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              },
+              {
+                "value": " she paid for"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Alice cancels the Booking",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "cancel",
+                "display": "cancels"
+              },
+              {
+                "value": " the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Booking System refunds the Payment for the Booking",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "booking-system",
+                "display": "Booking System"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "refund",
+                "display": "refunds"
+              },
+              {
+                "value": " the "
+              },
+              {
+                "term_id": "payment",
+                "display": "Payment"
+              },
+              {
+                "value": " for the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the Booking System sends a Confirmation to Alice",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "booking-system",
+                "display": "Booking System"
+              },
+              {
+                "value": " sends a "
+              },
+              {
+                "term_id": "confirmation",
+                "display": "Confirmation"
+              },
+              {
+                "value": " to "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "hotel-booking.test.ts",
+        "line": 168
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "hotel-booking.test.ts > Rebooking restores a cancelled booking",
+      "narration": {
+        "text": "Rebooking restores a cancelled booking",
+        "parts": []
+      },
+      "suite": [
+        "hotel-booking.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "hotel-booking/rebooking-restores-a-cancelled-booking",
+      "tags": [],
+      "status": "xfailed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Alice",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "Alice has cancelled her stay",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " has cancelled her stay"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Alice rebooks the Booking",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "rebook",
+                "display": "rebooks"
+              },
+              {
+                "value": " the "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "hotel-booking.test.ts",
+        "line": 184
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "hotel-booking.test.ts > A booking can be cancelled only before its guest checks in",
+      "narration": {
+        "text": "A booking can be cancelled only before its guest checks in",
+        "parts": []
+      },
+      "suite": [
+        "hotel-booking.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "hotel-booking/a-booking-can-be-cancelled-only-before-its-guest-checks-in",
+      "tags": [
+        "error-handling"
+      ],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "our guest Alice",
+            "parts": [
+              {
+                "value": "our guest "
+              },
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "Alice has a confirmed Booking now and one next month",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " has a confirmed "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              },
+              {
+                "value": " now and one next month"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Alice checks in to the Deluxe Suite",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " checks in to the "
+              },
+              {
+                "term_id": "room",
+                "display": "Deluxe Suite"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "her current stay is checked in",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Alice cancels her later Booking",
+            "parts": [
+              {
+                "term_id": "guest",
+                "display": "Alice"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "cancel",
+                "display": "cancels"
+              },
+              {
+                "value": " her later "
+              },
+              {
+                "term_id": "booking",
+                "display": "Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the later booking is cancelled",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "she tries to cancel the stay she has checked in to",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the cancellation is refused",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "hotel-booking.test.ts",
+        "line": 200
+      },
+      "story_ids": [],
+      "pins": null
+    }
+  ],
+  "glossary": {
+    "terms": [
+      {
+        "id": "organizer",
+        "kind": "actor",
+        "canonical": "Organizer",
+        "definition": {
+          "text": "Person booking accommodation on behalf of a group.",
+          "parts": [
+            {
+              "value": "Person booking accommodation on behalf of a group."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 10
+        },
+        "section": null,
+        "avoid": []
+      },
+      {
+        "id": "guest",
+        "kind": "actor",
+        "canonical": "Guest",
+        "definition": {
+          "text": "Individual traveler in the group.",
+          "parts": [
+            {
+              "value": "Individual traveler in the group."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 14
+        },
+        "section": null,
+        "avoid": [
+          "Customer",
+          "Client"
+        ]
+      },
+      {
+        "id": "booking-system",
+        "kind": "actor",
+        "canonical": "Booking System",
+        "definition": {
+          "text": "Automated back-end for stays.",
+          "parts": [
+            {
+              "value": "Automated back-end for stays."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 17
+        },
+        "section": null,
+        "avoid": []
+      },
+      {
+        "id": "room",
+        "kind": "object",
+        "canonical": "Room",
+        "definition": {
+          "text": "A bookable hotel room.",
+          "parts": [
+            {
+              "value": "A bookable hotel room."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 19
+        },
+        "section": null,
+        "avoid": []
+      },
+      {
+        "id": "booking",
+        "kind": "object",
+        "canonical": "Booking",
+        "definition": {
+          "text": "A claim on one or more **rooms** for given dates.",
+          "parts": [
+            {
+              "value": "A claim on one or more "
+            },
+            {
+              "term_id": "room",
+              "display": "rooms"
+            },
+            {
+              "value": " for given dates."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 22
+        },
+        "section": "Booking",
+        "avoid": [
+          "Reservation (in partner APIs only)"
+        ]
+      },
+      {
+        "id": "confirmation",
+        "kind": "object",
+        "canonical": "Confirmation",
+        "definition": {
+          "text": "Notification of a successful **booking**.",
+          "parts": [
+            {
+              "value": "Notification of a successful "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 27
+        },
+        "section": "Booking",
+        "avoid": [
+          "Receipt"
+        ]
+      },
+      {
+        "id": "confirm",
+        "kind": "activity",
+        "canonical": "confirm",
+        "definition": {
+          "text": "Guarantee a paid **booking** so its **rooms** are held for arrival.",
+          "parts": [
+            {
+              "value": "Guarantee a paid "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": " so its "
+            },
+            {
+              "term_id": "room",
+              "display": "rooms"
+            },
+            {
+              "value": " are held for arrival."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 32
+        },
+        "section": "Booking",
+        "avoid": []
+      },
+      {
+        "id": "cancel",
+        "kind": "activity",
+        "canonical": "cancel",
+        "definition": {
+          "text": "Withdraw a **booking** before arrival.",
+          "parts": [
+            {
+              "value": "Withdraw a "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": " before arrival."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 36
+        },
+        "section": "Booking",
+        "avoid": []
+      },
+      {
+        "id": "rebook",
+        "kind": "activity",
+        "canonical": "rebook",
+        "definition": {
+          "text": "Restore a cancelled **booking** for the same **rooms** and dates.",
+          "parts": [
+            {
+              "value": "Restore a cancelled "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": " for the same "
+            },
+            {
+              "term_id": "room",
+              "display": "rooms"
+            },
+            {
+              "value": " and dates."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 37
+        },
+        "section": "Booking",
+        "avoid": []
+      },
+      {
+        "id": "payment",
+        "kind": "object",
+        "canonical": "Payment",
+        "definition": {
+          "text": "Money transferred for a **booking**.",
+          "parts": [
+            {
+              "value": "Money transferred for a "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 43
+        },
+        "section": "Payment",
+        "avoid": []
+      },
+      {
+        "id": "decline",
+        "kind": "activity",
+        "canonical": "decline",
+        "definition": {
+          "text": "Refuse a **payment**, leaving its **booking** pending.",
+          "parts": [
+            {
+              "value": "Refuse a "
+            },
+            {
+              "term_id": "payment",
+              "display": "payment"
+            },
+            {
+              "value": ", leaving its "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": " pending."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 45
+        },
+        "section": "Payment",
+        "avoid": []
+      },
+      {
+        "id": "refund",
+        "kind": "activity",
+        "canonical": "refund",
+        "definition": {
+          "text": "Return the **payment** for a cancelled **booking**.",
+          "parts": [
+            {
+              "value": "Return the "
+            },
+            {
+              "term_id": "payment",
+              "display": "payment"
+            },
+            {
+              "value": " for a cancelled "
+            },
+            {
+              "term_id": "booking",
+              "display": "booking"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "language.ts",
+          "line": 49
+        },
+        "section": "Payment",
+        "avoid": []
+      },
+      {
+        "id": "redeems",
+        "kind": null,
+        "canonical": "redeems",
+        "definition": null,
+        "source": {
+          "relpath": "language.ts",
+          "line": 56
+        },
+        "section": null,
+        "avoid": []
+      },
+      {
+        "id": "loyalty-points",
+        "kind": null,
+        "canonical": "loyalty points",
+        "definition": null,
+        "source": {
+          "relpath": "language.ts",
+          "line": 57
+        },
+        "section": null,
+        "avoid": []
+      }
+    ]
+  },
+  "stories": []
+}

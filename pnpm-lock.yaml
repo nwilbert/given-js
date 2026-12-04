@@ -246,6 +246,15 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
+  examples/hotel-booking:
+    devDependencies:
+      '@given-js/vitest':
+        specifier: workspace:*
+        version: link:../../packages/vitest
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
+
   examples/table-glossary:
     devDependencies:
       '@given-js/vitest':
