@@ -18,6 +18,8 @@ export async function runFixtures(
     [],
     {
       watch: false,
+      // CI=true turns .only into an error by default, and a fixture uses it.
+      allowOnly: true,
       config: false,
       root,
       include,
