@@ -1,8 +1,8 @@
 // `npx given`: what Given.js does outside a test run. `glossary` writes the module the plugin would,
 // with the options read from the Vitest config, so the config stays the one place they are written.
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { GivenError } from '@given-js/core';
+import { GivenError, relPath } from '@given-js/core';
 import { resolveConfig } from 'vitest/node';
 import { isCodeGlossary, syncModule } from './glossary.ts';
 import type { GivenOptions } from './reporter.ts';
@@ -36,7 +36,7 @@ export async function main(argv: string[]): Promise<number> {
     // Without a glossary, the generator's own refusal of a missing `generate` applies.
     const glossary = options.glossary ?? { file: '', format: 'table' };
     const sync = syncModule(glossary, config.root, args.check ? 'check' : 'write');
-    const shown = sync.files.map((f) => relative(cwd, f).replaceAll('\\', '/')).join(' and ');
+    const shown = sync.files.map((f) => relPath(cwd, f)).join(' and ');
     if (sync.status === 'stale') {
       process.stderr.write(`Given.js: ${shown} is stale; run npx given glossary.\n`);
       return 1;
