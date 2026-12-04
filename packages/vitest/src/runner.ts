@@ -8,14 +8,22 @@ import {
   customIdOf,
   enterBody,
   enterTeardown,
+  finishBlock,
   finishTest,
   type GlossaryOptions,
   printValue,
   rowsFor,
+  startBlock,
   startTest,
   takeUnclaimedRows,
 } from '@given-js/core';
-import { TestRunner, type RunnerTestCase, type RunnerTestFile, type TestTryOptions } from 'vitest';
+import {
+  TestRunner,
+  type RunnerTestCase,
+  type RunnerTestFile,
+  type RunnerTestSuite,
+  type TestTryOptions,
+} from 'vitest';
 import type { GivenResult } from './meta.ts';
 
 // What the plugin hands this worker through the environment: the options Core's steps use, and
@@ -60,6 +68,18 @@ export default class GivenRunner extends Base {
       state: 'fail',
       errors: [{ name: unclaimed.name, message: unclaimed.message, stack: unclaimed.stack ?? '' }],
     };
+  }
+
+  // Before the block's beforeAll hooks, whose given steps lead each scenario inside it.
+  override async onBeforeRunSuite(suite: RunnerTestSuite): Promise<void> {
+    startBlock(suite.id, parentOf(suite));
+    await super.onBeforeRunSuite(suite);
+  }
+
+  // After the block's afterAll hooks.
+  override async onAfterRunSuite(suite: RunnerTestSuite): Promise<void> {
+    await super.onAfterRunSuite(suite);
+    finishBlock(suite.id);
   }
 
   // Before aroundEach hooks, so a test whose attempt never began still says its body never ran.
@@ -109,6 +129,7 @@ export default class GivenRunner extends Base {
     if (overlap) {
       // Its recording went with the overlap. Vitest fails a test with the error its hook throws.
       overlapped.delete(test);
+      if (currentRecorder()?.testId === test.id) finishTest(false);
       test.meta.givenResult = {
         ...emptyResult(test.meta.givenResult?.row ?? null),
         bodyStarted: true,
@@ -132,6 +153,11 @@ export default class GivenRunner extends Base {
       row: test.meta.givenResult?.row ?? null,
     };
   }
+}
+
+/** The block a block runs in: a top-level describe's `suite` is unset, and its block is the file. */
+function parentOf(suite: RunnerTestSuite): string | null {
+  return suite.suite?.id ?? (suite.file === suite ? null : suite.file.id);
 }
 
 function emptyResult(row: CaseRow | null): GivenResult {

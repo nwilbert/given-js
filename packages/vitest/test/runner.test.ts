@@ -116,6 +116,50 @@ describe('hooks', () => {
   });
 });
 
+describe('shared steps', () => {
+  let byName: Map<string, Record<string, unknown>>;
+
+  beforeAll(async () => {
+    byName = results(await runFixtures('runner', ['shared.test.ts'], { runner }));
+  });
+
+  test('a beforeAll in the file leads its scenarios', () => {
+    expect(stepTexts(byName.get('at the top level'))).toEqual([
+      'given a coffee machine',
+      'when I buy a coffee',
+    ]);
+  });
+
+  test('a retried test starts each attempt with the shared steps, once', () => {
+    expect(stepTexts(byName.get('retried'))).toEqual([
+      'given a coffee machine',
+      'given a full tank',
+      'given an empty cup',
+      'when attempt 2',
+    ]);
+  });
+
+  test('a test without scenario still records nothing', () => {
+    expect(byName.get('without scenario')?.givenResult).toMatchObject({ recorded: null });
+  });
+
+  test('nested blocks lead outermost first, before beforeEach and the body', () => {
+    expect(stepTexts(byName.get('nested'))).toEqual([
+      'given a coffee machine',
+      'given a full tank',
+      'given a regular customer',
+      'given an empty cup',
+      'when they order their usual',
+    ]);
+  });
+
+  // Their steps warn in the worker; runFixtures fails on any error the run reports.
+  test('concurrent blocks run without failing', () => {
+    expect(byName.get('left test')?.givenResult).toMatchObject({ recorded: null });
+    expect(byName.get('right test')?.givenResult).toMatchObject({ recorded: null });
+  });
+});
+
 describe('concurrent tests', () => {
   test('without scenario run as they would without Given.js', async () => {
     const modules = await runFixtures('runner', ['plain-concurrent.test.ts'], { runner });

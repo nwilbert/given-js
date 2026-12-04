@@ -1,6 +1,6 @@
 import { type CapturedNarration, type CapturedPart, type CapturedValue, tagOf } from './capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from './printer.ts';
-import { currentRecorder, type Recorder, warnOnce } from './recorder.ts';
+import { type Recorder, stepTarget, warnOnce } from './recorder.ts';
 import { GivenError } from './errors.ts';
 import { resolveName } from './glossary/read.ts';
 import { isTerm, type TermRef } from './glossary/term.ts';
@@ -127,14 +127,8 @@ function helperTemplate(
 }
 
 function recording(): Recorder | null {
-  const recorder = currentRecorder();
-  if (!recorder) {
-    warnOnce(
-      'outside',
-      'Given.js: a step outside any test records nothing (a module top level, or a promise that outlived its test).',
-    );
-    return null;
-  }
+  const recorder = stepTarget();
+  if (!recorder || recorder.dropped) return null;
   if (!recorder.scenario) {
     warnOnce(
       `no-scenario:${recorder.testId}`,

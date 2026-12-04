@@ -18,15 +18,62 @@ export interface TestIdentity {
 export function startTest(identity: TestIdentity): void {
   const s = slot();
   // Two tests without scenario record nothing, so neither can take the other's steps.
-  if (s.recorder && (s.recorder.scenario || identity.scenario)) {
+  if (s.recorder && !s.recorder.dropped && (s.recorder.scenario || identity.scenario)) {
     const other = s.recorder.testId;
-    s.recorder = null;
+    // The running test goes on unrecorded, so its steps neither record nor fall to its block.
+    s.recorder = new Recorder({ testId: other, scenario: false, row: null }, { dropped: true });
     throw new Error(
       `Given.js: test ${identity.testId} started while ${other} was still running in this worker. ` +
         'Given.js records one test at a time per worker, so scenarios cannot run as test.concurrent or in describe.concurrent.',
     );
   }
-  s.recorder = new Recorder(identity);
+  // Every running block's beforeAll hooks are over once a test inside it starts.
+  for (const block of s.blocks) endSetup(block);
+  const leads = s.blocks.flatMap((block) => (block.lead ? [block.lead] : []));
+  s.recorder = new Recorder(identity, { leads });
+}
+
+/** A block (a file or a `describe`) starts: its beforeAll hooks run next. */
+export function startBlock(id: string, parentId: string | null): void {
+  const s = slot();
+  const innermost = s.blocks.at(-1);
+  const block: Block = {
+    id,
+    recorder: new Recorder({ testId: id, scenario: true, row: null }, { scope: 'block' }),
+    lead: null,
+  };
+  if ((innermost?.id ?? null) === parentId) {
+    if (innermost) endSetup(innermost);
+  } else {
+    // A sibling still runs (describe.concurrent): the two blocks' hooks run at once, and nothing
+    // tells one's steps from the other's.
+    concurrent(block);
+    if (innermost) concurrent(innermost);
+  }
+  s.blocks.push(block);
+}
+
+/** A block ends, after its afterAll hooks. */
+export function finishBlock(id: string): void {
+  const blocks = slot().blocks;
+  const index = blocks.findIndex((block) => block.id === id);
+  if (index >= 0) blocks.splice(index, 1);
+}
+
+/** Where a step records: the current test, else the beforeAll hooks of the innermost block. */
+export function stepTarget(): Recorder | null {
+  const s = slot();
+  if (s.recorder) return s.recorder;
+  const block = s.blocks.at(-1);
+  if (!block) {
+    warnOnce(
+      'outside',
+      'Given.js: a step outside any test records nothing (a module top level, or a promise that outlived its test).',
+    );
+    return null;
+  }
+  if (!block.recorder) warnOnce('concurrent', CONCURRENT);
+  return block.recorder;
 }
 
 /** The current test's body begins: every phase may record from here on. */
@@ -61,6 +108,39 @@ export function warnOnce(key: string, message: string): void {
 /** Before the body only given steps record; after it nothing does. */
 type Stage = 'setup' | 'body' | 'teardown';
 
+/** A test records its own steps; a block records its beforeAll steps, which lead its tests. */
+type Scope = 'test' | 'block';
+
+interface RecorderOptions {
+  scope?: Scope;
+  leads?: CapturedCase[];
+  dropped?: boolean;
+}
+
+interface Block {
+  id: string;
+  /** Null once the block is found to run concurrently with a sibling. */
+  recorder: Recorder | null;
+  /** The steps its beforeAll hooks recorded, once they are over. */
+  lead: CapturedCase | null;
+}
+
+const CONCURRENT =
+  "Given.js: steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
+
+function endSetup(block: Block): void {
+  if (!block.recorder || block.lead) return;
+  block.lead = block.recorder.finish(false);
+  block.recorder.enter('teardown');
+}
+
+function concurrent(block: Block): void {
+  if (block.recorder && !block.lead && block.recorder.recordedAny())
+    warnOnce('concurrent', CONCURRENT);
+  block.recorder = null;
+  block.lead = null;
+}
+
 interface OpenStep {
   step: CapturedStep;
   pendingThen: CapturedNarration | null;
@@ -83,11 +163,23 @@ export class Recorder {
   private readonly root: Frame = { list: [], open: null, owner: null };
   private readonly unreadSites: string[] = [];
   private stage: Stage = 'setup';
+  private readonly scope: Scope;
+  private readonly leads: CapturedCase[];
 
-  constructor(identity: TestIdentity) {
+  /** A test an overlapping one interrupted: it records nothing, and says nothing about it. */
+  readonly dropped: boolean;
+
+  constructor(identity: TestIdentity, options: RecorderOptions = {}) {
     this.testId = identity.testId;
     this.scenario = identity.scenario;
     this.row = identity.row;
+    this.scope = options.scope ?? 'test';
+    this.leads = options.leads ?? [];
+    this.dropped = options.dropped ?? false;
+  }
+
+  recordedAny(): boolean {
+    return this.root.list.length > 0;
   }
 
   enter(stage: Stage): void {
@@ -146,7 +238,11 @@ export class Recorder {
 
   attach(attachment: CapturedAttachment): void {
     if (this.stage === 'teardown') {
-      throw new Error(`Given.js: attach() after the test body, ${TEARDOWN}. Attach in the body.`);
+      throw new Error(
+        this.scope === 'test'
+          ? `Given.js: attach() after the test body, ${TEARDOWN}. Attach in the body.`
+          : 'Given.js: attach() in an afterAll hook, or from a promise that outlived its test. Attach in the body.',
+      );
     }
     const frame = this.frame();
     const target = frame.open?.step ?? frame.owner;
@@ -162,7 +258,11 @@ export class Recorder {
   finish(errored: boolean): CapturedCase | null {
     close(this.root, errored);
     if (!this.scenario) return null;
-    return { steps: this.root.list, unread: this.unreadSites };
+    const leads = [...this.leads, { steps: this.root.list, unread: this.unreadSites }];
+    return {
+      steps: leads.flatMap((lead) => lead.steps),
+      unread: [...new Set(leads.flatMap((lead) => lead.unread))],
+    };
   }
 
   private frame(): Frame {
@@ -174,12 +274,15 @@ export class Recorder {
     const text = narrationText(narration);
     if (this.stage === 'teardown') {
       throw new Error(
-        `Given.js: a step after the test body ("${text}"), ${TEARDOWN}. Narrate it in the body.`,
+        this.scope === 'test'
+          ? `Given.js: a step after the test body ("${text}"), ${TEARDOWN}. Narrate it in the body.`
+          : `Given.js: a step in an afterAll hook ("${text}"), or one that outlived its test. Narrate setup in beforeAll or beforeEach, and checks in the test body.`,
       );
     }
     if (this.stage === 'setup' && phase !== 'given') {
+      const hook = this.scope === 'test' ? 'beforeEach' : 'beforeAll';
       throw new Error(
-        `Given.js: a ${phase} step before the test body ("${text}"), in a beforeEach hook. Setup narrates given steps only: Given\`…\`.`,
+        `Given.js: a ${phase} step before the test body ("${text}"), in a ${hook} hook. Setup narrates given steps only: Given\`…\`.`,
       );
     }
   }
@@ -219,9 +322,11 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 
 interface Slot {
   recorder: Recorder | null;
+  /** The running blocks, outermost first. */
+  blocks: Block[];
   warned: Set<string>;
 }
 
 function slot(): Slot {
-  return shared('given-js.current', () => ({ recorder: null, warned: new Set() }));
+  return shared('given-js.current', () => ({ recorder: null, blocks: [], warned: new Set() }));
 }

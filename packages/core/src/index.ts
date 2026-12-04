@@ -5,7 +5,9 @@ export {
   currentRecorder,
   enterBody,
   enterTeardown,
+  finishBlock,
   finishTest,
+  startBlock,
   startTest,
   type TestIdentity,
 } from './recorder.ts';
