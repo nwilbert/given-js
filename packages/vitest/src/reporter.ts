@@ -29,7 +29,10 @@ export interface GivenOptions {
   reportUrl?: string;
   /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
   formats?: ReportFormat[];
-  /** The Markdown glossary term refs resolve against, its file relative to Vitest's root. */
+  /**
+   * The Markdown glossary term refs resolve against, its file relative to Vitest's root, and the
+   * module of term handles to `generate` from it.
+   */
   glossary?: GlossaryOptions;
   /** The locale `fmt`'s Intl options use, `en-US` by default. */
   locale?: string;

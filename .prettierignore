@@ -9,3 +9,5 @@ packages/*/test/fixtures/
 examples/*/report.json
 # Copied from pytest-given's examples; their definitions are read as written.
 examples/*/GLOSSARY.md
+# Generated from each example's glossary by the plugin.
+examples/*/*.generated.*

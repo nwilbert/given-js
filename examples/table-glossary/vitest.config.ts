@@ -10,7 +10,12 @@ export default defineConfig({
   plugins: [
     given({
       title: 'Table Glossary Example',
-      glossary: { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' },
+      glossary: {
+        file: 'GLOSSARY.md',
+        format: 'table',
+        avoidColumn: 'Avoid',
+        generate: 'pg.generated.ts',
+      },
     }),
   ],
   resolve: { conditions },

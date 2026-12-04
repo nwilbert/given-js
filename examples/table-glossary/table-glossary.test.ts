@@ -1,10 +1,10 @@
 // pytest-given's table glossary example, ported to Vitest: a hotel booking whose steps name the
-// terms of GLOSSARY.md through the handles in pg.ts. Stories and kinds by inference come later.
+// terms of GLOSSARY.md through the handles the plugin generates. Stories and kinds come later.
 //
 // 'Overbooking' is in the glossary but no step names it; the report's glossary holds it anyway.
 import { expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Pg } from './pg.ts';
+import { Pg } from './pg.generated.ts';
 
 interface Booking {
   room: string;

@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
+import { syncModule } from './glossary.ts';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
@@ -17,11 +18,32 @@ export function given(options: GivenOptions = {}): Plugin {
   let reporter: GivenReporter | undefined;
   return {
     name: 'given-js',
+    // Where `npx given glossary` finds the options in a resolved config.
+    api: { options },
     config(config: ConfigWithTest) {
       // Vite processes the runner as it does test files, so the runner's `vitest` is the worker's
       // own copy, not a second one Node loads under another spelling of the path.
       const deps = (((config.test ??= {}).server ??= {}).deps ??= {});
       if (deps.inline !== true) deps.inline = [...(deps.inline ?? []), '@given-js/vitest'];
+    },
+    // Under Vitest and under plain Vite alike, so a glossary edited while either runs regenerates.
+    configureServer(server) {
+      const glossary = options.glossary;
+      if (!glossary?.generate) return;
+      const root = server.config.root;
+      syncModule(glossary, root, 'write');
+      const file = resolve(root, glossary.file);
+      const regenerate = (path: string) => {
+        if (resolve(path) !== file) return;
+        try {
+          syncModule(glossary, root, 'write');
+        } catch (error) {
+          server.config.logger.error(error instanceof Error ? error.message : String(error));
+        }
+      };
+      server.watcher.add(file);
+      server.watcher.on('change', regenerate);
+      server.watcher.on('add', regenerate);
     },
     // After Vitest resolved each project's config: its root is absolute, and a runner the project
     // configured is resolved as it would be without Given.js. Workers inherit the environment.
