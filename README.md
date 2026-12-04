@@ -27,9 +27,10 @@ argument, unwraps `cases(…)`, and nothing else changes.
 
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables and
 term refs resolved against a Markdown glossary work, with a typed module of term handles generated
-from it, or against a glossary declared in code; stories are next. The design is
+from it, or against a glossary declared in code. The design is
 [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
-and Vitest is the first runner.
+and Vitest is the first runner. Stories come later, with
+[a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).
 
 ## Using it
 

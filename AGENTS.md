@@ -46,7 +46,7 @@ A pnpm workspace with one package per box of the spec's architecture:
 
 ```
 packages/core/     @given-js/core: steps, the tag, source reading, recorder, grouping,
-                   glossary, kind inference, slugs, report writer. Imports no test runner.
+                   glossary, slugs, report writer. Imports no test runner.
 packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. Depends on
                    Core, has Vitest as a peer dependency, re-exports Core's authoring API.
 examples/          Example suites as workspace packages, each with its golden report.json.

@@ -4,7 +4,8 @@
 
 Let TypeScript and JavaScript test suites narrate scenarios the way pytest-given suites do:
 given/when/then steps inline in ordinary test bodies, step text with typed values and term refs,
-parameterized tests merged into one scenario with a parameter table, a glossary and stories.
+parameterized tests merged into one scenario with a parameter table, and a glossary. Stories,
+pins and kind inference follow in [a spec of their own](2026-12-04-typescript-stories-design.md).
 
 The TypeScript side is a recorder of its own, in its own repository. It builds the report itself,
 including grouping, the glossary and slugs, and writes the report JSON that the
@@ -153,7 +154,6 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 | Literal hole | open question | open question | `${literal(x)}` |
 | Outcomes | the platform's message bus | the platform listener | the runner's reporter |
 | Glossary handles | source generator, PascalCase | build task, UPPER_SNAKE_CASE | generated module, term names as keys |
-| Pins | `[Pin<TStory>("name")]` | `@Pin(story = …, sentence = "…")` | `checkout.place`, a property the type checker checks |
 | Static lint | Roslyn analyzers | javac plugin | the type checker, an ESLint plugin later |
 | `id` | fully qualified method name | `class#method` | file, `describe` titles and scenario title |
 
@@ -170,8 +170,8 @@ and this design's choice speaks for it.
 ┌─────────────────────────────────────────────────────┐
 │ @given-js/core    steps, the tag, source reading,   │
 │                   recorder, grouping, glossary,     │      pytest-given report  → HTML / MD
-│                   kind inference, slugs, report     │─────▶ pytest-given delta
-│                   writer, glossary generator        │ JSON  pytest-given citations
+│                   slugs, report writer, glossary    │─────▶ pytest-given delta
+│                   generator                         │ JSON  pytest-given citations
 │ @given-js/vitest  scenario, runner, reporter,       │       pytest-given coverage
 │                   Vite plugin                       │
 └─────────────────────────────────────────────────────┘
@@ -185,7 +185,7 @@ with TypeScript declarations.
 
 The work splits as in the pytest plugin. Workers record steps. The reporter, in the main process,
 gathers every case at the end of the run and builds the report: grouping, glossary resolution,
-kind inference, unique slugs, then the JSON.
+unique slugs, then the JSON.
 
 ## Authoring
 
@@ -247,8 +247,6 @@ suite, and it runs as it did.
 | a fixture + `@given('label')` | a `Given` step in `beforeEach` or in a test fixture |
 | `@when(Template('I insert {amount}'))` on a helper | `When.helper('I insert {amount}', (amount) => …)` |
 | `g['Guest']`, `.l`, `.s`, `g['x']('other')` | `Pg.Guest`, `.l`, `.s`, `Pg.x('other')`, `Pg['Markdown glossary']` |
-| `story(title, [sentence(…)])` | `story(title, { name: sentence(…), … })` |
-| `pins=[story['name']]` | `scenario({ pins: [checkout.place] })` |
 | `-m pytest_given` | Vitest selects by file. |
 
 ### Scenarios
@@ -268,8 +266,8 @@ usual. Other test options combine by spreading: `{ ...scenario({ tags: ['slow'] 
 10_000 }`. Only a test with `scenario(…)` is in the report, as only a test with `@scenario` is
 under pytest.
 
-Options: `tags` (`string[]`), `stories` (`Story[]`), `pins` (`Pin[]`, `[]` stating the scenario's
-own pins as empty) and, on a `test.for` scenario, `groupCases` (`boolean`, default `true`). The
+Options: `tags` (`string[]`) and, on a `test.for` scenario, `groupCases` (`boolean`, default
+`true`). The
 report's tags are `scenario`'s, not Vitest's own `tags` option, which a suite keeps for its own
 selection.
 
@@ -349,8 +347,6 @@ expect(() => machine.buy()).toThrow('sold out');
 and anything else as `json` through `JSON.stringify`, except a `Uint8Array` or a `Buffer`, which
 raises until image attachments arrive with the Playwright spec. Called with no step open, `attach`
 raises.
-
-**Pins** go on the step's line: ``When`I place an order`.pin(checkout.place);``.
 
 **Plain strings.** `When('I buy a coffee');` takes a string, exactly Python's plain string. A
 template without holes needs no such call, as ``When`I buy a coffee`;`` holds no values either.
@@ -568,7 +564,7 @@ const insertCoins = When.helper('I insert {amount} coins', (amount: number) => {
   the call raises, as in Python.
 - **Removing Given.js** unwraps `When.helper(…, fn)` to `fn`.
 
-## Glossary and stories
+## Glossary
 
 **A Markdown glossary is the default, and Core generates a typed module from it.**
 
@@ -634,7 +630,7 @@ task runs before compilation.
 
 **The reporter builds the report's glossary** from the same file: it parses the table with
 markdown-it, of which Python's markdown-it-py is a port, derives each term's ID, resolves every
-term ref and definition ref, and infers kinds from the stories. A term's ID is derived as the
+term ref and definition ref. A term's ID is derived as the
 schema's `GlossaryTerm.id` describes: lowercased, each run of characters other than ASCII letters and digits
 folded to one `-`, and trimmed of `-` at both ends, so `Markdown glossary` is `markdown-glossary`.
 A name with no ASCII letter or digit has no ID and fails the run. Unlike a slug, which keeps the
@@ -653,7 +649,8 @@ export const book = pg.activity('book', 'Reserve a room for a stay.');
 ```
 
 `actor`, `workObject`, `activity` and `section` mirror Python's, and calling the glossary itself,
-`pg('redeems')`, declares a term whose kind inference settles later. The adapter's `glossary: {
+`pg('redeems')`, declares a term without a kind, which kind inference from the stories settles
+once [they land](2026-12-04-typescript-stories-design.md). The adapter's `glossary: {
 module: 'tests/language.ts' }` option registers it, and each term keeps its source location for
 the report. One glossary per suite, as in Python: the module exports exactly one. The reporter
 imports the module itself, in the main process, through `vitest.import`, which runs it through
@@ -663,21 +660,6 @@ its handles are its terms, and a hand-written `term(…)` it lacks fails the run
 TypeScript reaches a term through its variable, so there is no `pg['Guest']` lookup. Watch mode
 reloads the module on change; under `experimental.viteModuleRunner: false`, `vitest.import` is
 Node's own `import()`, whose cache nothing clears, so a watch run keeps the module it first read.
-
-**Stories** are objects whose keys name their sentences:
-
-```ts
-export const checkout = story('Checking out', {
-  place: sentence(Pg.Guest, Pg.places, 'an', Pg.Order),
-  brew: sentence(clause(Pg.Barista, Pg.brews, Pg.Coffee), clause(Pg.Barista, Pg.serves, Pg.Guest)),
-});
-```
-
-`checkout.place` is a pin, so a pin naming no sentence is a type error. A story with unnamed
-sentences takes an array, and `checkout.sentences[2]` pins by position. Stories are found through
-the `stories` and `pins` of the suite's scenarios and steps, and through the adapter's `stories`
-option for stories no scenario names yet. Kind inference runs over their clauses as pytest-given's
-does.
 
 ## Runtime capture
 
@@ -943,7 +925,8 @@ how to write one (`output`) and then point to them.
    glossary.
 3. **The glossary.** The generated `Pg` module and its `.js` and `.d.ts` form, regenerated by the
    Vite plugin and by `npx given glossary`, which `--check` turns into a CI check; code glossaries.
-4. **Stories.** Stories and pins, and kind inference over their clauses.
+4. **Stories.** Moved to [their own spec](2026-12-04-typescript-stories-design.md): stories and
+   pins, and kind inference over their clauses.
 5. **Shared steps.** `Given` steps from `beforeAll`, leading each scenario of the hook's block (see
    [Setup as `given` steps](#setup-as-given-steps)).
 6. **Shards and the skills.** Merged shards, the authoring and reviewing skills, and Vitest

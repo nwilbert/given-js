@@ -52,6 +52,6 @@ export const refund = paymentTerms.activity(
 );
 
 // Vocabulary the team has not classified or defined yet. Kind inference from the stories will
-// settle their kinds once stories arrive (Phase 4).
+// settle their kinds once stories arrive.
 export const redeems = pg('redeems');
 export const loyaltyPoints = pg('loyalty points');

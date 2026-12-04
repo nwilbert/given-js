@@ -1,7 +1,7 @@
 // pytest-given's hotel booking example, ported to Vitest: an Organizer (Carol) reserves rooms for
 // her colleagues Alice and Bob. The glossary is declared in code (language.ts), with sections and
-// avoided words. Its two stories, and the pins that bind scenarios to their sentences, come with
-// stories (Phase 4).
+// avoided words. Its two stories, and the pins that bind scenarios to their sentences, wait for
+// the stories spec (docs/specs/proposed/2026-12-04-typescript-stories-design.md).
 //
 // `A declined payment leaves the booking pending` fails its gift card case on purpose: gift cards
 // are not wired into the payment processor yet.
