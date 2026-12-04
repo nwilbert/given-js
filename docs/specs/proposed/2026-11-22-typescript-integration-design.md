@@ -619,7 +619,8 @@ tests:
   so the config stays the one place they are written. `--config` names another config file, and
   `--configLoader` picks the loader as Vitest's own flag does.
 - **`--check` for CI.** Writes nothing and exits 1, naming the module, when it differs from what the
-  glossary would generate. Regenerating in CI would hide a stale committed module, not catch it.
+  glossary would generate. Regenerating in CI would hide a stale committed module, not catch it,
+  and so would a test run before the check, since the plugin writes the module when Vitest starts.
 - **The `given` command** belongs to `@given-js/vitest`, beside `npx given skills install`, since
   reading a Vitest config is the adapter's job and Core imports no runner.
 

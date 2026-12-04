@@ -49,8 +49,10 @@ written. [examples/coffeeshop](examples/coffeeshop/coffeeshop.test.ts) shows eve
 with the report it writes beside it, and [examples/table-glossary](examples/table-glossary/table-glossary.test.ts)
 names glossary terms through the [`Pg` module](examples/table-glossary/pg.generated.ts) the plugin
 generates from its `GLOSSARY.md`. `npx given glossary` writes that module without a test run, and
-`npx given glossary --check` fails in CI when the committed copy is stale. Rendering needs a
-pytest-given that reads report schema v1, which is not released yet.
+`npx given glossary --check` fails in CI when the committed copy is stale. Run the check before
+the tests, which regenerate the module first, and leave the module out of your formatter's reach
+(`*.generated.*` in `.prettierignore`), or the plugin rewrites the formatted file at every run.
+Rendering needs a pytest-given that reads report schema v1, which is not released yet.
 
 ## Packages
 
