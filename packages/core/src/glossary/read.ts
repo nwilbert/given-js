@@ -110,7 +110,7 @@ export function resolveName(glossary: Glossary, name: string): GlossaryTerm | nu
 const termsByKey = new WeakMap<Glossary, Map<string, GlossaryTerm>>();
 
 /** Bold spans of plain text that name a term become term refs; the rest stays literal. */
-function resolvedDefinition(text: string, glossary: Glossary): Definition {
+export function resolvedDefinition(text: string, glossary: Glossary): Definition {
   const parts: Definition['parts'] = [];
   let end = 0;
   for (const { span, start, end: stop } of locatedSpans(text)) {

@@ -27,4 +27,12 @@ export {
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
 export { GivenError } from './errors.ts';
 export { readGlossary, type GlossaryOptions } from './glossary/read.ts';
+export {
+  codeGlossary,
+  glossary,
+  type CodeGlossary,
+  type Declare,
+  type GlossarySection,
+  type TermOptions,
+} from './glossary/code.ts';
 export { syncGlossaryModule, type ModuleSync } from './glossary/generate.ts';
