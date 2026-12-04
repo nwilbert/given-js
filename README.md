@@ -54,7 +54,8 @@ the tests, which regenerate the module first, and leave the module out of your f
 (`*.generated.*` in `.prettierignore`), or the plugin rewrites the formatted file at every run.
 [examples/hotel-booking](examples/hotel-booking/hotel-booking.test.ts) declares its glossary in
 code instead, in [language.ts](examples/hotel-booking/language.ts), which the plugin's
-`glossary: { module: 'language.ts' }` registers. Rendering needs a pytest-given that reads report schema v1, which is not released yet.
+`glossary: { module: 'language.ts' }` registers. Rendering needs a pytest-given that reads report
+schema v1, which is not released yet.
 
 ## Packages
 

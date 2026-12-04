@@ -659,8 +659,10 @@ the report. One glossary per suite, as in Python: the module exports exactly one
 imports the module itself, in the main process, through `vitest.import`, which runs it through
 Vite as the workers run test files and maps its call sites the same way, so the report holds every
 term whether or not a test file imported the module. Workers check nothing for a code glossary:
-its handles are its terms, so no step can name one it lacks. TypeScript reaches a term through
-its variable, so there is no `pg['Guest']` lookup.
+its handles are its terms, and a hand-written `term(…)` it lacks fails the run in the reporter.
+TypeScript reaches a term through its variable, so there is no `pg['Guest']` lookup. Watch mode
+reloads the module on change; under `experimental.viteModuleRunner: false`, `vitest.import` is
+Node's own `import()`, whose cache nothing clears, so a watch run keeps the module it first read.
 
 **Stories** are objects whose keys name their sentences:
 
