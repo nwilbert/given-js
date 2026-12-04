@@ -581,15 +581,18 @@ export default defineConfig({
   plugins: [
     given({
       glossary: { file: 'GLOSSARY.md', handle: 'Pg', format: 'table', termColumn: 'Term',
-                  kindColumn: 'Kind', avoidColumn: 'Avoid', module: 'tests/pg.generated.ts' },
+                  kindColumn: 'Kind', avoidColumn: 'Avoid', generate: 'tests/pg.generated.ts' },
     }),
   ],
 });
 ```
 
-The options are the ones `TableGlossary` and `ParagraphGlossary` take. The Vite plugin regenerates
-the module when the glossary changes, and `npx given glossary` does it outside a test run (below).
-The module exports `Pg`, an object whose keys are the term names as written:
+The options are the ones `TableGlossary` and `ParagraphGlossary` take, plus `generate`, the module
+to write, and `handle`, the name it exports (`Pg` by default). `generate` is named for its
+direction: Given.js writes that module, where a code glossary's `module` (below) is one it reads.
+The Vite plugin writes the module when Vite or Vitest starts and again when the glossary changes,
+and `npx given glossary` does it outside a test run (below). The module exports `Pg`, an object
+whose keys are the term names as written:
 
 ```ts
 export const Pg = {
@@ -602,8 +605,8 @@ export const Pg = {
 
 So `Pg.Guest` and `Pg['Markdown glossary']` autocomplete, show the definition on hover, and a
 misspelled term is a type error. Since no name is transformed, two terms cannot collide, which the
-other platforms report as `GIVEN020`. A `module` path ending in `.js` gets JavaScript with a
-`.d.ts` beside it, so an editor still autocompletes in a JavaScript project. Committing the module
+other platforms report as `GIVEN020`. A `generate` path ending in `.js` gets JavaScript with a
+`.d.ts` beside it (`.mjs` a `.d.mts`), so an editor still autocompletes in a JavaScript project. Committing the module
 lets `tsc` check a project without running the generator.
 
 **`npx given glossary` writes the module outside a test run.** The plugin regenerates it only while
@@ -613,7 +616,8 @@ tests:
 
 - **Options from the Vitest config.** It loads the project's config through `vitest/node`'s
   `resolveConfig`, as Vitest does, and reads the `glossary` options of the plugin named `given-js`,
-  so the config stays the one place they are written. `--config` names another config file.
+  so the config stays the one place they are written. `--config` names another config file, and
+  `--configLoader` picks the loader as Vitest's own flag does.
 - **`--check` for CI.** Writes nothing and exits 1, naming the module, when it differs from what the
   glossary would generate. Regenerating in CI would hide a stale committed module, not catch it.
 - **The `given` command** belongs to `@given-js/vitest`, beside `npx given skills install`, since

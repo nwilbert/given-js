@@ -26,8 +26,8 @@ The tests stay plain Vitest tests: removing Given.js deletes the step lines and 
 argument, unwraps `cases(…)`, and nothing else changes.
 
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables and
-term refs resolved against a Markdown glossary work; a glossary module generated from the Markdown
-file is next. The design is
+term refs resolved against a Markdown glossary work, with a typed module of term handles generated
+from it; glossaries written in code are next. The design is
 [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner.
 
@@ -47,9 +47,10 @@ A run then writes `reports/given/report.json` (or the directory in `GIVEN_OUTPUT
 `pytest-given report reports/given/report.json` renders it. Without an output, nothing is
 written. [examples/coffeeshop](examples/coffeeshop/coffeeshop.test.ts) shows every authoring form,
 with the report it writes beside it, and [examples/table-glossary](examples/table-glossary/table-glossary.test.ts)
-names glossary terms through a hand-written [`Pg` module](examples/table-glossary/pg.ts) and the
-plugin's `glossary` option. Rendering needs a pytest-given that reads report schema v1, which is
-not released yet.
+names glossary terms through the [`Pg` module](examples/table-glossary/pg.generated.ts) the plugin
+generates from its `GLOSSARY.md`. `npx given glossary` writes that module without a test run, and
+`npx given glossary --check` fails in CI when the committed copy is stale. Rendering needs a
+pytest-given that reads report schema v1, which is not released yet.
 
 ## Packages
 
