@@ -44,8 +44,9 @@ export async function main(argv: string[]): Promise<number> {
     );
     return 0;
   } catch (error) {
-    if (!(error instanceof GivenError)) throw error;
-    process.stderr.write(`${error.message}\n`);
+    // Exit 1 means a stale module, so a config that fails to load must not exit with it.
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(error instanceof GivenError ? `${message}\n` : `Given.js: ${message}\n`);
     return 2;
   }
 }

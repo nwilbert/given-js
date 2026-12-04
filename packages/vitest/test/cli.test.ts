@@ -136,6 +136,14 @@ describe('npx given glossary', () => {
     expect(run.stderr).toMatch(/^Given\.js: glossary file not found: .*MISSING\.md\.\n$/);
   });
 
+  test('fails on a missing config file without a stack trace', { timeout: 30_000 }, async () => {
+    const run = await given(project(withModule), [...glossaryArgs, '--config', 'nope.config.mjs']);
+    expect(run.code).toBe(2);
+    // Vite logs its own line first.
+    expect(run.stderr).toMatch(/\nGiven\.js: .*nope\.config\.mjs.*\n$/);
+    expect(run.stderr).not.toMatch(/^\s+at /m);
+  });
+
   test('prints usage for an unknown command', { timeout: 30_000 }, async () => {
     expect(await given(project(''), ['gloss'])).toEqual({
       code: 2,
