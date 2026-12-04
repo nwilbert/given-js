@@ -22,13 +22,13 @@ async function report(files: string[]): Promise<Report> {
 }
 
 /** Ends a run on a reporter outside Vitest, collecting what it logs. */
-function endRun(reporter: GivenReporter, modules: TestModule[]) {
+async function endRun(reporter: GivenReporter, modules: TestModule[]) {
   const errors: string[] = [];
   const warnings: string[] = [];
   const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
   const logger = { error: (m: string) => errors.push(m), warn: (m: string) => warnings.push(m) };
   reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
-  reporter.onTestRunEnd(modules);
+  await reporter.onTestRunEnd(modules);
   return { errors, warnings };
 }
 
@@ -103,7 +103,7 @@ describe('the reporter', () => {
     const previous = process.exitCode;
     let errors: string[];
     try {
-      ({ errors } = endRun(reporter, modules));
+      ({ errors } = await endRun(reporter, modules));
       expect(process.exitCode).toBe(1);
     } finally {
       process.exitCode = previous;
@@ -119,7 +119,7 @@ describe('the reporter', () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', 'given-js-no-such-command');
     const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
     const reporter = new GivenReporter({ output: outputDir(), formats: ['md'] });
-    const { warnings } = endRun(reporter, modules);
+    const { warnings } = await endRun(reporter, modules);
     expect(reporter.written).not.toBeNull();
     expect(warnings.join(' ')).toContain('could not render the md report');
   });

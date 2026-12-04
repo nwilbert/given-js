@@ -127,6 +127,12 @@ describe('npx given glossary', () => {
     );
   });
 
+  test('fails for a code glossary, which generates nothing', { timeout: 30_000 }, async () => {
+    expect(
+      (await given(project(`given({ glossary: { module: 'language.ts' } })`), glossaryArgs)).stderr,
+    ).toBe('Given.js: given({ glossary }) names no module to generate.\n');
+  });
+
   test('fails without a glossary', { timeout: 30_000 }, async () => {
     expect((await given(project('given({})'), glossaryArgs)).stderr).toBe(
       'Given.js: given({ glossary }) names no module to generate.\n',

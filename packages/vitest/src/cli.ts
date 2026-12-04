@@ -28,8 +28,11 @@ export async function main(argv: string[]): Promise<number> {
     const plugin = config.plugins.find((p) => p.name === 'given-js');
     if (!plugin) throw new GivenError('Given.js: the Vitest config has no given() plugin.');
     const { options } = plugin.api as { options: GivenOptions };
-    // Without a glossary, the generator's own refusal of a missing `generate` applies.
-    const glossary = options.glossary ?? { file: '', format: 'table' };
+    // Without a Markdown glossary, the generator's own refusal of a missing `generate` applies.
+    const glossary =
+      options.glossary && !('module' in options.glossary)
+        ? options.glossary
+        : { file: '', format: 'table' as const };
     const sync = syncModule(glossary, config.root, args.check ? 'check' : 'write');
     const shown = sync.files.map((f) => relative(cwd, f).replaceAll('\\', '/')).join(' and ');
     if (sync.status === 'stale') {

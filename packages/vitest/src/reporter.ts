@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import {
   buildReport,
+  codeGlossary,
   collectMetadata,
   findProjectRoot,
   GivenError,
+  type Glossary,
   type GlossaryOptions,
   readGlossary,
   renderCommand,
@@ -30,12 +32,17 @@ export interface GivenOptions {
   /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
   formats?: ReportFormat[];
   /**
-   * The Markdown glossary term refs resolve against, its file relative to Vitest's root, and the
-   * module of term handles to `generate` from it.
+   * The glossary term refs resolve against, relative to Vitest's root: a Markdown `file`, with
+   * the module of term handles to `generate` from it, or a `module` that declares it in code.
    */
-  glossary?: GlossaryOptions;
+  glossary?: GlossaryOptions | CodeGlossaryOptions;
   /** The locale `fmt`'s Intl options use, `en-US` by default. */
   locale?: string;
+}
+
+export interface CodeGlossaryOptions {
+  /** The module that exports the suite's `glossary()`. */
+  module: string;
 }
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
@@ -60,7 +67,7 @@ export class GivenReporter implements Reporter {
     this.vitest = vitest;
   }
 
-  onTestRunEnd(testModules: readonly TestModule[]): void {
+  async onTestRunEnd(testModules: readonly TestModule[]): Promise<void> {
     this.written = null;
     const vitest = this.vitest;
     const fromEnv = process.env.GIVEN_OUTPUT;
@@ -85,10 +92,7 @@ export class GivenReporter implements Reporter {
     );
     let built: ReturnType<typeof buildReport>;
     try {
-      const options = this.options.glossary;
-      const glossary = options
-        ? readGlossary({ ...options, file: resolve(config.root, options.file) }, root)
-        : null;
+      const glossary = await this.glossary(vitest, root);
       built = buildReport(results, {
         glossary,
         root,
@@ -112,6 +116,27 @@ export class GivenReporter implements Reporter {
     for (const warning of renderFormats(this.written, formats, renderCommand())) {
       vitest.logger.warn(warning);
     }
+  }
+
+  /** The configured glossary: a Markdown file read, or a code module imported through Vite. */
+  private async glossary(vitest: Vitest, root: string): Promise<Glossary | null> {
+    const options = this.options.glossary;
+    if (!options) return null;
+    if (!('module' in options)) {
+      return readGlossary({ ...options, file: resolve(vitest.config.root, options.file) }, root);
+    }
+    const path = resolve(vitest.config.root, options.module);
+    const shown = relative(root, path).replaceAll('\\', '/');
+    let exports: Record<string, unknown>;
+    try {
+      // In the main process, through Vite, as test files load it; watch mode reloads it on change.
+      exports = await vitest.import(path.replaceAll('\\', '/'));
+    } catch (error) {
+      throw new GivenError(
+        `Given.js: cannot load the glossary module ${shown}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    return codeGlossary(exports, shown, root);
   }
 }
 
