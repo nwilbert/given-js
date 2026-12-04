@@ -128,11 +128,14 @@ function register(registry: Registry, d: Declaration, site: CallSite | null): Te
   };
   const existing = registry.get(id);
   if (existing) {
-    if (sameRegistration(existing.term, candidate)) return term(existing.term.canonical);
+    const differs = differences(existing.term, candidate);
+    if (differs.length === 0) return term(existing.term.canonical);
     const where = existing.site
       ? `its registration at ${describeSite(existing.site)}`
       : 'an earlier registration';
-    throw new GivenError(`Given.js: term '${d.name}' (id '${id}') conflicts with ${where}.`);
+    throw new GivenError(
+      `Given.js: term '${d.name}' (id '${id}') conflicts with ${where} (${differs.join('; ')}).`,
+    );
   }
   checkAvoidedWords(
     [...registry.values()].map((r) => r.term),
@@ -142,15 +145,24 @@ function register(registry: Registry, d: Declaration, site: CallSite | null): Te
   return term(d.name);
 }
 
-function sameRegistration(a: GlossaryTerm, b: GlossaryTerm): boolean {
-  return (
-    a.kind === b.kind &&
-    a.canonical === b.canonical &&
-    a.definition?.text === b.definition?.text &&
-    a.section === b.section &&
-    a.avoid.length === b.avoid.length &&
-    a.avoid.every((entry, i) => entry === b.avoid[i])
-  );
+/** Each field a repeat declares otherwise, as `kind 'actor', now 'object'`; none for an exact repeat. */
+function differences(existing: GlossaryTerm, repeat: GlossaryTerm): string[] {
+  const fields: [string, string | null | string[], string | null | string[]][] = [
+    ['kind', existing.kind, repeat.kind],
+    ['name', existing.canonical, repeat.canonical],
+    ['definition', existing.definition?.text ?? null, repeat.definition?.text ?? null],
+    ['section', existing.section, repeat.section],
+    ['avoid', existing.avoid, repeat.avoid],
+  ];
+  return fields
+    .filter(([, before, now]) => shown(before) !== shown(now))
+    .map(([field, before, now]) => `${field} ${shown(before)}, now ${shown(now)}`);
+}
+
+function shown(value: string | null | string[]): string {
+  if (value === null) return 'none';
+  if (Array.isArray(value)) return `[${value.map(shown).join(', ')}]`;
+  return `'${value}'`;
 }
 
 /** The entries trimmed, each with an avoided word, a repeat of an earlier word dropped. */

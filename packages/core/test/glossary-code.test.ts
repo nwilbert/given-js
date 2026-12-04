@@ -60,24 +60,38 @@ describe('glossary()', () => {
     expect(terms(pg)[0]?.source).toEqual(first);
   });
 
-  test.for([
-    ['another kind', (pg: ReturnType<typeof glossary>) => pg.workObject('Guest', 'A person.')],
-    ['another definition', (pg: ReturnType<typeof glossary>) => pg.actor('Guest', 'Someone.')],
-    ['another name', (pg: ReturnType<typeof glossary>) => pg.actor('guest', 'A person.')],
+  type Repeat = (pg: ReturnType<typeof glossary>) => unknown;
+  test.for<[string, Repeat, string]>([
+    ['another kind', (pg) => pg.workObject('Guest', 'A person.'), "kind 'actor', now 'object'"],
+    [
+      'another definition',
+      (pg) => pg.actor('Guest', 'Someone.'),
+      "definition 'A person.', now 'Someone.'",
+    ],
+    ['another name', (pg) => pg.actor('guest', 'A person.'), "name 'Guest', now 'guest'"],
     [
       'other avoided words',
-      (pg: ReturnType<typeof glossary>) => pg.actor('Guest', 'A person.', { avoid: ['Client'] }),
+      (pg) => pg.actor('Guest', 'A person.', { avoid: ['Client'] }),
+      "avoid [], now ['Client']",
     ],
     [
-      'another section',
-      (pg: ReturnType<typeof glossary>) => pg.section('Staff').actor('Guest', 'A person.'),
+      'another section and definition',
+      (pg) => pg.section('Staff').actor('Guest', undefined),
+      "definition 'A person.', now none; section none, now 'Staff'",
     ],
-  ] as const)('a repeat with %s conflicts', ([, repeat]) => {
+  ])('a repeat with %s conflicts, naming what differs', ([, repeat, differs]) => {
     const pg = glossary();
     pg.actor('Guest', 'A person.');
-    expect(() => repeat(pg)).toThrow(
-      /^Given\.js: term '(Guest|guest)' \(id 'guest'\) conflicts with its registration at .*glossary-code\.test\.ts:\d+\.$/,
+    let message = '';
+    try {
+      repeat(pg);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(
+      /^Given\.js: term '(Guest|guest)' \(id 'guest'\) conflicts with its registration at .*glossary-code\.test\.ts:\d+ /,
     );
+    expect(message.endsWith(` (${differs}).`)).toBe(true);
   });
 
   test('a name without an ASCII letter or digit is refused', () => {
