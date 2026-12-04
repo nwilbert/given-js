@@ -103,7 +103,7 @@ describe('hooks', () => {
     expect(outcome('fails the test')).toEqual({
       steps: ['when I buy'],
       errors: [
-        'Given.js: a step after the test body ("a cleaned machine"), in an afterEach hook, a cleanup or a fixture\'s teardown. Narrate it in the body.',
+        'Given.js: a step after the test body ("a cleaned machine"), in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate it in the body.',
       ],
     });
   });
@@ -157,6 +157,39 @@ describe('shared steps', () => {
   test('concurrent blocks run without failing', () => {
     expect(byName.get('left test')?.givenResult).toMatchObject({ recorded: null });
     expect(byName.get('right test')?.givenResult).toMatchObject({ recorded: null });
+  });
+});
+
+describe('blocks that never run', () => {
+  let modules: TestModule[];
+  beforeAll(async () => {
+    modules = await runFixtures('runner', ['skipped-blocks.test.ts', 'only.test.ts'], { runner });
+  });
+
+  function outcome(name: string) {
+    const testCase = modules
+      .flatMap((m) => [...m.children.allTests()])
+      .find((t) => t.name === name);
+    return {
+      steps: stepTexts(testCase?.meta() as Record<string, unknown> | undefined),
+      errors: (testCase?.result().errors ?? []).map((e) => e.message),
+    };
+  }
+
+  test('a skipped or todo sibling leaves a later block its shared steps', () => {
+    expect(outcome('still led by its block').steps).toEqual([
+      'given a full tank',
+      'when I buy a coffee',
+    ]);
+  });
+
+  test('a sibling .only filters out leaves the block its shared steps', () => {
+    expect(outcome('led by its block').steps).toEqual(['given a full tank', 'when I buy a coffee']);
+  });
+
+  test('a step in an aroundEach hook records nothing and fails no test', () => {
+    expect(outcome('first around')).toEqual({ steps: ['when I buy a coffee'], errors: [] });
+    expect(outcome('second around')).toEqual({ steps: ['when I buy another'], errors: [] });
   });
 });
 

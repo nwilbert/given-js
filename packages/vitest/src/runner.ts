@@ -11,8 +11,10 @@ import {
   finishBlock,
   finishTest,
   type GlossaryOptions,
+  pendTest,
   printValue,
   rowsFor,
+  settleTest,
   startBlock,
   startTest,
   takeUnclaimedRows,
@@ -72,19 +74,34 @@ export default class GivenRunner extends Base {
 
   // Before the block's beforeAll hooks, whose given steps lead each scenario inside it.
   override async onBeforeRunSuite(suite: RunnerTestSuite): Promise<void> {
-    startBlock(suite.id, parentOf(suite));
+    // Vitest calls no onAfterRunSuite for a block it skips or whose collection failed, so such a
+    // block never starts: left on the stack, it would make every later sibling look concurrent.
+    const runs =
+      (suite.mode === 'run' || suite.mode === 'queued') && suite.result?.state !== 'fail';
+    if (runs) startBlock(suite.id, parentOf(suite));
     await super.onBeforeRunSuite(suite);
+  }
+
+  // After the test, its aroundEach hooks included.
+  override onAfterRunTask(test: RunnerTestCase): void {
+    super.onAfterRunTask(test);
+    settleTest();
   }
 
   // After the block's afterAll hooks.
   override async onAfterRunSuite(suite: RunnerTestSuite): Promise<void> {
-    await super.onAfterRunSuite(suite);
-    finishBlock(suite.id);
+    try {
+      await super.onAfterRunSuite(suite);
+    } finally {
+      finishBlock(suite.id);
+    }
   }
 
   // Before aroundEach hooks, so a test whose attempt never began still says its body never ran.
   override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
     await super.onBeforeRunTask(test);
+    // Vitest calls no onAfterRunTask for a test it skips.
+    if (test.mode === 'run' || test.mode === 'queued') pendTest();
     test.meta.givenResult = emptyResult(caseRow(test));
   }
 

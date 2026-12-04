@@ -5,6 +5,8 @@ import {
   enterBody,
   finishBlock,
   finishTest,
+  pendTest,
+  settleTest,
   startBlock,
   startTest,
 } from '../src/recorder.ts';
@@ -145,5 +147,23 @@ describe('a test an overlapping one interrupted', () => {
     expect(emit).not.toHaveBeenCalled();
     expect(currentRecorder()?.testId).toBe('first');
     expect(finishTest(false)).toBeNull();
+  });
+});
+
+describe('a test about to start', () => {
+  test('leaves its aroundEach steps unrecorded, with a warning, until it settles', () => {
+    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
+    startBlock('file', null);
+    pendTest();
+    Given`a transaction`;
+    expect(scenario('around')).toEqual(['given around is set up', 'when around runs']);
+    Given`a rolled back transaction`;
+    expect(emit.mock.calls.map((call) => String(call[0]))).toEqual([
+      'Given.js: a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
+    ]);
+    settleTest();
+    expect(() => {
+      Given`a cleaned machine`;
+    }).toThrow('Given.js: a step in an afterAll hook ("a cleaned machine")');
   });
 });

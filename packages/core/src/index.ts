@@ -7,6 +7,8 @@ export {
   enterTeardown,
   finishBlock,
   finishTest,
+  pendTest,
+  settleTest,
   startBlock,
   startTest,
   type TestIdentity,

@@ -33,9 +33,26 @@ export function startTest(identity: TestIdentity): void {
   s.recorder = new Recorder(identity, { leads });
 }
 
+/**
+ * A test is about to run its aroundEach hooks, which run before its attempt starts and after it
+ * ends: until it settles, a step outside the attempt records nothing.
+ */
+export function pendTest(): void {
+  const s = slot();
+  for (const block of s.blocks) endSetup(block);
+  s.pending = true;
+}
+
+/** The test pendTest announced is over, its aroundEach hooks included. */
+export function settleTest(): void {
+  slot().pending = false;
+}
+
 /** A block (a file or a `describe`) starts: its beforeAll hooks run next. */
 export function startBlock(id: string, parentId: string | null): void {
   const s = slot();
+  // A test that called ctx.skip() never settled: a block starting means it is over.
+  s.pending = false;
   const innermost = s.blocks.at(-1);
   const block: Block = {
     id,
@@ -64,6 +81,13 @@ export function finishBlock(id: string): void {
 export function stepTarget(): Recorder | null {
   const s = slot();
   if (s.recorder) return s.recorder;
+  if (s.pending) {
+    warnOnce(
+      'around',
+      'Given.js: a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
+    );
+    return null;
+  }
   const block = s.blocks.at(-1);
   if (!block) {
     warnOnce(
@@ -297,7 +321,8 @@ export class Recorder {
   }
 }
 
-const TEARDOWN = "in an afterEach hook, a cleanup or a fixture's teardown";
+const TEARDOWN =
+  "in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown";
 
 /** Closes the frame's open step; a pending `.Then` is recorded unless an error escaped. */
 function close(frame: Frame, errored: boolean): void {
@@ -324,9 +349,16 @@ interface Slot {
   recorder: Recorder | null;
   /** The running blocks, outermost first. */
   blocks: Block[];
+  /** Between pendTest and settleTest. */
+  pending: boolean;
   warned: Set<string>;
 }
 
 function slot(): Slot {
-  return shared('given-js.current', () => ({ recorder: null, blocks: [], warned: new Set() }));
+  return shared('given-js.current', () => ({
+    recorder: null,
+    blocks: [],
+    pending: false,
+    warned: new Set(),
+  }));
 }
