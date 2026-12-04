@@ -91,6 +91,23 @@ describe('the plugin', () => {
     expect(server.errors).toEqual([expect.stringContaining("derived id is empty for '€'")]);
   });
 
+  test('logs one error once, however many events one edit fires', () => {
+    const root = project();
+    const server = fakeServer(root);
+    start(given({ glossary }), server);
+    const file = join(root, 'GLOSSARY.md');
+    const valid = readFileSync(file, 'utf8');
+    writeFileSync(file, `${valid}| € | No ASCII letter. | |\n`);
+    server.watcher.emit('change', file);
+    server.watcher.emit('change', file);
+    expect(server.errors).toHaveLength(1);
+    writeFileSync(file, valid);
+    server.watcher.emit('change', file);
+    writeFileSync(file, `${valid}| € | No ASCII letter. | |\n`);
+    server.watcher.emit('change', file);
+    expect(server.errors).toHaveLength(2);
+  });
+
   test('fails at start on an unreadable glossary', () => {
     const root = project();
     expect(() => {

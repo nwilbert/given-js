@@ -33,12 +33,17 @@ export function given(options: GivenOptions = {}): Plugin {
       const root = server.config.root;
       syncModule(glossary, root, 'write');
       const file = resolve(root, glossary.file);
+      // One save can fire several events (Windows does), so an error is logged once until fixed.
+      let logged: string | null = null;
       const regenerate = (path: string) => {
         if (resolve(path) !== file) return;
         try {
           syncModule(glossary, root, 'write');
+          logged = null;
         } catch (error) {
-          server.config.logger.error(error instanceof Error ? error.message : String(error));
+          const message = error instanceof Error ? error.message : String(error);
+          if (message !== logged) server.config.logger.error(message);
+          logged = message;
         }
       };
       server.watcher.add(file);
