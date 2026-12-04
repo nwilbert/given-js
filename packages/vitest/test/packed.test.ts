@@ -101,6 +101,19 @@ describe.for(examples)('the %s example against the packed packages', ([name, con
   });
 });
 
+test('the packed given bin checks the table glossary example', { timeout: 120_000 }, async () => {
+  const example = join(project, 'glossary-cli');
+  cpSync(join(repo, 'examples', 'table-glossary'), example, {
+    recursive: true,
+    filter: (source) => !/[\\/](node_modules|report\.json|package\.json)$/.test(source),
+  });
+  // Resolves the config through Vite, as a project's own `npx given glossary` does.
+  await pnpm(
+    ['exec', 'given', 'glossary', '--check', '--config', join('glossary-cli', 'vitest.config.ts')],
+    project,
+  );
+});
+
 /**
  * The Vitest the project installs: the workspace's own by default, `minimum` for the lower bound
  * of @given-js/vitest's peer range, or any version.

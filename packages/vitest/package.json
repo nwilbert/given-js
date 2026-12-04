@@ -12,6 +12,9 @@
   "engines": {
     "node": ">=22.12"
   },
+  "bin": {
+    "given": "./dist/bin.js"
+  },
   "exports": {
     ".": {
       "@given-js/source": "./src/index.ts",
