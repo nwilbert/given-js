@@ -77,6 +77,14 @@ describe('generateGlossaryModule', () => {
     expect(module).toContain('  /** A glob such as `a/**\\/b`. */\n');
   });
 
+  test('an empty line of a definition has no trailing space', () => {
+    const { module } = generateGlossaryModule(glossaryOf(['Room', 'One.<br><br>Two.']), {
+      ...options,
+      language: 'ts',
+    });
+    expect(module).toContain('  /**\n   * One.\n   *\n   * Two.\n   */\n');
+  });
+
   test('writes JavaScript with declarations beside it', () => {
     const { module, declarations } = generateGlossaryModule(
       glossaryOf(['Guest', 'A person.'], ['Markdown glossary', null]),

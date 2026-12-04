@@ -139,5 +139,5 @@ function docComment(text: string | undefined): string {
   if (!text) return '';
   const lines = text.split(/<br\s*\/?>|\r?\n/i).map((l) => l.trim().replaceAll('*/', '*\\/'));
   if (lines.length === 1) return `  /** ${lines[0] ?? ''} */\n`;
-  return `  /**\n${lines.map((l) => `   * ${l}\n`).join('')}   */\n`;
+  return `  /**\n${lines.map((l) => (l ? `   * ${l}\n` : '   *\n')).join('')}   */\n`;
 }
