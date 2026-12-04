@@ -9,7 +9,7 @@ export function termResolver(glossary: Glossary | null): TermResolver {
   return (name, display, where) => {
     if (!glossary) {
       throw new GivenError(
-        `Given.js: a step names the term '${name}', but no glossary is configured: given({ glossary: { file: … } }).`,
+        `Given.js: a step names the term '${name}', but no glossary is configured: given({ glossary: { file: … } }) or given({ glossary: { module: … } }).`,
       );
     }
     const term = resolveName(glossary, name);
