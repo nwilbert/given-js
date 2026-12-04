@@ -246,6 +246,148 @@
       "pins": null
     },
     {
+      "id": "coffeeshop.test.ts > Shared setup (`beforeAll`) > The first customer in the queue is served first",
+      "narration": {
+        "text": "The first customer in the queue is served first",
+        "parts": []
+      },
+      "suite": [
+        "coffeeshop.test.ts",
+        "Shared setup (`beforeAll`)"
+      ],
+      "case_identity": null,
+      "slug": "coffeeshop/the-first-customer-in-the-queue-is-served-first",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a queue of three customers",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee machine with 10 coffees",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the barista serves the next customer",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "Ann gets the first coffee",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffeeshop.test.ts",
+        "line": 82
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "coffeeshop.test.ts > Shared setup (`beforeAll`) > Every customer in the queue gets a coffee",
+      "narration": {
+        "text": "Every customer in the queue gets a coffee",
+        "parts": []
+      },
+      "suite": [
+        "coffeeshop.test.ts",
+        "Shared setup (`beforeAll`)"
+      ],
+      "case_identity": null,
+      "slug": "coffeeshop/every-customer-in-the-queue-gets-a-coffee",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a queue of three customers",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee machine with 10 coffees",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the barista serves the whole queue",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the machine has 7 coffees left",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffeeshop.test.ts",
+        "line": 89
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "coffeeshop.test.ts > Parametrized test (renders as a parameter table)",
       "narration": {
         "text": "Parametrized test (renders as a parameter table)",
@@ -375,7 +517,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 80
+        "line": 107
       },
       "story_ids": [],
       "pins": null
@@ -490,7 +632,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 91
+        "line": 118
       },
       "story_ids": [],
       "pins": null
@@ -577,7 +719,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 101
+        "line": 128
       },
       "story_ids": [],
       "pins": null
@@ -707,7 +849,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 113
+        "line": 140
       },
       "story_ids": [],
       "pins": null
@@ -789,7 +931,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 125
+        "line": 152
       },
       "story_ids": [],
       "pins": null
@@ -882,7 +1024,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 125
+        "line": 152
       },
       "story_ids": [],
       "pins": null
@@ -1063,7 +1205,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 142
+        "line": 169
       },
       "story_ids": [],
       "pins": null
@@ -1185,7 +1327,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 186
+        "line": 213
       },
       "story_ids": [],
       "pins": null
@@ -1386,7 +1528,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 247
+        "line": 274
       },
       "story_ids": [],
       "pins": null
@@ -1460,7 +1602,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 269
+        "line": 296
       },
       "story_ids": [],
       "pins": null
@@ -1547,7 +1689,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 282
+        "line": 309
       },
       "story_ids": [],
       "pins": null
@@ -1596,7 +1738,7 @@
         "frames": [
           {
             "path": "coffeeshop.test.ts",
-            "line": 298,
+            "line": 325,
             "func": "",
             "code": "  expect(machine.coffees).toBe(20);",
             "is_internal": false
@@ -1609,7 +1751,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 296
+        "line": 323
       },
       "story_ids": [],
       "pins": null
@@ -1646,7 +1788,7 @@
       "reason": "demonstrates skipped status",
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 301
+        "line": 328
       },
       "story_ids": [],
       "pins": null
@@ -1707,7 +1849,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 312
+        "line": 339
       },
       "story_ids": [],
       "pins": null
@@ -1776,7 +1918,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 323
+        "line": 350
       },
       "story_ids": [],
       "pins": null

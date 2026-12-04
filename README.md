@@ -25,9 +25,10 @@ test.for(
 The tests stay plain Vitest tests: removing Given.js deletes the step lines and the `scenario()`
 argument, unwraps `cases(…)`, and nothing else changes.
 
-**Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables and
-term refs resolved against a Markdown glossary work, with a typed module of term handles generated
-from it, or against a glossary declared in code. The design is
+**Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables,
+shared `Given` steps from `beforeAll` hooks and term refs resolved against a Markdown glossary
+work, with a typed module of term handles generated from it, or against a glossary declared in
+code. The design is
 [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner. Stories come later, with
 [a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).

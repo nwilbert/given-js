@@ -1,7 +1,7 @@
 // pytest-given's coffee shop example, ported to Vitest. Removing Given.js from this file deletes
 // the import, the step lines, the attach lines and the scenario(…) arguments, and unwraps cases(…),
 // named(…) and the helpers.
-import { beforeEach, expect, test } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { attach, cases, Given, named, scenario, Then, When } from '@given-js/vitest';
 
 const TANK_ML = 1000;
@@ -67,6 +67,33 @@ dbTest('Test fixture with setup and *teardown* (`test.extend`)', scenario(), ({ 
   Then`the connection is **open** and the query was logged`;
   expect(db.open).toBe(true);
   expect(db.queries).toEqual(['SELECT 1']);
+});
+
+// A beforeAll hook runs once, and its given step leads every scenario of its block, before the
+// file's beforeEach step.
+describe('Shared setup (`beforeAll`)', () => {
+  let queue: string[];
+
+  beforeAll(() => {
+    Given`a queue of three customers`;
+    queue = ['Ann', 'Ben', 'Cy'];
+  });
+
+  test('The first customer in the queue is served first', scenario(), () => {
+    When`the barista serves the next customer`;
+    const served = queue[0];
+    Then`Ann gets the first coffee`;
+    expect(served).toBe('Ann');
+  });
+
+  test('Every customer in the queue gets a coffee', scenario(), () => {
+    When`the barista serves the whole queue`;
+    queue.forEach(() => {
+      brew(machine, 200);
+    });
+    Then`the machine has 7 coffees left`;
+    expect(machine.coffees).toBe(7);
+  });
 });
 
 test.for(
