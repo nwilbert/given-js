@@ -45,11 +45,32 @@ export function fmt<T extends number | bigint | Date>(value: T, format: Format<T
 
 export function formatWith<T>(value: T, format: Format<T>): string {
   if (typeof format === 'function') return format(value);
-  if (value instanceof Date) return new Intl.DateTimeFormat(workerLocale(), format).format(value);
+  if (value instanceof Date) {
+    return formatter(dateFormats, format, Intl.DateTimeFormat).format(value);
+  }
   if (typeof value === 'number' || typeof value === 'bigint') {
-    return new Intl.NumberFormat(workerLocale(), format).format(value);
+    return formatter(numberFormats, format, Intl.NumberFormat).format(value);
   }
   return printValue(value);
+}
+
+// Building an Intl formatter costs far more than formatting with one, and a step runs per case.
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+function formatter<F, O>(
+  cache: Map<string, F>,
+  options: O,
+  Formatter: new (locale: string, options: O) => F,
+): F {
+  const locale = workerLocale();
+  const key = `${locale}\n${JSON.stringify(options)}`;
+  let found = cache.get(key);
+  if (!found) {
+    found = new Formatter(locale, options);
+    cache.set(key, found);
+  }
+  return found;
 }
 
 export function literal(value: unknown): Literal {

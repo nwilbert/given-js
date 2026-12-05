@@ -1,7 +1,8 @@
 // The Markdown a glossary is written in. Spans port pytest-given's markdown/spans.py, which reads
 // the inline subset itself (underscores never format); blocks read markdown-it's tokens, as
 // pytest-given's markdown/blocks.py reads markdown-it-py's.
-import MarkdownIt from 'markdown-it';
+import { createRequire } from 'node:module';
+import type MarkdownIt from 'markdown-it';
 
 export type InlineSpan =
   | { kind: 'plain'; text: string }
@@ -123,7 +124,7 @@ export interface DocumentBlock {
 /** The headings, paragraphs and tables of a document, in document order. */
 export function documentBlocks(source: string): DocumentBlock[] {
   const lines = source.split(/\r?\n/);
-  const tokens = new MarkdownIt('commonmark').enable('table').parse(source, {});
+  const tokens = blockParser().parse(source, {});
   const blocks: DocumentBlock[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
@@ -158,6 +159,18 @@ export function documentBlocks(source: string): DocumentBlock[] {
     }
   }
   return blocks;
+}
+
+let parser: MarkdownIt | undefined;
+
+// Required on first use, not imported: every test file loads this module for its spans, and
+// markdown-it takes tens of milliseconds to load where only a Markdown glossary needs it.
+function blockParser(): MarkdownIt {
+  if (!parser) {
+    const Parser = createRequire(import.meta.url)('markdown-it') as typeof MarkdownIt;
+    parser = new Parser('commonmark').enable('table');
+  }
+  return parser;
 }
 
 /** Each cell's span in a GFM table row, its outer pipes left out; `\|` belongs to its cell. */
