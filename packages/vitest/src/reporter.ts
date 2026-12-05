@@ -31,7 +31,7 @@ import {
   isCodeGlossary,
   resolvedGlossary,
 } from './glossary.ts';
-import type { GivenResult } from './meta.ts';
+import { GLOSSARY_KEY, type GivenResult, type ProvideGlossary } from './meta.ts';
 import { recordingProjects, reportDir } from './projects.ts';
 
 export interface GivenOptions {
@@ -84,7 +84,7 @@ export class GivenReporter implements Reporter {
     const worker =
       options && !isCodeGlossary(options) ? readWorkerGlossary(options, vitest.config.root) : null;
     for (const project of recordingProjects(vitest.projects)) {
-      project.provide('givenGlossary', worker);
+      (project.provide as ProvideGlossary)(GLOSSARY_KEY, worker);
     }
   }
 

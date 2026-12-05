@@ -2,7 +2,16 @@ import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  expectTypeOf,
+  type ProvidedContext,
+  test,
+  vi,
+} from 'vitest';
 import type { Report } from '@given-js/core';
 import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../core/test/validate.ts';
@@ -254,6 +263,10 @@ describe('the plugin', () => {
     expect(provided).toEqual([
       ['givenGlossary', { file, unreadable: `Given.js: glossary file not found: ${file}.` }],
     ]);
+  });
+
+  test("leaves Vitest's ProvidedContext alone, so a suite's own inject() offers nothing of Given.js's", () => {
+    expectTypeOf<keyof ProvidedContext>().toEqualTypeOf<never>();
   });
 
   test('adds its reporter once beside the resolved ones, those of a --reporter flag included', () => {
