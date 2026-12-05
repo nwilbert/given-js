@@ -2,12 +2,8 @@
 // registers a term and returns its handle, so a suite names its terms through variables.
 import { GivenError } from '../errors.ts';
 import type { Glossary, GlossaryTerm, TermKind } from '../schema.ts';
-import {
-  type CallSite,
-  captureCallSite,
-  describeSite,
-  sourceLocation,
-} from '../source/call-site.ts';
+import type { CallSite } from '../capture.ts';
+import { captureCallSite, describeSite, sourceLocation } from '../source/call-site.ts';
 import { avoidedWord, avoidedWordMessage, overlaps } from './avoid.ts';
 import { requiredId, withResolvedDefinitions } from './read.ts';
 import { type TermHandle, term } from './term.ts';

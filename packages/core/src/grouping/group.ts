@@ -1,8 +1,8 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
-import type { ScenarioResult } from '../report/build.ts';
-import { scenarioKey } from '../report/identity.ts';
-import type { TermResolver } from '../report/terms.ts';
+import type { ScenarioResult } from '../capture.ts';
+import { scenarioKey } from '../capture.ts';
+import type { TermResolver } from '../glossary/terms.ts';
 import type {
   CaseIdentity,
   ErrorInfo,

@@ -12,7 +12,8 @@ import {
   visitorKeys,
 } from 'oxc-parser';
 import { shared } from '../shared.ts';
-import { type CallSite, describeSite as where } from './call-site.ts';
+import type { CallSite } from '../capture.ts';
+import { describeSite as where } from './call-site.ts';
 
 export type HoleShape =
   | { kind: 'name' | 'expression' | 'fmt' | 'literal'; text: string }
@@ -70,11 +71,6 @@ export function nodeStartAt(site: CallSite, callee: string): number | null {
   const file = parsed(site.file);
   if (!file) return null;
   return innermost(file, offsetOf(file, site), (n) => isCallTo(n, callee))?.node.start ?? null;
-}
-
-/** Whether `text` is one JavaScript identifier, in any script, reserved words included. */
-export function isIdentifier(text: string): boolean {
-  return /^[\p{ID_Start}$_][\p{ID_Continue}$‌‍]*$/u.test(text);
 }
 
 /** Drops every parsed file: a worker that runs file after file would otherwise keep them all. */

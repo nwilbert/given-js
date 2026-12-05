@@ -4,7 +4,8 @@ import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { forgetFiles } from '../src/cases.ts';
-import { captureCallSite, type CallSite, parseCallSiteLine } from '../src/source/call-site.ts';
+import type { CallSite } from '../src/capture.ts';
+import { captureCallSite, parseCallSiteLine } from '../src/source/call-site.ts';
 import {
   functionParams,
   nodeStartAt,

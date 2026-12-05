@@ -1,7 +1,9 @@
-import type { CapturedCase, CapturedStep, CaseRow, ScenarioMeta } from '../capture.ts';
+import { type CapturedStep, scenarioKey, type ScenarioResult } from '../capture.ts';
+import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf } from '../grouping/templatize.ts';
 import { parseShownTitle } from '../grouping/title.ts';
+import { forgetPaths, relPath } from '../paths.ts';
 import { printValue } from '../printer.ts';
 import {
   REPORT_SCHEMA_URL,
@@ -10,42 +12,14 @@ import {
   type NarrationPart,
   type Report,
   type Scenario,
-  type Status,
   type Step,
   type Tool,
 } from '../schema.ts';
 import { type CaseInput, type GroupedScenario, groupScenarios } from '../grouping/group.ts';
 import { sourceLocation } from '../source/call-site.ts';
-import { type ErrorContext, type RunnerError, toErrorInfo } from './errors.ts';
-import {
-  forgetPaths,
-  joinName,
-  relPath,
-  scenarioKey,
-  slugName,
-  slugParents,
-  suiteOf,
-} from './identity.ts';
+import { type ErrorContext, toErrorInfo } from './errors.ts';
+import { joinName, slugName, slugParents, suiteOf } from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';
-import { type TermResolver, termResolver } from './terms.ts';
-
-/** What an adapter hands Core for each scenario test, after the run. */
-export interface ScenarioResult {
-  /** Absolute path of the test file. */
-  file: string;
-  /** Enclosing describe titles, outermost first. */
-  describes: string[];
-  /** The title as the runner formatted it. */
-  title: string;
-  meta: ScenarioMeta;
-  row: CaseRow | null;
-  status: Status;
-  reason: string | null;
-  error: RunnerError | null;
-  further: RunnerError[];
-  durationMs: number;
-  recorded: CapturedCase | null;
-}
 
 export interface BuildContext {
   root: string;

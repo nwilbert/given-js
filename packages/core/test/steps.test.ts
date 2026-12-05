@@ -4,7 +4,8 @@ import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { currentRecorder, enterBody, finishTest, startTest } from '../src/recorder.ts';
-import { configure, readWorkerGlossary } from '../src/settings.ts';
+import { readWorkerGlossary } from '../src/glossary/read.ts';
+import { configure } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/steps.ts';
 import { hole } from './grouping-support.ts';
 

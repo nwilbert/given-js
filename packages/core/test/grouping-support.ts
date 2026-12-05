@@ -2,7 +2,8 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CapturedAttachment, CapturedPart, CapturedStep } from '../src/capture.ts';
-import type { BuildContext, ScenarioResult } from '../src/report/build.ts';
+import type { ScenarioResult } from '../src/capture.ts';
+import type { BuildContext } from '../src/report/build.ts';
 import type { Phase, Status } from '../src/schema.ts';
 
 export const root = fileURLToPath(new URL('fixtures/report/', import.meta.url));

@@ -1,17 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { RunnerError } from '../capture.ts';
+import { inside, posix } from '../paths.ts';
 import type { ErrorCause, ErrorInfo, TracebackFrame } from '../schema.ts';
-import { inside, posix } from './identity.ts';
-
-/** An error as a runner reports it, its frames innermost first and already source-mapped. */
-export interface RunnerError {
-  name: string;
-  message: string;
-  frames: { file: string; line: number; column: number; func: string }[];
-  diff: string | null;
-  cause: RunnerError | null;
-}
 
 export interface ErrorContext {
   root: string;

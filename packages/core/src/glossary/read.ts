@@ -3,8 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { GivenError } from '../errors.ts';
-import { relPath } from '../report/identity.ts';
+import { relPath } from '../paths.ts';
 import type { Definition, Glossary, GlossaryTerm, TermKind } from '../schema.ts';
+import type { WorkerGlossary } from '../settings.ts';
 import {
   type DocumentBlock,
   documentBlocks,
@@ -39,6 +40,19 @@ interface Row {
   line: number;
   section: string | null;
   avoid: string[];
+}
+
+/**
+ * Reads the glossary for the workers. A refusal is kept, not thrown: it fails the steps that name
+ * a term, as reading the glossary in each worker would.
+ */
+export function readWorkerGlossary(options: GlossaryOptions, root: string): WorkerGlossary {
+  try {
+    return { file: options.file, glossary: readGlossary(options, root) };
+  } catch (error) {
+    if (!(error instanceof GivenError)) throw error;
+    return { file: options.file, unreadable: error.message };
+  }
 }
 
 export function readGlossary(options: GlossaryOptions, root: string): Glossary {

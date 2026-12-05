@@ -14,12 +14,7 @@ export {
   startTest,
   type TestIdentity,
 } from './recorder.ts';
-export {
-  configure,
-  readWorkerGlossary,
-  type WorkerGlossary,
-  type WorkerSettings,
-} from './settings.ts';
+export { configure, type WorkerGlossary, type WorkerSettings } from './settings.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './steps.ts';
 export {
   cases,
@@ -31,11 +26,10 @@ export {
   takeUnclaimedRows,
   type ClaimedScenario,
 } from './cases.ts';
-export { captureCallSite, type CallSite } from './source/call-site.ts';
-export { buildReport, type BuildContext, type ScenarioResult } from './report/build.ts';
-export type { RunnerError } from './report/errors.ts';
+export { captureCallSite } from './source/call-site.ts';
+export { buildReport, type BuildContext } from './report/build.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';
-export { posix, relPath } from './report/identity.ts';
+export { posix, relPath } from './paths.ts';
 export { requestedOutput, writeReport } from './report/write.ts';
 export {
   renderCommand,
@@ -45,7 +39,7 @@ export {
 } from './report/render.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
 export { GivenError } from './errors.ts';
-export { readGlossary, type GlossaryOptions } from './glossary/read.ts';
+export { readGlossary, readWorkerGlossary, type GlossaryOptions } from './glossary/read.ts';
 export {
   codeGlossary,
   glossary,

@@ -1,5 +1,5 @@
 import { GivenError } from '../errors.ts';
-import { resolveName } from '../glossary/read.ts';
+import { resolveName } from './read.ts';
 import type { Glossary, NarrationTermRef } from '../schema.ts';
 
 /** Turns a recorded term into the report's term ref, or fails the run. */

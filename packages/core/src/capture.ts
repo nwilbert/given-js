@@ -1,7 +1,7 @@
-// What a worker records and hands its reporter through the runner's task metadata. It must stay
+// What an adapter hands Core: what a worker records and hands its reporter through the runner's
+// task metadata, and each scenario test's result after the run. The recording must stay
 // JSON-serializable and never leaves the run, so it carries no version.
-import type { CallSite } from './source/call-site.ts';
-import type { Phase, Phrases } from './schema.ts';
+import type { Phase, Phrases, Status } from './schema.ts';
 
 export type CapturedPart =
   | { kind: 'literal'; value: string }
@@ -90,4 +90,43 @@ export interface CaseRow {
   customId: string | null;
   /** The case's position among its test.for's cases. */
   index: number;
+}
+
+/** What an adapter hands Core for each scenario test, after the run. */
+export interface ScenarioResult {
+  /** Absolute path of the test file. */
+  file: string;
+  /** Enclosing describe titles, outermost first. */
+  describes: string[];
+  /** The title as the runner formatted it. */
+  title: string;
+  meta: ScenarioMeta;
+  row: CaseRow | null;
+  status: Status;
+  reason: string | null;
+  error: RunnerError | null;
+  further: RunnerError[];
+  durationMs: number;
+  recorded: CapturedCase | null;
+}
+
+/** An error as a runner reports it, its frames innermost first and already source-mapped. */
+export interface RunnerError {
+  name: string;
+  message: string;
+  frames: { file: string; line: number; column: number; func: string }[];
+  diff: string | null;
+  cause: RunnerError | null;
+}
+
+/** Where a call is, as a stack frame names it: an absolute file, 1-based line and column. */
+export interface CallSite {
+  file: string;
+  line: number;
+  column: number;
+}
+
+/** What tells one scenario(…) from another across the run: a scenarioId is unique per file only. */
+export function scenarioKey(result: ScenarioResult): string {
+  return `${result.file}\0${result.meta.scenarioId}`;
 }

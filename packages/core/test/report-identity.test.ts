@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { buildReport } from '../src/report/build.ts';
-import { inside, relPath } from '../src/report/identity.ts';
+import { inside, relPath } from '../src/paths.ts';
 import { context } from './grouping-support.ts';
 
 // A link stands in for any second spelling of a directory: a Windows 8.3 short name, a

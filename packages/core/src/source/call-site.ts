@@ -1,12 +1,7 @@
 import { fileURLToPath } from 'node:url';
-import { relPath } from '../report/identity.ts';
+import type { CallSite } from '../capture.ts';
+import { relPath } from '../paths.ts';
 import type { SourceLocation } from '../schema.ts';
-
-export interface CallSite {
-  file: string;
-  line: number;
-  column: number;
-}
 
 /**
  * The caller of `below`, read from the `stack` text: runners map that text to the original

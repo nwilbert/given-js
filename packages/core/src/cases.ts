@@ -1,4 +1,5 @@
-import { captureCallSite, type CallSite, describeSite } from './source/call-site.ts';
+import type { CallSite } from './capture.ts';
+import { captureCallSite, describeSite } from './source/call-site.ts';
 import { forgetSources, nodeStartAt, readScenarioCall } from './source/parse.ts';
 import { GivenError } from './errors.ts';
 import { shared } from './shared.ts';

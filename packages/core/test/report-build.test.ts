@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import type { CapturedCase } from '../src/capture.ts';
-import { type BuildContext, buildReport, type ScenarioResult } from '../src/report/build.ts';
-import { type RunnerError, toErrorInfo } from '../src/report/errors.ts';
+import type { RunnerError, ScenarioResult } from '../src/capture.ts';
+import { type BuildContext, buildReport } from '../src/report/build.ts';
+import { toErrorInfo } from '../src/report/errors.ts';
 import { context as groupingContext, hole, literal, root, step } from './grouping-support.ts';
 import { validateReport } from './validate.ts';
 

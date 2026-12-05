@@ -14,7 +14,7 @@ import {
   startBlock,
   startTest,
 } from '../src/recorder.ts';
-import type { CallSite } from '../src/source/call-site.ts';
+import type { CallSite } from '../src/capture.ts';
 import { attach, Given, Then, When } from '../src/steps.ts';
 
 afterEach(() => {

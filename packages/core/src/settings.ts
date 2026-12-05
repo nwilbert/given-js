@@ -1,7 +1,6 @@
 // What a worker's steps take from the adapter's options. The adapter sets them in each worker before
 // its tests run, however it carries them there, so Core reads no adapter's transport.
 import { GivenError } from './errors.ts';
-import { type GlossaryOptions, readGlossary } from './glossary/read.ts';
 import type { Glossary } from './schema.ts';
 import { shared } from './shared.ts';
 
@@ -19,19 +18,6 @@ export function configure(settings: WorkerSettings): void {
   const s = state();
   s.locale = settings.locale ?? 'en-US';
   s.glossary = settings.glossary ?? null;
-}
-
-/**
- * Reads the glossary for the workers. A refusal is kept, not thrown: it fails the steps that name
- * a term, as reading the glossary in each worker would.
- */
-export function readWorkerGlossary(options: GlossaryOptions, root: string): WorkerGlossary {
-  try {
-    return { file: options.file, glossary: readGlossary(options, root) };
-  } catch (error) {
-    if (!(error instanceof GivenError)) throw error;
-    return { file: options.file, unreadable: error.message };
-  }
 }
 
 export function workerLocale(): string {

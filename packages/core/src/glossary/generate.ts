@@ -3,9 +3,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { GivenError } from '../errors.ts';
-import { relPath } from '../report/identity.ts';
+import { relPath } from '../paths.ts';
 import type { Glossary } from '../schema.ts';
-import { isIdentifier } from '../source/parse.ts';
+import { isIdentifier } from '../identifier.ts';
 import { type GlossaryOptions, readGlossary } from './read.ts';
 
 export interface ModuleOptions {

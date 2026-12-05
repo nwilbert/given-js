@@ -9,7 +9,7 @@ import {
   narrationText,
   tagOf,
 } from '../capture.ts';
-import { isIdentifier } from '../source/parse.ts';
+import { isIdentifier } from '../identifier.ts';
 import { byLabel } from './attachments.ts';
 import { type Group, type GroupCase, type PartSite, partsAt } from './context.ts';
 import { GroupingError } from './errors.ts';
