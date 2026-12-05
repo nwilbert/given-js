@@ -5,6 +5,7 @@ import { dirname, extname, resolve } from 'node:path';
 import { GivenError } from '../errors.ts';
 import { relPath } from '../report/identity.ts';
 import type { Glossary } from '../schema.ts';
+import { isIdentifier } from '../source/parse.ts';
 import { type GlossaryOptions, readGlossary } from './read.ts';
 
 export interface ModuleOptions {
@@ -63,7 +64,7 @@ export function syncGlossaryModule(
     );
   }
   const handle = options.handle ?? 'Pg';
-  if (!IDENTIFIER.test(handle) || RESERVED.has(handle)) {
+  if (!isIdentifier(handle) || RESERVED.has(handle)) {
     throw new GivenError(
       `Given.js: the glossary's handle must be a JavaScript identifier: '${handle}'.`,
     );
@@ -119,15 +120,13 @@ const DECLARATIONS: Record<string, string | null> = {
   '.mjs': '.d.mts',
 };
 
-const IDENTIFIER = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*$/u;
-
 /** Whether `file` holds `text`, line endings aside, so a CRLF checkout is not stale. */
 function reads(file: string, text: string): boolean {
   return existsSync(file) && readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === text;
 }
 
 function key(name: string): string {
-  return IDENTIFIER.test(name) ? name : quoted(name);
+  return isIdentifier(name) ? name : quoted(name);
 }
 
 function quoted(text: string): string {

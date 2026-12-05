@@ -92,6 +92,19 @@ describe('grouping a test.for', () => {
     expect(scenario.duration_ms).toBe(20);
   });
 
+  test('promotes a varying local named in any script', () => {
+    const scenario = grouped(
+      cases(
+        'Pricing $flavor',
+        ['vanilla', 'mocha'].map((flavor, i) => ({
+          cells: { flavor },
+          steps: [step('then', [literal('size '), hole(String(2 + i), 'größe')])],
+        })),
+      ),
+    );
+    expect(scenario.parameters?.columns.at(-1)?.name).toBe('größe');
+  });
+
   test('promotes a varying local to a derived column', () => {
     const scenario = grouped(
       cases(

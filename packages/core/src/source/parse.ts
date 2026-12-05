@@ -61,6 +61,11 @@ export function nodeStartAt(site: CallSite, callee: string): number | null {
   return innermost(file, offsetOf(file, site), (n) => isCallTo(n, callee))?.node.start ?? null;
 }
 
+/** Whether `text` is one JavaScript identifier, in any script, reserved words included. */
+export function isIdentifier(text: string): boolean {
+  return /^[\p{ID_Start}$_][\p{ID_Continue}$‌‍]*$/u.test(text);
+}
+
 /** Drops every parsed file: a worker that runs file after file would otherwise keep them all. */
 export function forgetSources(): void {
   files().clear();

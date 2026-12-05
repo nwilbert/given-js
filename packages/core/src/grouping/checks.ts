@@ -9,6 +9,7 @@ import {
   narrationText,
   tagOf,
 } from '../capture.ts';
+import { isIdentifier } from '../source/parse.ts';
 import { byLabel } from './attachments.ts';
 import { type Group, type GroupCase, type PartSite, partsAt } from './context.ts';
 import { GroupingError } from './errors.ts';
@@ -70,7 +71,7 @@ export function checkPromotable(part: CapturedValue, site: PartSite, group: Grou
       `a hole in '${group.id}' varies across cases, but its source could not be read (${reasons.join('; ') || 'no call site'}), so nothing names its column. Use ${PER_CASE}.`,
     );
   }
-  if (/^[A-Za-z_$][\w$]*$/.test(expression)) return expression;
+  if (isIdentifier(expression)) return expression;
   const fix =
     site.phase === 'then'
       ? 'add the expected outcome to the rows as a column of its own; otherwise bind it to a local and narrate that'
