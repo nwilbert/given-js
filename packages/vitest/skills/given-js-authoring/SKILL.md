@@ -50,7 +50,8 @@ export default defineConfig({ plugins: [given({ output: 'reports/given' })] });
 
 `GIVEN_OUTPUT=<dir>` sets the directory for one run instead. A config with several Vitest projects
 records one per run (`vitest --project <name>`), into `<output>/<project>/report.json`. Sharded runs
-write no report until `vitest --merge-reports` merges their blobs.
+write no report until `vitest --merge-reports <dir>` merges their blobs; with several projects,
+the merge takes `--project <name>` too and writes that project's report.
 
 Reading, citing and comparing the report are pytest-given's: `pytest-given report <report.json>`
 renders it, and pytest-given's `pytest-given-navigating`, `pytest-given-citing` and

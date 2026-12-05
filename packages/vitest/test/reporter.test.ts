@@ -27,7 +27,9 @@ async function endRun(reporter: GivenReporter, modules: TestModule[]) {
   const warnings: string[] = [];
   const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
   const logger = { error: (m: string) => errors.push(m), warn: (m: string) => warnings.push(m) };
-  reporter.onInit({ config: { root, config: undefined }, version: '5.1.2', logger } as never);
+  const projects = [...new Set(modules.map((m) => m.project))];
+  const config = { root, config: undefined, browser: {} };
+  reporter.onInit({ config, projects, version: '5.1.2', logger } as never);
   await reporter.onTestRunEnd(modules);
   return { errors, warnings };
 }
@@ -146,6 +148,7 @@ describe('the plugin', () => {
   interface ResolvedProject {
     root: string;
     runner?: string;
+    benchmark?: { enabled: boolean };
   }
 
   /** Runs the plugin's hooks as Vitest does: config on the user's config, then configureVitest. */
@@ -161,7 +164,7 @@ describe('the plugin', () => {
       vitest: { config: { reporters: unknown[] }; projects: { config: ResolvedProject }[] };
       project: { config: ResolvedProject };
     }) => void;
-    const config = { ...project };
+    const config = { benchmark: { enabled: false }, ...project };
     const resolved = { config };
     configureVitest({ vitest: { config: { reporters }, projects: [resolved] }, project: resolved });
     return { user, config, reporters };

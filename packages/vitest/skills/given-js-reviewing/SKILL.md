@@ -18,7 +18,8 @@ no code after it, a `Then` that asserts nothing, a `When` before its arrangement
 ## 1. Semantic audit: step text against step code
 
 **Reviewing a change? Diff the Markdown report first.** Write the report at the base and at the head
-of the change (`GIVEN_OUTPUT=<dir> npx vitest run`), render each with
+of the change (`GIVEN_OUTPUT=<dir> npx vitest run`, adding `--project <name>` when the config has
+several projects, whose report is `<dir>/<name>/report.json`), render each with
 `pytest-given report <dir>/report.json --format md --no-lines`, and diff the two. The Markdown has no
 timestamps or commit SHAs, so the diff shows exactly how the described behavior changed, and it tells
 you what to audit. Compare it with the code diff in both directions. Changed narration means its code
@@ -28,7 +29,7 @@ needs another check. Changed code under unchanged narration is the typical sign 
 the scenarios whose tests the branch changed.
 
 A step's code is the statements from its line to the next step line. Open the test file at each
-scenario's `source` (`file:line` in the report) and read the narration against it. A step recorded by
+scenario's `source` (its `relpath` and `line` in the report) and read the narration against it. A step recorded by
 a `beforeEach` or `beforeAll` hook, a `test.extend` fixture or a `When.helper` sits elsewhere in the
 file or in a helper module.
 

@@ -60,8 +60,9 @@ code instead, in [language.ts](examples/hotel-booking/language.ts), which the pl
 schema v1, which is not released yet.
 
 A config with several Vitest projects records one per run: `vitest --project <name>` writes
-`<output>/<name>/report.json`, and without `--project` the run fails as it starts. Sharded runs
-write no report of their own; `vitest --merge-reports` writes the one an unsharded run would.
+`<output>/<name>/report.json` (the name made a plain directory name), and without `--project` the
+run fails as it starts. Sharded runs write no report of their own; `vitest --merge-reports <dir>`
+writes the one an unsharded run would, and with several projects takes `--project <name>` too.
 
 `npx given skills install` puts Given.js's authoring and reviewing skills for coding agents into
 `.claude/skills` (`--dest` names another directory, `--check` reports drift).

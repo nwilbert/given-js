@@ -3,18 +3,39 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { oneProjectError, projectDir } from '../src/projects.ts';
+import { oneProjectError, projectDir, reportDir } from '../src/projects.ts';
 import { runNode, vitestCli } from './golden.ts';
 
 const fixture = fileURLToPath(new URL('fixtures/projects/', import.meta.url));
+const benchFixture = fileURLToPath(new URL('fixtures/bench/', import.meta.url));
+
+function temp(): string {
+  return mkdtempSync(join(tmpdir(), 'given-projects-'));
+}
 
 /** Runs the fixture's two projects through the Vitest CLI, with `args` added. */
 async function run(...args: string[]) {
-  const output = mkdtempSync(join(tmpdir(), 'given-projects-'));
+  const output = temp();
   const exit = await runNode(fixture, vitestCli('run', '--reporter=dot', ...args), {
     GIVEN_OUTPUT: output,
   });
   return { output, ...exit };
+}
+
+/** Runs one project into a blob in `blobs`, as a CI job per project would. */
+async function blob(project: string, blobs: string): Promise<void> {
+  const { code, stderr } = await runNode(
+    fixture,
+    vitestCli(
+      'run',
+      '--project',
+      project,
+      '--reporter=blob',
+      `--outputFile=${join(blobs, `${project}.json`)}`,
+    ),
+    { GIVEN_OUTPUT: temp() },
+  );
+  if (code !== 0) throw new Error(`Vitest exited with ${String(code)}: ${stderr}`);
 }
 
 function scenarioIds(file: string): string[] {
@@ -46,6 +67,76 @@ describe('a config with several projects', () => {
   );
 });
 
+describe('merged blobs of a config with several projects', () => {
+  test(
+    'with --project, write that project alone, whatever other projects the blobs hold',
+    { timeout: 120_000 },
+    async () => {
+      const blobs = temp();
+      await blob('unit', blobs);
+      await blob('browserish', blobs);
+      const { code, output } = await run('--merge-reports', blobs, '--project', 'unit');
+      expect(code).toBe(0);
+      expect(scenarioIds(join(output, 'unit', 'report.json'))).toEqual([
+        'test/fixtures/projects/unit.test.ts > Buying a coffee',
+      ]);
+    },
+  );
+
+  test(
+    'holding no file of the selected project, write no report and say so',
+    { timeout: 120_000 },
+    async () => {
+      const blobs = temp();
+      await blob('unit', blobs);
+      const { output, stdout, stderr } = await run(
+        '--merge-reports',
+        blobs,
+        '--project',
+        'browserish',
+      );
+      expect(existsSync(join(output, 'browserish', 'report.json'))).toBe(false);
+      expect(stdout + stderr).toContain(
+        'Given.js: no test file ran in the project browserish, so no report is written.',
+      );
+    },
+  );
+});
+
+test(
+  'benchmarks, which Vitest runs as a project of its own, leave one project to record',
+  { timeout: 60_000 },
+  async () => {
+    const output = temp();
+    const { code, stderr } = await runNode(benchFixture, vitestCli('run', '--reporter=dot'), {
+      GIVEN_OUTPUT: output,
+    });
+    expect(stderr).not.toContain('Given.js');
+    expect(code).toBe(0);
+    expect(scenarioIds(join(output, 'report.json'))).toEqual([
+      'test/fixtures/bench/brew.test.ts > Buying a coffee',
+    ]);
+  },
+);
+
+describe('reportDir', () => {
+  test.for([
+    ['a config with projects', { projects: [{}, {}], browser: {} }, 'unit'],
+    ['a config with one project', { projects: [{}], browser: {} }, 'unit'],
+    ['a config without projects', { browser: {} }, ''],
+    ['two browser instances', { browser: { instances: [{}, {}] } }, 'unit'],
+    ['one browser instance', { browser: { instances: [{}] } }, ''],
+  ] as const)('%s: %j', ([, config, dir]) => {
+    expect(reportDir(config, 'unit')).toBe(dir);
+  });
+
+  test('makes the name a plain directory name', () => {
+    expect(reportDir({ projects: [{}], browser: {} }, 'browser (chromium)')).toBe(
+      'browser-chromium-',
+    );
+  });
+});
+
 describe('projectDir', () => {
   test.for([
     ['unit', 'unit'],
@@ -59,4 +150,8 @@ describe('projectDir', () => {
 
 test('oneProjectError lists three projects', () => {
   expect(oneProjectError(['a', 'b', 'c']).message).toContain('the projects a, b and c.');
+});
+
+test('oneProjectError shows an unnamed project as such', () => {
+  expect(oneProjectError(['', 'e2e']).message).toContain('the projects (unnamed) and e2e.');
 });

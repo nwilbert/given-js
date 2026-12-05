@@ -748,9 +748,18 @@ project per run. The plugin hands its workers the glossary, the locale and a con
 through the environment, which every project's workers share, so two projects in one run could
 resolve term refs against each other's glossary. With several projects selected, the plugin fails
 the run as it starts and says to pick one with `vitest --project <name>`, which drops the others
-before any is set up. A config that defines `projects` writes its report to
-`<output>/<project>/report.json`, the project's name made a plain directory name, so runs of its
-projects never overwrite each other's reports. A config without writes `<output>/report.json`.
+before any is set up. A config's browser instances are projects too, and count the same. The
+project Vitest adds for benchmarks runs no tests, so it does not count, and its files are left out.
+
+A config that offers several projects to pick from, through `projects` or two or more browser
+instances, writes its report to `<output>/<project>/report.json`, the project's name made a plain
+directory name, so runs of its projects never overwrite each other's reports. A config without
+writes `<output>/report.json`.
+
+`vitest --merge-reports` reads every blob it is given, whatever project wrote it, so a merge takes
+`--project` too, and the report holds the files of that project alone. One directory of blobs
+from every project and shard thus gives each project's report, one merge per project. A merge
+holding no file of the selected project writes no report and says so.
 
 `npx given glossary` takes no `--project`: reading one project's options would start Vitest, and
 with it the plugin, which writes the module before `--check` could compare it. A project whose

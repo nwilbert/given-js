@@ -30,7 +30,7 @@ import {
   resolvedGlossary,
 } from './glossary.ts';
 import type { GivenResult } from './meta.ts';
-import { projectDir } from './projects.ts';
+import { recordingProjects, reportDir } from './projects.ts';
 
 export interface GivenOptions {
   /** The directory to write `report.json` into; `GIVEN_OUTPUT` otherwise. Without one, nothing is written. */
@@ -78,10 +78,21 @@ export class GivenReporter implements Reporter {
     const output = this.options.output ?? (fromEnv === '' ? undefined : fromEnv);
     // A shard holds some files only: --merge-reports writes the report from every shard's blob.
     if (!vitest || !output || vitest.config.shard) return;
+    const [project] = recordingProjects(vitest.projects);
+    if (!project) return;
+    // --merge-reports reads every blob it is given, and files of a project not selected land in
+    // another project, never in this one.
+    const modules = testModules.filter((module) => module.project === project);
+    if (modules.length === 0 && testModules.length > 0) {
+      vitest.logger.warn(
+        `Given.js: no test file ran in the project ${project.name}, so no report is written.`,
+      );
+      return;
+    }
     const config = vitest.config;
     const root = findProjectRoot(config.config ? dirname(config.config) : config.root);
     const results: ScenarioResult[] = [];
-    for (const module of testModules) {
+    for (const module of modules) {
       for (const testCase of module.children.allTests()) {
         const meta = testCase.meta();
         if (meta.given) results.push(toResult(testCase, meta.given, meta.givenResult));
@@ -89,7 +100,7 @@ export class GivenReporter implements Reporter {
     }
     const metadata = collectMetadata(
       root,
-      testModules.map((m) => m.moduleId),
+      modules.map((m) => m.moduleId),
       {
         runner: { name: 'vitest', version: vitest.version },
         recorder: { name: '@given-js/vitest', version: VERSION },
@@ -116,11 +127,10 @@ export class GivenReporter implements Reporter {
     }
     const { report, warnings } = built;
     for (const warning of warnings) vitest.logger.warn(warning);
-    // A config with projects writes each project's report apart, so one run never overwrites another's.
-    // Vitest leaves `projects` unset in a config without, whatever its type says.
-    const projects = config.projects as unknown[] | undefined;
-    const project = projects?.length ? projectDir(vitest.projects[0]?.name ?? '') : '';
-    this.written = writeReport(report, resolve(config.root, output, project));
+    this.written = writeReport(
+      report,
+      resolve(config.root, output, reportDir(config, project.name)),
+    );
     const formats = requestedFormats(this.options.formats);
     for (const warning of renderFormats(this.written, formats, renderCommand())) {
       vitest.logger.warn(warning);
