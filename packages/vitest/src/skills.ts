@@ -15,17 +15,14 @@ import { dirname, join, sep } from 'node:path';
 /** How a line shows a path: absolute by default, relative to the working directory in the CLI. */
 type Show = (path: string) => string;
 
-/** Writes every bundled file into `dest` and removes the stale ones, a line per change. */
+/**
+ * Removes the stale entries and writes every bundled file into `dest`, a line per change: first,
+ * so a stale file never stands where a bundled directory goes, nor a directory where a file does.
+ */
 export function installSkills(source: string, dest: string, show: Show = (p) => p): string[] {
   const bundled = files(source);
   const { stale, staleDirs } = staleEntries(dest, bundled);
   const lines: string[] = [];
-  for (const rel of bundled) {
-    const target = join(dest, rel);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, readFileSync(join(source, rel)));
-    lines.push(`wrote ${show(target)}`);
-  }
   for (const path of stale) {
     unlinkSync(path);
     lines.push(`removed stale ${show(path)}`);
@@ -33,6 +30,12 @@ export function installSkills(source: string, dest: string, show: Show = (p) => 
   for (const path of staleDirs) {
     rmdirSync(path);
     lines.push(`removed stale directory ${show(path)}`);
+  }
+  for (const rel of bundled) {
+    const target = join(dest, rel);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, readFileSync(join(source, rel)));
+    lines.push(`wrote ${show(target)}`);
   }
   return lines;
 }

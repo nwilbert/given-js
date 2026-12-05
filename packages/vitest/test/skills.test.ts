@@ -48,12 +48,20 @@ describe('installSkills', () => {
     const dest = temp();
     write(dest, { 'alpha/old.md': 'old', 'alpha/gone/y.md': 'y' });
     const lines = installSkills(bundled(), dest);
-    expect(lines.slice(3)).toEqual([
+    expect(lines.slice(0, 3)).toEqual([
       `removed stale ${join(dest, 'alpha', 'gone', 'y.md')}`,
       `removed stale ${join(dest, 'alpha', 'old.md')}`,
       `removed stale directory ${join(dest, 'alpha', 'gone')}`,
     ]);
     expect(existsSync(join(dest, 'alpha', 'gone'))).toBe(false);
+  });
+
+  test('replaces a stale file where a directory now goes, and the reverse', () => {
+    const dest = temp();
+    write(dest, { 'alpha/references': 'once a file', 'beta/SKILL.md/old.md': 'once a directory' });
+    installSkills(bundled(), dest);
+    expect(readFileSync(join(dest, 'alpha', 'references', 'x.md'), 'utf8')).toBe('x');
+    expect(readFileSync(join(dest, 'beta', 'SKILL.md'), 'utf8')).toBe('beta');
   });
 
   test('leaves a sibling skill directory alone', () => {
