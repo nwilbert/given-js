@@ -34,6 +34,12 @@ describe('renderFormats', () => {
     expect(warnings[0]).toContain(`pytest-given report ${json} --format md`);
   });
 
+  test('renders a format listed twice once, so no two renders write one file', async () => {
+    const json = reportJson();
+    const warnings = await renderFormats(json, ['md', 'md'], ['given-js-no-such-command']);
+    expect(warnings).toHaveLength(1);
+  });
+
   test('a failing command is a warning with what it wrote to stderr', async () => {
     const json = reportJson();
     const failing = [process.execPath, '-e', 'console.error("no such schema"); process.exit(2)'];

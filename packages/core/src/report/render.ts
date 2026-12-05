@@ -32,7 +32,8 @@ export async function renderFormats(
 ): Promise<string[]> {
   const [executable, ...leading] = command;
   const warnings = await Promise.all(
-    formats.map(async (format) => {
+    // Two renders of one format would write the same file at once.
+    [...new Set(formats)].map(async (format) => {
       const output = join(dirname(json), `report.${format}`);
       const args = [json, '--format', format, '-o', output];
       const reason = executable ? await failureOf(executable, [...leading, ...args]) : 'no command';
