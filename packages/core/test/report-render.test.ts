@@ -34,6 +34,22 @@ describe('renderFormats', () => {
     expect(warnings[0]).toContain(`pytest-given report ${json} --format md`);
   });
 
+  test('a command that cannot start on Windows is a warning that names cmd /c', async () => {
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+    const warn = async (on: NodeJS.Platform) => {
+      Object.defineProperty(process, 'platform', { value: on });
+      try {
+        return (await renderFormats(reportJson(), ['md'], ['given-js-no-such-command']))[0];
+      } finally {
+        if (platform) Object.defineProperty(process, 'platform', platform);
+      }
+    };
+    expect(await warn('win32')).toContain(
+      'On Windows, a .cmd launcher such as npx runs through cmd: GIVEN_REPORT_COMMAND="cmd /c npx pytest-given report".',
+    );
+    expect(await warn('linux')).not.toContain('On Windows');
+  });
+
   test('renders a format listed twice once, so no two renders write one file', async () => {
     const json = reportJson();
     const warnings = await renderFormats(json, ['md', 'md'], ['given-js-no-such-command']);

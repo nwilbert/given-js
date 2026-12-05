@@ -894,7 +894,9 @@ environment variable naming a directory, a run writes nothing. With one, it writ
 `formats` (`html`, `md`), or `GIVEN_FORMATS`, also renders the report at the end of the run
 through the command in `GIVEN_REPORT_COMMAND`, defaulting to
 `uvx pytest-given==<version the release was tested with> report`. A missing `uvx` is a warning
-with the manual command printed, never a failed run. The JSON is written either way.
+with the manual command printed, never a failed run. On Windows, a command that cannot start adds
+that a `.cmd` launcher such as `npx` runs through `cmd /c`, since Node.js starts none by itself. The
+JSON is written either way.
 
 ## What this asked of the schema
 
