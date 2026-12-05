@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { type CapturedNarration, type CapturedStep, narrationText } from '../src/capture.ts';
+import type { CapturedNarration } from '../src/capture.ts';
 import {
   currentRecorder,
   enterBody,
@@ -8,17 +8,10 @@ import {
   startTest,
   warnOnce,
 } from '../src/recorder.ts';
+import { outline } from './recorder-support.ts';
 
 function text(value: string): CapturedNarration {
   return { parts: [{ kind: 'literal', value }] };
-}
-
-/** Each step as `phase text`, children indented. */
-function outline(steps: CapturedStep[], depth = 0): string[] {
-  return steps.flatMap((s) => [
-    `${'  '.repeat(depth)}${s.phase} ${narrationText(s.narration)}`,
-    ...outline(s.children, depth + 1),
-  ]);
 }
 
 function recorder() {
@@ -238,7 +231,7 @@ describe("a test's stages", () => {
     recorder().openLine('when', text('I buy'));
     enterTeardown();
     const message =
-      'Given.js: a step after the test body ("the machine is cleaned"), in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate it in the body.';
+      'Given.js: a step ("the machine is cleaned") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.';
     expect(() => {
       recorder().openLine('given', text('the machine is cleaned'));
     }).toThrow(message);
@@ -248,7 +241,7 @@ describe("a test's stages", () => {
     expect(() => {
       recorder().attach({ label: 'Log', content: 'x', contentType: 'text' });
     }).toThrow(
-      "Given.js: attach() after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown. Attach in the body.",
+      "Given.js: attach() after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown. Attach in the test body.",
     );
     expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I buy']);
   });

@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, test } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, test } from 'vitest';
 import { Given, scenario, When } from '../../../src/index.ts';
 
 beforeAll(() => {
@@ -38,19 +38,32 @@ describe('a block', () => {
   });
 });
 
+describe('a block whose setup fails', () => {
+  beforeAll(() => {
+    throw new Error('the machine is broken');
+  });
+  afterAll(() => {
+    Given`a repaired machine`;
+  });
+  test('never runs', scenario(), () => undefined);
+});
+
 describe.concurrent('concurrent blocks', () => {
   describe('left', () => {
-    beforeAll(async () => {
+    beforeAll(() => {
       Given`the left machine`;
-      await new Promise((resolve) => setTimeout(resolve, 20));
     });
-    test('left test', () => undefined);
+    test('left test', scenario(), () => {
+      When`I use the left machine`;
+    });
   });
   describe('right', () => {
     beforeAll(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
       Given`the right machine`;
-      await new Promise((resolve) => setTimeout(resolve, 20));
     });
-    test('right test', () => undefined);
+    test('right test', scenario(), () => {
+      When`I use the right machine`;
+    });
   });
 });

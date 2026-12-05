@@ -518,15 +518,19 @@ message and sets a failing exit code. A report known to be false is never writte
   cached pytest fixture's step does. The runner keeps a stack of the running blocks, and the hook's
   block is the innermost ([spike 3](#spikes)). Concurrent blocks (`describe.concurrent`) run their
   hooks at once. The runner sees a block start while its parent is not the innermost running one,
-  and a step in such a block's `beforeAll` records nothing and warns once.
+  and a step in such a block's `beforeAll` records nothing and warns once. A scenario that starts
+  while a block's `beforeAll` hooks run, or runs while a block starts, fails as overlapping
+  scenarios do.
+- **`aroundEach` hooks** run before a test's attempt starts and after it ends, so a step there
+  records nothing and warns once.
 - **File-scoped and worker-scoped fixtures** are set up inside the first test that uses them, and
   nothing tells their code from that test's, so their steps land in that test alone. Shared setup
   that narrates belongs in `beforeAll`.
 
 The order in a scenario is shared steps (outermost block first), then `beforeEach` steps and
 fixture steps in the order the runner runs them, then the body. A step in `afterEach`, `afterAll`
-or a fixture's teardown raises, as a step after a fixture's `yield` does. The runner knows a block's
-`beforeAll` hooks are over once its first child starts.
+or a fixture's teardown raises, as a step after a fixture's `yield` does. A step in `afterAll`
+raises even when a failed `beforeAll` hook kept every test of the block from running.
 
 ### Helpers
 
@@ -944,8 +948,10 @@ how to write one (`output`) and then point to them.
    error cannot be told apart and records `failed` (see [Outcomes](#outcomes)).
 3. **Shared steps.** *Done.* The same runner keeps a stack of running blocks through
    `onBeforeRunSuite` and `onAfterRunSuite`, whose innermost is the block whose `beforeAll` hook is
-   running. Concurrent blocks break the stack, which the runner detects (see
-   [Setup as `given` steps](#setup-as-given-steps)).
+   running. No runner hook marks the end of a block's `beforeAll` hooks or of a test's run with its
+   `aroundEach` hooks, so the runner wraps its `trace` method, through which Vitest names those
+   stretches (`suite.beforeAll`, `run.test`) for OpenTelemetry from 5.1.0 on. Concurrent blocks
+   break the stack, which the runner detects (see [Setup as `given` steps](#setup-as-given-steps)).
 4. **The row of a `test.for` case.** *Done.* Vitest keeps the row in a closure, so the rows go
    through `cases(…)` and each case's index comes from its position among the tests carrying its
    scenario ID (see [Parameterized scenarios](#parameterized-scenarios)).

@@ -3,6 +3,7 @@ export * from './capture.ts';
 export { fmt, literal, printValue, type Format, type Formatted, type Literal } from './printer.ts';
 export {
   currentRecorder,
+  endBlockSetup,
   enterBody,
   enterTeardown,
   finishBlock,

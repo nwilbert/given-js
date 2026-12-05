@@ -6,6 +6,7 @@ import {
   configure,
   currentRecorder,
   customIdOf,
+  endBlockSetup,
   enterBody,
   enterTeardown,
   finishBlock,
@@ -61,6 +62,17 @@ let attempt: Attempt | null = null;
 const overlapped = new Map<RunnerTestCase, Error>();
 
 export default class GivenRunner extends Base {
+  constructor(...args: ConstructorParameters<typeof TestRunner>) {
+    super(...args);
+    // TestRunner sets trace as a property, not a method, so it is wrapped here, not overridden.
+    const base = this.trace;
+    this.trace = <T>(
+      name: string,
+      attributes: Record<string, unknown> | (() => T),
+      cb?: () => T,
+    ): T => bounded(base, name, attributes, cb);
+  }
+
   async onCollected(files: RunnerTestFile[]): Promise<void> {
     await baseHooks.onCollected?.call(this, files);
     const unclaimed = takeUnclaimedRows();
@@ -78,14 +90,15 @@ export default class GivenRunner extends Base {
     // block never starts: left on the stack, it would make every later sibling look concurrent.
     const runs =
       (suite.mode === 'run' || suite.mode === 'queued') && suite.result?.state !== 'fail';
-    if (runs) startBlock(suite.id, parentOf(suite));
+    if (runs) {
+      try {
+        startBlock(suite.id, parentOf(suite));
+      } catch (error) {
+        // It started beside a running test (describe.concurrent), which fails with the error.
+        if (attempt) overlapped.set(attempt.test, error as Error);
+      }
+    }
     await super.onBeforeRunSuite(suite);
-  }
-
-  // After the test, its aroundEach hooks included.
-  override onAfterRunTask(test: RunnerTestCase): void {
-    super.onAfterRunTask(test);
-    settleTest();
   }
 
   // After the block's afterAll hooks.
@@ -100,8 +113,6 @@ export default class GivenRunner extends Base {
   // Before aroundEach hooks, so a test whose attempt never began still says its body never ran.
   override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
     await super.onBeforeRunTask(test);
-    // Vitest calls no onAfterRunTask for a test it skips.
-    if (test.mode === 'run' || test.mode === 'queued') pendTest();
     test.meta.givenResult = emptyResult(caseRow(test));
   }
 
@@ -170,6 +181,34 @@ export default class GivenRunner extends Base {
       row: test.meta.givenResult?.row ?? null,
     };
   }
+}
+
+// Vitest traces each stretch of a run under a name. Two of them tell Core what no hook does: when a
+// block's beforeAll hooks end, even failing, and when a test's run ends, its aroundEach hooks and a
+// ctx.skip() included.
+const TRACED: Partial<Record<string, { begin: () => void; end: () => void }>> = {
+  'suite.beforeAll': { begin: () => undefined, end: endBlockSetup },
+  'run.test': { begin: pendTest, end: settleTest },
+};
+
+function bounded<T>(
+  base: TestRunner['trace'],
+  name: string,
+  attributes: Record<string, unknown> | (() => T),
+  cb?: () => T,
+): T {
+  const run = typeof attributes === 'function' ? attributes : cb;
+  const bounds = TRACED[name];
+  if (!run || !bounds) return base(name, attributes, cb);
+  const wrapped = (async () => {
+    bounds.begin();
+    try {
+      return await run();
+    } finally {
+      bounds.end();
+    }
+  }) as () => T;
+  return typeof attributes === 'function' ? base(name, wrapped) : base(name, attributes, wrapped);
 }
 
 /** The block a block runs in: a top-level describe's `suite` is unset, and its block is the file. */

@@ -77,119 +77,119 @@ describe('the runner', () => {
   });
 });
 
-describe('hooks', () => {
+/** The steps a test recorded and the errors it failed with. */
+function outcome(modules: TestModule[], name: string) {
+  const testCase = modules.flatMap((m) => [...m.children.allTests()]).find((t) => t.name === name);
+  return {
+    steps: stepTexts(testCase?.meta() as Record<string, unknown> | undefined),
+    errors: (testCase?.result().errors ?? []).map((e) => e.message),
+  };
+}
+
+// One Vitest run for the fixtures of hooks and blocks, whose test names differ.
+describe('hooks and blocks', () => {
   let modules: TestModule[];
+  const of = (name: string) => outcome(modules, name);
+
   beforeAll(async () => {
-    modules = await runFixtures('runner', ['hooks.test.ts'], { runner });
+    modules = await runFixtures(
+      'runner',
+      ['hooks.test.ts', 'shared.test.ts', 'skipped-blocks.test.ts', 'only.test.ts'],
+      { runner },
+    );
   });
 
-  function outcome(name: string) {
-    const testCase = modules
-      .flatMap((m) => [...m.children.allTests()])
-      .find((t) => t.name === name);
-    return {
-      steps: stepTexts(testCase?.meta() as Record<string, unknown> | undefined),
-      errors: (testCase?.result().errors ?? []).map((e) => e.message),
-    };
-  }
+  describe('hooks', () => {
+    test('a when step in beforeEach fails its test', () => {
+      expect(of('is refused').errors).toEqual([
+        'Given.js: a when step before the test body ("I buy too early"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
+      ]);
+    });
 
-  test('a when step in beforeEach fails its test', () => {
-    expect(outcome('is refused').errors).toEqual([
-      'Given.js: a when step before the test body ("I buy too early"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
-    ]);
-  });
+    test('a step in afterEach fails the test and records nothing', () => {
+      expect(of('fails the test')).toEqual({
+        steps: ['when I buy'],
+        errors: [
+          'Given.js: a step ("a cleaned machine") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.',
+        ],
+      });
+    });
 
-  test('a step in afterEach fails the test and records nothing', () => {
-    expect(outcome('fails the test')).toEqual({
-      steps: ['when I buy'],
-      errors: [
-        'Given.js: a step after the test body ("a cleaned machine"), in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate it in the body.',
-      ],
+    test("a fixture's setup is the body's, so it narrates any phase", () => {
+      expect(of('a fixture narrates any phase')).toEqual({
+        steps: ['when the machine warms up', 'then it is warm: true'],
+        errors: [],
+      });
     });
   });
 
-  test("a fixture's setup is the body's, so it narrates any phase", () => {
-    expect(outcome('a fixture narrates any phase')).toEqual({
-      steps: ['when the machine warms up', 'then it is warm: true'],
-      errors: [],
+  describe('shared steps', () => {
+    test('a beforeAll in the file leads its scenarios', () => {
+      expect(of('at the top level').steps).toEqual([
+        'given a coffee machine',
+        'when I buy a coffee',
+      ]);
+    });
+
+    test('a retried test starts each attempt with the shared steps, once', () => {
+      expect(of('retried').steps).toEqual([
+        'given a coffee machine',
+        'given a full tank',
+        'given an empty cup',
+        'when attempt 2',
+      ]);
+    });
+
+    test('a test without scenario still records nothing', () => {
+      expect(of('without scenario').steps).toEqual([]);
+    });
+
+    test('nested blocks lead outermost first, before beforeEach and the body', () => {
+      expect(of('nested').steps).toEqual([
+        'given a coffee machine',
+        'given a full tank',
+        'given a regular customer',
+        'given an empty cup',
+        'when they order their usual',
+      ]);
+    });
+
+    test('a step in afterAll fails its block though a failed beforeAll kept every test from running', () => {
+      const block = modules
+        .flatMap((m) => [...m.children.allSuites()])
+        .find((s) => s.name === 'a block whose setup fails');
+      expect((block?.errors() ?? []).map((e) => e.message)).toEqual([
+        'the machine is broken',
+        'Given.js: a step ("a repaired machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
+      ]);
+    });
+
+    test("a scenario in a concurrent block fails, and a sibling's beforeAll steps lead no test", () => {
+      expect(of('left test').steps).toEqual([]);
+      expect(of('left test').errors.join('\n')).toContain('in describe.concurrent');
+      expect(of('right test')).toEqual({
+        steps: ['given a coffee machine', 'when I use the right machine'],
+        errors: [],
+      });
     });
   });
-});
 
-describe('shared steps', () => {
-  let byName: Map<string, Record<string, unknown>>;
+  describe('blocks that never run', () => {
+    test('a skipped or todo sibling leaves a later block its shared steps', () => {
+      expect(of('still led by its block').steps).toEqual([
+        'given a full tank',
+        'when I buy a coffee',
+      ]);
+    });
 
-  beforeAll(async () => {
-    byName = results(await runFixtures('runner', ['shared.test.ts'], { runner }));
-  });
+    test('a sibling .only filters out leaves the block its shared steps', () => {
+      expect(of('led by its block').steps).toEqual(['given a full tank', 'when I buy a coffee']);
+    });
 
-  test('a beforeAll in the file leads its scenarios', () => {
-    expect(stepTexts(byName.get('at the top level'))).toEqual([
-      'given a coffee machine',
-      'when I buy a coffee',
-    ]);
-  });
-
-  test('a retried test starts each attempt with the shared steps, once', () => {
-    expect(stepTexts(byName.get('retried'))).toEqual([
-      'given a coffee machine',
-      'given a full tank',
-      'given an empty cup',
-      'when attempt 2',
-    ]);
-  });
-
-  test('a test without scenario still records nothing', () => {
-    expect(byName.get('without scenario')?.givenResult).toMatchObject({ recorded: null });
-  });
-
-  test('nested blocks lead outermost first, before beforeEach and the body', () => {
-    expect(stepTexts(byName.get('nested'))).toEqual([
-      'given a coffee machine',
-      'given a full tank',
-      'given a regular customer',
-      'given an empty cup',
-      'when they order their usual',
-    ]);
-  });
-
-  // Their steps warn in the worker; runFixtures fails on any error the run reports.
-  test('concurrent blocks run without failing', () => {
-    expect(byName.get('left test')?.givenResult).toMatchObject({ recorded: null });
-    expect(byName.get('right test')?.givenResult).toMatchObject({ recorded: null });
-  });
-});
-
-describe('blocks that never run', () => {
-  let modules: TestModule[];
-  beforeAll(async () => {
-    modules = await runFixtures('runner', ['skipped-blocks.test.ts', 'only.test.ts'], { runner });
-  });
-
-  function outcome(name: string) {
-    const testCase = modules
-      .flatMap((m) => [...m.children.allTests()])
-      .find((t) => t.name === name);
-    return {
-      steps: stepTexts(testCase?.meta() as Record<string, unknown> | undefined),
-      errors: (testCase?.result().errors ?? []).map((e) => e.message),
-    };
-  }
-
-  test('a skipped or todo sibling leaves a later block its shared steps', () => {
-    expect(outcome('still led by its block').steps).toEqual([
-      'given a full tank',
-      'when I buy a coffee',
-    ]);
-  });
-
-  test('a sibling .only filters out leaves the block its shared steps', () => {
-    expect(outcome('led by its block').steps).toEqual(['given a full tank', 'when I buy a coffee']);
-  });
-
-  test('a step in an aroundEach hook records nothing and fails no test', () => {
-    expect(outcome('first around')).toEqual({ steps: ['when I buy a coffee'], errors: [] });
-    expect(outcome('second around')).toEqual({ steps: ['when I buy another'], errors: [] });
+    test('a step in an aroundEach hook records nothing and fails no test', () => {
+      expect(of('first around')).toEqual({ steps: ['when I buy a coffee'], errors: [] });
+      expect(of('second around')).toEqual({ steps: ['when I buy another'], errors: [] });
+    });
   });
 });
 

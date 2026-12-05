@@ -128,7 +128,7 @@ function helperTemplate(
 
 function recording(): Recorder | null {
   const recorder = stepTarget();
-  if (!recorder || recorder.dropped) return null;
+  if (!recorder) return null;
   if (!recorder.scenario) {
     warnOnce(
       `no-scenario:${recorder.testId}`,
