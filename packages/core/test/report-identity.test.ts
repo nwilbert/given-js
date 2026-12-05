@@ -2,7 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { buildReport } from '../src/report/build.ts';
 import { inside, relPath } from '../src/report/identity.ts';
+import { context } from './grouping-support.ts';
 
 // A link stands in for any second spelling of a directory: a Windows 8.3 short name, a
 // junction, or macOS's /var for /private/var.
@@ -31,6 +33,14 @@ describe('relPath', () => {
     expect(relPath(real, join(alias, 'tests', 'gone', 'old.test.ts'))).toBe(
       'tests/gone/old.test.ts',
     );
+  });
+
+  test('reads each path afresh in the next report, as a watch rerun builds it', () => {
+    const later = join(base, 'later');
+    expect(relPath(real, join(later, 'coffee.test.ts'))).toBe('../later/coffee.test.ts');
+    symlinkSync(join(real, 'tests'), later, 'junction');
+    buildReport([], { ...context, root: real });
+    expect(relPath(real, join(later, 'coffee.test.ts'))).toBe('tests/coffee.test.ts');
   });
 });
 

@@ -16,7 +16,7 @@ import {
 } from '../schema.ts';
 import { type CaseInput, type GroupedScenario, groupScenarios } from '../grouping/group.ts';
 import { type ErrorContext, type RunnerError, toErrorInfo } from './errors.ts';
-import { joinName, relPath, slugName, slugParents, suiteOf } from './identity.ts';
+import { forgetPaths, joinName, relPath, slugName, slugParents, suiteOf } from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';
 import { type TermResolver, termResolver } from './terms.ts';
 
@@ -56,6 +56,7 @@ export function buildReport(
   results: ScenarioResult[],
   context: BuildContext,
 ): { report: Report; warnings: string[] } {
+  forgetPaths();
   const warnings: string[] = [];
   const ordinals = declaredOrdinals(results, context.root, warnings);
   const caseIds = uniqueCaseIds(results);

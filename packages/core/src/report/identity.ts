@@ -19,6 +19,11 @@ export function posix(path: string): string {
   return path.replaceAll('\\', '/');
 }
 
+/** Each report canonicalizes afresh: in watch mode a path can come to exist, or to be a link. */
+export function forgetPaths(): void {
+  canonicalPaths.clear();
+}
+
 const canonicalPaths = new Map<string, string>();
 
 /** The real path; a path that does not exist keeps its tail under its nearest existing directory. */
