@@ -158,11 +158,12 @@ describe('the plugin', () => {
     const user: { test?: { server?: { deps?: { inline?: unknown } } } } = {};
     (plugin.config as unknown as (c: typeof user) => void)(user);
     const configureVitest = plugin.configureVitest as unknown as (c: {
-      vitest: { config: { reporters: unknown[] } };
+      vitest: { config: { reporters: unknown[] }; projects: { config: ResolvedProject }[] };
       project: { config: ResolvedProject };
     }) => void;
     const config = { ...project };
-    configureVitest({ vitest: { config: { reporters } }, project: { config } });
+    const resolved = { config };
+    configureVitest({ vitest: { config: { reporters }, projects: [resolved] }, project: resolved });
     return { user, config, reporters };
   }
 

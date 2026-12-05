@@ -30,6 +30,7 @@ import {
   resolvedGlossary,
 } from './glossary.ts';
 import type { GivenResult } from './meta.ts';
+import { projectDir } from './projects.ts';
 
 export interface GivenOptions {
   /** The directory to write `report.json` into; `GIVEN_OUTPUT` otherwise. Without one, nothing is written. */
@@ -114,7 +115,11 @@ export class GivenReporter implements Reporter {
     }
     const { report, warnings } = built;
     for (const warning of warnings) vitest.logger.warn(warning);
-    this.written = writeReport(report, resolve(config.root, output));
+    // A config with projects writes each project's report apart, so one run never overwrites another's.
+    // Vitest leaves `projects` unset in a config without, whatever its type says.
+    const projects = config.projects as unknown[] | undefined;
+    const project = projects?.length ? projectDir(vitest.projects[0]?.name ?? '') : '';
+    this.written = writeReport(report, resolve(config.root, output, project));
     const formats = requestedFormats(this.options.formats);
     for (const warning of renderFormats(this.written, formats, renderCommand())) {
       vitest.logger.warn(warning);

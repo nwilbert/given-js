@@ -1,12 +1,62 @@
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import type { ErrorInfo, Report } from '@given-js/core';
 
 export const repo = fileURLToPath(new URL('../../../', import.meta.url));
+
+const vitestBin = join(
+  dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
+  'vitest.mjs',
+);
+// Node strips types itself from 22.18 on; earlier 22.x need the flag.
+const stripTypes = (process.features as { typescript?: unknown }).typescript
+  ? []
+  : ['--experimental-strip-types'];
+
+/**
+ * Node's arguments for the Vitest CLI with `args`, resolving Given.js to its sources. Node's own
+ * loader reads the config, so it imports the plugin from source, not a stale dist/.
+ */
+export function vitestCli(...args: string[]): string[] {
+  return [
+    ...stripTypes,
+    '--conditions=@given-js/source',
+    vitestBin,
+    ...args,
+    '--configLoader',
+    'native',
+  ];
+}
+
+export interface Exit {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+/** Runs Node with `args` in `cwd`, with `env` added to the environment, whatever it exits with. */
+export async function runNode(
+  cwd: string,
+  args: string[],
+  env: Record<string, string>,
+): Promise<Exit> {
+  try {
+    const { stdout, stderr } = await promisify(execFile)(process.execPath, args, {
+      cwd,
+      env: { ...process.env, ...env, NO_COLOR: '1' },
+    });
+    return { code: 0, stdout, stderr };
+  } catch (error) {
+    const { code, stdout, stderr } = error as Exit;
+    if (typeof code !== 'number') throw error;
+    return { code, stdout, stderr };
+  }
+}
 
 /** Each example under examples/ and its Vitest config. */
 export const examples = [

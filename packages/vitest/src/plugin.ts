@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
 import { checkGlossary, isCodeGlossary, resolvedGlossary, syncModule } from './glossary.ts';
+import { oneProjectError } from './projects.ts';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
@@ -54,6 +55,8 @@ export function given(options: GivenOptions = {}): Plugin {
     // After Vitest resolved each project's config: its root is absolute, and a runner the project
     // configured is resolved as it would be without Given.js. Workers inherit the environment.
     configureVitest({ vitest, project }) {
+      // Vitest has dropped the projects --project filtered out.
+      if (vitest.projects.length > 1) throw oneProjectError(vitest.projects.map((p) => p.name));
       const config = project.config;
       const base = config.runner && resolve(config.runner) !== RUNNER ? config.runner : undefined;
       config.runner = RUNNER;

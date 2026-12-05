@@ -741,6 +741,21 @@ shard's results into the configured reporters, with the task IDs, `task.meta`, s
 `fails` flags of an unsharded run ([spike 6](#spikes)). The reporter then builds one report from
 the merged results, as it does for an unsharded run.
 
+### Projects
+
+A Vitest config can define several `projects`, and `vitest` runs them all. Given.js records one
+project per run. The plugin hands its workers the glossary, the locale and a configured runner
+through the environment, which every project's workers share, so two projects in one run could
+resolve term refs against each other's glossary. With several projects selected, the plugin fails
+the run as it starts and says to pick one with `vitest --project <name>`, which drops the others
+before any is set up. A config that defines `projects` writes its report to
+`<output>/<project>/report.json`, the project's name made a plain directory name, so runs of its
+projects never overwrite each other's reports. A config without writes `<output>/report.json`.
+
+`npx given glossary` takes no `--project`: reading one project's options would start Vitest, and
+with it the plugin, which writes the module before `--check` could compare it. A project whose
+`given()` plugin sits in a config file of its own is reached with `--config`.
+
 ### Outcomes
 
 | Runner outcome | Status |
@@ -933,8 +948,8 @@ how to write one (`output`) and then point to them.
    pins, and kind inference over their clauses.
 5. **Shared steps.** `Given` steps from `beforeAll`, leading each scenario of the hook's block (see
    [Setup as `given` steps](#setup-as-given-steps)).
-6. **Shards and the skills.** Merged shards, the authoring and reviewing skills, and Vitest
-   projects (see [Open questions](#open-questions)).
+6. **Shards and the skills.** Merged shards, the authoring and reviewing skills, and one Vitest
+   project per run (see [Projects](#projects)).
 
 ## Spikes
 
@@ -1003,17 +1018,13 @@ how to write one (`output`) and then point to them.
   out. Worth it only if users ask.
 - **A Vite plugin** that passes hole source text at transform time, for Vitest suites where source
   maps are switched off.
-- **Vitest projects.** The plugin hands its workers the glossary, the locale and a configured
-  runner through `GIVEN_GLOSSARY`, `GIVEN_LOCALE` and `GIVEN_BASE_RUNNER`, which the whole process
-  shares. In a config with several `projects`, the last project's options reach every project's
-  workers, so a project can resolve its term refs against another's glossary. A lead for the
-  spike: `configureVitest` receives each project, and the serialized config a project's runner is
+- **Several Vitest projects per run.** Given.js records one project per run (see
+  [Projects](#projects)). Several would need each project's options in its own workers. A lead:
+  `configureVitest` receives each project, and the serialized config a project's runner is
   constructed with carries that project's `env` (Vitest 5.1). The plugin could put the glossary
   and the locale into `project.config.env`, and the runner's constructor hand them to Core's
   `configure(…)`, so only the adapter changes. The base runner is harder: Given.js's runner
-  extends it when its module loads, which happens once per worker, not per project. Open besides:
-  one report per project, or one report with a glossary per project. Decided with Phase 6, which
-  settles a report's scope for shards.
+  extends it when its module loads, which happens once per worker, not per project.
 - **A shared conformance corpus.** Report JSON files that pytest-given's readers accept or refuse,
   published by pytest-given, would let every recorder test against the same cases.
 
