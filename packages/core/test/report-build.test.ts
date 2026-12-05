@@ -209,7 +209,7 @@ describe('toErrorInfo', () => {
         cause: null,
       },
       [],
-      { root, internalPaths: [] },
+      { root, internalPaths: [], sources: new Map() },
     );
     expect(info).toEqual({
       message: 'expected 9 to be 10',
@@ -252,7 +252,7 @@ describe('toErrorInfo', () => {
         cause: null,
       },
       [],
-      { root, internalPaths: [] },
+      { root, internalPaths: [], sources: new Map() },
     );
     expect(info.frames[0]?.path).toBe('node_modules/vitest/dist/run.js');
   });
@@ -267,9 +267,28 @@ describe('toErrorInfo', () => {
         cause: null,
       },
       [],
-      { root, internalPaths: [root] },
+      { root, internalPaths: [root], sources: new Map() },
     );
     expect(info.frames[0]?.is_internal).toBe(true);
+  });
+
+  test('keeps a project frame whose path names @given-js', () => {
+    const file = join(root, 'docs', '@given-js', 'demo.test.ts');
+    const info = toErrorInfo(
+      {
+        name: 'Error',
+        message: 'x',
+        diff: null,
+        frames: [{ file, line: 1, column: 1, func: 'demo' }],
+        cause: null,
+      },
+      [],
+      { root, internalPaths: [], sources: new Map() },
+    );
+    expect(info.frames[0]).toMatchObject({
+      path: 'docs/@given-js/demo.test.ts',
+      is_internal: false,
+    });
   });
 
   test('lists causes root first, and further errors after the first', () => {
@@ -283,7 +302,7 @@ describe('toErrorInfo', () => {
         cause: { name: 'Error', message: 'write failed', frames: [], diff: null, cause },
       },
       [{ name: 'AssertionError', message: 'second', frames: [], diff: null, cause: null }],
-      { root, internalPaths: [] },
+      { root, internalPaths: [], sources: new Map() },
     );
     expect(info.causes.map((c) => c.error_tail)).toEqual([
       'Error: disk full',

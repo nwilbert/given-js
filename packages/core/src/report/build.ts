@@ -15,7 +15,7 @@ import {
   type Tool,
 } from '../schema.ts';
 import { type CaseInput, type GroupedScenario, groupScenarios } from '../grouping/group.ts';
-import { type RunnerError, toErrorInfo } from './errors.ts';
+import { type ErrorContext, type RunnerError, toErrorInfo } from './errors.ts';
 import { joinName, relPath, slugName, slugParents, suiteOf } from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';
 import { type TermResolver, termResolver } from './terms.ts';
@@ -59,8 +59,9 @@ export function buildReport(
   const warnings: string[] = [];
   const ordinals = declaredOrdinals(results, context.root, warnings);
   const caseIds = uniqueCaseIds(results);
+  const errors: ErrorContext = { ...context, sources: new Map() };
   const inputs = results.map((result, i) =>
-    caseInput(result, ordinals[i] ?? 1, caseIds[i] ?? null, context),
+    caseInput(result, ordinals[i] ?? 1, caseIds[i] ?? null, errors),
   );
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
@@ -137,7 +138,7 @@ function caseInput(
   result: ScenarioResult,
   ordinal: number,
   caseId: string | null,
-  context: BuildContext,
+  context: ErrorContext,
 ): CaseInput {
   const relpath = relPath(context.root, result.file);
   const title = numbered(result.meta.title ?? result.title, ordinal);

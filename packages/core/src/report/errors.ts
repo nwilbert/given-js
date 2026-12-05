@@ -17,6 +17,8 @@ export interface ErrorContext {
   root: string;
   /** Directories whose frames count as internal, such as the adapter's own. */
   internalPaths: string[];
+  /** Each file's lines, read once per report. */
+  sources: Map<string, string[] | null>;
 }
 
 const CONNECTOR = 'The error above caused the one below.';
@@ -49,42 +51,41 @@ function tail(error: RunnerError): string {
 }
 
 function frames(error: RunnerError, context: ErrorContext): TracebackFrame[] {
-  return [...error.frames].reverse().map((frame) => ({
-    path: displayPath(frame.file, context.root),
-    line: frame.line,
-    func: frame.func,
-    code: sourceLine(frame.file, frame.line),
-    is_internal: isInternal(frame.file, context),
-  }));
+  return [...error.frames].reverse().map((frame) => {
+    const { path, internal, readable } = located(frame.file, context);
+    return {
+      path,
+      line: frame.line,
+      func: frame.func,
+      code: readable ? sourceLine(frame.file, frame.line, context.sources) : '',
+      is_internal: internal,
+    };
+  });
 }
 
-/** Relative to the root; a dependency's frame from its last `node_modules/`, as pytest-given shows `site-packages/`. */
-function displayPath(file: string, root: string): string {
+/**
+ * How a frame's file is shown: relative to the root, a dependency's from its last
+ * `node_modules/` as pytest-given shows `site-packages/`. Node's own, a dependency's, Core's and
+ * the adapter's frames are internal.
+ */
+function located(
+  file: string,
+  context: ErrorContext,
+): { path: string; internal: boolean; readable: boolean } {
   const path = posix(file);
-  if (!isAbsolute(file)) return path;
+  if (path.startsWith('node:')) return { path, internal: true, readable: false };
   const dependency = path.lastIndexOf('/node_modules/');
-  if (dependency >= 0) return path.slice(dependency + 1);
-  return inside(root, file) ?? path;
+  if (!isAbsolute(file)) return { path, internal: dependency >= 0, readable: true };
+  if (dependency >= 0) return { path: path.slice(dependency + 1), internal: true, readable: true };
+  const internal = [CORE_DIR, ...context.internalPaths].some((dir) => inside(dir, file) !== null);
+  return { path: inside(context.root, file) ?? path, internal, readable: true };
 }
 
-function isInternal(file: string, context: ErrorContext): boolean {
-  const path = posix(file);
-  if (path.startsWith('node:') || path.includes('/node_modules/') || path.includes('/@given-js/')) {
-    return true;
-  }
-  return (
-    isAbsolute(file) &&
-    [CORE_DIR, ...context.internalPaths].some((dir) => inside(dir, file) !== null)
-  );
-}
-
-const sources = new Map<string, string[] | null>();
-
-function sourceLine(file: string, line: number): string {
+function sourceLine(file: string, line: number, sources: ErrorContext['sources']): string {
   let lines = sources.get(file);
   if (lines === undefined) {
     try {
-      lines = file.startsWith('node:') ? null : readFileSync(file, 'utf8').split(/\r?\n/);
+      lines = readFileSync(file, 'utf8').split(/\r?\n/);
     } catch {
       lines = null;
     }
