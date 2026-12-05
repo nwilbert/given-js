@@ -61,11 +61,7 @@ function languages(root: string, files: string[]): Tool[] {
 function typescriptVersion(root: string): string | null {
   try {
     const require = createRequire(join(root, 'package.json'));
-    const manifest = JSON.parse(
-      readFileSync(require.resolve('typescript/package.json'), 'utf8'),
-    ) as {
-      version?: string;
-    };
+    const manifest = require('typescript/package.json') as { version?: string };
     return manifest.version ?? null;
   } catch {
     return null;
