@@ -20,7 +20,7 @@ test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2,
 - **Rows are objects with the same keys.** The keys are the columns, and every row has them all.
   Destructure them in the body's parameter list, so each is a bare name in the holes. Array rows
   have no names to make columns from, so they fail the run. A forgotten `cases(…)` fails too, naming
-  its line.
+  its line, and so do rows handed to `test.for` through a variable: write `test.for(cases([…]))`.
 - **Step structure must not depend on row values.** Every row is shown against the step structure
   of the first case, so a step line inside an `if` on a row value fails the run. When the steps
   really differ per case, decline the merge with `scenario({ groupCases: false })`. When the cases

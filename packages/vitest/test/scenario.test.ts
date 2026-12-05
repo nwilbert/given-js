@@ -34,6 +34,17 @@ describe('misused cases(…)', () => {
     );
   });
 
+  test('rows handed to a test.for through a variable fail its file, saying where cases(…) goes', async () => {
+    const modules = await runFixtures('cases', ['variable.test.ts']);
+    const errors = moduleErrors(modules, 'variable.test.ts').join('\n');
+    expect(errors).toContain(
+      'variable.test.ts:4: write cases(…) inside the parentheses of the test.for(…) at ',
+    );
+    expect(errors).toContain(
+      'variable.test.ts:5, as test.for(cases([…])), so Given.js knows whose rows they are.',
+    );
+  });
+
   test('rows pending at a plain test fail its file', async () => {
     const modules = await runFixtures('cases', ['misplaced.test.ts']);
     expect(moduleErrors(modules, 'misplaced.test.ts').join('\n')).toContain(

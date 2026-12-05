@@ -52,6 +52,11 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const attempted = site ? readScenarioCall(site) : null;
   const read = attempted && !('unread' in attempted) ? attempted : null;
   if (read) {
+    if (read.table && !read.casesArgument && pending) {
+      throw new GivenError(
+        `Given.js: ${where(pending)}: write cases(…) inside the parentheses of the test.${read.table}(…) at ${read.at}, as test.${read.table}(cases([…])), so Given.js knows whose rows they are.`,
+      );
+    }
     if (read.table && !read.casesArgument) {
       throw new GivenError(
         `Given.js: ${read.at}: wrap the rows of this test.${read.table}(…) in cases(…), so Given.js knows each case's row.`,
