@@ -1,4 +1,3 @@
-import { execFile } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
@@ -10,38 +9,17 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { promisify } from 'node:util';
 import { describe, expect, test } from 'vitest';
+import { type Exit, fromSource, runNode } from './golden.ts';
 
 const bin = fileURLToPath(new URL('../src/bin.ts', import.meta.url));
 const plugin = pathToFileURL(fileURLToPath(new URL('../src/plugin.ts', import.meta.url))).href;
 const glossaryFixture = fileURLToPath(
   new URL('../../core/test/fixtures/glossary/table/GLOSSARY.md', import.meta.url),
 );
-// Node strips types itself from 22.18 on; earlier 22.x need the flag.
-const stripTypes = (process.features as { typescript?: unknown }).typescript
-  ? []
-  : ['--experimental-strip-types'];
-
-interface Run {
-  code: number;
-  stdout: string;
-  stderr: string;
-}
-
-/** Runs `given` from source in `cwd`, with Node's own config loader so the plugin is the source's. */
-async function given(cwd: string, args: string[]): Promise<Run> {
-  try {
-    const { stdout, stderr } = await promisify(execFile)(
-      process.execPath,
-      [...stripTypes, '--conditions=@given-js/source', bin, ...args],
-      { cwd },
-    );
-    return { code: 0, stdout, stderr };
-  } catch (error) {
-    const { code, stdout, stderr } = error as { code: number; stdout: string; stderr: string };
-    return { code, stdout, stderr };
-  }
+/** Runs `given` from source in `cwd`. */
+function given(cwd: string, args: string[]): Promise<Exit> {
+  return runNode(cwd, fromSource(bin, ...args), {});
 }
 
 /** A project in the temp directory whose config's plugin options are `options`. */

@@ -6,6 +6,7 @@ import { fmt, literal } from '../src/printer.ts';
 import { currentRecorder, enterBody, finishTest, startTest } from '../src/recorder.ts';
 import { configure } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/steps.ts';
+import { hole } from './grouping-support.ts';
 
 function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
   startTest({ testId: 'steps', scenario: true, row });
@@ -18,18 +19,6 @@ function record(body: () => void, row: Record<string, unknown> | null = null): C
 
 function parts(recorded: CapturedCase, index = 0): CapturedPart[] {
   return recorded.steps[index]?.narration.parts ?? [];
-}
-
-function value(rendered: string, expression: string | null, extra: Partial<CapturedPart> = {}) {
-  return {
-    kind: 'value',
-    rendered,
-    expression,
-    literal: false,
-    phrases: null,
-    rowRendered: null,
-    ...extra,
-  };
 }
 
 afterEach(() => {
@@ -45,7 +34,7 @@ describe('step lines', () => {
     expect(recorded.steps[0]?.phase).toBe('when');
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I pay ' },
-      value('2', 'euros'),
+      hole('2', 'euros'),
       { kind: 'literal', value: ' €' },
     ]);
   });
@@ -75,7 +64,7 @@ describe('step lines', () => {
       Then`the coffee ${served ? 'is served' : 'is refused'}`;
     });
     expect(parts(recorded)[1]).toEqual(
-      value('is refused', 'served', { phrases: { true: 'is served', false: 'is refused' } }),
+      hole('is refused', 'served', { phrases: { true: 'is served', false: 'is refused' } }),
     );
   });
 
@@ -84,7 +73,7 @@ describe('step lines', () => {
     const recorded = record(() => {
       Then`it costs ${fmt(price, { minimumFractionDigits: 2 })}`;
     });
-    expect(parts(recorded)[1]).toEqual(value('2.00', 'price'));
+    expect(parts(recorded)[1]).toEqual(hole('2.00', 'price'));
   });
 
   test('literal marks the value', () => {
@@ -92,7 +81,7 @@ describe('step lines', () => {
     const recorded = record(() => {
       Given`a guest named ${literal(name)}`;
     });
-    expect(parts(recorded)[1]).toEqual(value(' Ann ', 'name', { literal: true }));
+    expect(parts(recorded)[1]).toEqual(hole(' Ann ', 'name', { literal: true }));
   });
 
   test('a hole naming a row key renders the row value the way the hole does', () => {
@@ -103,7 +92,7 @@ describe('step lines', () => {
       },
       { euros: 2 },
     );
-    expect(parts(recorded)[1]).toEqual(value('4.0', 'euros', { rowRendered: '2.0' }));
+    expect(parts(recorded)[1]).toEqual(hole('4.0', 'euros', { rowRendered: '2.0' }));
   });
 
   test('When…Then records both steps', () => {
@@ -144,7 +133,7 @@ describe('helpers', () => {
     expect(result).toBe(6);
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I insert ' },
-      value('3', 'amount'),
+      hole('3', 'amount'),
       { kind: 'literal', value: ' coins' },
     ]);
   });
@@ -298,7 +287,7 @@ describe('a span around a hole', () => {
     });
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I buy ' },
-      value('3', 'n'),
+      hole('3', 'n'),
       { kind: 'literal', value: ' **fresh** coffees' },
     ]);
   });

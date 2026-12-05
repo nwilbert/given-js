@@ -18,19 +18,17 @@ const stripTypes = (process.features as { typescript?: unknown }).typescript
   ? []
   : ['--experimental-strip-types'];
 
+/** Node's arguments for running `script` with `args`, resolving Given.js to its sources. */
+export function fromSource(script: string, ...args: string[]): string[] {
+  return [...stripTypes, '--conditions=@given-js/source', script, ...args];
+}
+
 /**
- * Node's arguments for the Vitest CLI with `args`, resolving Given.js to its sources. Node's own
- * loader reads the config, so it imports the plugin from source, not a stale dist/.
+ * Node's arguments for the Vitest CLI with `args`. Node's own loader reads the config, so it
+ * imports the plugin from source, not a stale dist/.
  */
 export function vitestCli(...args: string[]): string[] {
-  return [
-    ...stripTypes,
-    '--conditions=@given-js/source',
-    vitestBin,
-    ...args,
-    '--configLoader',
-    'native',
-  ];
+  return fromSource(vitestBin, ...args, '--configLoader', 'native');
 }
 
 export interface Exit {
@@ -69,13 +67,9 @@ export const examples = [
 /** Runs Node with `args` (the Vitest CLI and its arguments) and reads the report Given.js writes. */
 export async function runForReport(cwd: string, args: string[]): Promise<Report> {
   const output = mkdtempSync(join(tmpdir(), 'given-e2e-'));
-  await promisify(execFile)(process.execPath, args, {
-    cwd,
-    env: { ...process.env, GIVEN_OUTPUT: output, NO_COLOR: '1' },
-  }).catch((error: unknown) => {
-    // The examples hold one failing scenario on purpose, so Vitest exits with 1.
-    if ((error as { code?: number }).code !== 1) throw error;
-  });
+  const { code, stderr } = await runNode(cwd, args, { GIVEN_OUTPUT: output });
+  // The examples hold one failing scenario on purpose, so Vitest exits with 1.
+  if (code > 1) throw new Error(`Vitest exited with ${String(code)}:\n${stderr}`);
   return readReport(output);
 }
 
@@ -92,7 +86,7 @@ export function goldenPath(name: string): string {
 }
 
 export function readGolden(name: string): Report {
-  return JSON.parse(readFileSync(goldenPath(name), 'utf8')) as Report;
+  return readReport(dirname(goldenPath(name)));
 }
 
 /** Drops what every run rewrites: the time, the commit, durations, versions and internal frames. */
