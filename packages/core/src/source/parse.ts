@@ -1,5 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { parseSync } from 'oxc-parser';
+import {
+  type Argument,
+  type ArrowFunctionExpression,
+  type CallExpression,
+  type Function as FunctionNode,
+  type Node,
+  type ParamPattern,
+  parseSync,
+  type Program,
+  type TaggedTemplateExpression,
+  visitorKeys,
+} from 'oxc-parser';
 import { shared } from '../shared.ts';
 import { type CallSite, describeSite as where } from './call-site.ts';
 
@@ -22,14 +33,14 @@ export type ScenarioCallRead =
 export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRead {
   const file = parsed(site.file);
   if (!file) return { unread: `cannot read ${where(site)}` };
-  const found = innermost(file, offsetOf(file, site), (n) => n.type === 'TaggedTemplateExpression');
+  const found = innermost(file, offsetOf(file, site), isTaggedTemplate);
   if (!found) return { unread: `no tagged template at ${where(site, true)}` };
-  const quasi = found.node.quasi as Node;
-  const quasis = (quasi.quasis as Node[]).map((q) => (q.value as { raw: string }).raw);
+  const { quasi } = found.node;
+  const quasis = quasi.quasis.map((q) => q.value.raw);
   if (quasis.length !== raw.length || quasis.some((q, i) => q !== raw[i])) {
     return { unread: `the template at ${where(site, true)} no longer matches its call` };
   }
-  return { holes: (quasi.expressions as Node[]).map((e) => holeShape(e, file.source)) };
+  return { holes: quasi.expressions.map((e) => holeShape(e, file.source)) };
 }
 
 /** The `test`, `test.for(…)` or `test.each(…)` call whose arguments hold the `scenario(…)` at `site`. */
@@ -39,16 +50,16 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
   const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
   if (!found) return { unread: `no scenario(…) call at ${where(site, true)}` };
   const enclosing = found.ancestors.findLast(
-    (a) => a.type === 'CallExpression' && (a.arguments as Node[]).includes(found.node),
+    (a): a is CallExpression => a.type === 'CallExpression' && a.arguments.includes(found.node),
   );
-  const args = (enclosing?.arguments ?? []) as Node[];
-  const callee = enclosing?.callee as Node | undefined;
-  const tableCall =
-    callee && (isCallTo(callee, 'for') || isCallTo(callee, 'each')) ? callee : undefined;
-  const rows = (tableCall?.arguments as Node[] | undefined)?.[0];
+  const args = enclosing?.arguments ?? [];
+  const callee = enclosing?.callee;
+  const tableCall = callee?.type === 'CallExpression' ? callee : undefined;
+  const table = tableCall ? tableOf(tableCall) : null;
+  const rows = table ? tableCall?.arguments[0] : undefined;
   return {
     title: args[0] ? declaredTitle(args[0]) : null,
-    table: tableCall ? (calleeName(tableCall) as 'for' | 'each') : null,
+    table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
     at: where(site),
   };
@@ -81,30 +92,18 @@ export function functionParams(fn: (...args: never[]) => unknown): string[] | nu
   const node = functionNode(`(${text});`) ?? functionNode(`({${text}});`);
   if (!node) return null;
   const names: string[] = [];
-  for (const param of node.params as Node[]) {
-    const target =
-      param.type === 'AssignmentPattern'
-        ? (param.left as Node)
-        : param.type === 'RestElement'
-          ? (param.argument as Node)
-          : param;
-    if (target.type !== 'Identifier') return null;
-    names.push(target.name as string);
+  for (const param of node.params) {
+    const name = paramName(param);
+    if (name === null) return null;
+    names.push(name);
   }
   return names;
-}
-
-interface Node {
-  type: string;
-  start: number;
-  end: number;
-  [key: string]: unknown;
 }
 
 interface ParsedFile {
   source: string;
   lineStarts: number[];
-  program: Node;
+  program: Program;
 }
 
 // Shared, so the runner's copy of Core forgets what the test files' copies parsed.
@@ -120,7 +119,7 @@ function parsed(path: string): ParsedFile | null {
     const source = readFileSync(path, 'utf8');
     const lineStarts = [0];
     for (let i = 0; i < source.length; i++) if (source[i] === '\n') lineStarts.push(i + 1);
-    file = { source, lineStarts, program: parseSync(path, source).program as unknown as Node };
+    file = { source, lineStarts, program: parseSync(path, source).program };
   } catch {
     file = null;
   }
@@ -133,12 +132,12 @@ function offsetOf(file: ParsedFile, site: CallSite): number {
   return (file.lineStarts[site.line - 1] ?? Infinity) + site.column - 1;
 }
 
-function innermost(
+function innermost<T extends Node>(
   file: ParsedFile,
   offset: number,
-  accept: (node: Node) => boolean,
-): { node: Node; ancestors: Node[] } | null {
-  let found: { node: Node; ancestors: Node[] } | null = null;
+  accept: (node: Node) => node is T,
+): { node: T; ancestors: Node[] } | null {
+  let found: { node: T; ancestors: Node[] } | null = null;
   walk(file.program, [], (node, ancestors) => {
     if (node.start > offset || offset >= node.end) return false;
     if (accept(node)) found = { node, ancestors };
@@ -148,80 +147,99 @@ function innermost(
 }
 
 /** Visits nodes depth first; `visit` returns false to skip a node's children. */
-function walk(
-  value: unknown,
-  ancestors: Node[],
-  visit: (node: Node, ancestors: Node[]) => boolean,
-) {
-  if (Array.isArray(value)) {
-    for (const child of value) walk(child, ancestors, visit);
-    return;
+function walk(node: Node, ancestors: Node[], visit: (node: Node, ancestors: Node[]) => boolean) {
+  if (!visit(node, ancestors)) return;
+  const inner = [...ancestors, node];
+  // The one untyped step: a node read by the names of its child fields.
+  const fields = node as unknown as Record<string, unknown>;
+  for (const key of visitorKeys[node.type] ?? []) {
+    const child = fields[key];
+    for (const each of Array.isArray(child) ? (child as unknown[]) : [child]) {
+      if (isNode(each)) walk(each, inner, visit);
+    }
   }
-  if (!isNode(value)) return;
-  if (!visit(value, ancestors)) return;
-  const inner = [...ancestors, value];
-  for (const key in value) if (key !== 'parent') walk(value[key], inner, visit);
 }
 
 function isNode(value: unknown): value is Node {
   return typeof value === 'object' && value !== null && typeof (value as Node).type === 'string';
 }
 
-function holeShape(expression: Node, source: string): HoleShape {
+function isTaggedTemplate(node: Node): node is TaggedTemplateExpression {
+  return node.type === 'TaggedTemplateExpression';
+}
+
+function holeShape(expression: Argument, source: string): HoleShape {
   const e = unwrap(expression);
   const text = source.slice(e.start, e.end);
   if (e.type === 'Identifier') return { kind: 'name', text };
   if (e.type === 'ConditionalExpression') {
-    const test = unwrap(e.test as Node);
-    const whenTrue = stringValue(e.consequent as Node);
-    const whenFalse = stringValue(e.alternate as Node);
+    const test = unwrap(e.test);
+    const whenTrue = stringValue(e.consequent);
+    const whenFalse = stringValue(e.alternate);
     if (test.type === 'Identifier' && whenTrue !== null && whenFalse !== null) {
-      return { kind: 'phrase', name: test.name as string, whenTrue, whenFalse };
+      return { kind: 'phrase', name: test.name, whenTrue, whenFalse };
     }
   }
-  const first = (e.arguments as Node[] | undefined)?.[0];
-  if (first && (isCallTo(e, 'fmt') || isCallTo(e, 'literal'))) {
-    return { kind: calleeName(e) as 'fmt' | 'literal', text: source.slice(first.start, first.end) };
+  if (e.type === 'CallExpression') {
+    const first = e.arguments[0];
+    const kind = calleeName(e);
+    if (first && (kind === 'fmt' || kind === 'literal')) {
+      return { kind, text: source.slice(first.start, first.end) };
+    }
   }
   return { kind: 'expression', text };
 }
 
-function declaredTitle(node: Node): string | null {
+function declaredTitle(node: Argument): string | null {
   const title = stringValue(node);
   if (title !== null) return title;
-  if (node.type === 'TemplateLiteral' && (node.expressions as Node[]).length === 0) {
-    return ((node.quasis as Node[])[0]?.value as { cooked: string | null }).cooked;
+  if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
+    return node.quasis[0]?.value.cooked ?? null;
   }
   return null;
 }
 
-function stringValue(node: Node): string | null {
+function stringValue(node: Argument): string | null {
   const n = unwrap(node);
   return n.type === 'Literal' && typeof n.value === 'string' ? n.value : null;
 }
 
-function unwrap(node: Node): Node {
-  return node.type === 'ParenthesizedExpression' ? unwrap(node.expression as Node) : node;
+function unwrap(node: Argument): Argument {
+  return node.type === 'ParenthesizedExpression' ? unwrap(node.expression) : node;
 }
 
-function isCallTo(node: Node, name: string): boolean {
+function isCallTo(node: Node, name: string): node is CallExpression {
   return node.type === 'CallExpression' && calleeName(node) === name;
 }
 
-function calleeName(call: Node): string | null {
-  const callee = unwrap(call.callee as Node);
-  if (callee.type === 'Identifier') return callee.name as string;
+function calleeName(call: CallExpression): string | null {
+  const callee = unwrap(call.callee);
+  if (callee.type === 'Identifier') return callee.name;
   if (callee.type === 'MemberExpression') {
-    const property = callee.property as Node;
-    return property.type === 'Identifier' ? (property.name as string) : null;
+    return callee.property.type === 'Identifier' ? callee.property.name : null;
   }
   return null;
 }
 
-function functionNode(code: string): Node | null {
+function tableOf(call: CallExpression): 'for' | 'each' | null {
+  const name = calleeName(call);
+  return name === 'for' || name === 'each' ? name : null;
+}
+
+function paramName(param: ParamPattern): string | null {
+  const target =
+    param.type === 'AssignmentPattern'
+      ? param.left
+      : param.type === 'RestElement'
+        ? param.argument
+        : param;
+  return target.type === 'Identifier' ? target.name : null;
+}
+
+function functionNode(code: string): ArrowFunctionExpression | FunctionNode | null {
   const { program, errors } = parseSync('function.js', code);
   if (errors.length > 0) return null;
-  let found: Node | null = null;
+  let found: ArrowFunctionExpression | FunctionNode | null = null;
   walk(program, [], (node) => {
     if (found) return false;
     if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') {
