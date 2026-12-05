@@ -19,11 +19,10 @@ const PER_CASE = 'scenario({ groupCases: false }) to report one scenario per cas
 /** Rules 6 and 1: every passed case narrates the baseline's template. */
 export function checkSameTemplate(group: Group): void {
   const baseline = [...group.baseline.indexed];
-  const shape = baseline.map(([path, step]) => `${path}:${step.phase}`).join(' ');
+  const shape = shapeOf(group.baseline);
   for (const c of group.comparable) {
     if (c === group.baseline) continue;
-    const steps = [...c.indexed];
-    if (steps.map(([path, step]) => `${path}:${step.phase}`).join(' ') !== shape) {
+    if (shapeOf(c) !== shape) {
       throw divergence(c, 'a different step structure', group);
     }
     for (const [path, step] of baseline) {
@@ -127,6 +126,11 @@ export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
       );
     }
   }
+}
+
+/** Each step's path and phase: the tree's structure without its narration. */
+function shapeOf(c: GroupCase): string {
+  return [...c.indexed].map(([path, step]) => `${path}:${step.phase}`).join(' ');
 }
 
 function checkNarration(c: GroupCase, step: CapturedStep, other: CapturedStep, group: Group): void {

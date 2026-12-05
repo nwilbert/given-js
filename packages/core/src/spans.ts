@@ -4,7 +4,7 @@
 import { GivenError } from './errors.ts';
 import { locatedSpans } from './glossary/markdown.ts';
 
-export type SpanKind = 'a code span' | 'bold' | 'italics';
+type SpanKind = 'a code span' | 'bold' | 'italics';
 
 /** A piece of text: its literal text, or a hole shown as written. */
 export type TextPiece = { literal: string } | { hole: string };

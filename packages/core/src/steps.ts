@@ -146,8 +146,10 @@ function recording(): Recorder | null {
   return recorder;
 }
 
-const reads = new WeakMap<TemplateStringsArray, TemplateRead>();
-const refusals = new WeakMap<TemplateStringsArray, string | null>();
+const templates = new WeakMap<
+  TemplateStringsArray,
+  { read: TemplateRead; refusal: string | null }
+>();
 
 function narration(
   strings: TemplateStringsArray | string,
@@ -159,20 +161,17 @@ function narration(
   if (values.length === 0) {
     return { parts: [{ kind: 'literal', value: strings[0] ?? '' }] };
   }
-  let read = reads.get(strings);
-  if (!read) {
+  let template = templates.get(strings);
+  if (!template) {
     const site = captureCallSite(tag);
-    read = site ? readTemplate(site, strings.raw) : { unread: 'no call site in the stack' };
-    reads.set(strings, read);
+    const read = site ? readTemplate(site, strings.raw) : { unread: 'no call site in the stack' };
+    template = { read, refusal: stepSpanRefusal(strings, 'holes' in read ? read.holes : []) };
+    templates.set(strings, template);
   }
+  const { read, refusal } = template;
   if ('unread' in read) recorder.unread(read.unread);
-  const shapes = 'holes' in read ? read.holes : [];
-  let refusal = refusals.get(strings);
-  if (refusal === undefined) {
-    refusal = stepSpanRefusal(strings, shapes);
-    refusals.set(strings, refusal);
-  }
   if (refusal) throw new GivenError(refusal);
+  const shapes = 'holes' in read ? read.holes : [];
   const parts: CapturedPart[] = [];
   strings.forEach((literal, i) => {
     if (literal) parts.push({ kind: 'literal', value: literal });

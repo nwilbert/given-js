@@ -197,7 +197,7 @@ export class Recorder {
   readonly kind: Kind;
   private readonly leads: CapturedCase[];
 
-  constructor(identity: TestIdentity, kind: Kind = 'test', leads: CapturedCase[] = []) {
+  constructor(identity: TestIdentity, kind: Kind, leads: CapturedCase[] = []) {
     this.testId = identity.testId;
     this.scenario = identity.scenario;
     this.row = identity.row;
@@ -214,9 +214,7 @@ export class Recorder {
   }
 
   openLine(phase: Phase, narration: CapturedNarration): void {
-    const frame = this.frame();
-    this.checkStage(phase, narration);
-    this.checkPhase(frame, phase);
+    const frame = this.frameFor(phase, narration);
     close(frame, false);
     const step = newStep(phase, narration);
     frame.list.push(step);
@@ -230,9 +228,7 @@ export class Recorder {
   }
 
   runHelper<R>(phase: Phase, narration: CapturedNarration, fn: () => R): R {
-    const frame = this.frame();
-    this.checkStage(phase, narration);
-    this.checkPhase(frame, phase);
+    const frame = this.frameFor(phase, narration);
     const step = newStep(phase, narration);
     if (frame.open?.step.phase === phase) frame.open.step.children.push(step);
     else {
@@ -289,6 +285,14 @@ export class Recorder {
   private frame(): Frame {
     const store = helperFrames.getStore();
     return store?.recorder === this ? store.frame : this.root;
+  }
+
+  /** The frame a step of `phase` goes into, once the stage and an enclosing helper allow it. */
+  private frameFor(phase: Phase, narration: CapturedNarration): Frame {
+    const frame = this.frame();
+    this.checkStage(phase, narration);
+    this.checkPhase(frame, phase);
+    return frame;
   }
 
   private checkStage(phase: Phase, narration: CapturedNarration): void {

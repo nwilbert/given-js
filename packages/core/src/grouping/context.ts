@@ -60,7 +60,7 @@ export function buildGroup(
 }
 
 /** Each step with its path, depth first in pre-order. */
-export function walkSteps(steps: CapturedStep[], prefix = ''): [StepPath, CapturedStep][] {
+function walkSteps(steps: CapturedStep[], prefix = ''): [StepPath, CapturedStep][] {
   return steps.flatMap((step, index) => {
     const path = childPath(prefix, index);
     return [[path, step] as [StepPath, CapturedStep], ...walkSteps(step.children, path)];

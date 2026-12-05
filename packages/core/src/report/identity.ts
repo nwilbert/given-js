@@ -55,7 +55,7 @@ export function slugName(relpath: string, title: string): string {
 }
 
 /** Lowercase words joined by `-`, keeping letters and digits of every script. */
-export function foldTitle(title: string): string {
+function foldTitle(title: string): string {
   return title
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
