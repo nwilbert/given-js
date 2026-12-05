@@ -130,6 +130,15 @@ reporter: [['list'], ['@given-js/playwright/reporter', { output: 'reports/given'
 
 The options are the Vitest plugin's: `output`, `formats` and the glossary.
 
+**Shared options move to Core.** Today `GivenOptions` lives in the Vitest adapter's reporter. Once a
+second adapter takes the same options, their type moves to Core, as AGENTS.md's settings rule asks
+of whatever means the same in every adapter: `output`, `formats`, `title`, `reportUrl` and the
+glossary option with its code-glossary variant, which `checkGlossary` and `resolvedGlossary`
+follow. Each adapter's options extend it with what is its own, such as Vitest's `locale`. The
+fallbacks to `GIVEN_OUTPUT`, `GIVEN_FORMATS` and `GIVEN_REPORT_COMMAND` are Core's already
+(`requestedOutput`, `requestedFormats`, `renderCommand`), so this reporter reads them as the Vitest
+one does.
+
 ## Testing
 
 A small Playwright suite against a static page writes a golden report beside the Vitest ones, with
@@ -138,7 +147,8 @@ a screenshot, two projects and a retried test, and runs sharded and not.
 ## Phases
 
 1. **Spikes** (below).
-2. **The adapter.** Scenarios, the fixture, the reporter, `test.step`, tags.
+2. **The adapter.** Scenarios, the fixture, the reporter, `test.step`, tags. First, the shared
+   options move to Core (above).
 3. **Images and projects.** Screenshots, projects as a parameter.
 4. **Shards.**
 
