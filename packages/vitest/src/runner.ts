@@ -11,6 +11,7 @@ import {
   enterTeardown,
   finishBlock,
   finishTest,
+  forgetFiles,
   type GlossaryOptions,
   pendTest,
   printValue,
@@ -84,6 +85,12 @@ export default class GivenRunner extends Base {
       state: 'fail',
       errors: [{ name: unclaimed.name, message: unclaimed.message, stack: unclaimed.stack ?? '' }],
     };
+  }
+
+  // Once per run request: one test file, or every file of a non-isolated single worker.
+  override onAfterRunFiles(files: RunnerTestFile[]): void {
+    super.onAfterRunFiles(files);
+    forgetFiles();
   }
 
   // Before the block's beforeAll hooks, whose given steps lead each scenario inside it.

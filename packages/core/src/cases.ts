@@ -1,5 +1,5 @@
 import { captureCallSite, type CallSite, describeSite } from './source/call-site.ts';
-import { nodeStartAt, readScenarioCall } from './source/parse.ts';
+import { forgetSources, nodeStartAt, readScenarioCall } from './source/parse.ts';
 import { shared } from './shared.ts';
 
 // Symbol.for: rows go in through the test file's copy of Core and come out through the runner's.
@@ -77,6 +77,15 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
 
 export function rowsFor(scenarioId: string): readonly object[] | undefined {
   return state().rows.get(scenarioId);
+}
+
+/**
+ * Forgets the rows and sources of the files the worker ran. Under `isolate: false` one worker
+ * runs file after file, and both would grow with every file and go stale in watch mode.
+ */
+export function forgetFiles(): void {
+  state().rows.clear();
+  forgetSources();
 }
 
 /** Rows that no `scenario(…)` took, once the runner has collected a file. */

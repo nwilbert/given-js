@@ -20,6 +20,7 @@ export {
   cases,
   claimScenario,
   customIdOf,
+  forgetFiles,
   named,
   rowsFor,
   takeUnclaimedRows,

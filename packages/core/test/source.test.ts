@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { normalize } from 'node:path';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { forgetFiles } from '../src/cases.ts';
 import { captureCallSite, type CallSite, parseCallSiteLine } from '../src/source/call-site.ts';
 import {
   functionParams,
@@ -53,6 +55,21 @@ describe('parseCallSiteLine', () => {
 });
 
 describe('readTemplate', () => {
+  test('reads a file again once the worker has forgotten its files', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'given-source-')), 'edited.test.ts');
+    const site = { file, line: 1, column: 1 };
+    writeFileSync(file, 'When`I pay ${euros} €`;\n');
+    expect(readTemplate(site, ['I pay ', ' €'])).toEqual({
+      holes: [{ kind: 'name', text: 'euros' }],
+    });
+    writeFileSync(file, 'When`I pay ${cents} cents`;\n');
+    expect(readTemplate(site, ['I pay ', ' cents'])).toHaveProperty('unread');
+    forgetFiles();
+    expect(readTemplate(site, ['I pay ', ' cents'])).toEqual({
+      holes: [{ kind: 'name', text: 'cents' }],
+    });
+  });
+
   test('reads a bare name', () => {
     expect(readTemplate(siteOf('When`I pay'), ['I pay ', ' €'])).toEqual({
       holes: [{ kind: 'name', text: 'euros' }],

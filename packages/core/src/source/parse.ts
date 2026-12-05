@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parseSync } from 'oxc-parser';
+import { shared } from '../shared.ts';
 import { type CallSite, describeSite as where } from './call-site.ts';
 
 export type HoleShape =
@@ -60,6 +61,11 @@ export function nodeStartAt(site: CallSite, callee: string): number | null {
   return innermost(file, offsetOf(file, site), (n) => isCallTo(n, callee))?.node.start ?? null;
 }
 
+/** Drops every parsed file: a worker that runs file after file would otherwise keep them all. */
+export function forgetSources(): void {
+  files().clear();
+}
+
 /**
  * The parameter names of `fn`, parsed from its text: a runner's transform keeps the names but
  * not the text (Babel drops the parentheses of a lone arrow parameter). `null` when a parameter
@@ -96,10 +102,13 @@ interface ParsedFile {
   program: Node;
 }
 
-const files = new Map<string, ParsedFile | null>();
+// Shared, so the runner's copy of Core forgets what the test files' copies parsed.
+function files(): Map<string, ParsedFile | null> {
+  return shared('given-js.sources', () => new Map<string, ParsedFile | null>());
+}
 
 function parsed(path: string): ParsedFile | null {
-  const cached = files.get(path);
+  const cached = files().get(path);
   if (cached !== undefined) return cached;
   let file: ParsedFile | null;
   try {
@@ -110,7 +119,7 @@ function parsed(path: string): ParsedFile | null {
   } catch {
     file = null;
   }
-  files.set(path, file);
+  files().set(path, file);
   return file;
 }
 

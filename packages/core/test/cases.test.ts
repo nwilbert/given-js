@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { cases, customIdOf, named, takeUnclaimedRows } from '../src/cases.ts';
+import {
+  cases,
+  claimScenario,
+  customIdOf,
+  forgetFiles,
+  named,
+  rowsFor,
+  takeUnclaimedRows,
+} from '../src/cases.ts';
 
 afterEach(() => {
   takeUnclaimedRows();
@@ -25,6 +33,14 @@ describe('cases', () => {
     cases([{ euros: 1 }]);
     expect(takeUnclaimedRows()?.message).toContain('never taken by a scenario(…)');
     expect(takeUnclaimedRows()).toBeNull();
+  });
+
+  test('forgetFiles drops the rows of the files a worker ran', () => {
+    cases([{ euros: 1 }]);
+    const { scenarioId } = claimScenario(null);
+    expect(rowsFor(scenarioId)).toHaveLength(1);
+    forgetFiles();
+    expect(rowsFor(scenarioId)).toBeUndefined();
   });
 
   test('a second cases(…) before any scenario(…) takes the first rows throws', () => {
