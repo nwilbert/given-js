@@ -148,7 +148,25 @@ describe('the rejected forms', () => {
       })),
     );
     expect(refusal(results)).toBe(
-      `Given.js: the term ref Pg.Guest(name) in 'coffee.test.ts > Greeting $name' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: Given\`\${Pg.Term} \${value} …\`, or use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `Given.js: the term ref Pg.Guest(name) in 'coffee.test.ts > Greeting $name' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: Given\`\${Pg.Guest} \${name} …\`, or use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+    );
+  });
+
+  test('rule 4 without a handle called with the value names stand-ins for both', () => {
+    const results = cases(
+      'Greeting $name',
+      ['Alice', 'Bob'].map((name) => ({
+        cells: { name },
+        steps: [
+          step('given', [
+            { kind: 'term', name, display: name, expression: 'guest' },
+            literal(' arrives'),
+          ]),
+        ],
+      })),
+    );
+    expect(refusal(results)).toContain(
+      'Split the term ref from the value: Given`${Term} ${value} …`',
     );
   });
 

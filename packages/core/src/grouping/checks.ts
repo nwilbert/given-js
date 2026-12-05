@@ -89,13 +89,18 @@ export function checkConstantTerm(part: CapturedTerm, site: PartSite, group: Gro
     if (other.kind === 'term' && other.name === part.name && other.display === part.display) {
       continue;
     }
-    const term = '${Pg.Term}';
-    const value = '${value}';
+    const [handle, value] = splitCall(part.expression) ?? ['Term', 'value'];
     throw error(
       group,
-      `the term ref ${part.expression ?? part.display} in '${group.id}' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: ${tagOf(site.phase)}\`${term} ${value} …\`, or use ${PER_CASE}.`,
+      `the term ref ${part.expression ?? part.display} in '${group.id}' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: ${tagOf(site.phase)}\`\${${handle}} \${${value}} …\`, or use ${PER_CASE}.`,
     );
   }
+}
+
+/** `Pg.Guest(name)` as its handle and its argument, the fix-it's own names; else null. */
+function splitCall(expression: string | null): [string, string] | null {
+  const call = /^([\p{ID_Start}$_][\p{ID_Continue}$.]*)\((.+)\)$/u.exec(expression ?? '');
+  return call?.[1] && call[2] ? [call[1], call[2]] : null;
 }
 
 /** Rule 5: a step attaches the same labels in every passed case. */
