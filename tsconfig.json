@@ -10,6 +10,7 @@
     "packages/*/src",
     "packages/*/test",
     "packages/*/scripts",
+    "scripts",
     "examples/coffeeshop",
     "examples/table-glossary",
     "examples/hotel-booking",

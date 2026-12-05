@@ -31,7 +31,10 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 
 `pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `test:packed`,
 `audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
-release, and runs `test:packed` once more against the lowest Vitest the peer range allows.
+release, and runs `test:packed` once more against the lowest Vitest the peer range allows. A third
+CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, which
+checks the rules its reader enforces beyond the schema. It needs [uv](https://docs.astral.sh/uv/),
+so it stays out of `pnpm check`.
 
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
@@ -90,7 +93,8 @@ examples/          Example suites as workspace packages, each with its golden re
 - Renovate (`renovate.json`) updates dependencies weekly once its GitHub App is installed on the
   repository, which it is not yet. Non-major updates merge into main by
   themselves once CI passes on their branch; majors open a pull request. Its `allowedVersions`
-  rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js.
+  rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
+  updates the pytest-given that `scripts/render-examples.js` pins.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
   current.
 

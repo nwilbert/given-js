@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
     "schema:types": "node packages/core/scripts/schema-types.js",
-    "schema:drift": "node packages/core/scripts/schema-drift.js"
+    "schema:drift": "node packages/core/scripts/schema-drift.js",
+    "test:render": "node scripts/render-examples.js"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
