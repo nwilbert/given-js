@@ -9,8 +9,8 @@ pins and kind inference follow in [a spec of their own](proposed/2026-12-04-type
 
 The TypeScript side is a recorder of its own, in its own repository. It builds the report itself,
 including grouping, the glossary and slugs, and writes the report JSON that the
-[language-neutral report schema](../2026-11-22-language-neutral-schema-design.md) defines. That
-JSON is the whole interface to pytest-given ([Other languages](../2026-11-22-language-neutral-schema-design.md#other-languages)):
+[language-neutral report schema](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md) defines. That
+JSON is the whole interface to pytest-given ([Other languages](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md#other-languages)):
 `pytest-given report` renders it as HTML or Markdown, and `delta`, `citations` and `coverage` read
 it as they read a pytest report.
 
@@ -137,7 +137,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 - **Handing a capture to Python to build the report** (rejected). It would keep grouping and
   glossary resolution in one place, at the cost of Python on every run, a second versioned
   contract, and a grouping that has to bend to TypeScript's notion of cases and formatting through
-  seams. The schema spec's [Other languages](../2026-11-22-language-neutral-schema-design.md#other-languages)
+  seams. The schema spec's [Other languages](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md#other-languages)
   makes the report JSON the only contract.
 
 ## Across the integrations
@@ -158,7 +158,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 | `id` | fully qualified method name | `class#method` | file, `describe` titles and scenario title |
 
 Two differences matter beyond spelling. A JavaScript test has no method name, so its title is
-its identity: retitling a scenario renames it, and the delta's [rename log](../../site/delta-report.md)
+its identity: retitling a scenario renames it, and the delta's [rename log](https://github.com/nwilbert/pytest-given/blob/main/docs/site/delta-report.md)
 matters more than on the other platforms. And a literal hole costs nothing in JavaScript, since
 a wrapper call is idiomatic there. The .NET and JVM specs list `Literal(x)` among their options,
 and this design's choice speaks for it.
@@ -470,7 +470,7 @@ and reports as a plain scenario.
 ### Grouping
 
 The reporter groups each `test.for` scenario's cases into one scenario with a parameter table, by the
-rules of [Per-case columns](../2026-08-14-parametrized-case-columns-design.md), which stay the
+rules of [Per-case columns](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md), which stay the
 authority for every recorder: the grouped step tree shows only what every case shares, and
 anything that varies becomes a column.
 
@@ -481,7 +481,7 @@ anything that varies becomes a column.
   staying on its step.
 - A term ref bound to a row key becomes a column of term refs.
 
-The five [rejected authoring forms](../2026-08-14-parametrized-case-columns-design.md#rejected-authoring-forms)
+The five [rejected authoring forms](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md#rejected-authoring-forms)
 fail the run, each with its TypeScript fix:
 
 1. Step text that varies but records no holes: a plain string built at run time. *Use a tagged
@@ -504,7 +504,7 @@ A refusal writes no report and fails the run, as it does under pytest: the repor
 message and sets a failing exit code. A report known to be false is never written.
 
 *Builder's call:* how Core lays out the comparison. Its tests follow the per-case columns spec's
-[Verification](../2026-08-14-parametrized-case-columns-design.md#verification) case by case.
+[Verification](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md#verification) case by case.
 
 ### Setup as `given` steps
 
@@ -788,10 +788,10 @@ records `failed`. A fixture a `beforeEach` hook uses is set up in that hook, and
 `error`.
 
 A test Vitest retried records its last attempt, by the schema spec's rule for
-[retries](../2026-11-22-language-neutral-schema-design.md#statuses): a test that failed once and
+[retries](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md#statuses): a test that failed once and
 passed on its retry is `passed`, with the retry's steps. Soft assertions (`expect.soft`)
 that failed record the first as the error and the rest as its
-[further errors](../2026-11-22-language-neutral-schema-design.md#further-errors).
+[further errors](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md#further-errors).
 
 A skipped or xfailed case keeps its own reason on its parameter table row
 (`ParameterCase.reason`), and the grouped scenario's status is rolled up from its cases as the
@@ -833,7 +833,7 @@ The slug's folding keeps letters and digits of every script, so a title in Germa
 its words.
 
 The reporter makes slugs unique after grouping, by the escalation the schema spec's
-[Slugs](../2026-11-22-language-neutral-schema-design.md#slugs) describes: where two collide, the
+[Slugs](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md#slugs) describes: where two collide, the
 case ID comes back first for a per-case scenario, then the directories above the file, innermost
 first. Reading a report refuses two equal slugs, so a mistake here fails loudly in
 `pytest-given report`.
@@ -865,7 +865,7 @@ source link needs.
 
 The packages document the lowest `pytest-given` that reads the reports they write. A release that
 writes a v1 addition raises it. The schema's versioning across recorders is the schema spec's
-[Other languages](../2026-11-22-language-neutral-schema-design.md#other-languages).
+[Other languages](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-22-language-neutral-schema-design.md#other-languages).
 
 ## Running it
 

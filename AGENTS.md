@@ -111,6 +111,6 @@ examples/          Example suites as workspace packages, each with its golden re
 - Keep commits coherent: one logical change each, with its tests.
 - New specs land under `docs/specs/proposed/`. When a spec's implementation lands, `git mv` it up
   one level into `docs/specs/` in the same commit and fix its relative links.
-- The specs' links into pytest-given (`../2026-11-22-language-neutral-schema-design.md` and the
-  like) are relative paths from their old home and resolve nowhere here. They become GitHub URLs
-  once pytest-given's `multi-language-support` branch is merged and released.
+- Specs link into pytest-given by GitHub URL on its `main`
+  (`https://github.com/nwilbert/pytest-given/blob/main/docs/specs/…`). pytest-given 0.7.0 is the
+  first release that reads Given.js's reports (report schema v1).

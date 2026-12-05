@@ -54,16 +54,18 @@ export default defineConfig({
 ```
 
 A run then writes `reports/given/report.json`. `GIVEN_OUTPUT=<dir>` sets the directory for one run
-instead, and without either, nothing is written. pytest-given renders the report:
+instead, and without either, nothing is written. pytest-given 0.7.0 or later renders the report,
+run here through [uv](https://docs.astral.sh/uv/) without installing it:
 
 ```bash
-pytest-given report reports/given/report.json            # HTML
-pytest-given report reports/given/report.json --format md
+uvx pytest-given report reports/given/report.json            # HTML
+uvx pytest-given report reports/given/report.json --format md
 ```
 
 With `formats: ['html']` in the plugin's options (or `GIVEN_FORMATS=html,md`), the plugin renders
-next to `report.json` itself whenever pytest-given is installed. Rendering needs a pytest-given that
-reads report schema v1, which is not released yet.
+next to `report.json` itself, through `uvx pytest-given report`. `GIVEN_REPORT_COMMAND` names
+another command, such as `pytest-given report` where pytest-given is installed. When rendering
+fails, the run warns and keeps the JSON.
 
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
 step is a tagged template standing as a statement of its own.

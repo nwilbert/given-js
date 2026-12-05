@@ -1,5 +1,5 @@
 // fixtures/report-v1.schema.json is pytest-given's docs/site/schemas/report-v1.schema.json at
-// 26f9ee3e (branch multi-language-support). Copy it again when pytest-given changes it.
+// v0.7.0. Copy it again when pytest-given changes it.
 import { readFileSync } from 'node:fs';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 

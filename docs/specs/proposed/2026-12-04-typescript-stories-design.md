@@ -34,7 +34,7 @@ sentences takes an array, and `checkout.sentences[2]` pins by position.
 
 **Scenario options** gain `stories` (`Story[]`) and `pins` (`Pin[]`, `[]` stating the scenario's
 own pins as empty), with pytest-given's three levels of binding: `stories`, the scenario's `pins`,
-a step's pins ([Pins](../2026-09-21-pins-design.md#binding-and-coverage)).
+a step's pins ([Pins](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-09-21-pins-design.md#binding-and-coverage)).
 
 **Pins go on the step's line**, so removing Given.js still deletes the line. `.pin()` with no
 argument is pytest-given's `pins=[]`: exactly no pins, and no narration matching.

@@ -53,8 +53,8 @@ records one per run (`vitest --project <name>`), into `<output>/<project>/report
 write no report until `vitest --merge-reports <dir>` merges their blobs; with several projects,
 the merge takes `--project <name>` too and writes that project's report.
 
-Reading, citing and comparing the report are pytest-given's: `pytest-given report <report.json>`
-renders it, and pytest-given's `pytest-given-navigating`, `pytest-given-citing` and
+Reading, citing and comparing the report are pytest-given's (0.7.0 or later):
+`uvx pytest-given report <report.json>` renders it, and pytest-given's `pytest-given-navigating`, `pytest-given-citing` and
 `pytest-given-delta` skills (installed by `pytest-given skills install`) work on Given.js's report
 as on any other.
 
