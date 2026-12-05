@@ -57,6 +57,24 @@ packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, th
 examples/          Example suites as workspace packages, each with its golden report.json.
 ```
 
+Core's sources have a strict dependency direction, held by `packages/core/test/architecture.test.ts`:
+
+```
+(root)       what everything shares: errors, the schema's types, paths, what an adapter
+             hands Core (capture.ts), the worker's settings, the printer. Imports no folder.
+markdown/    reading Markdown, and the rule against a span around a hole: on the root only
+source/      reading a test file's source at a call site: on the root only
+glossary/    reading and declaring the glossary, resolving term refs: on markdown/ + source/
+grouping/    a test.for's cases collapsed into one scenario: on markdown/ + glossary/
+report/      building and writing the report: on grouping/ + glossary/ + source/ + markdown/
+record/      the steps, the recorder and cases(…), which run in the workers: on markdown/ +
+             glossary/ + source/
+```
+
+Every folder may import the root, and `index.ts` re-exports from all of them. Type-only imports
+count too. The test also holds Core to importing no test runner, and the adapter to reaching Core
+only through `@given-js/core`.
+
 - **Settings across adapters.** A setting a user sets, which means the same in every adapter, is
   resolved in Core: the report's `output` and `formats` with their `GIVEN_OUTPUT` and
   `GIVEN_FORMATS` fallbacks, and `GIVEN_REPORT_COMMAND`. How an adapter carries settings to its own
