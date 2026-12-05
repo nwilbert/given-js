@@ -1,9 +1,13 @@
 // A glossary declared in code, a port of pytest-given's capture/glossary.py: each declaration
 // registers a term and returns its handle, so a suite names its terms through variables.
 import { GivenError } from '../errors.ts';
-import { relPath } from '../report/identity.ts';
 import type { Glossary, GlossaryTerm, TermKind } from '../schema.ts';
-import { type CallSite, captureCallSite, describeSite } from '../source/call-site.ts';
+import {
+  type CallSite,
+  captureCallSite,
+  describeSite,
+  sourceLocation,
+} from '../source/call-site.ts';
 import { avoidedWord, avoidedWordMessage, overlaps } from './avoid.ts';
 import { requiredId, withResolvedDefinitions } from './read.ts';
 import { type TermHandle, term } from './term.ts';
@@ -68,7 +72,7 @@ export function codeGlossary(
   return withResolvedDefinitions({
     terms: [...registry.values()].map(({ term, site }) => ({
       ...term,
-      source: site ? { relpath: relPath(root, site.file), line: site.line } : null,
+      source: sourceLocation(root, site),
     })),
   });
 }

@@ -1,5 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import type { ScenarioResult } from './build.ts';
 
 /**
  * `file` relative to `root`, POSIX. Both are canonicalized first: a runner hands over paths spelled
@@ -28,6 +29,11 @@ export function forgetPaths(): void {
 export function suiteOf(relpath: string, describes: string[]): [string, ...string[]] {
   const [first = relpath, ...rest] = relpath.split('/');
   return [first, ...rest, ...describes];
+}
+
+/** What tells one scenario(…) from another across the run: a scenarioId is unique per file only. */
+export function scenarioKey(result: ScenarioResult): string {
+  return `${result.file}\0${result.meta.scenarioId}`;
 }
 
 export function joinName(relpath: string, describes: string[], title: string): string {

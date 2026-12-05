@@ -15,8 +15,17 @@ import {
   type Tool,
 } from '../schema.ts';
 import { type CaseInput, type GroupedScenario, groupScenarios } from '../grouping/group.ts';
+import { sourceLocation } from '../source/call-site.ts';
 import { type ErrorContext, type RunnerError, toErrorInfo } from './errors.ts';
-import { forgetPaths, joinName, relPath, slugName, slugParents, suiteOf } from './identity.ts';
+import {
+  forgetPaths,
+  joinName,
+  relPath,
+  scenarioKey,
+  slugName,
+  slugParents,
+  suiteOf,
+} from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';
 import { type TermResolver, termResolver } from './terms.ts';
 
@@ -123,7 +132,7 @@ function uniqueCaseIds(results: ScenarioResult[]): (string | null)[] {
   return results.map((result) => {
     if (!result.row) return null;
     const base = result.row.customId ?? Object.values(result.row.cells).map(printValue).join(', ');
-    const key = `${result.file}\0${result.meta.scenarioId}`;
+    const key = scenarioKey(result);
     const counts = seen.get(key) ?? new Map<string, number>();
     seen.set(key, counts);
     const n = (counts.get(base) ?? 0) + 1;
@@ -145,8 +154,7 @@ function caseInput(
   const relpath = relPath(context.root, result.file);
   const title = numbered(result.meta.title ?? result.title, ordinal);
   const shown = caseId === null ? title : numbered(result.title, ordinal);
-  const site = result.meta.site;
-  const source = site ? { relpath: relPath(context.root, site.file), line: site.line } : null;
+  const source = sourceLocation(context.root, result.meta.site);
   return {
     result,
     relpath,

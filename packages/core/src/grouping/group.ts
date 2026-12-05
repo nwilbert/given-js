@@ -1,6 +1,7 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult } from '../report/build.ts';
+import { scenarioKey } from '../report/identity.ts';
 import type { TermResolver } from '../report/terms.ts';
 import type {
   CaseIdentity,
@@ -61,7 +62,7 @@ export function groupScenarios(
       out.push(input);
       continue;
     }
-    const key = `${input.result.file}\0${meta.scenarioId}`;
+    const key = scenarioKey(input.result);
     if (meta.title === null) {
       if (!warned.has(key)) {
         warned.add(key);

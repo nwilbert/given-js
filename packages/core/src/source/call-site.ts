@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { relPath } from '../report/identity.ts';
+import type { SourceLocation } from '../schema.ts';
 
 export interface CallSite {
   file: string;
@@ -35,4 +36,9 @@ export function parseCallSiteLine(line: string): CallSite | null {
 export function describeSite(site: CallSite, withColumn = false): string {
   const path = relPath(process.cwd(), site.file);
   return `${path}:${String(site.line)}${withColumn ? `:${String(site.column)}` : ''}`;
+}
+
+/** Where the call is, as a report locates it. */
+export function sourceLocation(root: string, site: CallSite | null): SourceLocation | null {
+  return site ? { relpath: relPath(root, site.file), line: site.line } : null;
 }
