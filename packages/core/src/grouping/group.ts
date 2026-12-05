@@ -90,7 +90,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   if (!anchor) throw new Error('Given.js: a group without cases');
   const rowKeys = anchor.result.meta.rowKeys ?? Object.keys(anchor.result.row?.cells ?? {});
   const group = buildGroup(
-    { id: anchor.id, title: anchor.title, rowKeys, at: anchor.at, resolveTerm },
+    { id: anchor.id, rowKeys, at: anchor.at, resolveTerm },
     inputs.map((input): Omit<GroupCase, 'indexed' | 'steps'> => ({
       result: input.result,
       caseId: input.case?.id ?? '',
@@ -100,7 +100,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   );
   checkSameTemplate(group);
   checkRowValues(group);
-  const title = parseTitle(group.title, rowKeys);
+  const title = parseTitle(anchor.title, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
   const steps = templatizeSteps(group.baseline.steps, '', builder);

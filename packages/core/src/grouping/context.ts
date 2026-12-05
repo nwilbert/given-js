@@ -20,8 +20,6 @@ export interface GroupCase {
 export interface Group {
   /** The scenario `id` its cases share. */
   id: string;
-  /** The declared title, with any ` (n)` its id got. */
-  title: string;
   rowKeys: string[];
   cases: GroupCase[];
   /** The case whose tree defines the shared structure. */

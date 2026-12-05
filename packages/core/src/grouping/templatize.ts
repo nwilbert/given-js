@@ -94,14 +94,13 @@ function templatizePart(part: CapturedPart, site: PartSite, builder: ColumnBuild
     checkConstantTerm(part, site, builder.group);
     return builder.group.resolveTerm(part.name, part.display, builder.group.id);
   }
+  const cells = caseCells(site, builder);
   if (part.expression !== null && builder.group.rowKeys.includes(part.expression)) {
-    const cells = caseCells(site, builder);
     if (builder.readsAs(part.expression, cells)) {
       return placeholder(part, { id: part.expression, name: part.expression });
     }
     return placeholder(part, builder.derived(part.expression, cells));
   }
-  const cells = caseCells(site, builder);
   const own = cellOf(part);
   if ([...cells.values()].every((cell) => cell === own)) return { rendered: part.rendered };
   const expression = checkPromotable(part, site, builder.group);
