@@ -89,8 +89,7 @@ export class GivenReporter implements Reporter {
       process.exitCode = 1;
       return;
     }
-    const fromEnv = process.env.GIVEN_OUTPUT;
-    const output = this.options.output ?? (fromEnv === '' ? undefined : fromEnv);
+    const output = this.options.output ?? process.env.GIVEN_OUTPUT;
     // A shard holds some files only: --merge-reports writes the report from every shard's blob.
     if (!output || config.shard) return;
     if (modules.length === 0 && testModules.length > 0) {
