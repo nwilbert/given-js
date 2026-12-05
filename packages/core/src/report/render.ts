@@ -1,5 +1,6 @@
-import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
 
 export type ReportFormat = 'html' | 'md';
 
@@ -12,28 +13,41 @@ export function renderCommand(): string[] {
   return configured ? configured.split(/\s+/) : DEFAULT_COMMAND;
 }
 
-/** Renders each format beside the JSON; a failure is a warning with the manual command. */
-export function renderFormats(json: string, formats: ReportFormat[], command: string[]): string[] {
-  const warnings: string[] = [];
+/**
+ * Renders each format beside the JSON, the formats at once and without blocking the main
+ * process; a failure is a warning with the manual command.
+ */
+export async function renderFormats(
+  json: string,
+  formats: ReportFormat[],
+  command: string[],
+): Promise<string[]> {
   const [executable, ...leading] = command;
-  for (const format of formats) {
-    const output = join(dirname(json), `report.${format}`);
-    const args = [json, '--format', format, '-o', output];
-    const result = executable
-      ? spawnSync(executable, [...leading, ...args], { stdio: 'pipe', encoding: 'utf8' })
-      : null;
-    if (result && !result.error && result.status === 0) continue;
-    const reason = result?.error ? result.error.message : failureOf(result);
-    warnings.push(
-      `Given.js: could not render the ${format} report (${reason}). Render it yourself: pytest-given report ${args.join(' ')}`,
-    );
-  }
-  return warnings;
+  const warnings = await Promise.all(
+    formats.map(async (format) => {
+      const output = join(dirname(json), `report.${format}`);
+      const args = [json, '--format', format, '-o', output];
+      const reason = executable ? await failureOf(executable, [...leading, ...args]) : 'no command';
+      return reason === null
+        ? null
+        : `Given.js: could not render the ${format} report (${reason}). Render it yourself: pytest-given report ${args.join(' ')}`;
+    }),
+  );
+  return warnings.filter((warning) => warning !== null);
 }
 
-function failureOf(result: SpawnSyncReturns<string> | null): string {
-  const stderr = result?.stderr.trim() ?? '';
-  return stderr.length > 0 ? stderr : `exit code ${String(result?.status ?? null)}`;
+/** Why the command failed, or null once it exits with 0. */
+async function failureOf(executable: string, args: string[]): Promise<string | null> {
+  try {
+    await promisify(execFile)(executable, args, { encoding: 'utf8' });
+    return null;
+  } catch (error) {
+    const { code, stderr } = error as { code?: unknown; stderr?: string };
+    // Not started at all, such as a command not on the PATH, or killed by a signal.
+    if (typeof code !== 'number') return (error as Error).message;
+    const written = stderr?.trim() ?? '';
+    return written.length > 0 ? written : `exit code ${String(code)}`;
+  }
 }
 
 /** `formats` from the option, else `GIVEN_FORMATS` (comma-separated). */

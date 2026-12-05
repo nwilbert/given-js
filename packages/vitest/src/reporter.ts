@@ -132,7 +132,7 @@ export class GivenReporter implements Reporter {
       resolve(config.root, output, reportDir(config, project.name)),
     );
     const formats = requestedFormats(this.options.formats);
-    for (const warning of renderFormats(this.written, formats, renderCommand())) {
+    for (const warning of await renderFormats(this.written, formats, renderCommand())) {
       vitest.logger.warn(warning);
     }
   }

@@ -18,20 +18,29 @@ afterEach(() => {
 });
 
 describe('renderFormats', () => {
-  test('renders each format beside the JSON', () => {
+  test('renders each format beside the JSON', async () => {
     const json = reportJson();
-    const warnings = renderFormats(json, ['md', 'html'], [process.execPath, fake]);
+    const warnings = await renderFormats(json, ['md', 'html'], [process.execPath, fake]);
     expect(warnings).toEqual([]);
     const md = join(json, '..', 'report.md');
     expect(readFileSync(md, 'utf8')).toBe(`${json} --format md -o ${md}`);
     expect(readFileSync(join(json, '..', 'report.html'), 'utf8')).toContain('--format html');
   });
 
-  test('a missing command is a warning with the manual command', () => {
+  test('a missing command is a warning with the manual command', async () => {
     const json = reportJson();
-    const warnings = renderFormats(json, ['md'], ['given-js-no-such-command']);
+    const warnings = await renderFormats(json, ['md'], ['given-js-no-such-command']);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain(`pytest-given report ${json} --format md`);
+  });
+
+  test('a failing command is a warning with what it wrote to stderr', async () => {
+    const json = reportJson();
+    const failing = [process.execPath, '-e', 'console.error("no such schema"); process.exit(2)'];
+    const warnings = await renderFormats(json, ['md'], failing);
+    expect(warnings).toEqual([
+      expect.stringContaining('could not render the md report (no such schema)'),
+    ]);
   });
 });
 
