@@ -1,5 +1,6 @@
 import { lForm, sForm } from '../glossary/text.ts';
 import type { Phrases } from '../schema.ts';
+import { spanRefusal, type TextPiece } from '../spans.ts';
 import { GroupingError } from './errors.ts';
 
 export type TitlePart =
@@ -49,6 +50,7 @@ function tokenize(
   slot: (token: string, match: RegExpExecArray) => TitlePart,
 ): TitlePart[] {
   const parts: TitlePart[] = [];
+  const pieces: TextPiece[] = [];
   let literal = '';
   let last = 0;
   const flush = () => {
@@ -56,13 +58,17 @@ function tokenize(
     literal = '';
   };
   for (const match of title.matchAll(TOKEN)) {
+    pieces.push({ literal: title.slice(last, match.index) });
     literal += title.slice(last, match.index);
     last = match.index + match[0].length;
     const token = match[0];
     const termName = match[5];
-    if (token === '{{' || token === '}}') literal += token.charAt(0);
-    else if (termName !== undefined) {
+    if (token === '{{' || token === '}}') {
+      literal += token.charAt(0);
+      pieces.push({ literal: token.charAt(0) });
+    } else if (termName !== undefined) {
       flush();
+      pieces.push({ hole: token });
       parts.push({
         kind: 'term',
         name: termName.trim(),
@@ -70,15 +76,21 @@ function tokenize(
       });
     } else {
       const part = slot(token, match);
-      if (part.kind === 'literal') literal += part.value;
-      else {
+      if (part.kind === 'literal') {
+        literal += part.value;
+        pieces.push({ literal: part.value });
+      } else {
         flush();
         parts.push(part);
+        pieces.push({ hole: token });
       }
     }
   }
   literal += title.slice(last);
+  pieces.push({ literal: title.slice(last) });
   flush();
+  const refusal = spanRefusal(`the title "${title}"`, pieces);
+  if (refusal) throw new GroupingError(refusal);
   return parts;
 }
 

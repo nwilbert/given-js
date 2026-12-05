@@ -259,3 +259,53 @@ describe('term refs', () => {
     }
   });
 });
+
+describe('a span around a hole', () => {
+  const REST =
+    'but Markdown is read only in the text around a value, placeholder or term ref, so that span would not render. Keep the span within the text beside it, or drop its markers.';
+
+  test('is refused in a step, naming the hole as written', () => {
+    const n = 3;
+    expect(() =>
+      record(() => {
+        When`I buy **${n}** coffees`;
+      }),
+    ).toThrow(`Given.js: the step "I buy **\${n}** coffees" puts \${n} in bold, ${REST}`);
+  });
+
+  test('is refused around a term ref in italics', () => {
+    const guest = term('Guest');
+    expect(() =>
+      record(() => {
+        Given`*${guest}* arrives`;
+      }),
+    ).toThrow('puts ${guest} in italics');
+  });
+
+  test('is refused in a code span', () => {
+    const command = 'brew';
+    expect(() =>
+      record(() => {
+        When`I run \`${command}\``;
+      }),
+    ).toThrow('puts ${command} in a code span');
+  });
+
+  test('is fine within the text beside a hole', () => {
+    const n = 3;
+    const recorded = record(() => {
+      When`I buy ${n} **fresh** coffees`;
+    });
+    expect(parts(recorded)).toEqual([
+      { kind: 'literal', value: 'I buy ' },
+      value('3', 'n'),
+      { kind: 'literal', value: ' **fresh** coffees' },
+    ]);
+  });
+
+  test("is refused in a helper's text when the helper is defined", () => {
+    expect(() => When.helper('I insert **{amount}** coins', (amount: number) => amount)).toThrow(
+      `Given.js: When.helper's text "I insert **{amount}** coins" puts {amount} in bold, ${REST}`,
+    );
+  });
+});

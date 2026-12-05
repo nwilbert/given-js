@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseTitle } from '../src/grouping/title.ts';
+import { parseShownTitle, parseTitle } from '../src/grouping/title.ts';
 
 describe('parseTitle', () => {
   test('reads $name as a slot', () => {
@@ -75,6 +75,28 @@ describe('term tokens', () => {
     expect(parseTitle('{@Cancellation Policy} applies', [])).toEqual([
       { kind: 'term', name: 'Cancellation Policy', display: 'Cancellation Policy' },
       { kind: 'literal', value: ' applies' },
+    ]);
+  });
+});
+
+describe('a span around a token', () => {
+  test("is refused in a grouped scenario's title", () => {
+    expect(() => parseTitle('Brew **$cupSize** ml', ['cupSize'])).toThrow(
+      'Given.js: the title "Brew **$cupSize** ml" puts $cupSize in bold, but Markdown is read only in the text around a value, placeholder or term ref',
+    );
+  });
+
+  test("is refused around a term token in a plain scenario's title", () => {
+    expect(() => parseShownTitle('A *{@Guest}* books', null)).toThrow(
+      'Given.js: the title "A *{@Guest}* books" puts {@Guest} in italics',
+    );
+  });
+
+  test('is fine within the text beside a token', () => {
+    expect(parseShownTitle('A {@Guest} books a **room**', null)).toEqual([
+      { kind: 'literal', value: 'A ' },
+      { kind: 'term', name: 'Guest', display: 'Guest' },
+      { kind: 'literal', value: ' books a **room**' },
     ]);
   });
 });

@@ -7,6 +7,7 @@ import { isTerm, type TermRef } from './glossary/term.ts';
 import type { Phase } from './schema.ts';
 import { workerGlossary } from './settings.ts';
 import { captureCallSite } from './source/call-site.ts';
+import { refuseSpans, spanRefusal, type TextPiece } from './spans.ts';
 import { functionParams, type HoleShape, readTemplate, type TemplateRead } from './source/parse.ts';
 
 type Narrate = (strings: TemplateStringsArray | string, ...values: unknown[]) => void;
@@ -123,6 +124,12 @@ function helperTemplate(
     } else literal += token;
   }
   if (literal) pieces.push(literal);
+  refuseSpans(
+    `${label}'s text "${text}"`,
+    pieces.map((piece) =>
+      typeof piece === 'string' ? { literal: piece } : { hole: `{${piece.name}}` },
+    ),
+  );
   return pieces;
 }
 
@@ -140,6 +147,7 @@ function recording(): Recorder | null {
 }
 
 const reads = new WeakMap<TemplateStringsArray, TemplateRead>();
+const refusals = new WeakMap<TemplateStringsArray, string | null>();
 
 function narration(
   strings: TemplateStringsArray | string,
@@ -159,12 +167,34 @@ function narration(
   }
   if ('unread' in read) recorder.unread(read.unread);
   const shapes = 'holes' in read ? read.holes : [];
+  let refusal = refusals.get(strings);
+  if (refusal === undefined) {
+    refusal = stepSpanRefusal(strings, shapes);
+    refusals.set(strings, refusal);
+  }
+  if (refusal) throw new GivenError(refusal);
   const parts: CapturedPart[] = [];
   strings.forEach((literal, i) => {
     if (literal) parts.push({ kind: 'literal', value: literal });
     if (i < values.length) parts.push(holePart(values[i], shapes[i], recorder));
   });
   return { parts };
+}
+
+function stepSpanRefusal(strings: TemplateStringsArray, shapes: HoleShape[]): string | null {
+  const pieces: TextPiece[] = [];
+  strings.raw.forEach((literal, i) => {
+    pieces.push({ literal });
+    if (i < strings.length - 1) pieces.push({ hole: holeAsWritten(shapes[i]) });
+  });
+  const shown = pieces.map((piece) => ('literal' in piece ? piece.literal : piece.hole)).join('');
+  return spanRefusal(`the step "${shown}"`, pieces);
+}
+
+function holeAsWritten(shape: HoleShape | undefined): string {
+  if (!shape) return '${…}';
+  if (shape.kind !== 'phrase') return '${' + shape.text + '}';
+  return '${' + `${shape.name} ? '${shape.whenTrue}' : '${shape.whenFalse}'` + '}';
 }
 
 function holePart(value: unknown, shape: HoleShape | undefined, recorder: Recorder): CapturedPart {

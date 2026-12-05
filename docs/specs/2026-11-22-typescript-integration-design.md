@@ -389,6 +389,12 @@ it is, a number, `bigint` or Boolean as `String()` writes it, `null` and `undefi
 off. `fmt`'s `Intl` options use the locale `en-US` unless the adapter's `locale` option names
 another.
 
+**Markdown is read within each literal part alone**, as pytest-given reads it, so a span whose
+markers sit on either side of a hole (``When`I buy **${n}** coffees`;``) would render its markers
+as written. A step line like that raises when it runs, a helper's text when the helper is defined,
+and a scenario title fails the run, each naming the hole and the span, as pytest-given refuses it.
+A span within the text beside a hole is fine.
+
 **When the source cannot be read**, the holes record their values with no expression. The text
 still reports. A hole that varies between cases then fails grouping, and the refusal names the
 unread call site and the reason (no source map, a bundled file, a template whose literal parts no
