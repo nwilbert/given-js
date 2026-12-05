@@ -115,6 +115,11 @@ describe('the reporter', () => {
       ['concurrent.test.ts > starts while the first runs', 'error', true],
       ['concurrent.test.ts > starts third', 'error', true],
     ]);
+    for (const scenario of concurrent.scenarios) {
+      expect(scenario.error?.message).toMatch(
+        /^Given\.js: test "[^"]+" started while "runs first"/,
+      );
+    }
   });
 
   test('a refused grouping fails the run and writes no report', async () => {

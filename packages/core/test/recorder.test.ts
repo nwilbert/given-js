@@ -22,7 +22,7 @@ function recorder() {
 
 /** A scenario's test, in its body. */
 function start(): void {
-  startTest({ testId: 't1', scenario: true, row: null });
+  startTest({ testId: 't1', name: 't1', scenario: true, row: null });
   enterBody();
 }
 
@@ -165,7 +165,7 @@ describe('the current test', () => {
   });
 
   test('a test without scenario records nothing', () => {
-    startTest({ testId: 't2', scenario: false, row: null });
+    startTest({ testId: 't2', name: 't2', scenario: false, row: null });
     expect(currentRecorder()?.scenario).toBe(false);
     expect(finishTest(false)).toBeNull();
   });
@@ -178,20 +178,20 @@ describe('the current test', () => {
   });
 
   test('two tests without scenario may overlap, the later one current', () => {
-    startTest({ testId: 'plain1', scenario: false, row: null });
-    startTest({ testId: 'plain2', scenario: false, row: null });
+    startTest({ testId: 'plain1', name: 'plain1', scenario: false, row: null });
+    startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });
     expect(currentRecorder()?.testId).toBe('plain2');
   });
 
   test('a test without scenario overlapping a scenario, or the reverse, names test.concurrent', () => {
-    startTest({ testId: 'plain', scenario: false, row: null });
+    startTest({ testId: 'plain', name: 'plain', scenario: false, row: null });
     expect(() => {
       start();
     }).toThrow('test.concurrent');
     finishTest(false);
     start();
     expect(() => {
-      startTest({ testId: 'plain', scenario: false, row: null });
+      startTest({ testId: 'plain', name: 'plain', scenario: false, row: null });
     }).toThrow('test.concurrent');
   });
 
@@ -206,7 +206,7 @@ describe('the current test', () => {
 
 describe("a test's stages", () => {
   test('setup records given steps and refuses a when or then, naming the beforeEach hook', () => {
-    startTest({ testId: 't3', scenario: true, row: null });
+    startTest({ testId: 't3', name: 't3', scenario: true, row: null });
     recorder().openLine('given', text('a machine'));
     expect(() => {
       recorder().openLine('when', text('I buy'));
@@ -220,7 +220,7 @@ describe("a test's stages", () => {
   });
 
   test('the body records every phase', () => {
-    startTest({ testId: 't4', scenario: true, row: null });
+    startTest({ testId: 't4', name: 't4', scenario: true, row: null });
     enterBody();
     recorder().openLine('when', text('I buy'));
     recorder().openLine('then', text('it is sold'));

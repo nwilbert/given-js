@@ -11,6 +11,8 @@ import { shared } from './shared.ts';
 
 export interface TestIdentity {
   testId: string;
+  /** How messages name the test: its describe titles and its own title. */
+  name: string;
   scenario: boolean;
   row: Record<string, unknown> | null;
 }
@@ -22,9 +24,9 @@ export function startTest(identity: TestIdentity): void {
   // went on unrecorded still runs, and a scenario starting beside it would take its steps.
   if (running && (identity.scenario || (running.kind !== 'dropped' && running.scenario))) {
     // The running test goes on unrecorded, so its steps neither record nor fall to its block.
-    s.recorder = dropped(running.testId);
+    s.recorder = dropped(running);
     throw new Error(
-      `Given.js: test ${identity.testId} started while ${running.testId} was still running in this worker. ${ONE_AT_A_TIME}`,
+      `Given.js: test "${identity.name}" started while "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
   // A sibling block's beforeAll hooks still run (describe.concurrent): nothing tells their steps
@@ -32,9 +34,9 @@ export function startTest(identity: TestIdentity): void {
   const open = s.blocks.filter((block) => block.open);
   for (const block of open) concurrent(block);
   if (open.length > 0 && identity.scenario) {
-    s.recorder = dropped(identity.testId);
+    s.recorder = dropped(identity);
     throw new Error(
-      `Given.js: test ${identity.testId} started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
+      `Given.js: test "${identity.name}" started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
   const leads = s.blocks.flatMap((block) => block.recorder?.finish(false) ?? []);
@@ -55,7 +57,7 @@ export function settleTest(): void {
 }
 
 /** A block (a file or a `describe`) starts: its beforeAll hooks run next. */
-export function startBlock(id: string, parentId: string | null): void {
+export function startBlock(id: string, parentId: string | null, name: string): void {
   const s = slot();
   const innermost = s.blocks.at(-1);
   const nested = (innermost?.id ?? null) === parentId;
@@ -64,12 +66,14 @@ export function startBlock(id: string, parentId: string | null): void {
   if (innermost && !nested) concurrent(innermost);
   const running = s.recorder;
   const recorder =
-    nested && !running ? new Recorder({ testId: id, scenario: true, row: null }, 'block') : null;
+    nested && !running
+      ? new Recorder({ testId: id, name, scenario: true, row: null }, 'block')
+      : null;
   s.blocks.push({ id, recorder, open: true });
   if (running?.kind === 'test' && running.scenario) {
-    s.recorder = dropped(running.testId);
+    s.recorder = dropped(running);
     throw new Error(
-      `Given.js: block ${id} started while test ${running.testId} was still running in this worker. ${ONE_AT_A_TIME}`,
+      `Given.js: block "${name}" started while test "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
 }
@@ -164,8 +168,8 @@ const ONE_AT_A_TIME =
 const CONCURRENT =
   "Given.js: steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
 
-function dropped(testId: string): Recorder {
-  return new Recorder({ testId, scenario: false, row: null }, 'dropped');
+function dropped({ testId, name }: { testId: string; name: string }): Recorder {
+  return new Recorder({ testId, name, scenario: false, row: null }, 'dropped');
 }
 
 function concurrent(block: Block): void {
@@ -190,6 +194,7 @@ const helperFrames = new AsyncLocalStorage<{ recorder: Recorder; frame: Frame }>
 
 export class Recorder {
   readonly testId: string;
+  readonly name: string;
   readonly scenario: boolean;
   readonly row: Record<string, unknown> | null;
   private readonly root: Frame = { list: [], open: null, owner: null };
@@ -200,6 +205,7 @@ export class Recorder {
 
   constructor(identity: TestIdentity, kind: Kind, leads: CapturedCase[] = []) {
     this.testId = identity.testId;
+    this.name = identity.name;
     this.scenario = identity.scenario;
     this.row = identity.row;
     this.kind = kind;

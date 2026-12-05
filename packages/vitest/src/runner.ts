@@ -103,7 +103,7 @@ export default class GivenRunner extends Base {
       (suite.mode === 'run' || suite.mode === 'queued') && suite.result?.state !== 'fail';
     if (runs) {
       try {
-        startBlock(suite.id, parentOf(suite));
+        startBlock(suite.id, parentOf(suite), nameOf(suite));
       } catch (error) {
         // It started beside a running test (describe.concurrent), which fails with the error.
         if (attempt) overlapped.set(attempt.test, error as Error);
@@ -138,7 +138,12 @@ export default class GivenRunner extends Base {
     const running = attempt?.test;
     attempt = { test, errorsAtStart: errorCount(test), errorsAtFinish: null, bodyStarted: false };
     try {
-      startTest({ testId: test.id, scenario: test.meta.given !== undefined, row: values });
+      startTest({
+        testId: test.id,
+        name: nameOf(test),
+        scenario: test.meta.given !== undefined,
+        row: values,
+      });
     } catch (error) {
       if (running && running !== test) overlapped.set(running, error as Error);
       throw error;
@@ -228,6 +233,11 @@ function bounded<T>(
 /** The block a block runs in: a top-level describe's `suite` is unset, and its block is the file. */
 function parentOf(suite: RunnerTestSuite): string | null {
   return suite.suite?.id ?? (suite.file === suite ? null : suite.file.id);
+}
+
+/** Its describe titles and its own, without the file: one worker runs one file at a time. */
+function nameOf(task: RunnerTestCase | RunnerTestSuite): string {
+  return task.fullTestName ?? task.name;
 }
 
 function emptyResult(row: CaseRow | null): GivenResult {

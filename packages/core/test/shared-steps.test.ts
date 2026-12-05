@@ -24,7 +24,7 @@ afterEach(() => {
 
 /** Runs one scenario's test: its beforeEach given, then its body's when. */
 function scenario(name: string): string[] {
-  startTest({ testId: name, scenario: true, row: null });
+  startTest({ testId: name, name, scenario: true, row: null });
   Given`${name} is set up`;
   enterBody();
   When`${name} runs`;
@@ -33,7 +33,7 @@ function scenario(name: string): string[] {
 
 /** A block whose beforeAll hooks narrate `given` and end. */
 function block(id: string, parentId: string | null, given?: string): void {
-  startBlock(id, parentId);
+  startBlock(id, parentId, id);
   if (given) Given`${given}`;
   endBlockSetup();
 }
@@ -78,7 +78,7 @@ describe('a Given in a beforeAll hook', () => {
   });
 
   test('a when step is refused, naming the beforeAll hook', () => {
-    startBlock('file', null);
+    startBlock('file', null, 'file');
     expect(() => {
       When`I buy too early`;
     }).toThrow(
@@ -107,9 +107,9 @@ describe('concurrent blocks', () => {
   test('record no shared steps and warn once', () => {
     const emit = warnings();
     block('file', null);
-    startBlock('left', 'file');
+    startBlock('left', 'file', 'left');
     Given`the left machine`;
-    startBlock('right', 'file');
+    startBlock('right', 'file', 'right');
     Given`the right machine`;
     Given`another right machine`;
     endBlockSetup();
@@ -124,11 +124,11 @@ describe('concurrent blocks', () => {
     const emit = warnings();
     block('file', null);
     block('left', 'file');
-    startBlock('right', 'file');
+    startBlock('right', 'file', 'right');
     expect(() => {
-      startTest({ testId: 'left test', scenario: true, row: null });
+      startTest({ testId: 'left test', name: 'left > a test', scenario: true, row: null });
     }).toThrow(
-      "Given.js: test left test started while a block's beforeAll hooks were still running in this worker.",
+      `Given.js: test "left > a test" started while a block's beforeAll hooks were still running in this worker.`,
     );
     Given`the right machine`;
     expect(emit).not.toHaveBeenCalled();
@@ -138,11 +138,13 @@ describe('concurrent blocks', () => {
 
   test('a block starting while a scenario runs fails the scenario, which records nothing', () => {
     block('file', null);
-    startTest({ testId: 'first', scenario: true, row: null });
+    startTest({ testId: 'first', name: 'the first test', scenario: true, row: null });
     enterBody();
     expect(() => {
-      startBlock('right', 'file');
-    }).toThrow('Given.js: block right started while test first was still running in this worker.');
+      startBlock('right', 'file', 'the right block');
+    }).toThrow(
+      'Given.js: block "the right block" started while test "the first test" was still running in this worker.',
+    );
     Given`the right machine`;
     When`the first goes on`;
     expect(currentRecorder()?.testId).toBe('first');
@@ -164,9 +166,9 @@ describe('a test an overlapping one interrupted', () => {
   test('goes on unrecorded: its steps record nothing and raise nothing until it finishes', () => {
     const emit = warnings();
     block('file', null);
-    startTest({ testId: 'first', scenario: true, row: null });
+    startTest({ testId: 'first', name: 'first', scenario: true, row: null });
     expect(() => {
-      startTest({ testId: 'second', scenario: true, row: null });
+      startTest({ testId: 'second', name: 'second', scenario: true, row: null });
     }).toThrow('test.concurrent');
     enterBody();
     expect(() => {
@@ -179,12 +181,12 @@ describe('a test an overlapping one interrupted', () => {
 
   test('keeps a third scenario starting beside it from recording its steps', () => {
     block('file', null);
-    startTest({ testId: 'first', scenario: true, row: null });
+    startTest({ testId: 'first', name: 'first', scenario: true, row: null });
     expect(() => {
-      startTest({ testId: 'second', scenario: true, row: null });
+      startTest({ testId: 'second', name: 'second', scenario: true, row: null });
     }).toThrow('test.concurrent');
     expect(() => {
-      startTest({ testId: 'third', scenario: true, row: null });
+      startTest({ testId: 'third', name: 'third', scenario: true, row: null });
     }).toThrow('test.concurrent');
     enterBody();
     Given`the first goes on`;

@@ -139,7 +139,7 @@ function recording(): Recorder | null {
   if (!recorder.scenario) {
     warnOnce(
       `no-scenario:${recorder.testId}`,
-      `Given.js: test ${recorder.testId} is without scenario(…), so its steps record nothing.`,
+      `Given.js: test "${recorder.name}" is without scenario(…), so its steps record nothing.`,
     );
     return null;
   }

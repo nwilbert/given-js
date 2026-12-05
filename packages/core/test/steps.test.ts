@@ -9,7 +9,7 @@ import { attach, Given, Then, When } from '../src/steps.ts';
 import { hole } from './grouping-support.ts';
 
 function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
-  startTest({ testId: 'steps', scenario: true, row });
+  startTest({ testId: 'steps', name: 'steps', scenario: true, row });
   enterBody();
   body();
   const recorded = finishTest(false);
@@ -114,10 +114,10 @@ describe('step lines', () => {
 
   test('a step in a test without scenario records nothing and warns', () => {
     const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
-    startTest({ testId: 'plain', scenario: false, row: null });
+    startTest({ testId: 'plain', name: 'a plain test', scenario: false, row: null });
     When`I buy`;
     expect(finishTest(false)).toBeNull();
-    expect(String(emit.mock.calls[0]?.[0])).toContain('without scenario');
+    expect(String(emit.mock.calls[0]?.[0])).toContain('test "a plain test" is without scenario');
     emit.mockRestore();
   });
 });
@@ -179,7 +179,7 @@ describe('attach', () => {
   });
 
   test('bytes are refused until image attachments arrive', () => {
-    startTest({ testId: 'bytes', scenario: true, row: null });
+    startTest({ testId: 'bytes', name: 'bytes', scenario: true, row: null });
     enterBody();
     Then`a screenshot`;
     expect(() => {
@@ -188,7 +188,7 @@ describe('attach', () => {
   });
 
   test('a label is plain text', () => {
-    startTest({ testId: 'label', scenario: true, row: null });
+    startTest({ testId: 'label', name: 'label', scenario: true, row: null });
     enterBody();
     Then`a label`;
     expect(() => {
@@ -237,7 +237,7 @@ describe('term refs', () => {
     const file = fileURLToPath(new URL('fixtures/glossary/table/GLOSSARY.md', import.meta.url));
     configure({ glossary: { file, format: 'table', avoidColumn: 'Avoid' } });
     const Stale = term('Guestt');
-    startTest({ testId: 'stale', scenario: true, row: null });
+    startTest({ testId: 'stale', name: 'stale', scenario: true, row: null });
     enterBody();
     try {
       expect(() => {
