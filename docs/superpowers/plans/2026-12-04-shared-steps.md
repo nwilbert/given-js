@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `Given` steps in a `beforeAll` hook lead every scenario of the hook's block, and the
-runtime checks of [Setup as `given` steps](../../specs/proposed/2026-11-22-typescript-integration-design.md#setup-as-given-steps)
+runtime checks of [Setup as `given` steps](../../specs/2026-11-22-typescript-integration-design.md#setup-as-given-steps)
 hold: only `given` steps before the body, no step after it.
 
 **Architecture:** Core's recorder gains a stage per test (setup, body, teardown) and a stack of
@@ -14,7 +14,7 @@ steps as its first steps.
 **Tech Stack:** TypeScript, Vitest 5.1 runner hooks (`onBeforeRunSuite`, `onAfterRunSuite`,
 `runTask`, `onTaskFinished`).
 
-**Spec:** [docs/specs/proposed/2026-11-22-typescript-integration-design.md](../../specs/proposed/2026-11-22-typescript-integration-design.md),
+**Spec:** [docs/specs/2026-11-22-typescript-integration-design.md](../../specs/2026-11-22-typescript-integration-design.md),
 sections _Setup as `given` steps_ and _Spikes_ (3).
 
 ## Global Constraints

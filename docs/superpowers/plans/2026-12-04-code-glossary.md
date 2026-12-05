@@ -18,7 +18,7 @@ Vitest never invalidates the main process's evaluated modules in watch mode, so 
 imports the module with a query that changes per run. Workers get no glossary for a code
 glossary: its handles are its terms, so no step can name one it lacks.
 
-**Spec:** `docs/specs/proposed/2026-11-22-typescript-integration-design.md` (Glossary and stories:
+**Spec:** `docs/specs/2026-11-22-typescript-integration-design.md` (Glossary and stories:
 "A code glossary"). Authority for registration: pytest-given's `capture/glossary.py` and
 `tests/unit/capture/test_glossary.py`.
 

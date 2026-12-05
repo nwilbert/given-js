@@ -2,7 +2,7 @@
 
 ## Goal
 
-Bring pytest-given's narration lint to the [TypeScript integration](2026-11-22-typescript-integration-design.md),
+Bring pytest-given's narration lint to the [TypeScript integration](../2026-11-22-typescript-integration-design.md),
 after its first phases: the runtime rules in the reporter, which read the built report, and the
 rules that read a step's code as an ESLint plugin. It was part of the integration's design
 and moved here so the integration can land without it. Its ESLint rules read `@given-js/<rule>`,

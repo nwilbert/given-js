@@ -13,7 +13,7 @@ scenarios. Term refs and their rule are part 2b.
 
 **Tech Stack:** as part 1.
 
-**Spec:** `docs/specs/proposed/2026-11-22-typescript-integration-design.md` (Parameterized
+**Spec:** `docs/specs/2026-11-22-typescript-integration-design.md` (Parameterized
 scenarios, Grouping, Running it). Authority for every rule: pytest-given's
 `src/pytest_given/grouping/` on `multi-language-support`, and
 `docs/specs/2026-08-14-parametrized-case-columns-design.md`.

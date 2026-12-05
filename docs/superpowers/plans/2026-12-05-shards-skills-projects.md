@@ -13,7 +13,7 @@ files shipped in `@given-js/vitest`, mirrored into a project by a new `given ski
 **Tech Stack:** TypeScript (erasable syntax, ESM), Vitest 5.1 (`configureVitest`, `--project`,
 `--shard`, blob reporter, `--merge-reports`), Node's `fs`.
 
-**Spec:** [docs/specs/proposed/2026-11-22-typescript-integration-design.md](../../specs/proposed/2026-11-22-typescript-integration-design.md),
+**Spec:** [docs/specs/2026-11-22-typescript-integration-design.md](../../specs/2026-11-22-typescript-integration-design.md),
 sections Shards, Skills, Open questions (Vitest projects) and Phases 6.
 
 ## Global Constraints
@@ -176,7 +176,7 @@ project`.
   `packages/vitest/skills/given-js-reviewing/SKILL.md` with the references it needs
 - Test: `packages/vitest/test/skills-text.test.ts`
 - Modify: `README.md` (projects, shards, skills), `AGENTS.md` (the `skills/` directory)
-- Move: `git mv docs/specs/proposed/2026-11-22-typescript-integration-design.md docs/specs/`,
+- Move: `git mv docs/specs/2026-11-22-typescript-integration-design.md docs/specs/`,
   fixing its links into `proposed/` and every link to it (README, AGENTS.md, plans, the other
   proposed specs)
 

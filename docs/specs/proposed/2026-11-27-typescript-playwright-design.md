@@ -4,7 +4,7 @@
 
 Bring Given.js to Playwright Test, so browser tests narrate their scenarios and attach screenshots.
 This adds `@given-js/playwright` beside `@given-js/vitest`, on the Core the
-[TypeScript integration](2026-11-22-typescript-integration-design.md) builds: steps, tagged
+[TypeScript integration](../2026-11-22-typescript-integration-design.md) builds: steps, tagged
 templates, source reading, grouping, the glossary, slugs and the report writer stay as that spec
 describes them. This spec says only what Playwright changes.
 
@@ -53,7 +53,7 @@ the location, read from the stack text as source reading reads it. Without it ev
 point at Given.js's wrapper. Playwright's step tree then follows the recorder's: helpers in
 helpers, a helper inside a step line, a helper of another phase as a sibling, and helpers under
 `Promise.all`, since the recorder's helper frames follow the async call tree as Playwright's
-steps do (see the TypeScript integration's [Recorders](2026-11-22-typescript-integration-design.md#recorders)).
+steps do (see the TypeScript integration's [Recorders](../2026-11-22-typescript-integration-design.md#recorders)).
 Such a helper returns a promise, even for a synchronous `fn`, since Playwright's steps are
 asynchronous. `box` stays off, so a helper's error points at the line that threw, as under Vitest.
 

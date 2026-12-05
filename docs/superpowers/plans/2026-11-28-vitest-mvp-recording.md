@@ -16,7 +16,7 @@ tables, title tokens and term refs are part 2 (a plan written once this lands); 
 **Tech Stack:** TypeScript 6.0 (erasable syntax), Vitest 5.1.2, oxc-parser 0.160.0, Ajv (tests
 only), pnpm workspace.
 
-**Spec:** `docs/specs/proposed/2026-11-22-typescript-integration-design.md`. Prior art to port
+**Spec:** `docs/specs/2026-11-22-typescript-integration-design.md`. Prior art to port
 from: the spike branch `spike/phase-1` (`spike/runner/`, `spike/source-reading/reader.ts`,
 `spike/test-for-row/`) and pytest-given at `../pytest-given` (branch `multi-language-support`):
 `docs/site/schemas/report-v1.schema.json`, `src/pytest_given/model/narration.py`,

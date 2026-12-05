@@ -16,7 +16,7 @@ in the config `vitest/node`'s `resolveConfig` resolves. Code glossaries are part
 
 **Tech Stack:** as before; `node:util`'s `parseArgs` for the CLI.
 
-**Spec:** `docs/specs/proposed/2026-11-22-typescript-integration-design.md` (Glossary and stories;
+**Spec:** `docs/specs/2026-11-22-typescript-integration-design.md` (Glossary and stories;
 Phases, 3).
 
 ## Global Constraints

@@ -5,7 +5,7 @@
 Let TypeScript and JavaScript test suites narrate scenarios the way pytest-given suites do:
 given/when/then steps inline in ordinary test bodies, step text with typed values and term refs,
 parameterized tests merged into one scenario with a parameter table, and a glossary. Stories,
-pins and kind inference follow in [a spec of their own](2026-12-04-typescript-stories-design.md).
+pins and kind inference follow in [a spec of their own](proposed/2026-12-04-typescript-stories-design.md).
 
 The TypeScript side is a recorder of its own, in its own repository. It builds the report itself,
 including grouping, the glossary and slugs, and writes the report JSON that the
@@ -54,7 +54,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 
 - Playwright Test. Its main draw is screenshots, which wait for image attachments on the Python
   side, and its projects, `test.step` and blob reports need design of their own:
-  [Playwright Test](2026-11-27-typescript-playwright-design.md) holds it for later.
+  [Playwright Test](proposed/2026-11-27-typescript-playwright-design.md) holds it for later.
 - Jest. It needs staging files to carry results from its workers to its reporter, cannot merge
   sharded runs, and loads TypeScript through ts-jest or SWC, two more pipelines for source reading.
   A later adapter.
@@ -72,7 +72,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 - Gherkin feature files.
 - Node.js below 22.
 - The narration lint, its runtime rules and an ESLint plugin alike. The
-  [TypeScript narration lint](2026-11-27-typescript-lint-design.md) holds its design for later.
+  [TypeScript narration lint](proposed/2026-11-27-typescript-lint-design.md) holds its design for later.
 
 **Anti-goals**
 
@@ -288,7 +288,7 @@ holes, that the enclosing `test` or `test.for` call takes first. A `$name` namin
 the run, with the grouping refusals. A `test.for` scenario whose title cannot be read, because it
 is neither of those or the source is unreadable, reports one per-case scenario per row, with a
 warning. The type checker
-does not see into a title, so the [narration lint](2026-11-27-typescript-lint-design.md)'s ESLint
+does not see into a title, so the [narration lint](proposed/2026-11-27-typescript-lint-design.md)'s ESLint
 rules check its placeholders and term tokens before a run.
 
 ### Steps
@@ -354,7 +354,7 @@ template without holes needs no such call, as ``When`I buy a coffee`;`` holds no
 **Lint configuration.** typescript-eslint's `no-unused-expressions`, part of its `recommended`
 configs, reports a tagged template standing as a statement of its own unless the rule's
 `allowTaggedTemplates` option is on. A project that uses the rule turns that option on, which the
-[narration lint](2026-11-27-typescript-lint-design.md)'s `recommended` config does once it lands.
+[narration lint](proposed/2026-11-27-typescript-lint-design.md)'s `recommended` config does once it lands.
 A plain-string step is a call, which the rule allows.
 
 ### Step text: tagged templates
@@ -654,7 +654,7 @@ export const book = pg.activity('book', 'Reserve a room for a stay.');
 
 `actor`, `workObject`, `activity` and `section` mirror Python's, and calling the glossary itself,
 `pg('redeems')`, declares a term without a kind, which kind inference from the stories settles
-once [they land](2026-12-04-typescript-stories-design.md). The adapter's `glossary: {
+once [they land](proposed/2026-12-04-typescript-stories-design.md). The adapter's `glossary: {
 module: 'tests/language.ts' }` option registers it, and each term keeps its source location for
 the report. One glossary per suite, as in Python: the module exports exactly one. The reporter
 imports the module itself, in the main process, through `vitest.import`, which runs it through
@@ -707,7 +707,7 @@ carries through the call, so it follows the async call tree, not the order calls
 helper calls under `Promise.all` are then siblings, each holding its own steps, where one slot per
 test would nest the second inside the first. Playwright's `test.step` follows the same tree, so a
 helper's step sits where Playwright's own step tree puts it, as the
-[Playwright spec's spike 2](2026-11-27-typescript-playwright-design.md#spikes) found. Step lines
+[Playwright spec's spike 2](proposed/2026-11-27-typescript-playwright-design.md#spikes) found. Step lines
 of one frame still share its open step (see [Steps](#steps)).
 
 A step outside any test (an unawaited promise from a finished test, a module's top level) records
@@ -913,19 +913,22 @@ release, against Vitest 5. This spec moved here when the repository was created.
   compared case by case.
 - **Unit tests** cover the tag, source reading, the value printer, the recorder and the report
   writer without a runner.
-- **End-to-end tests** run the example suites under Vitest, sharded and not, and compare the
-  reports with the committed ones.
-- **Self-report.** The TypeScript packages' own tests are narrated with them.
+- **End-to-end tests** run the example suites under Vitest and compare the reports with the
+  committed ones. A fixture suite of two files runs in two shards and merged, and its report must
+  equal an unsharded run's.
+- **Self-report**, later: the TypeScript packages' own tests narrated with them. No phase holds it.
 
 **Skills.** pytest-given's skills say `pytest` and Python spellings throughout, so Given.js ships
-its own, installed by `npx given skills install`:
+its own, `given-js-authoring` and `given-js-reviewing` in `@given-js/vitest`'s `skills/`.
+`npx given skills install` mirrors them into `.claude/skills` (`--dest` names another directory),
+and `--check` reports drift, as pytest-given's `skills install` does:
 
 - **Authoring** restates the narration rules with the TypeScript spellings: step lines as tagged
   templates, `scenario(…)` on `test` and `test.for`, `cases`, `named`, phrases, `fmt`, `literal`,
   `When.helper`, `Pg`. It also states the rule the spellings serve: removing Given.js from a test
   is deleting lines.
 - **Reviewing** keeps pytest-given's rubrics for judging step text against each step's code and drops
-  its tooling. It has no lint to run until the [narration lint](2026-11-27-typescript-lint-design.md)
+  its tooling. It has no lint to run until the [narration lint](proposed/2026-11-27-typescript-lint-design.md)
   lands, and no source view to read beside the narration: pytest-given's `--given-md-source` reads a
   Python test function and exists only in the plugin, so a reviewer opens the test file at each
   scenario's `source`.
@@ -944,7 +947,7 @@ how to write one (`output`) and then point to them.
    glossary.
 3. **The glossary.** The generated `Pg` module and its `.js` and `.d.ts` form, regenerated by the
    Vite plugin and by `npx given glossary`, which `--check` turns into a CI check; code glossaries.
-4. **Stories.** Moved to [their own spec](2026-12-04-typescript-stories-design.md): stories and
+4. **Stories.** Moved to [their own spec](proposed/2026-12-04-typescript-stories-design.md): stories and
    pins, and kind inference over their clauses.
 5. **Shared steps.** `Given` steps from `beforeAll`, leading each scenario of the hook's block (see
    [Setup as `given` steps](#setup-as-given-steps)).

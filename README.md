@@ -26,10 +26,10 @@ The tests stay plain Vitest tests: removing Given.js deletes the step lines and 
 argument, unwraps `cases(…)`, and nothing else changes.
 
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables,
-shared `Given` steps from `beforeAll` hooks and term refs resolved against a Markdown glossary
-work, with a typed module of term handles generated from it, or against a glossary declared in
-code. The design is
-[docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md),
+shared `Given` steps from `beforeAll` hooks, term refs resolved against a Markdown glossary, with
+a typed module of term handles generated from it, or against a glossary declared in code, merged
+shards, and the authoring and reviewing skills work. The design is
+[docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner. Stories come later, with
 [a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).
 
@@ -58,6 +58,13 @@ the tests, which regenerate the module first, and leave the module out of your f
 code instead, in [language.ts](examples/hotel-booking/language.ts), which the plugin's
 `glossary: { module: 'language.ts' }` registers. Rendering needs a pytest-given that reads report
 schema v1, which is not released yet.
+
+A config with several Vitest projects records one per run: `vitest --project <name>` writes
+`<output>/<name>/report.json`, and without `--project` the run fails as it starts. Sharded runs
+write no report of their own; `vitest --merge-reports` writes the one an unsharded run would.
+
+`npx given skills install` puts Given.js's authoring and reviewing skills for coding agents into
+`.claude/skills` (`--dest` names another directory, `--check` reports drift).
 
 ## Packages
 

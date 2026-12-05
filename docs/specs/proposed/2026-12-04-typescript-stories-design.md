@@ -3,7 +3,7 @@
 ## Goal
 
 Bring pytest-given's stories, pins and kind inference to the
-[TypeScript integration](2026-11-22-typescript-integration-design.md). They were its fourth phase
+[TypeScript integration](../2026-11-22-typescript-integration-design.md). They were its fourth phase
 and moved here so the integration can land without them: a report without stories is complete,
 and pytest-given renders it with an empty Stories tab. Until this lands, the report's `stories` is
 `[]`, every scenario's `story_ids` is `[]`, every `pins` is `null`, and a glossary term declared

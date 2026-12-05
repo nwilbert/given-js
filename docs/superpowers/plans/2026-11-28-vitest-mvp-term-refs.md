@@ -15,7 +15,7 @@ Phase 4.
 
 **Tech Stack:** as before, plus markdown-it (pinned), the port of markdown-it-py.
 
-**Spec:** `docs/specs/proposed/2026-11-22-typescript-integration-design.md` (Step text, Glossary
+**Spec:** `docs/specs/2026-11-22-typescript-integration-design.md` (Step text, Glossary
 and stories, Phases: "Term refs through `Pg['Guest']` against a hand-written module, resolved
 against the Markdown glossary"). Authority for parsing and IDs: pytest-given's modules above and
 `model/text.py` (`derived_id`, `l_form`, `s_form`, `name_keys`).

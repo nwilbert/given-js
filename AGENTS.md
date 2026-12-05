@@ -7,8 +7,9 @@ Given.js lets TypeScript and JavaScript test suites narrate scenarios the way
 report itself and writes the report JSON that pytest-given's language-neutral schema defines.
 Rendering, delta, citations and coverage stay in pytest-given, which reads that JSON.
 
-The design is [docs/specs/proposed/2026-11-22-typescript-integration-design.md](docs/specs/proposed/2026-11-22-typescript-integration-design.md).
-Read it before changing anything. Its phases and spikes say what comes next.
+The design is [docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md).
+Read it before changing anything. Its phases are done; what comes next is in its Open questions and
+in the specs under [docs/specs/proposed/](docs/specs/proposed/).
 
 The design's first goal decides most API questions: **removing Given.js from a test is deleting
 lines.** Steps are statements of their own, a scenario is an option on the runner's own `test`,
@@ -47,8 +48,9 @@ A pnpm workspace with one package per box of the spec's architecture:
 ```
 packages/core/     @given-js/core: steps, the tag, source reading, recorder, grouping,
                    glossary, slugs, report writer. Imports no test runner.
-packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. Depends on
-                   Core, has Vitest as a peer dependency, re-exports Core's authoring API.
+packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, the `given`
+                   command. Depends on Core, has Vitest as a peer dependency, re-exports
+                   Core's authoring API. Its skills/ holds the agent skills it ships.
 examples/          Example suites as workspace packages, each with its golden report.json.
 ```
 
