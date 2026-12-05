@@ -54,6 +54,18 @@ export function formatWith<T>(value: T, format: Format<T>): string {
   return printValue(value);
 }
 
+export function literal(value: unknown): Literal {
+  return { [LITERAL]: true, value };
+}
+
+export function isFormatted(value: unknown): value is Formatted {
+  return typeof value === 'object' && value !== null && FORMATTED in value;
+}
+
+export function isLiteral(value: unknown): value is Literal {
+  return typeof value === 'object' && value !== null && LITERAL in value;
+}
+
 // Building an Intl formatter costs far more than formatting with one, and a step runs per case.
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 const numberFormats = new Map<string, Intl.NumberFormat>();
@@ -71,16 +83,4 @@ function formatter<F, O>(
     cache.set(key, found);
   }
   return found;
-}
-
-export function literal(value: unknown): Literal {
-  return { [LITERAL]: true, value };
-}
-
-export function isFormatted(value: unknown): value is Formatted {
-  return typeof value === 'object' && value !== null && FORMATTED in value;
-}
-
-export function isLiteral(value: unknown): value is Literal {
-  return typeof value === 'object' && value !== null && LITERAL in value;
 }

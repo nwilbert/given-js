@@ -45,6 +45,15 @@ export async function renderFormats(
   return warnings.filter((warning) => warning !== null);
 }
 
+/** `formats` from the option, else `GIVEN_FORMATS` (comma-separated). */
+export function requestedFormats(option: ReportFormat[] | undefined): ReportFormat[] {
+  if (option) return option;
+  return (process.env.GIVEN_FORMATS ?? '')
+    .split(',')
+    .map((f) => f.trim())
+    .filter((f): f is ReportFormat => f === 'html' || f === 'md');
+}
+
 /** Why the command failed, or null once it exits with 0. */
 async function failureOf(executable: string, args: string[]): Promise<string | null> {
   try {
@@ -57,13 +66,4 @@ async function failureOf(executable: string, args: string[]): Promise<string | n
     const written = stderr?.trim() ?? '';
     return written.length > 0 ? written : `exit code ${String(code)}`;
   }
-}
-
-/** `formats` from the option, else `GIVEN_FORMATS` (comma-separated). */
-export function requestedFormats(option: ReportFormat[] | undefined): ReportFormat[] {
-  if (option) return option;
-  return (process.env.GIVEN_FORMATS ?? '')
-    .split(',')
-    .map((f) => f.trim())
-    .filter((f): f is ReportFormat => f === 'html' || f === 'md');
 }
