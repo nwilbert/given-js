@@ -83,9 +83,16 @@ export default class GivenRunner extends Base {
     const unclaimed = takeUnclaimedRows();
     const [file] = files;
     if (!unclaimed || !file) return;
+    const error = {
+      name: unclaimed.name,
+      message: unclaimed.message,
+      stack: unclaimed.stack ?? '',
+    };
+    // Beside the error of a file whose collection failed, which says more.
     file.result = {
+      ...file.result,
       state: 'fail',
-      errors: [{ name: unclaimed.name, message: unclaimed.message, stack: unclaimed.stack ?? '' }],
+      errors: [...(file.result?.errors ?? []), error],
     };
   }
 

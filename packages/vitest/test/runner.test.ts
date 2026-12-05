@@ -216,6 +216,15 @@ describe('rows no scenario(…) takes', () => {
     );
   });
 
+  test('join the error of a file whose collection failed, which stays', async () => {
+    const modules = await runFixtures('runner', ['unclaimed-broken.test.ts'], { runner });
+    const errors = moduleErrors(modules, 'unclaimed-broken.test.ts');
+    expect(errors).toEqual([
+      'the file breaks while it is collected',
+      expect.stringContaining('these cases(…) rows were never taken by a scenario(…)'),
+    ]);
+  });
+
   test('fail their own file, not the next one, when one worker collects both', async () => {
     const modules = await runFixtures('isolate', ['a-stray.test.ts', 'b-plain.test.ts'], {
       runner,
