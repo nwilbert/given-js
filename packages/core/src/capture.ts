@@ -72,6 +72,7 @@ export interface CapturedCase {
 }
 
 export interface ScenarioMeta {
+  /** Unique within its test file only: each isolated worker counts from `scenario-0`. */
   scenarioId: string;
   tags: string[];
   groupCases: boolean;

@@ -1,8 +1,9 @@
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { buildReport } from '../src/report/build.ts';
 import type { Scenario } from '../src/schema.ts';
 import { validateReport } from './validate.ts';
-import { cases, context, hole, literal, plain, step } from './grouping-support.ts';
+import { cases, context, hole, literal, plain, root, step } from './grouping-support.ts';
 
 const phrases = { true: 'is served', false: 'is refused' };
 
@@ -36,6 +37,27 @@ function grouped(results: Parameters<typeof buildReport>[0]): Scenario {
 }
 
 describe('grouping a test.for', () => {
+  test('keeps two files apart whose workers both counted their scenario from 0', () => {
+    const coffee = cases('Paying $euros', [paying('1', false), paying('2', true)], 'scenario-0');
+    const tea = coffee.map((result) => ({ ...result, file: join(root, 'tea.test.ts') }));
+    const { report, warnings } = buildReport([...coffee, ...tea], context);
+    expect(warnings).toEqual([]);
+    expect(report.scenarios.map((s) => [s.id, s.parameters?.cases.map((c) => c.id)])).toEqual([
+      ['coffee.test.ts > Paying $euros', ['1, false', '2, true']],
+      ['tea.test.ts > Paying $euros', ['1, false', '2, true']],
+    ]);
+  });
+
+  test('keeps the case IDs of two files apart when their cases report one scenario each', () => {
+    const coffee = cases('Paying $euros', [paying('1', false)], 'scenario-0').map((result) => ({
+      ...result,
+      meta: { ...result.meta, groupCases: false },
+    }));
+    const tea = coffee.map((result) => ({ ...result, file: join(root, 'tea.test.ts') }));
+    const { report } = buildReport([...coffee, ...tea], context);
+    expect(report.scenarios.map((s) => s.case_identity?.id)).toEqual(['1, false', '1, false']);
+  });
+
   test('merges the cases into one scenario with a parameter table', () => {
     const scenario = grouped(cases('Paying $euros', [paying('1', false), paying('2', true)]));
     expect(scenario.id).toBe('coffee.test.ts > Paying $euros');

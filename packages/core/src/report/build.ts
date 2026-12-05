@@ -122,8 +122,9 @@ function uniqueCaseIds(results: ScenarioResult[]): (string | null)[] {
   return results.map((result) => {
     if (!result.row) return null;
     const base = result.row.customId ?? Object.values(result.row.cells).map(printValue).join(', ');
-    const counts = seen.get(result.meta.scenarioId) ?? new Map<string, number>();
-    seen.set(result.meta.scenarioId, counts);
+    const key = `${result.file}\0${result.meta.scenarioId}`;
+    const counts = seen.get(key) ?? new Map<string, number>();
+    seen.set(key, counts);
     const n = (counts.get(base) ?? 0) + 1;
     counts.set(base, n);
     return numbered(base, n);

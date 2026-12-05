@@ -61,9 +61,10 @@ export function groupScenarios(
       out.push(input);
       continue;
     }
+    const key = `${input.result.file}\0${meta.scenarioId}`;
     if (meta.title === null) {
-      if (!warned.has(meta.scenarioId)) {
-        warned.add(meta.scenarioId);
+      if (!warned.has(key)) {
+        warned.add(key);
         warnings.push(
           `Given.js: the title of ${input.id} could not be read, so its cases report one scenario each.`,
         );
@@ -71,11 +72,11 @@ export function groupScenarios(
       out.push(input);
       continue;
     }
-    const members = groups.get(meta.scenarioId);
+    const members = groups.get(key);
     if (members) members.push(input);
     else {
-      groups.set(meta.scenarioId, [input]);
-      out.push(meta.scenarioId);
+      groups.set(key, [input]);
+      out.push(key);
     }
   }
   return out.map((entry) =>
