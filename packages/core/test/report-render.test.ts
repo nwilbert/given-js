@@ -59,4 +59,9 @@ describe('renderCommand', () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', 'uv run pytest-given report');
     expect(renderCommand()).toEqual(['uv', 'run', 'pytest-given', 'report']);
   });
+
+  test('keeps a quoted part of GIVEN_REPORT_COMMAND whole, a Windows path with spaces', () => {
+    vi.stubEnv('GIVEN_REPORT_COMMAND', `"C:\\Program Files\\uv\\uvx.exe" 'pytest-given' report`);
+    expect(renderCommand()).toEqual(['C:\\Program Files\\uv\\uvx.exe', 'pytest-given', 'report']);
+  });
 });

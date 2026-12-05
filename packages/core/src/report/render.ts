@@ -9,10 +9,16 @@ export type ReportFormat = 'html' | 'md';
 export const PYTEST_GIVEN_VERSION = '0.7.1';
 const DEFAULT_COMMAND = ['uvx', `pytest-given==${PYTEST_GIVEN_VERSION}`, 'report'];
 
-/** The command that renders a report: `GIVEN_REPORT_COMMAND`, split on spaces, or uvx's. */
+/**
+ * The command that renders a report: `GIVEN_REPORT_COMMAND`, split on spaces outside quotes, or
+ * uvx's. A backslash is no escape, so a quoted Windows path stays as written.
+ */
 export function renderCommand(): string[] {
   const configured = process.env.GIVEN_REPORT_COMMAND?.trim();
-  return configured ? configured.split(/\s+/) : DEFAULT_COMMAND;
+  if (!configured) return DEFAULT_COMMAND;
+  return [...configured.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
+    ([, double, single, bare]) => double ?? single ?? bare ?? '',
+  );
 }
 
 /**

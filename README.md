@@ -64,7 +64,8 @@ uvx pytest-given report reports/given/report.json --format md
 
 With `formats: ['html']` in the plugin's options (or `GIVEN_FORMATS=html,md`), the plugin renders
 next to `report.json` itself, through `uvx pytest-given report`. `GIVEN_REPORT_COMMAND` names
-another command, such as `pytest-given report` where pytest-given is installed. When rendering
+another command, such as `pytest-given report` where pytest-given is installed; quote a part that
+contains spaces (`"C:\Program Files\uv\uvx.exe" pytest-given report`). When rendering
 fails, the run warns and keeps the JSON.
 
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
