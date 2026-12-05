@@ -42,7 +42,7 @@ given({
   title: 'My Suite',
   reportUrl: 'https://example.com/report', // where the published report lives
   locale: 'en-US', // for fmt's Intl options
-  formats: ['html'], // rendered next to report.json through pytest-given, when installed
+  formats: ['html'], // also rendered next to report.json, through uvx pytest-given report
   glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
   // or a code glossary: glossary: { module: 'tests/language.ts' }
 });

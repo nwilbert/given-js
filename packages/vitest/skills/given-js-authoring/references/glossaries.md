@@ -2,42 +2,61 @@
 
 A glossary declares the ubiquitous language your tests speak: actors, work objects and activities,
 each with a definition. Steps and scenario titles reference terms through handles. Each reference
-renders as a kind-colored word with the definition as a tooltip, and the report's Glossary tab can
-filter scenarios by term.
+renders as a kind-colored word with the definition as a tooltip, and it feeds the report's Glossary
+tab, which can filter scenarios by term.
 
 ## Two ways to declare a glossary
 
 **A Markdown glossary is the recommended default.** Humans and agents read the same
-`GLOSSARY.md`, and the plugin generates a typed module of handles from it:
+`GLOSSARY.md`, and the plugin generates a typed module of term handles from it:
 
 ```ts
 // vitest.config.ts
 given({
-  glossary: {
-    file: 'GLOSSARY.md',
-    format: 'table',
-    avoidColumn: 'Avoid',
-    generate: 'tests/pg.generated.ts',
-  },
+  output: 'reports/given',
+  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
 });
 ```
 
-`format: 'table'` reads GFM pipe tables, `format: 'paragraph'` reads `**Term**:` paragraphs, as
-pytest-given's `TableGlossary` and `ParagraphGlossary` do, with the same column options
-(`termColumn`, `definitionColumn`, `kindColumn`, `avoidColumn`). The plugin rewrites the module
-when Vitest starts and when the glossary changes; `npx given glossary` writes it without a run, and
-`npx given glossary --check` fails in CI when the committed copy is stale. Never edit the generated
-module: edit the glossary. Keep it out of the formatter's reach (`*.generated.*` in
-`.prettierignore`).
+`format: 'table'` reads GFM pipe tables. By default, the first column holds the term and the second
+its definition. Each override takes a 0-based index or a header name (case-insensitive):
 
 ```ts
-import { Pg } from './pg.generated.ts';
-
-When`${Pg.Guest} ${Pg.book.s} the ${Pg.Room.l}`;
+glossary: {
+  file: 'GLOSSARY.md',
+  format: 'table',
+  termColumn: 'Term',
+  definitionColumn: 'Meaning',
+  kindColumn: 'Kind',
+  avoidColumn: 'Avoid',
+  generate: 'tests/pg.generated.ts',
+}
 ```
 
-The module's keys are the term names as written: `Pg.Guest`, `Pg['Cancellation Policy']`. A
-misspelled term is a type error, and hovering a handle shows its definition.
+The kind column takes `actor`, `work object` (or `object`), or `activity`. The avoid column lists
+avoided words, separated by commas. Write term and kind cells plain: `| Guest |`.
+
+**`format: 'paragraph'` reads term paragraphs:** `**Order**:` opens a term, its definition follows
+on the same or the next line, and an optional `_Avoid_:` line lists its avoided words. Everything
+else, the `Relationships` and `Flagged ambiguities` sections included, is prose the reader ignores.
+The format has no kind.
+
+A definition renders `**bold**`, `*italic*` and `` `code` ``, and a `<br>` or newline as a line
+break; `__bold__` shows as written.
+
+**In a definition, a bold span is a definition ref.** Bold another term's canonical name or S-form,
+in any case (`A **Booking** for one **room**`), and the report renders it as a term ref. Use italics
+for emphasis and a code span or quotes for an example word.
+
+**The generated module** exports `Pg` (the `handle` option names another), an object whose keys are
+the term names as written: `Pg.Guest`, `Pg['Cancellation Policy']`. A misspelled term is then a type
+error, and hovering a handle shows its definition. Never edit the module: edit the glossary.
+
+- The plugin rewrites the module when Vitest starts and whenever the glossary changes.
+- `npx given glossary` writes it without a test run, and `npx given glossary --check` fails when the
+  committed copy is stale. Run the check in CI before the tests, which regenerate the module first.
+- Keep the module out of the formatter's reach (`*.generated.*` in `.prettierignore`), or the plugin
+  rewrites the formatted file at every run.
 
 **A code glossary** declares terms where the tests live, in a module the plugin registers with
 `glossary: { module: 'tests/language.ts' }`:
@@ -51,48 +70,86 @@ export const Room = pg.workObject('Room', 'A bookable hotel room.');
 export const book = pg.activity('book', 'Reserve a room for a stay.');
 ```
 
-Either way, **give the language a public home**: one module the test files import their handles
-from. **One glossary per suite.**
+Each declaration returns the term's handle. Test files import the handles they need.
+
+Either way, **give the language a public home.** The generated module or the code glossary is the
+suite's ubiquitous language, not a private helper: one module with a public name, which the test
+files import their handles from. **One glossary per suite:** the plugin takes one, and a code
+glossary module that exports two fails the run.
 
 ## Using terms in narration
 
-Every handle offers the same forms. Pick the simplest that gives the word you need:
+Every handle offers the same four forms, in step text and, as term tokens, in scenario titles. Pick
+the simplest form that gives the word you need:
 
-- **Bare handle:** `${Pg.Room}` renders the term's canonical text.
-- **`.l`:** the canonical text in lowercase, the usual form in the middle of a sentence. Acronyms
-  keep their case.
-- **`.s`:** the S-form. `Pg.Room.s` renders _Rooms_, `Pg.book.s` _books_; it chains with `.l`.
-  It only adds -s, -es or -ies to the last word.
-- **Called:** `Pg.person('people')` supplies any other wording: an irregular plural, another
-  inflection, or a concrete instance. `.l` and `.s` work on it too.
+- **Bare handle:** `${Pg.Room}` renders the term's canonical text. Use it whenever the word appears
+  unchanged. In a title: `{@Room}`.
+- **`.l`:** `${Pg.Attachment.l}` renders the canonical text in lowercase, the usual form in the
+  middle of a sentence. Acronyms keep their case (`LLM Call` becomes _LLM call_). In a title:
+  `{@Attachment.l}`.
+- **`.s`:** the S-form. `Pg.Room.s` renders _Rooms_ and `Pg.book.s` renders _books_. It chains with
+  `.l` (`Pg.Room.l.s` renders _rooms_). It only adds -s, -es or -ies to the last word; anything else
+  (_people_, _checks in_) needs the called form. In a title: `{@Room.l.s}`.
+- **Called:** `Pg.search('searches for')` supplies any _other_ wording: an irregular plural
+  (`Pg.person('people')`), another inflection, or a concrete instance (`Pg.Organizer('Carol')`). The
+  Glossary tab lists them all under _Other forms_. `.l` and `.s` work on it too. In a title:
+  `{@Organizer:Carol}`.
 
-A Markdown glossary is a closed vocabulary: to add a term, add it to the file. A hand-written
-`term('Name')` handle must name a term the glossary has, or the run fails.
+A Markdown glossary is a **closed vocabulary**: to add vocabulary, add it to the file. A
+hand-written `term('Name')` handle must name a term the glossary has, or the run fails.
 
 ## Naming terms
 
-- **Term names are natural language, not class names** (`Markdown glossary`, not
-  `MarkdownGlossary`).
-- **Renaming or removing a term is a code change.** Its handle changes, so every reference breaks
-  until you update it, which the type checker shows for a generated module. Rename the
-  implementation too. Adding a term is always safe.
+- **Term names are natural language, not class names.** Name the concept the way a person would say
+  it (`Markdown glossary`, `Clause part`). A one-word term may match its class name only when the
+  class name is already the natural word. A multi-word camel-case name never is.
+- **Renaming or removing a term is a code change, not just a doc edit.** A term's slug is its key:
+  the name in lowercase, with each run of non-alphanumeric characters replaced by `-`. So
+  `Term ref` and `TermRef` are _different_ keys. A rename changes the term's handle, so every
+  reference breaks until you update it, which the type checker shows for a generated module. A
+  citation of the term names the old slug too, so `pytest-given citations check` reports it missing
+  until you edit its fragment. Rename the implementation too: if the code keeps the old name, you
+  create exactly the language drift the vocabulary rule forbids (see [scenarios.md](scenarios.md)).
+  Adding a term is always safe.
 
 ## Sections and avoided words
 
-- **A section groups terms.** In a Markdown glossary, a term's section is the nearest heading above
-  its table or paragraph. In code, `pg.section('Booking')` offers the same declarations.
-- **List the synonyms titles and steps use in place of a term as avoided words**: an avoid column,
-  an `_Avoid_:` line, or `{ avoid: [...] }` in code.
+- **A glossary section groups terms.** In a Markdown glossary, a term's section is the nearest
+  heading above its table or term paragraph. The file's only level-1 heading is its title and names
+  no section, nor does a `Language` or `Terms` heading in a paragraph glossary. In code, declare
+  terms through `pg.section('Booking')`, which offers the same declarations. The report shows
+  sections only when the terms name at least two.
+- **List the synonyms that titles and steps use in place of a term as avoided words:**
+  `{ avoid: ['Customer'] }` in code, an avoid column, or an `_Avoid_:` line. A parenthesized note
+  after the word (`Reservation (in partner APIs only)`) shows in the report. An avoided word that
+  spells a term of the same glossary fails the run.
+
+## Kinds
+
+Each term is an actor, an activity or a work object. A term gets its kind explicitly: through
+`pg.actor(…)`, `pg.activity(…)` or `pg.workObject(…)`, or through a `kindColumn` in a table
+glossary. `kindColumn` is opt-in: a column headed "Kind" is ignored unless you name it. A term
+without a kind stays uncategorized (grey) until stories arrive, which will infer kinds from where a
+term stands in their sentences.
+
+`pg('foo')` declares a term the team hasn't classified yet. It goes into the _Uncategorized_ kind
+group, and shows an _Undefined_ badge until someone writes a definition. Treat this as a place to
+sort terms later, not a place to leave them.
 
 ## Keeping the glossary honest
 
-- **Don't dilute the glossary.** A term deserves its row when the team really uses the word. Never
-  add a term just to get more term refs, and never without asking the user.
-- **A glossary is read as a whole.** One too long to read in one sitting probably covers more than
-  one bounded context. Raise that with the user.
-- **A glossary names concepts and avoids implementation details.** A behavior that defines a term
-  makes a claim: back it with a scenario.
+- **Don't dilute the glossary.** A term deserves its row when the team really uses the word: someone
+  would look it up, and its meaning is specific to the domain. Never add a term just to get more
+  term refs, and never without asking the user. A generic word stays plain text. When a row doesn't
+  deserve its place, delete it instead of inventing a reference to it.
+- **Watch the size. A glossary is read as a whole, never in samples.** Reading every term in one
+  pass is how you notice a near-duplicate before you add it. A glossary too long to read comfortably
+  in one sitting probably covers more than one bounded context. Raise that with the user as a design
+  question: one glossary per context means splitting the suite too.
+- **A glossary names concepts and avoids implementation details.** Which component handles a term,
+  where a screen or report shows it and how the code stores it belong in the docs. A behavior that
+  does define the term, such as "must be unique" or "produces no step", makes a claim and is part of
+  the spec. Back it with a scenario, and update the row when the behavior changes.
 - **A term that nothing references is normal.** A glossary documents the domain, not the suite's
-  coverage.
-- **In a definition, a bold span is a definition ref** to another term: `A **Booking** for one
-**room**`.
+  coverage. If a plain test already shows a term's behavior, mark that test with `scenario()`. If a
+  step uses the term as plain text, add the term ref.
