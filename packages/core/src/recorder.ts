@@ -7,6 +7,7 @@ import {
   narrationText,
 } from './capture.ts';
 import type { Phase } from './schema.ts';
+import { GivenError } from './errors.ts';
 import { shared } from './shared.ts';
 
 export interface TestIdentity {
@@ -25,7 +26,7 @@ export function startTest(identity: TestIdentity): void {
   if (running && (identity.scenario || (running.kind !== 'dropped' && running.scenario))) {
     // The running test goes on unrecorded, so its steps neither record nor fall to its block.
     s.recorder = dropped(running);
-    throw new Error(
+    throw new GivenError(
       `Given.js: test "${identity.name}" started while "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
@@ -35,7 +36,7 @@ export function startTest(identity: TestIdentity): void {
   for (const block of open) concurrent(block);
   if (open.length > 0 && identity.scenario) {
     s.recorder = dropped(identity);
-    throw new Error(
+    throw new GivenError(
       `Given.js: test "${identity.name}" started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
@@ -72,7 +73,7 @@ export function startBlock(id: string, parentId: string | null, name: string): v
   s.blocks.push({ id, recorder, open: true });
   if (running?.kind === 'test' && running.scenario) {
     s.recorder = dropped(running);
-    throw new Error(
+    throw new GivenError(
       `Given.js: block "${name}" started while test "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
@@ -271,7 +272,9 @@ export class Recorder {
     const frame = this.frame();
     const target = frame.open?.step ?? frame.owner;
     if (!target)
-      throw new Error('attach() needs an open step: call it after a Given, When or Then line.');
+      throw new GivenError(
+        'Given.js: attach() needs an open step: call it after a Given, When or Then line.',
+      );
     target.attachments.push(attachment);
   }
 
@@ -311,23 +314,23 @@ export class Recorder {
     }
     if (this.stage === 'setup' && phase !== 'given') {
       const hook = this.kind === 'block' ? 'beforeAll' : 'beforeEach';
-      throw new Error(
+      throw new GivenError(
         `Given.js: a ${phase} step before the test body ("${narrationText(narration)}"), in a ${hook} hook. Setup narrates given steps only: Given\`…\`.`,
       );
     }
   }
 
-  private tooLate(subject: string, advice: string): Error {
+  private tooLate(subject: string, advice: string): GivenError {
     const when =
       this.kind === 'block'
         ? 'in an afterAll hook, or from a promise that outlived its test'
         : `after the test body, ${TEARDOWN}`;
-    return new Error(`Given.js: ${subject} ${when}. ${advice}`);
+    return new GivenError(`Given.js: ${subject} ${when}. ${advice}`);
   }
 
   private checkPhase(frame: Frame, phase: Phase): void {
     if (frame.owner && frame.owner.phase !== phase) {
-      throw new Error(
+      throw new GivenError(
         `Given.js: a ${phase} step inside a ${frame.owner.phase} helper ("${narrationText(frame.owner.narration)}"). ` +
           'A helper narrates steps of its own phase only.',
       );

@@ -29,10 +29,10 @@ export const Then: StepTag<void> = stepTag('then', false);
 /** Attaches to the open step: a string as text, anything else as JSON. */
 export function attach(label: string, content: unknown): void {
   if (typeof label !== 'string') {
-    throw new TypeError('Given.js: attachment labels are plain text; a template literal is fine.');
+    throw new GivenError('Given.js: attachment labels are plain text; a template literal is fine.');
   }
   if (content instanceof Uint8Array) {
-    throw new TypeError('Given.js: images arrive with the Playwright spec; attach text or JSON.');
+    throw new GivenError('Given.js: images arrive with the Playwright spec; attach text or JSON.');
   }
   const recorder = recording();
   if (!recorder) return;
@@ -112,12 +112,14 @@ function helperTemplate(
       const name = token.slice(1, -1);
       params ??= functionParams(fn);
       if (params === null) {
-        throw new Error(
-          `${label}: {${name}} cannot name a destructured parameter; take it as a plain parameter.`,
+        throw new GivenError(
+          `Given.js: ${label}: {${name}} cannot name a destructured parameter; take it as a plain parameter.`,
         );
       }
       const index = params.indexOf(name);
-      if (index < 0) throw new Error(`${label}: {${name}} names no parameter of the function`);
+      if (index < 0) {
+        throw new GivenError(`Given.js: ${label}: {${name}} names no parameter of the function.`);
+      }
       if (literal) pieces.push(literal);
       literal = '';
       pieces.push({ name, index });
