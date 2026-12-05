@@ -13,9 +13,9 @@ export {
   startBlock,
   startTest,
   type TestIdentity,
-} from './recorder.ts';
+} from './record/recorder.ts';
 export { configure, type WorkerGlossary, type WorkerSettings } from './settings.ts';
-export { attach, Given, Then, When, type StepTag, type ThenChain } from './steps.ts';
+export { attach, Given, Then, When, type StepTag, type ThenChain } from './record/steps.ts';
 export {
   cases,
   claimScenario,
@@ -25,7 +25,7 @@ export {
   rowsFor,
   takeUnclaimedRows,
   type ClaimedScenario,
-} from './cases.ts';
+} from './record/cases.ts';
 export { captureCallSite } from './source/call-site.ts';
 export { buildReport, type BuildContext } from './report/build.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';

@@ -1,6 +1,6 @@
 import { lForm, sForm } from '../glossary/text.ts';
 import type { Phrases } from '../schema.ts';
-import { spanRefusal, type TextPiece } from '../spans.ts';
+import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
 import { GroupingError } from './errors.ts';
 
 interface LiteralPart {

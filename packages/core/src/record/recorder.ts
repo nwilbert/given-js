@@ -5,10 +5,10 @@ import {
   type CapturedNarration,
   type CapturedStep,
   narrationText,
-} from './capture.ts';
-import type { Phase } from './schema.ts';
-import { GivenError } from './errors.ts';
-import { shared } from './shared.ts';
+} from '../capture.ts';
+import type { Phase } from '../schema.ts';
+import { GivenError } from '../errors.ts';
+import { shared } from '../shared.ts';
 
 export interface TestIdentity {
   testId: string;

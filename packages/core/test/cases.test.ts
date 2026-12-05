@@ -7,7 +7,7 @@ import {
   named,
   rowsFor,
   takeUnclaimedRows,
-} from '../src/cases.ts';
+} from '../src/record/cases.ts';
 
 afterEach(() => {
   takeUnclaimedRows();

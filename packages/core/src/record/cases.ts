@@ -1,8 +1,8 @@
-import type { CallSite } from './capture.ts';
-import { captureCallSite, describeSite } from './source/call-site.ts';
-import { forgetSources, nodeStartAt, readScenarioCall } from './source/parse.ts';
-import { GivenError } from './errors.ts';
-import { shared } from './shared.ts';
+import type { CallSite } from '../capture.ts';
+import { captureCallSite, describeSite } from '../source/call-site.ts';
+import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts';
+import { GivenError } from '../errors.ts';
+import { shared } from '../shared.ts';
 
 // Symbol.for: rows go in through the test file's copy of Core and come out through the runner's.
 const CUSTOM_ID = Symbol.for('given-js.case-id');

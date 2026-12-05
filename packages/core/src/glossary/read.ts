@@ -13,7 +13,7 @@ import {
   locatedSpans,
   spanText,
   unwrappedText,
-} from './markdown.ts';
+} from '../markdown/markdown.ts';
 import { checkAvoidedNames } from './avoid.ts';
 import { derivedId, nameKey, nameKeys } from './text.ts';
 

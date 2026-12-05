@@ -1,7 +1,7 @@
 // Markdown is read within each literal alone, so a span whose markers sit on either side of a hole
 // renders its markers as written. pytest-given refuses it (model/narration.py's spanned_part), and
 // so does Given.js, in step text, a helper's text and a scenario's title.
-import { locatedSpans } from './glossary/markdown.ts';
+import { locatedSpans } from './markdown.ts';
 
 type SpanKind = 'a code span' | 'bold' | 'italics';
 

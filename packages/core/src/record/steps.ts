@@ -1,14 +1,24 @@
-import { type CapturedNarration, type CapturedPart, type CapturedValue, tagOf } from './capture.ts';
-import { type Format, formatWith, isFormatted, isLiteral, printValue } from './printer.ts';
+import {
+  type CapturedNarration,
+  type CapturedPart,
+  type CapturedValue,
+  tagOf,
+} from '../capture.ts';
+import { type Format, formatWith, isFormatted, isLiteral, printValue } from '../printer.ts';
 import { type Recorder, stepTarget } from './recorder.ts';
-import { GivenError } from './errors.ts';
-import { resolveName } from './glossary/read.ts';
-import { isTerm, type TermRef } from './glossary/term.ts';
-import type { Phase } from './schema.ts';
-import { workerGlossary } from './settings.ts';
-import { captureCallSite } from './source/call-site.ts';
-import { spanRefusal, type TextPiece } from './spans.ts';
-import { functionParams, type HoleShape, readTemplate, type TemplateRead } from './source/parse.ts';
+import { GivenError } from '../errors.ts';
+import { resolveName } from '../glossary/read.ts';
+import { isTerm, type TermRef } from '../glossary/term.ts';
+import type { Phase } from '../schema.ts';
+import { workerGlossary } from '../settings.ts';
+import { captureCallSite } from '../source/call-site.ts';
+import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
+import {
+  functionParams,
+  type HoleShape,
+  readTemplate,
+  type TemplateRead,
+} from '../source/parse.ts';
 
 type Narrate = (strings: TemplateStringsArray | string, ...values: unknown[]) => void;
 

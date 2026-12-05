@@ -3,10 +3,10 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
-import { currentRecorder, enterBody, finishTest, startTest } from '../src/recorder.ts';
+import { currentRecorder, enterBody, finishTest, startTest } from '../src/record/recorder.ts';
 import { readWorkerGlossary } from '../src/glossary/read.ts';
 import { configure } from '../src/settings.ts';
-import { attach, Given, Then, When } from '../src/steps.ts';
+import { attach, Given, Then, When } from '../src/record/steps.ts';
 import { hole } from './grouping-support.ts';
 
 function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {

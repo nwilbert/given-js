@@ -9,8 +9,8 @@ import {
   settleTest,
   startBlock,
   startTest,
-} from '../src/recorder.ts';
-import { attach, Given, When } from '../src/steps.ts';
+} from '../src/record/recorder.ts';
+import { attach, Given, When } from '../src/record/steps.ts';
 import { outline } from './recorder-support.ts';
 
 const BLOCKS = ['file', 'outer', 'inner', 'left', 'right'];

@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { cases, claimScenario, takeUnclaimedRows } from '../src/cases.ts';
+import { cases, claimScenario, takeUnclaimedRows } from '../src/record/cases.ts';
 import { GivenError } from '../src/errors.ts';
 import {
   currentRecorder,
@@ -13,9 +13,9 @@ import {
   finishTest,
   startBlock,
   startTest,
-} from '../src/recorder.ts';
+} from '../src/record/recorder.ts';
 import type { CallSite } from '../src/capture.ts';
-import { attach, Given, Then, When } from '../src/steps.ts';
+import { attach, Given, Then, When } from '../src/record/steps.ts';
 
 afterEach(() => {
   if (currentRecorder()) finishTest(false);

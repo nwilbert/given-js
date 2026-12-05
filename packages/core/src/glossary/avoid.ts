@@ -2,7 +2,7 @@
 // glossary and a file glossary alike (capture/glossary.py's check_avoided_words).
 import { GivenError } from '../errors.ts';
 import type { GlossaryTerm } from '../schema.ts';
-import { unwrappedText } from './markdown.ts';
+import { unwrappedText } from '../markdown/markdown.ts';
 import { nameKeys } from './text.ts';
 
 /** Fails on an avoided word of a file glossary's term that names a term; `where` prefixes it. */
