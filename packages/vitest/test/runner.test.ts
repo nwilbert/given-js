@@ -68,6 +68,8 @@ describe('the runner', () => {
     expect(byName.get('Paying 2')?.givenResult).toMatchObject({
       row: { cells: { euros: '2', served: true }, customId: null, index: 1 },
     });
+    const row = (byName.get('Paying 2')?.givenResult as GivenResult).row;
+    expect(Object.keys(row?.cells ?? {})).toEqual(['euros', 'served']);
     const parts = (
       byName.get('Paying 2')?.givenResult as {
         recorded: { steps: { narration: { parts: { rowRendered?: string | null }[] } }[] };

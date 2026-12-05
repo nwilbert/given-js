@@ -23,6 +23,14 @@ describe('cases', () => {
     expect(() => cases([[1, false]])).toThrow('rows are objects with the same keys');
   });
 
+  test('takes rows whose keys come in another order', () => {
+    const rows = [
+      { euros: 1, served: false },
+      { served: true, euros: 2 },
+    ];
+    expect(cases(rows)).toBe(rows);
+  });
+
   test('refuses rows whose keys differ', () => {
     expect(() => cases<object>([{ euros: 1 }, { cents: 100 }])).toThrow(
       'rows are objects with the same keys',

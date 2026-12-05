@@ -42,7 +42,8 @@ test('passes on its retry', { ...scenario(), retry: 1 }, () => {
 });
 
 describe('rows', () => {
-  test.for(cases([named('a-euro-short', { euros: 1, served: false }), { euros: 2, served: true }]))(
+  // The second row's keys come in another order, which the first row's order sets for both.
+  test.for(cases([named('a-euro-short', { euros: 1, served: false }), { served: true, euros: 2 }]))(
     'Paying $euros',
     scenario(),
     ({ euros }) => {

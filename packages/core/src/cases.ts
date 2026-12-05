@@ -11,9 +11,9 @@ export function cases<T extends object>(rows: readonly T[]): T[] {
   const s = state();
   if (s.pending) throw unclaimed(s.pending);
   const first = rows[0];
-  const keys = first ? Object.keys(first) : [];
+  const keys = new Set(first ? Object.keys(first) : []);
   for (const row of rows) {
-    if (!isObjectRow(row) || Object.keys(row).join('\0') !== keys.join('\0')) {
+    if (!isObjectRow(row) || !sameKeys(Object.keys(row), keys)) {
       throw new GivenError(
         'Given.js: cases(…): rows are objects with the same keys, which become the parameter table’s columns.',
       );
@@ -120,6 +120,11 @@ function unclaimed(pending: Pending): GivenError {
 
 function where(pending: Pending): string {
   return pending.site ? describeSite(pending.site) : 'cases(…)';
+}
+
+/** The first row's order sets the columns', so another row may list its keys in any order. */
+function sameKeys(keys: string[], first: Set<string>): boolean {
+  return keys.length === first.size && keys.every((key) => first.has(key));
 }
 
 function isObjectRow(row: unknown): row is object {

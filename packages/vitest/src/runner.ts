@@ -126,7 +126,8 @@ export default class GivenRunner extends Base {
     await super.onBeforeRunTask(test);
     const row = rowOf(test);
     if (row) rows.set(test, row);
-    test.meta.givenResult = emptyResult(row ? caseRow(row, caseIndex(test)) : null);
+    const keys = test.meta.given?.rowKeys ?? [];
+    test.meta.givenResult = emptyResult(row ? caseRow(row, keys, caseIndex(test)) : null);
   }
 
   // Before the beforeEach hooks of each attempt.
@@ -268,9 +269,12 @@ function rowOf(test: RunnerTestCase): object | undefined {
   return scenarioId ? rowsFor(scenarioId)?.[caseIndex(test)] : undefined;
 }
 
-function caseRow(row: object, index: number): CaseRow {
+/** The row's cells in the order of `keys`, the first row's, whatever order this row lists them in. */
+function caseRow(row: object, keys: string[], index: number): CaseRow {
+  const values = row as Record<string, unknown>;
   const cells: Record<string, string | boolean> = {};
-  for (const [key, value] of Object.entries(row)) {
+  for (const key of keys) {
+    const value = values[key];
     cells[key] = typeof value === 'boolean' ? value : printValue(value);
   }
   return { cells, customId: customIdOf(row), index };
