@@ -60,6 +60,8 @@ let attempt: Attempt | null = null;
 // A test whose attempt another test's attempt overlapped, with the error that failed the other:
 // it fails with the same error as its own attempt ends.
 const overlapped = new Map<RunnerTestCase, Error>();
+const rows = new WeakMap<RunnerTestCase, object>();
+const caseIndexes = new WeakMap<RunnerTestSuite | RunnerTestFile, Map<object, number>>();
 
 export default class GivenRunner extends Base {
   constructor(...args: ConstructorParameters<typeof TestRunner>) {
@@ -113,14 +115,17 @@ export default class GivenRunner extends Base {
   // Before aroundEach hooks, so a test whose attempt never began still says its body never ran.
   override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
     await super.onBeforeRunTask(test);
-    test.meta.givenResult = emptyResult(caseRow(test));
+    const row = rowOf(test);
+    if (row) rows.set(test, row);
+    test.meta.givenResult = emptyResult(row ? caseRow(row, caseIndex(test)) : null);
   }
 
   // Before the beforeEach hooks of each attempt.
   override onBeforeTryTask(test: RunnerTestCase, options: TestTryOptions): void {
     super.onBeforeTryTask(test, options);
-    const row = test.meta.givenResult?.row ?? null;
-    const values = row ? rowValues(test, row.index) : null;
+    const row = rows.get(test);
+    // Each attempt gets its own copy, so a retry starts from the row as cases(…) declared it.
+    const values = row ? { ...row } : null;
     const running = attempt?.test;
     attempt = { test, errorsAtStart: errorCount(test), errorsAtFinish: null, bodyStarted: false };
     try {
@@ -224,17 +229,13 @@ function errorCount(test: RunnerTestCase): number {
   return test.result?.errors?.length ?? 0;
 }
 
-/** A test.for case's row: its position among the tests carrying its scenario ID. */
-function caseRow(test: RunnerTestCase): CaseRow | null {
+/** A test.for case's row: the one at its position among the tests carrying its scenario ID. */
+function rowOf(test: RunnerTestCase): object | undefined {
   const scenarioId = test.meta.given?.scenarioId;
-  const rows = scenarioId ? rowsFor(scenarioId) : undefined;
-  if (!scenarioId || !rows) return null;
-  const siblings = (test.suite ?? test.file).tasks.filter(
-    (t) => t.meta.given?.scenarioId === scenarioId,
-  );
-  const index = siblings.indexOf(test);
-  const row = rows[index];
-  if (!row) return null;
+  return scenarioId ? rowsFor(scenarioId)?.[caseIndex(test)] : undefined;
+}
+
+function caseRow(row: object, index: number): CaseRow {
   const cells: Record<string, string | boolean> = {};
   for (const [key, value] of Object.entries(row)) {
     cells[key] = typeof value === 'boolean' ? value : printValue(value);
@@ -242,8 +243,21 @@ function caseRow(test: RunnerTestCase): CaseRow | null {
   return { cells, customId: customIdOf(row), index };
 }
 
-function rowValues(test: RunnerTestCase, index: number): Record<string, unknown> | null {
-  const scenarioId = test.meta.given?.scenarioId;
-  const row = scenarioId ? rowsFor(scenarioId)?.[index] : undefined;
-  return row ? { ...row } : null;
+/** Each case's position among its block's tests of the same scenario, counted once per block. */
+function caseIndex(test: RunnerTestCase): number {
+  const block = test.suite ?? test.file;
+  let indexes = caseIndexes.get(block);
+  if (!indexes) {
+    indexes = new Map();
+    const counts = new Map<string, number>();
+    for (const task of block.tasks) {
+      const scenarioId = task.meta.given?.scenarioId;
+      if (scenarioId === undefined) continue;
+      const index = counts.get(scenarioId) ?? 0;
+      counts.set(scenarioId, index + 1);
+      indexes.set(task, index);
+    }
+    caseIndexes.set(block, indexes);
+  }
+  return indexes.get(test) ?? -1;
 }
