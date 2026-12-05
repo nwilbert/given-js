@@ -165,7 +165,7 @@ function toResult(
 ): ScenarioResult {
   const result = testCase.result();
   const errors = (result.errors ?? []).map(toRunnerError);
-  const hookError = suiteError(testCase);
+  const hookError = keptFromRunning(testCase, given) ? suiteError(testCase) : null;
   const status = statusOf(testCase, given, hookError !== null);
   const [first, ...further] =
     hookError && status === 'error' && errors.length === 0 ? [hookError] : errors;
@@ -206,7 +206,17 @@ function reasonOf(testCase: TestCase): string | null {
   return testCase.options.mode === 'todo' ? 'todo' : null;
 }
 
-/** A failed beforeAll leaves its error on the suite and the tests under it skipped. */
+/**
+ * A test declared to run that Vitest never reached: a failed beforeAll skipped it. The runner's
+ * onBeforeRunTask, which every reached test passes, a skipped one included, writes `given`; the
+ * main process keeps the mode collection gave, so `test.skip` and `describe.skip` stay apart.
+ */
+function keptFromRunning(testCase: TestCase, given: GivenResult | undefined): boolean {
+  const mode = testCase.options.mode;
+  return given === undefined && mode !== 'skip' && mode !== 'todo';
+}
+
+/** A failed beforeAll leaves its error on the suite, beside any error an afterAll adds. */
 function suiteError(testCase: TestCase): RunnerError | null {
   for (let parent = testCase.parent; ; parent = parent.parent) {
     const error = parent.errors()[0];

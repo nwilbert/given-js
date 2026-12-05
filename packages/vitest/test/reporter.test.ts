@@ -69,6 +69,19 @@ describe('the reporter', () => {
     });
   });
 
+  test('blames a failed hook only for the tests it kept from running', async () => {
+    const hooks = await report(['hook-skips.test.ts']);
+    expect(hooks.scenarios.map((s) => [s.id, s.status, s.error?.message ?? null])).toEqual([
+      ['hook-skips.test.ts > passes', 'passed', null],
+      ['hook-skips.test.ts > skipped', 'skipped', null],
+      ['hook-skips.test.ts > to do', 'skipped', null],
+      ['hook-skips.test.ts > skips itself', 'skipped', null],
+      ['hook-skips.test.ts > a skipped block > never runs', 'skipped', null],
+      ['hook-skips.test.ts > a failing beforeAll > never runs', 'error', 'database down'],
+      ['hook-skips.test.ts > a failing beforeAll > skipped anyway', 'skipped', null],
+    ]);
+  });
+
   test('leaves out tests without scenario', () => {
     expect(written.scenarios.map((s) => s.id)).not.toContain('outcomes.test.ts > not a scenario');
   });
