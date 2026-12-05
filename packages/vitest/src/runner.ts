@@ -12,7 +12,6 @@ import {
   finishBlock,
   finishTest,
   forgetFiles,
-  type GlossaryOptions,
   pendTest,
   printValue,
   rowsFor,
@@ -22,6 +21,7 @@ import {
   takeUnclaimedRows,
 } from '@given-js/core';
 import {
+  inject,
   TestRunner,
   type RunnerTestCase,
   type RunnerTestFile,
@@ -30,13 +30,9 @@ import {
 } from 'vitest';
 import type { GivenResult } from './meta.ts';
 
-// What the plugin hands this worker through the environment: the options Core's steps use, and
+// What the plugin hands this worker through the environment: the locale Core's steps use, and
 // the file of a runner the project configured, which Given.js's runner extends.
-const glossary = process.env.GIVEN_GLOSSARY;
-configure({
-  ...(process.env.GIVEN_LOCALE ? { locale: process.env.GIVEN_LOCALE } : {}),
-  glossary: glossary ? (JSON.parse(glossary) as GlossaryOptions) : null,
-});
+const locale = process.env.GIVEN_LOCALE;
 const configured = process.env.GIVEN_BASE_RUNNER;
 const Base = configured
   ? ((await import(pathToFileURL(configured).href)) as { default: typeof TestRunner }).default
@@ -66,6 +62,12 @@ const caseIndexes = new WeakMap<RunnerTestSuite | RunnerTestFile, Map<object, nu
 export default class GivenRunner extends Base {
   constructor(...args: ConstructorParameters<typeof TestRunner>) {
     super(...args);
+    // Vitest builds a runner for each batch of files it hands a worker, with that run's provided
+    // context, so a watch rerun's steps check the glossary as the reporter read it for that run.
+    configure({
+      ...(locale ? { locale } : {}),
+      glossary: inject('givenGlossary') ?? null,
+    });
     // TestRunner sets trace as a property, not a method, so it is wrapped here, not overridden.
     const base = this.trace;
     this.trace = <T>(

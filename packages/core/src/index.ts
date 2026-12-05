@@ -14,7 +14,12 @@ export {
   startTest,
   type TestIdentity,
 } from './recorder.ts';
-export { configure, type WorkerSettings } from './settings.ts';
+export {
+  configure,
+  readWorkerGlossary,
+  type WorkerGlossary,
+  type WorkerSettings,
+} from './settings.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './steps.ts';
 export {
   cases,

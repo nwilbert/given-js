@@ -1,4 +1,4 @@
-import type { CapturedCase, CaseRow, ScenarioMeta } from '@given-js/core';
+import type { CapturedCase, CaseRow, ScenarioMeta, WorkerGlossary } from '@given-js/core';
 
 /** What the runner writes after each attempt; a retry replaces the attempt before it. */
 export interface GivenResult {
@@ -14,5 +14,9 @@ declare module 'vitest' {
   interface TaskMeta {
     given?: ScenarioMeta;
     givenResult?: GivenResult;
+  }
+  /** What the reporter reads once per run in the main process; unset without the reporter. */
+  interface ProvidedContext {
+    givenGlossary?: WorkerGlossary | null;
   }
 }

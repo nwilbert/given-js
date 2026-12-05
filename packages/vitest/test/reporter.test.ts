@@ -211,7 +211,7 @@ describe('the plugin', () => {
   const root = resolve('project-root');
 
   afterEach(() => {
-    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE', 'GIVEN_GLOSSARY']) {
+    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE']) {
       Reflect.deleteProperty(process.env, name);
     }
   });
@@ -232,17 +232,28 @@ describe('the plugin', () => {
     expect(install({ root }).user.test?.server?.deps?.inline).toEqual(['@given-js/vitest']);
   });
 
-  test('hands the workers the locale and the glossary, its file resolved against the root', () => {
-    install(
-      { root },
-      { locale: 'de-DE', glossary: { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' } },
-    );
+  test('hands the workers the locale', () => {
+    install({ root }, { locale: 'de-DE' });
     expect(process.env.GIVEN_LOCALE).toBe('de-DE');
-    expect(JSON.parse(process.env.GIVEN_GLOSSARY ?? '{}')).toEqual({
-      file: join(root, 'GLOSSARY.md'),
-      format: 'table',
-      avoidColumn: 'Avoid',
-    });
+  });
+
+  test('has its reporter provide the workers the glossary, its file resolved against the root', () => {
+    const { reporters } = install(
+      { root },
+      { glossary: { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' } },
+    );
+    const reporter = reporters.find((r) => r instanceof GivenReporter);
+    const provided: unknown[] = [];
+    const project = {
+      config: { benchmark: { enabled: false } },
+      provide: (key: string, value: unknown) => provided.push([key, value]),
+    };
+    reporter?.onInit({ config: { root: resolve('vitest-root') }, projects: [project] } as never);
+    reporter?.onTestRunStart();
+    const file = join(root, 'GLOSSARY.md');
+    expect(provided).toEqual([
+      ['givenGlossary', { file, unreadable: `Given.js: glossary file not found: ${file}.` }],
+    ]);
   });
 
   test('adds its reporter once beside the resolved ones, those of a --reporter flag included', () => {

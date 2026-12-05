@@ -4,7 +4,7 @@ import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { currentRecorder, enterBody, finishTest, startTest } from '../src/recorder.ts';
-import { configure } from '../src/settings.ts';
+import { configure, readWorkerGlossary } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/steps.ts';
 import { hole } from './grouping-support.ts';
 
@@ -235,7 +235,9 @@ describe('term refs', () => {
 
   test('a term the configured glossary lacks raises in the step', () => {
     const file = fileURLToPath(new URL('fixtures/glossary/table/GLOSSARY.md', import.meta.url));
-    configure({ glossary: { file, format: 'table', avoidColumn: 'Avoid' } });
+    configure({
+      glossary: readWorkerGlossary({ file, format: 'table', avoidColumn: 'Avoid' }, process.cwd()),
+    });
     const Stale = term('Guestt');
     startTest({ testId: 'stale', name: 'stale', scenario: true, row: null });
     enterBody();
@@ -243,6 +245,22 @@ describe('term refs', () => {
       expect(() => {
         Given`${Stale} arrives`;
       }).toThrow(`Given.js: Stale names no term of ${file}.`);
+    } finally {
+      configure({});
+    }
+  });
+
+  test('a glossary the adapter could not read raises in the step that names a term', () => {
+    const file = fileURLToPath(new URL('fixtures/glossary/MISSING.md', import.meta.url));
+    const glossary = readWorkerGlossary({ file, format: 'table' }, process.cwd());
+    expect(glossary).toEqual({ file, unreadable: `Given.js: glossary file not found: ${file}.` });
+    configure({ glossary });
+    startTest({ testId: 'unread', name: 'unread', scenario: true, row: null });
+    enterBody();
+    try {
+      expect(() => {
+        Given`${term('Guest')} arrives`;
+      }).toThrow(`Given.js: glossary file not found: ${file}.`);
     } finally {
       configure({});
     }

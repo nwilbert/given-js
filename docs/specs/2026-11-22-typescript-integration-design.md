@@ -646,7 +646,10 @@ folded to one `-`, and trimmed of `-` at both ends, so `Markdown glossary` is `m
 A name with no ASCII letter or digit has no ID and fails the run. Unlike a slug, which keeps the
 letters of every script, an ID keeps ASCII only. A term that a
 stale generated module still names but the glossary no longer has raises in the step that refers
-to it, as `g['…']` does for an unknown term under pytest. The ID rule matters beyond the report:
+to it, as `g['…']` does for an unknown term under pytest. The reporter reads the glossary for
+that check too, once per run before any worker starts, and hands it to the workers through
+Vitest's `provide`, so no worker parses Markdown and a watch rerun checks the file as it is then.
+The ID rule matters beyond the report:
 a citation's `#view=glossary&term=<id>` must name the same term in a pytest report and a
 TypeScript report of one glossary.
 
@@ -757,9 +760,9 @@ the merged results, as it does for an unsharded run.
 ### Projects
 
 A Vitest config can define several `projects`, and `vitest` runs them all. Given.js records one
-project per run. The plugin hands its workers the glossary, the locale and a configured runner
-through the environment, which every project's workers share, so two projects in one run could
-resolve term refs against each other's glossary. With several projects selected, the plugin fails
+project per run. The plugin hands its workers the locale and a configured runner through the
+environment, which every project's workers share, so two projects in one run would share one
+locale and one configured runner. With several projects selected, the plugin fails
 the run as it starts and says to pick one with `vitest --project <name>`, which drops the others
 before any is set up. A config's browser instances are projects too, and count the same. The
 project Vitest adds for benchmarks runs no tests, so it does not count, and its files are left out.

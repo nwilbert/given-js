@@ -239,7 +239,7 @@ describe('rows no scenario(…) takes', () => {
 
 describe('a runner the project configured', () => {
   afterAll(() => {
-    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE', 'GIVEN_GLOSSARY']) {
+    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE']) {
       Reflect.deleteProperty(process.env, name);
     }
   });

@@ -1,5 +1,5 @@
-// Given.js records one Vitest project per run: the plugin hands its workers one glossary, locale and
-// runner through the environment, which every project's workers share.
+// Given.js records one Vitest project per run: the plugin hands its workers one locale and runner
+// through the environment, which every project's workers share.
 import { GivenError } from '@given-js/core';
 import type { TestProject } from 'vitest/node';
 

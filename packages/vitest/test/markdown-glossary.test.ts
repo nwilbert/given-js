@@ -1,0 +1,101 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, test } from 'vitest';
+import { startVitest, type Vitest } from 'vitest/node';
+import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
+import { runner } from './run-fixtures.ts';
+
+const conditions = ['@given-js/source'];
+const source = fileURLToPath(new URL('../src/index.ts', import.meta.url)).replaceAll('\\', '/');
+
+const glossary = (rows: string) =>
+  `| Term | Meaning |\n|---|---|\n| Guest | A person making a reservation. |\n${rows}`;
+
+const steps = (name: string) => `import { test } from 'vitest';
+import { Given, scenario, term } from '${source}';
+
+test('A guest arrives', scenario(), () => {
+  Given\`a \${term('${name}')} arrives\`;
+});
+`;
+
+/** A project in the temp directory with `GLOSSARY.md` and one scenario file. */
+function project(glossaryText: string | null, testFile: string): string {
+  const root = mkdtempSync(join(tmpdir(), 'given-markdown-glossary-'));
+  if (glossaryText !== null) writeFileSync(join(root, 'GLOSSARY.md'), glossaryText);
+  writeFileSync(join(root, 'booking.test.ts'), testFile);
+  return root;
+}
+
+const options: GivenOptions = { glossary: { file: 'GLOSSARY.md', format: 'table' } };
+
+let vitest: Vitest | undefined;
+afterEach(async () => {
+  await vitest?.close();
+  vitest = undefined;
+  process.exitCode = 0;
+});
+
+async function run(root: string, watch = false): Promise<void> {
+  vitest = await startVitest(
+    [],
+    {
+      watch,
+      config: false,
+      root,
+      include: ['*.test.ts'],
+      reporters: [new GivenReporter(options)],
+      runner,
+    },
+    { resolve: { conditions }, ssr: { resolve: { conditions } } },
+  );
+}
+
+/** The scenario's state and its errors' messages. */
+function outcome(): { state: string | undefined; errors: string[] } {
+  const testCase = vitest?.state
+    .getTestModules()
+    .flatMap((module) => [...module.children.allTests()])[0];
+  const result = testCase?.result();
+  return {
+    state: result?.state,
+    errors: (result?.errors ?? []).map((error) => error.message),
+  };
+}
+
+describe('a Markdown glossary', () => {
+  test('fails the step that names a term it lacks', async () => {
+    await run(project(glossary(''), steps('Guestt')));
+    expect(outcome()).toEqual({
+      state: 'failed',
+      errors: [
+        expect.stringMatching(/^Given\.js: term\('Guestt'\) names no term of .*GLOSSARY\.md\.$/),
+      ],
+    });
+  });
+
+  test('passes the step that names a term it has', async () => {
+    await run(project(glossary(''), steps('Guest')));
+    expect(outcome()).toEqual({ state: 'passed', errors: [] });
+  });
+
+  test('that cannot be read fails the step that names a term, with why', async () => {
+    await run(project(null, steps('Guest')));
+    expect(outcome()).toEqual({
+      state: 'failed',
+      errors: [expect.stringMatching(/^Given\.js: glossary file not found: .*GLOSSARY\.md\.$/)],
+    });
+  });
+
+  test('is read afresh for each watch mode rerun', async () => {
+    const root = project(glossary(''), steps('Room'));
+    await run(root, true);
+    expect(outcome().state).toBe('failed');
+    writeFileSync(join(root, 'GLOSSARY.md'), glossary('| Room | A bookable room. |\n'));
+    // The glossary is no module a test imports, so a change to the test file reruns it.
+    writeFileSync(join(root, 'booking.test.ts'), `${steps('Room')}\n`);
+    await expect.poll(() => outcome().state, { timeout: 15_000 }).toBe('passed');
+  });
+});

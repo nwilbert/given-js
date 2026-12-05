@@ -11,6 +11,7 @@ import {
   type Glossary,
   posix,
   readGlossary,
+  readWorkerGlossary,
   relPath,
   renderCommand,
   renderFormats,
@@ -69,6 +70,21 @@ export class GivenReporter implements Reporter {
 
   onInit(vitest: Vitest): void {
     this.vitest = vitest;
+  }
+
+  // Before any worker starts, on every run a watch rerun included: one read instead of one in each
+  // worker, and a Markdown parser no worker loads.
+  onTestRunStart(): void {
+    const vitest = this.vitest;
+    if (!vitest) return;
+    const options = resolvedGlossary(this.options.glossary, vitest.config.root);
+    // A code glossary's handles are its terms; a hand-written term() it lacks fails the run here
+    // at the end instead of in the step.
+    const worker =
+      options && !isCodeGlossary(options) ? readWorkerGlossary(options, vitest.config.root) : null;
+    for (const project of recordingProjects(vitest.projects)) {
+      project.provide('givenGlossary', worker);
+    }
   }
 
   async onTestRunEnd(testModules: readonly TestModule[]): Promise<void> {

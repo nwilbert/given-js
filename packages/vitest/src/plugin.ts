@@ -64,12 +64,6 @@ export function given(options: GivenOptions = {}): Plugin {
       const glossary = resolvedGlossary(options.glossary, config.root);
       setEnv('GIVEN_BASE_RUNNER', base);
       setEnv('GIVEN_LOCALE', options.locale);
-      // A code glossary's handles are its terms; a hand-written term() it lacks fails the run in the
-      // reporter instead of the step.
-      setEnv(
-        'GIVEN_GLOSSARY',
-        glossary && !isCodeGlossary(glossary) ? JSON.stringify(glossary) : undefined,
-      );
       // After the CLI's options are applied and before Vitest builds its reporters, so a
       // --reporter flag, which replaces the configured ones, keeps Given.js's.
       reporter ??= new GivenReporter(glossary ? { ...options, glossary } : options);
