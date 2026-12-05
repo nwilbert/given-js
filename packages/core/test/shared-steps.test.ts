@@ -176,6 +176,21 @@ describe('a test an overlapping one interrupted', () => {
     expect(currentRecorder()?.testId).toBe('first');
     expect(finishTest(false)).toBeNull();
   });
+
+  test('keeps a third scenario starting beside it from recording its steps', () => {
+    block('file', null);
+    startTest({ testId: 'first', scenario: true, row: null });
+    expect(() => {
+      startTest({ testId: 'second', scenario: true, row: null });
+    }).toThrow('test.concurrent');
+    expect(() => {
+      startTest({ testId: 'third', scenario: true, row: null });
+    }).toThrow('test.concurrent');
+    enterBody();
+    Given`the first goes on`;
+    expect(currentRecorder()?.testId).toBe('first');
+    expect(finishTest(false)).toBeNull();
+  });
 });
 
 describe('a test about to start', () => {

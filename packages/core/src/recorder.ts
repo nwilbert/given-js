@@ -18,8 +18,9 @@ export interface TestIdentity {
 export function startTest(identity: TestIdentity): void {
   const s = slot();
   const running = s.recorder;
-  // Two tests without scenario record nothing, so neither can take the other's steps.
-  if (running && running.kind !== 'dropped' && (running.scenario || identity.scenario)) {
+  // Two tests without scenario record nothing, so neither can take the other's steps. A test that
+  // went on unrecorded still runs, and a scenario starting beside it would take its steps.
+  if (running && (identity.scenario || (running.kind !== 'dropped' && running.scenario))) {
     // The running test goes on unrecorded, so its steps neither record nor fall to its block.
     s.recorder = dropped(running.testId);
     throw new Error(

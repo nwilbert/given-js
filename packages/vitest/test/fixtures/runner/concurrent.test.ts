@@ -9,3 +9,8 @@ test.concurrent('runs first', scenario(), async () => {
 test.concurrent('starts while the first runs', scenario(), () => {
   Given`a quick start`;
 });
+
+test.concurrent('starts third', scenario(), async () => {
+  Given`a third start`;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+});

@@ -188,6 +188,7 @@ describe('the current test', () => {
     expect(() => {
       start();
     }).toThrow('test.concurrent');
+    finishTest(false);
     start();
     expect(() => {
       startTest({ testId: 'plain', scenario: false, row: null });

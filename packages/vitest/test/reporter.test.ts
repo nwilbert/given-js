@@ -102,7 +102,7 @@ describe('the reporter', () => {
     expect(hook?.error?.message).toBe('database down');
   });
 
-  test('two scenarios running at once in one worker both fail, naming test.concurrent', async () => {
+  test('scenarios running at once in one worker all fail, naming test.concurrent', async () => {
     const concurrent = await report(['concurrent.test.ts']);
     expect(
       concurrent.scenarios.map((s) => [
@@ -113,6 +113,7 @@ describe('the reporter', () => {
     ).toEqual([
       ['concurrent.test.ts > runs first', 'error', true],
       ['concurrent.test.ts > starts while the first runs', 'error', true],
+      ['concurrent.test.ts > starts third', 'error', true],
     ]);
   });
 
