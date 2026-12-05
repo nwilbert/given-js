@@ -213,6 +213,17 @@ describe('rows no scenario(…) takes', () => {
       'unclaimed.test.ts:4: these cases(…) rows were never taken by a scenario(…)',
     );
   });
+
+  test('fail their own file, not the next one, when one worker collects both', async () => {
+    const modules = await runFixtures('isolate', ['a-stray.test.ts', 'b-plain.test.ts'], {
+      runner,
+      isolate: false,
+    });
+    expect(moduleErrors(modules, 'a-stray.test.ts').join('\n')).toContain(
+      'a-stray.test.ts:5: these cases(…) rows were never taken by a scenario(…)',
+    );
+    expect(moduleErrors(modules, 'b-plain.test.ts')).toEqual([]);
+  });
 });
 
 describe('a runner the project configured', () => {

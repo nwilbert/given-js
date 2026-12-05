@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
-import type { Reporter, TestModule } from 'vitest/node';
-import { startVitest } from 'vitest/node';
+import type { Reporter, TestModule, TestSpecification } from 'vitest/node';
+import { BaseSequencer, startVitest } from 'vitest/node';
 
 const conditions = ['@given-js/source'];
 
@@ -11,7 +11,13 @@ export const runner = fileURLToPath(new URL('../src/runner.ts', import.meta.url)
 export async function runFixtures(
   dir: string,
   include: string[],
-  options: { runner?: string; reporters?: Reporter[]; plugins?: Plugin[] } = {},
+  options: {
+    runner?: string;
+    reporters?: Reporter[];
+    plugins?: Plugin[];
+    /** Every file in one worker, one after the other in the order of their names. */
+    isolate?: false;
+  } = {},
 ): Promise<TestModule[]> {
   const root = fileURLToPath(new URL(`fixtures/${dir}/`, import.meta.url));
   const vitest = await startVitest(
@@ -25,6 +31,9 @@ export async function runFixtures(
       include,
       reporters: options.reporters ?? [],
       ...(options.runner ? { runner: options.runner } : {}),
+      ...(options.isolate === false
+        ? { isolate: false, maxWorkers: 1, sequence: { sequencer: ByName } }
+        : {}),
     },
     { plugins: options.plugins ?? [], resolve: { conditions }, ssr: { resolve: { conditions } } },
   );
@@ -38,4 +47,10 @@ export async function runFixtures(
 export function moduleErrors(modules: TestModule[], file: string): string[] {
   const module = modules.find((m) => m.moduleId.replaceAll('\\', '/').endsWith(file));
   return (module?.errors() ?? []).map((e) => e.message);
+}
+
+class ByName extends BaseSequencer {
+  override sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+    return Promise.resolve(files.toSorted((a, b) => a.moduleId.localeCompare(b.moduleId)));
+  }
 }

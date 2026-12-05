@@ -76,10 +76,12 @@ export default class GivenRunner extends Base {
     ): T => bounded(base, name, attributes, cb);
   }
 
+  // Vitest's worker collects and runs one file at a time, even a batch a non-isolated single
+  // worker gets, so rows still pending here are the file's own.
   async onCollected(files: RunnerTestFile[]): Promise<void> {
     await baseHooks.onCollected?.call(this, files);
     const unclaimed = takeUnclaimedRows();
-    const file = files.at(-1);
+    const [file] = files;
     if (!unclaimed || !file) return;
     file.result = {
       state: 'fail',
@@ -87,7 +89,7 @@ export default class GivenRunner extends Base {
     };
   }
 
-  // Once per run request: one test file, or every file of a non-isolated single worker.
+  // Once per test file, which under isolate: false shares the worker with the files before it.
   override onAfterRunFiles(files: RunnerTestFile[]): void {
     super.onAfterRunFiles(files);
     forgetFiles();
