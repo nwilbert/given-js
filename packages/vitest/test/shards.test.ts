@@ -1,0 +1,52 @@
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import { validateReport } from '../../core/test/validate.ts';
+import { normalized, readReport, runNode, vitestCli } from './golden.ts';
+
+const fixture = fileURLToPath(new URL('fixtures/shards/', import.meta.url));
+
+function temp(): string {
+  return mkdtempSync(join(tmpdir(), 'given-shards-'));
+}
+
+/** Runs the fixture through the Vitest CLI with `args`, writing any report into `output`. */
+async function run(output: string, ...args: string[]): Promise<void> {
+  const { code, stderr } = await runNode(fixture, vitestCli(...args), { GIVEN_OUTPUT: output });
+  // The fixture holds one failing scenario on purpose: a run that includes it exits with 1.
+  if (code > 1) throw new Error(`Vitest exited with ${String(code)}: ${stderr}`);
+}
+
+async function shard(index: number, blobs: string, output: string): Promise<void> {
+  await run(
+    output,
+    'run',
+    `--shard=${String(index)}/2`,
+    '--reporter=blob',
+    `--outputFile=${join(blobs, `${String(index)}.json`)}`,
+  );
+}
+
+describe('sharded runs', () => {
+  test('a shard writes no report', { timeout: 60_000 }, async () => {
+    const output = temp();
+    await shard(1, temp(), output);
+    expect(existsSync(join(output, 'report.json'))).toBe(false);
+  });
+
+  test('merged shards write the report an unsharded run writes', { timeout: 120_000 }, async () => {
+    const blobs = temp();
+    await shard(1, blobs, temp());
+    await shard(2, blobs, temp());
+    const merged = temp();
+    await run(merged, 'run', '--merge-reports', blobs, '--reporter=dot');
+    const unsharded = temp();
+    await run(unsharded, 'run', '--reporter=dot');
+    const report = readReport(merged);
+    expect(validateReport(report)).toEqual([]);
+    expect(normalized(report)).toEqual(normalized(readReport(unsharded)));
+    expect(report.scenarios.length).toBe(2);
+  });
+});

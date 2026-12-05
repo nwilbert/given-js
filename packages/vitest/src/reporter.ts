@@ -76,7 +76,8 @@ export class GivenReporter implements Reporter {
     const vitest = this.vitest;
     const fromEnv = process.env.GIVEN_OUTPUT;
     const output = this.options.output ?? (fromEnv === '' ? undefined : fromEnv);
-    if (!vitest || !output) return;
+    // A shard holds some files only: --merge-reports writes the report from every shard's blob.
+    if (!vitest || !output || vitest.config.shard) return;
     const config = vitest.config;
     const root = findProjectRoot(config.config ? dirname(config.config) : config.root);
     const results: ScenarioResult[] = [];
