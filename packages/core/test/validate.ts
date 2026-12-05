@@ -1,10 +1,10 @@
-// fixtures/report-v1.schema.json is pytest-given's docs/site/schemas/report-v1.schema.json at
-// v0.7.0. Copy it again when pytest-given changes it.
+// ../schema/report-v1.schema.json is the copy of pytest-given's published report schema that
+// src/schema.generated.ts is generated from.
 import { readFileSync } from 'node:fs';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
 const schema: unknown = JSON.parse(
-  readFileSync(new URL('fixtures/report-v1.schema.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../schema/report-v1.schema.json', import.meta.url), 'utf8'),
 );
 const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema as object);
 

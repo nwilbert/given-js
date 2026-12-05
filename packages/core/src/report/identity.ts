@@ -37,8 +37,9 @@ function canonical(path: string): string {
 }
 
 /** The file's directory segments, the file name, then each `describe` title. */
-export function suiteOf(relpath: string, describes: string[]): string[] {
-  return [...relpath.split('/'), ...describes];
+export function suiteOf(relpath: string, describes: string[]): [string, ...string[]] {
+  const [first = relpath, ...rest] = relpath.split('/');
+  return [first, ...rest, ...describes];
 }
 
 export function joinName(relpath: string, describes: string[], title: string): string {

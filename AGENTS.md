@@ -65,6 +65,11 @@ examples/          Example suites as workspace packages, each with its golden re
 - **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI
   and compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
   them; read the diff before committing.
+- **The report schema.** `packages/core/schema/report-v1.schema.json` is a copy of the schema
+  pytest-given publishes. `pnpm schema:types` generates the report's types from it into
+  `src/schema.generated.ts`, and a test fails when that file is stale. The weekly `schema.yml`
+  workflow runs `pnpm schema:drift`, which fails once pytest-given publishes a different schema:
+  copy it over, regenerate, and fix what the type checker reports.
 - **Packed packages.** `pnpm test:packed` builds, packs both packages with `pnpm pack`, checks the
   tarballs with publint and attw, installs them into a project in the temp directory and runs the
   examples there against the same golden reports. It is the only test that sees `dist/` and

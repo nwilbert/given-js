@@ -9,6 +9,7 @@
   "include": [
     "packages/*/src",
     "packages/*/test",
+    "packages/*/scripts",
     "examples/coffeeshop",
     "examples/table-glossary",
     "examples/hotel-booking",

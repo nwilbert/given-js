@@ -14,7 +14,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts"
+    "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
+    "schema:types": "node packages/core/scripts/schema-types.js",
+    "schema:drift": "node packages/core/scripts/schema-drift.js"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
