@@ -58,7 +58,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "dependencies": {
     "@given-js/core": "workspace:*"

@@ -2,7 +2,15 @@
 // project of its own installs the tarballs, so nothing resolves to src/ or to the workspace.
 // Run it with `pnpm test:packed`, which builds dist/ first.
 import { execFile } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -112,6 +120,14 @@ test('the packed given bin checks the table glossary example', { timeout: 120_00
     ['exec', 'given', 'glossary', '--check', '--config', join('glossary-cli', 'vitest.config.ts')],
     project,
   );
+});
+
+test('the packed given bin installs the bundled skills', { timeout: 120_000 }, async () => {
+  const dest = join(project, 'agent-skills');
+  await pnpm(['exec', 'given', 'skills', 'install', '--dest', 'agent-skills'], project);
+  for (const skill of ['given-js-authoring', 'given-js-reviewing']) {
+    expect(existsSync(join(dest, skill, 'SKILL.md'))).toBe(true);
+  }
 });
 
 /**

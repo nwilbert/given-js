@@ -1,5 +1,12 @@
 import { execFile } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -162,8 +169,58 @@ describe('npx given glossary', () => {
     expect(await given(project(''), ['gloss'])).toEqual({
       code: 2,
       stdout: '',
-      stderr:
-        'Usage: given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]\n',
+      stderr: USAGE,
+    });
+  });
+});
+
+const USAGE =
+  'Usage: given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]\n' +
+  '       given skills install [--dest <dir>] [--check]\n';
+
+describe('npx given skills install', () => {
+  const skills = ['given-js-authoring', 'given-js-reviewing'];
+
+  test('writes both bundled skills', { timeout: 30_000 }, async () => {
+    const run = await given(mkdtempSync(join(tmpdir(), 'given-cli-')), [
+      'skills',
+      'install',
+      '--dest',
+      'agent-skills',
+    ]);
+    expect(run.code).toBe(0);
+    for (const skill of skills) {
+      expect(run.stdout).toContain(`wrote agent-skills/${skill}/SKILL.md\n`);
+    }
+  });
+
+  test('installs into .claude/skills by default', { timeout: 30_000 }, async () => {
+    const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
+    expect((await given(root, ['skills', 'install'])).code).toBe(0);
+    expect(existsSync(join(root, '.claude', 'skills', 'given-js-authoring', 'SKILL.md'))).toBe(
+      true,
+    );
+  });
+
+  test('--check exits 1 on drift and 0 in sync', { timeout: 30_000 }, async () => {
+    const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
+    const check = ['skills', 'install', '--dest', 'agent-skills', '--check'];
+    const drift = await given(root, check);
+    expect(drift.code).toBe(1);
+    expect(drift.stdout).toContain('missing: agent-skills/given-js-authoring/SKILL.md\n');
+    await given(root, ['skills', 'install', '--dest', 'agent-skills']);
+    expect(await given(root, check)).toEqual({
+      code: 0,
+      stdout: 'skills in sync: agent-skills\n',
+      stderr: '',
+    });
+  });
+
+  test('prints usage without a subcommand', { timeout: 30_000 }, async () => {
+    expect(await given(mkdtempSync(join(tmpdir(), 'given-cli-')), ['skills'])).toEqual({
+      code: 2,
+      stdout: '',
+      stderr: USAGE,
     });
   });
 });
