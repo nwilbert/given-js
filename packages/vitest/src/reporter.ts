@@ -74,23 +74,31 @@ export class GivenReporter implements Reporter {
   async onTestRunEnd(testModules: readonly TestModule[]): Promise<void> {
     this.written = null;
     const vitest = this.vitest;
-    const fromEnv = process.env.GIVEN_OUTPUT;
-    const output = this.options.output ?? (fromEnv === '' ? undefined : fromEnv);
-    // A shard holds some files only: --merge-reports writes the report from every shard's blob.
-    if (!vitest || !output || vitest.config.shard) return;
+    if (!vitest) return;
     const [project] = recordingProjects(vitest.projects);
     if (!project) return;
     // --merge-reports reads every blob it is given, and files of a project not selected land in
     // another project, never in this one.
     const modules = testModules.filter((module) => module.project === project);
+    const config = vitest.config;
+    const root = findProjectRoot(config.config ? dirname(config.config) : config.root);
+    // Whether or not a report is to be written, so that a test.fails that swallowed one still fails.
+    const refusals = refusalsIn(modules, root);
+    if (refusals.length > 0) {
+      for (const refusal of refusals) vitest.logger.error(refusal);
+      process.exitCode = 1;
+      return;
+    }
+    const fromEnv = process.env.GIVEN_OUTPUT;
+    const output = this.options.output ?? (fromEnv === '' ? undefined : fromEnv);
+    // A shard holds some files only: --merge-reports writes the report from every shard's blob.
+    if (!output || config.shard) return;
     if (modules.length === 0 && testModules.length > 0) {
       vitest.logger.warn(
         `Given.js: no test file ran in the project ${project.name}, so no report is written.`,
       );
       return;
     }
-    const config = vitest.config;
-    const root = findProjectRoot(config.config ? dirname(config.config) : config.root);
     const results: ScenarioResult[] = [];
     for (const module of modules) {
       for (const testCase of module.children.allTests()) {
@@ -156,6 +164,33 @@ export class GivenReporter implements Reporter {
     }
     return codeGlossary(exports, shown, root);
   }
+}
+
+/**
+ * What Given.js refused in the workers, each with where: a GivenError fails the run and no report
+ * is written, as in the main process.
+ */
+function refusalsIn(modules: readonly TestModule[], root: string): string[] {
+  const refusals = new Set<string>();
+  const refused = (errors: readonly { name?: string; message?: string }[], where: string) => {
+    for (const error of errors) {
+      if (error.name === 'GivenError') refusals.add(`${error.message ?? ''} (${where})`);
+    }
+  };
+  for (const module of modules) {
+    const file = relPath(root, module.moduleId);
+    refused(module.errors(), file);
+    for (const suite of module.children.allSuites()) {
+      refused(suite.errors(), `${file} > ${suite.fullName}`);
+    }
+    for (const testCase of module.children.allTests()) {
+      const where = `${file} > ${testCase.fullName}`;
+      for (const refusal of testCase.meta().givenResult?.refusals ?? []) {
+        refusals.add(`${refusal} (${where})`);
+      }
+    }
+  }
+  return [...refusals];
 }
 
 function toResult(

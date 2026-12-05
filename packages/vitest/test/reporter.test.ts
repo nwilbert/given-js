@@ -34,6 +34,22 @@ async function endRun(reporter: GivenReporter, modules: TestModule[]) {
   return { errors, warnings };
 }
 
+/** Ends a run that must fail without a report, returning what the reporter logged as errors. */
+async function refusedRun(modules: TestModule[]): Promise<string> {
+  const output = outputDir();
+  const reporter = new GivenReporter({ output });
+  const previous = process.exitCode;
+  try {
+    const { errors } = await endRun(reporter, modules);
+    expect(process.exitCode).toBe(1);
+    expect(reporter.written).toBeNull();
+    expect(existsSync(join(output, 'report.json'))).toBe(false);
+    return errors.join('\n');
+  } finally {
+    process.exitCode = previous;
+  }
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -102,43 +118,11 @@ describe('the reporter', () => {
     expect(hook?.error?.message).toBe('database down');
   });
 
-  test('scenarios running at once in one worker all fail, naming test.concurrent', async () => {
-    const concurrent = await report(['concurrent.test.ts']);
-    expect(
-      concurrent.scenarios.map((s) => [
-        s.id,
-        s.status,
-        s.error?.message.includes('test.concurrent'),
-      ]),
-    ).toEqual([
-      ['concurrent.test.ts > runs first', 'error', true],
-      ['concurrent.test.ts > starts while the first runs', 'error', true],
-      ['concurrent.test.ts > starts third', 'error', true],
-    ]);
-    for (const scenario of concurrent.scenarios) {
-      expect(scenario.error?.message).toMatch(
-        /^Given\.js: test "[^"]+" started while "runs first"/,
-      );
-    }
-  });
-
   test('a refused grouping fails the run and writes no report', async () => {
     const modules = await runFixtures('runner', ['refused.test.ts'], { runner });
-    const output = outputDir();
-    const reporter = new GivenReporter({ output });
-    const previous = process.exitCode;
-    let errors: string[];
-    try {
-      ({ errors } = await endRun(reporter, modules));
-      expect(process.exitCode).toBe(1);
-    } finally {
-      process.exitCode = previous;
-    }
-    expect(errors.join(' ')).toContain(
+    expect(await refusedRun(modules)).toContain(
       "'order.total' in 'refused.test.ts > Refused $euros' varies across cases",
     );
-    expect(reporter.written).toBeNull();
-    expect(existsSync(join(output, 'report.json'))).toBe(false);
   });
 
   test('renders the requested formats, warning when it cannot', async () => {
@@ -165,6 +149,36 @@ describe('the reporter', () => {
       reporters: [new GivenReporter({})],
     });
     expect(existsSync(join(output, 'report.json'))).toBe(true);
+  });
+});
+
+describe('a mistake Given.js refuses in a worker fails the run and writes no report', () => {
+  test('in a test.fails test, which Vitest counts as passed', async () => {
+    const modules = await runFixtures('runner', ['refused-steps.test.ts'], { runner });
+    const errors = await refusedRun(modules);
+    expect(errors).toContain('the step "a **${flavor}** coffee" puts ${flavor} in bold');
+    expect(errors).toContain('(refused-steps.test.ts > a refused step it expected to fail)');
+    expect(errors).toContain('attach() needs an open step');
+  });
+
+  test('scenarios running at once in one worker, naming test.concurrent', async () => {
+    const modules = await runFixtures('runner', ['concurrent.test.ts'], { runner });
+    const errors = await refusedRun(modules);
+    expect(errors).toContain('test "starts while the first runs" started while "runs first"');
+    expect(errors).toContain('test "starts third" started while "runs first"');
+    expect(errors).toContain('test.concurrent');
+  });
+
+  test('in a hook that a block runs', async () => {
+    const modules = await runFixtures('runner', ['refused-hook.test.ts'], { runner });
+    expect(await refusedRun(modules)).toContain(
+      'Given.js: a step ("a cleaned machine") in an afterAll hook',
+    );
+  });
+
+  test('while Vitest collects a file', async () => {
+    const modules = await runFixtures('cases', ['forgot.test.ts']);
+    expect(await refusedRun(modules)).toContain('in cases(…)');
   });
 });
 

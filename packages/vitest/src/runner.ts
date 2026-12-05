@@ -172,6 +172,11 @@ export default class GivenRunner extends Base {
   // After every after hook of the attempt.
   override async onAfterRetryTask(test: RunnerTestCase, options: TestTryOptions): Promise<void> {
     await super.onAfterRetryTask(test, options);
+    const current = attempt?.test === test ? attempt : null;
+    const refusals = [
+      ...(test.meta.givenResult?.refusals ?? []),
+      ...refusalsOf(test, current?.errorsAtStart ?? 0),
+    ];
     const overlap = overlapped.get(test);
     if (overlap) {
       // Its recording went with the overlap. Vitest fails a test with the error its hook throws.
@@ -180,10 +185,10 @@ export default class GivenRunner extends Base {
       test.meta.givenResult = {
         ...emptyResult(test.meta.givenResult?.row ?? null),
         bodyStarted: true,
+        refusals: [...refusals, overlap.message],
       };
       throw overlap;
     }
-    const current = attempt?.test === test ? attempt : null;
     attempt = null;
     const errorsBeforeTeardown =
       (current?.errorsAtFinish ?? errorCount(test)) - (current?.errorsAtStart ?? 0);
@@ -198,6 +203,7 @@ export default class GivenRunner extends Base {
       bodyStarted,
       errorsBeforeTeardown,
       row: test.meta.givenResult?.row ?? null,
+      refusals,
     };
   }
 }
@@ -241,7 +247,15 @@ function nameOf(task: RunnerTestCase | RunnerTestSuite): string {
 }
 
 function emptyResult(row: CaseRow | null): GivenResult {
-  return { recorded: null, bodyStarted: false, errorsBeforeTeardown: 0, row };
+  return { recorded: null, bodyStarted: false, errorsBeforeTeardown: 0, row, refusals: [] };
+}
+
+/** The attempt's errors that Given.js raised, read before Vitest drops those of a test.fails. */
+function refusalsOf(test: RunnerTestCase, errorsAtStart: number): string[] {
+  return (test.result?.errors ?? [])
+    .slice(errorsAtStart)
+    .filter((error) => error.name === 'GivenError')
+    .map((error) => error.message);
 }
 
 function errorCount(test: RunnerTestCase): number {

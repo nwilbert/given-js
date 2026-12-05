@@ -6,6 +6,8 @@ export interface GivenResult {
   bodyStarted: boolean;
   errorsBeforeTeardown: number;
   row: CaseRow | null;
+  /** What Given.js refused in any attempt: the run fails though a test.fails passes with it. */
+  refusals: string[];
 }
 
 declare module 'vitest' {

@@ -691,15 +691,22 @@ plugin has Vite process `@given-js/vitest` as it processes test files, so the ru
 worker's own copy of Vitest; one that Node loaded from `node_modules` under another spelling of the
 path, such as a Windows 8.3 short name, would see none of the worker's tests.
 
-The current test is a `TestIdentity`: Vitest's task ID and, for a `test.for` case, its row and
-custom ID, found through the scenario ID in `meta` (see
+The current test is a `TestIdentity`: Vitest's task ID, the titles a message names it by, and,
+for a `test.for` case, its row and custom ID, found through the scenario ID in `meta` (see
 [Parameterized scenarios](#parameterized-scenarios)). The reporter receives the same task ID, so
 the two meet without matching names.
 
 An attempt that starts while a test is current means two tests share the worker concurrently.
 When either is a scenario, one could record the other's steps, so both fail with a message naming
-`test.concurrent` (see [Open questions](#open-questions)). Two tests without scenario record
-nothing and run concurrently as they would without Given.js.
+`test.concurrent` (see [Open questions](#open-questions)). The test that was running goes on
+unrecorded, and a scenario starting while it still runs fails as well. Two tests without scenario
+record nothing and run concurrently as they would without Given.js.
+
+A mistake Given.js refuses in a worker, such as these overlaps, a span around a hole or a step
+after the test body, throws a `GivenError`. It fails its test, and the run as well: the runner
+keeps each attempt's `GivenError`s in the test's `meta` before Vitest drops those of a
+`test.fails` that failed as expected, and the reporter writes no report while a test, block or file
+holds one. It prints each message instead, as it prints a refused grouping.
 
 ### Recorders
 
