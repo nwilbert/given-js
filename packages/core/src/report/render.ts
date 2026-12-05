@@ -4,8 +4,10 @@ import { promisify } from 'node:util';
 
 export type ReportFormat = 'html' | 'md';
 
-// Unpinned until a pytest-given release reads v1 reports; pin it to the tested release then.
-const DEFAULT_COMMAND = ['uvx', 'pytest-given', 'report'];
+// The release CI renders the examples with (scripts/render-examples.js), so users get the tested
+// one. Renovate's custom manager keeps both pins current.
+export const PYTEST_GIVEN_VERSION = '0.7.1';
+const DEFAULT_COMMAND = ['uvx', `pytest-given==${PYTEST_GIVEN_VERSION}`, 'report'];
 
 /** The command that renders a report: `GIVEN_REPORT_COMMAND`, split on spaces, or uvx's. */
 export function renderCommand(): string[] {

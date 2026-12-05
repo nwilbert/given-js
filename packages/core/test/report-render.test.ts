@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { renderCommand, renderFormats } from '../src/report/render.ts';
+import { PYTEST_GIVEN_VERSION, renderCommand, renderFormats } from '../src/report/render.ts';
 
 const fake = fileURLToPath(new URL('fixtures/render/fake-report.mjs', import.meta.url));
 
@@ -45,9 +45,14 @@ describe('renderFormats', () => {
 });
 
 describe('renderCommand', () => {
-  test('defaults to uvx pytest-given report', () => {
+  test('defaults to uvx with the pytest-given CI renders the examples with', () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', '');
-    expect(renderCommand()).toEqual(['uvx', 'pytest-given', 'report']);
+    expect(renderCommand()).toEqual(['uvx', `pytest-given==${PYTEST_GIVEN_VERSION}`, 'report']);
+    const script = readFileSync(
+      new URL('../../../scripts/render-examples.js', import.meta.url),
+      'utf8',
+    );
+    expect(script).toContain(`const PYTEST_GIVEN_VERSION = '${PYTEST_GIVEN_VERSION}';`);
   });
 
   test('takes GIVEN_REPORT_COMMAND split on spaces', () => {

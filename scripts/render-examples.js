@@ -10,7 +10,8 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 
-// Renovate keeps this pin current (renovate.json's custom manager).
+// Renovate keeps this pin current (renovate.json's custom manager), with the same one in Core's
+// report/render.ts.
 const PYTEST_GIVEN_VERSION = '0.7.1';
 
 const examples = fileURLToPath(new URL('../examples', import.meta.url));

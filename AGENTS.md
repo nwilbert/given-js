@@ -94,7 +94,8 @@ examples/          Example suites as workspace packages, each with its golden re
   repository, which it is not yet. Non-major updates merge into main by
   themselves once CI passes on their branch; majors open a pull request. Its `allowedVersions`
   rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
-  updates the pytest-given that `scripts/render-examples.js` pins.
+  updates the pytest-given that `scripts/render-examples.js` pins, and the same pin in Core's
+  `report/render.ts`, which the reporter's `formats` run.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
   current.
 
