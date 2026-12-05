@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { readGlossary, resolveName } from '../src/glossary/read.ts';
@@ -70,5 +72,43 @@ describe('resolveName', () => {
     expect(resolveName(glossary, 'rooms')?.id).toBe('room');
     expect(resolveName(glossary, 'cancellation policy')?.id).toBe('cancellation-policy');
     expect(resolveName(glossary, 'Customer')).toBeNull();
+  });
+});
+
+describe('avoided words', () => {
+  function glossaryFile(text: string): string {
+    const root = mkdtempSync(join(tmpdir(), 'given-glossary-'));
+    writeFileSync(join(root, 'GLOSSARY.md'), text);
+    return root;
+  }
+
+  test("naming another term, or its S-form, fail the run, as pytest-given's file glossaries do", () => {
+    const root = glossaryFile(
+      [
+        '| Term | Definition | Avoid |',
+        '|---|---|---|',
+        '| Guest | A person booking. | Customers (in old APIs) |',
+        '| Customer | A paying account. | |',
+        '',
+      ].join('\n'),
+    );
+    expect(() =>
+      readGlossary({ file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' }, root),
+    ).toThrow(
+      `Given.js: ${join(root, 'GLOSSARY.md')}:3: avoided word 'Customers' of term 'Guest' names term 'Customer'.`,
+    );
+  });
+
+  test('naming no term are kept', () => {
+    const root = glossaryFile(
+      ['| Term | Definition | Avoid |', '|---|---|---|', '| Guest | A person. | Client |', ''].join(
+        '\n',
+      ),
+    );
+    const glossary = readGlossary(
+      { file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' },
+      root,
+    );
+    expect(glossary.terms[0]?.avoid).toEqual(['Client']);
   });
 });

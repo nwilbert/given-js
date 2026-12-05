@@ -13,6 +13,7 @@ import {
   spanText,
   unwrappedText,
 } from './markdown.ts';
+import { checkAvoidedNames } from './avoid.ts';
 import { derivedId, nameKey, nameKeys } from './text.ts';
 
 type ColumnSpec = string | number;
@@ -82,6 +83,7 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
       avoid: [...new Set(row.avoid)],
     });
   }
+  checkAvoidedNames(terms, (term) => `Given.js: ${path}:${String(term.source?.line ?? '')}:`);
   return withResolvedDefinitions({ terms });
 }
 

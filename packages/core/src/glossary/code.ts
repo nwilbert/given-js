@@ -4,7 +4,7 @@ import { GivenError } from '../errors.ts';
 import { relPath } from '../report/identity.ts';
 import type { Glossary, GlossaryTerm, TermKind } from '../schema.ts';
 import { type CallSite, captureCallSite, describeSite } from '../source/call-site.ts';
-import { unwrappedText } from './markdown.ts';
+import { avoidedWord, avoidedWordMessage, overlaps } from './avoid.ts';
 import { requiredId, withResolvedDefinitions } from './read.ts';
 import { type TermHandle, term } from './term.ts';
 import { nameKey, nameKeys } from './text.ts';
@@ -196,28 +196,6 @@ function checkAvoidedWords(registry: Registry, added: Registered): void {
   }
 }
 
-function overlaps(a: Set<string>, b: Set<string>): boolean {
-  return [...a].some((key) => b.has(key));
-}
-
 function avoidedWordError(entry: string, avoiding: GlossaryTerm, named: GlossaryTerm): GivenError {
-  return new GivenError(
-    `Given.js: avoided word '${avoidedWord(entry)}' of term '${avoiding.canonical}' names term '${named.canonical}'.`,
-  );
-}
-
-/** An avoid entry's word: before its trailing parenthesized note, markup unwrapped. */
-function avoidedWord(entry: string): string {
-  let text = entry.trim();
-  if (text.endsWith(')')) {
-    let depth = 0;
-    for (let i = text.length - 1; i >= 0; i--) {
-      depth += text[i] === ')' ? 1 : text[i] === '(' ? -1 : 0;
-      if (depth === 0) {
-        text = text.slice(0, i);
-        break;
-      }
-    }
-  }
-  return unwrappedText(text).trim();
+  return new GivenError(`Given.js: ${avoidedWordMessage(entry, avoiding, named)}`);
 }
