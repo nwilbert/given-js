@@ -24,9 +24,18 @@ export function reportDir(config: ProjectsConfig, name: string): string {
   return several ? projectDir(name) : '';
 }
 
-/** One plain name, never a path. */
+/**
+ * The name as written, never a path: what a file name cannot hold on any system is
+ * percent-encoded, `%` too, so that no two projects share a directory.
+ */
 export function projectDir(name: string): string {
-  return name.replace(/[^A-Za-z0-9_-]+/g, '-');
+  const dir = name
+    .replace(/[^\p{L}\p{N}\p{M} ._()[\]+,=@-]/gu, percent)
+    // Windows drops a trailing dot or space, and a leading dot makes `.` and `..`.
+    .replace(/^[. ]|[. ]$/g, percent);
+  return /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(dir)
+    ? percent(dir[0] ?? '') + dir.slice(1)
+    : dir;
 }
 
 // Vitest leaves `projects` unset in a config without, whatever its type says.
@@ -38,4 +47,10 @@ interface ProjectsConfig {
 function listed(names: string[]): string {
   const last = names.at(-1) ?? '';
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last}` : last;
+}
+
+function percent(char: string): string {
+  return [...new TextEncoder().encode(char)]
+    .map((byte) => `%${byte.toString(16).toUpperCase().padStart(2, '0')}`)
+    .join('');
 }

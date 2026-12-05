@@ -172,7 +172,7 @@ See [examples/hotel-booking](examples/hotel-booking/hotel-booking.test.ts) and i
 ## Projects and shards
 
 A config with several Vitest projects records one per run: `vitest --project <name>` writes
-`<output>/<name>/report.json` (the name made a plain directory name), and without `--project` the
+`<output>/<name>/report.json` (what a file name cannot hold percent-encoded), and without `--project` the
 run fails as it starts. Sharded runs write no report of their own; `vitest --merge-reports <dir>`
 writes the one an unsharded run would, and with several projects takes `--project <name>` too, so
 one directory of blobs gives each project's report:

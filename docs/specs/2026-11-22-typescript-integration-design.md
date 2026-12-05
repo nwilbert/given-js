@@ -758,8 +758,9 @@ before any is set up. A config's browser instances are projects too, and count t
 project Vitest adds for benchmarks runs no tests, so it does not count, and its files are left out.
 
 A config that offers several projects to pick from, through `projects` or two or more browser
-instances, writes its report to `<output>/<project>/report.json`, the project's name made a plain
-directory name, so runs of its projects never overwrite each other's reports. A config without
+instances, writes its report to `<output>/<project>/report.json`, the project's name with what a
+file name cannot hold percent-encoded, `%` too, so runs of its projects never overwrite each
+other's reports. A config without
 writes `<output>/report.json`.
 
 `vitest --merge-reports` reads every blob it is given, whatever project wrote it, so a merge takes

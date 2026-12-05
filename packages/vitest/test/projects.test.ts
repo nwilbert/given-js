@@ -131,20 +131,30 @@ describe('reportDir', () => {
   });
 
   test('makes the name a plain directory name', () => {
-    expect(reportDir({ projects: [{}], browser: {} }, 'browser (chromium)')).toBe(
-      'browser-chromium-',
-    );
+    expect(reportDir({ projects: [{}], browser: {} }, 'a/b')).toBe('a%2Fb');
   });
 });
 
 describe('projectDir', () => {
   test.for([
     ['unit', 'unit'],
-    ['browser (chromium)', 'browser-chromium-'],
-    ['a/b', 'a-b'],
-    ['..', '-'],
+    ['browser (chromium)', 'browser (chromium)'],
+    ['größe', 'größe'],
+    ['a/b', 'a%2Fb'],
+    ['a\\b:c*', 'a%5Cb%3Ac%2A'],
+    ['100%', '100%25'],
+    ['..', '%2E%2E'],
+    ['.hidden', '%2Ehidden'],
+    ['trailing ', 'trailing%20'],
+    ['con', '%63on'],
+    ['NUL.json', '%4EUL.json'],
   ] as const)('%s is %s', ([name, dir]) => {
     expect(projectDir(name)).toBe(dir);
+  });
+
+  test('gives names that differ only in what a file name cannot hold directories of their own', () => {
+    const names = ['unit/node', 'unit node', 'unit-node', 'unit:node', 'unit%2Fnode'];
+    expect(new Set(names.map(projectDir)).size).toBe(names.length);
   });
 });
 
