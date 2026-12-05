@@ -61,7 +61,6 @@ let attempt: Attempt | null = null;
 // A test whose attempt another test's attempt overlapped, with the error that failed the other:
 // it fails with the same error as its own attempt ends.
 const overlapped = new Map<RunnerTestCase, Error>();
-const rows = new WeakMap<RunnerTestCase, object>();
 const caseIndexes = new WeakMap<RunnerTestSuite | RunnerTestFile, Map<object, number>>();
 
 export default class GivenRunner extends Base {
@@ -132,7 +131,6 @@ export default class GivenRunner extends Base {
   override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
     await super.onBeforeRunTask(test);
     const row = rowOf(test);
-    if (row) rows.set(test, row);
     const keys = test.meta.given?.rowKeys ?? [];
     test.meta.givenResult = emptyResult(row ? caseRow(row, keys, caseIndex(test)) : null);
   }
@@ -140,7 +138,7 @@ export default class GivenRunner extends Base {
   // Before the beforeEach hooks of each attempt.
   override onBeforeTryTask(test: RunnerTestCase, options: TestTryOptions): void {
     super.onBeforeTryTask(test, options);
-    const row = rows.get(test);
+    const row = rowOf(test);
     // Each attempt gets its own copy, so a retry starts from the row as cases(…) declared it.
     const values = row ? { ...row } : null;
     const running = attempt?.test;
