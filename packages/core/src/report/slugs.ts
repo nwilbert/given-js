@@ -20,13 +20,9 @@ export interface SlugParts {
  */
 export function uniqueSlugs<K>(parts: Map<K, SlugParts>): Map<K, string> {
   const nameCounts = countBy([...parts.values()].map((p) => p.name));
-  const tails = new Map<K, boolean>();
+  const withTail = (part: SlugParts) => (nameCounts.get(part.name) ?? 0) > 1;
   const slugs = new Map<K, string>();
-  for (const [key, part] of parts) {
-    const withTail = (nameCounts.get(part.name) ?? 0) > 1;
-    tails.set(key, withTail);
-    slugs.set(key, slugOf(part, withTail, 0));
-  }
+  for (const [key, part] of parts) slugs.set(key, slugOf(part, withTail(part), 0));
   let depth = 0;
   for (
     let colliding = collidingKeys(slugs);
@@ -38,7 +34,7 @@ export function uniqueSlugs<K>(parts: Map<K, SlugParts>): Map<K, string> {
     for (const key of colliding) {
       const part = parts.get(key);
       if (!part) continue;
-      const candidate = slugOf(part, tails.get(key) ?? false, depth);
+      const candidate = slugOf(part, withTail(part), depth);
       moved ||= candidate !== slugs.get(key);
       slugs.set(key, candidate);
     }

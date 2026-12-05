@@ -25,7 +25,6 @@ const recorded: CapturedCase = {
 
 function result(overrides: Partial<ScenarioResult> = {}): ScenarioResult {
   return {
-    testId: 't1',
     file,
     describes: ['Coffee machine'],
     title: 'Buying a coffee',
@@ -54,7 +53,6 @@ function caseResult(
   customId: string | null,
 ) {
   return result({
-    testId: `t-case-${String(index)}`,
     title: `Paying ${String(cells.euros)}`,
     meta: {
       ...result().meta,
@@ -126,7 +124,7 @@ describe('buildReport', () => {
 
   test('a title declared twice in one block gets (2), with a warning', () => {
     const { report, warnings } = buildReport(
-      [result(), result({ testId: 't2', meta: { ...result().meta, scenarioId: 's2' } })],
+      [result(), result({ meta: { ...result().meta, scenarioId: 's2' } })],
       context,
     );
     expect(report.scenarios.map((s) => s.id)).toEqual([
@@ -181,7 +179,6 @@ describe('buildReport', () => {
       [
         result({ meta: { ...result().meta, title: 'Zahlen für Kaffee' } }),
         result({
-          testId: 't2',
           meta: { ...result().meta, scenarioId: 's2', title: 'コーヒーを 買う' },
         }),
       ],

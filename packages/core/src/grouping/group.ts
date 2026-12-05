@@ -2,7 +2,15 @@
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult } from '../report/build.ts';
 import type { TermResolver } from '../report/terms.ts';
-import type { ErrorInfo, Narration, ParameterTable, Status, Step } from '../schema.ts';
+import type {
+  CaseIdentity,
+  ErrorInfo,
+  Narration,
+  ParameterTable,
+  SourceLocation,
+  Status,
+  Step,
+} from '../schema.ts';
 import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
@@ -20,9 +28,10 @@ export interface CaseInput {
   title: string;
   /** The title a per-case scenario shows: the runner's formatted one. */
   shown: string;
-  caseId: string | null;
-  nodeId: string | null;
+  case: CaseIdentity | null;
   error: ErrorInfo | null;
+  /** Where the scenario(…) call is. */
+  source: SourceLocation | null;
   /** ` (file:line)` of the scenario(…) call, for messages. */
   at: string;
 }
@@ -82,8 +91,8 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
     { id: anchor.id, title: anchor.title, rowKeys, at: anchor.at, resolveTerm },
     inputs.map((input): Omit<GroupCase, 'indexed' | 'steps'> => ({
       result: input.result,
-      caseId: input.caseId ?? '',
-      nodeId: input.nodeId ?? '',
+      caseId: input.case?.id ?? '',
+      nodeId: input.case?.node_id ?? '',
       error: input.error,
     })),
   );

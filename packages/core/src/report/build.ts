@@ -22,8 +22,6 @@ import { type TermResolver, termResolver } from './terms.ts';
 
 /** What an adapter hands Core for each scenario test, after the run. */
 export interface ScenarioResult {
-  /** The runner's own ID. */
-  testId: string;
   /** Absolute path of the test file. */
   file: string;
   /** Enclosing describe titles, outermost first. */
@@ -59,10 +57,10 @@ export function buildReport(
   context: BuildContext,
 ): { report: Report; warnings: string[] } {
   const warnings: string[] = [];
-  const titles = declaredTitles(results, context.root, warnings);
+  const ordinals = declaredOrdinals(results, context.root, warnings);
   const caseIds = uniqueCaseIds(results);
   const inputs = results.map((result, i) =>
-    caseInput(result, titles[i] ?? result.title, caseIds[i] ?? null, context),
+    caseInput(result, ordinals[i] ?? 1, caseIds[i] ?? null, context),
   );
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
@@ -97,8 +95,8 @@ export function buildReport(
   };
 }
 
-/** Each result's title as declared, with ` (n)` on a later scenario declaring the same `id`. */
-function declaredTitles(results: ScenarioResult[], root: string, warnings: string[]): string[] {
+/** Each result's ordinal among the scenarios declaring the same `id`: 1 for the first. */
+function declaredOrdinals(results: ScenarioResult[], root: string, warnings: string[]): number[] {
   const owners = new Map<string, string[]>();
   return results.map((result) => {
     const title = result.meta.title ?? result.title;
@@ -109,12 +107,11 @@ function declaredTitles(results: ScenarioResult[], root: string, warnings: strin
       owners.set(id, ids);
       if (ids.length > 1) {
         warnings.push(
-          `Given.js: "${id}" is declared ${String(ids.length)} times in one block; the later one reports as "${title} (${String(ids.length)})".`,
+          `Given.js: "${id}" is declared ${String(ids.length)} times in one block; the later one reports as "${numbered(title, ids.length)}".`,
         );
       }
     }
-    const n = ids.indexOf(result.meta.scenarioId) + 1;
-    return n > 1 ? `${title} (${String(n)})` : title;
+    return ids.indexOf(result.meta.scenarioId) + 1;
   });
 }
 
@@ -128,29 +125,38 @@ function uniqueCaseIds(results: ScenarioResult[]): (string | null)[] {
     seen.set(result.meta.scenarioId, counts);
     const n = (counts.get(base) ?? 0) + 1;
     counts.set(base, n);
-    return n > 1 ? `${base} (${String(n)})` : base;
+    return numbered(base, n);
   });
+}
+
+function numbered(text: string, n: number): string {
+  return n > 1 ? `${text} (${String(n)})` : text;
 }
 
 function caseInput(
   result: ScenarioResult,
-  title: string,
+  ordinal: number,
   caseId: string | null,
   context: BuildContext,
 ): CaseInput {
   const relpath = relPath(context.root, result.file);
-  const shown = caseId === null ? title : suffixed(result.title, title, result.meta.title);
+  const title = numbered(result.meta.title ?? result.title, ordinal);
+  const shown = caseId === null ? title : numbered(result.title, ordinal);
   const site = result.meta.site;
+  const source = site ? { relpath: relPath(context.root, site.file), line: site.line } : null;
   return {
     result,
     relpath,
     id: joinName(relpath, result.describes, title),
     title,
     shown,
-    caseId,
-    nodeId: caseId === null ? null : `${joinName(relpath, result.describes, shown)} [${caseId}]`,
+    case:
+      caseId === null
+        ? null
+        : { id: caseId, node_id: `${joinName(relpath, result.describes, shown)} [${caseId}]` },
     error: result.error ? toErrorInfo(result.error, result.further, context) : null,
-    at: site ? ` (${relPath(context.root, site.file)}:${String(site.line)})` : '',
+    source,
+    at: source ? ` (${source.relpath}:${String(source.line)})` : '',
   };
 }
 
@@ -173,12 +179,12 @@ function fromGroup(
 }
 
 function toScenario(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Scenario {
-  const { result, caseId, nodeId } = input;
+  const { result } = input;
   return {
     id: input.id,
     narration: shownTitle(input, resolveTerm),
     suite: suiteOf(input.relpath, result.describes),
-    case_identity: caseId === null || nodeId === null ? null : { id: caseId, node_id: nodeId },
+    case_identity: input.case,
     slug: '',
     tags: result.meta.tags,
     status: result.status,
@@ -187,20 +193,10 @@ function toScenario(input: CaseInput, context: BuildContext, resolveTerm: TermRe
     parameters: null,
     error: input.error,
     reason: result.reason,
-    source: result.meta.site
-      ? { relpath: relPath(context.root, result.meta.site.file), line: result.meta.site.line }
-      : null,
+    source: input.source,
     story_ids: [],
     pins: null,
   };
-}
-
-/** A case's formatted title, carrying the ` (n)` its declared title got. */
-function suffixed(formatted: string, title: string, declared: string | null): string {
-  const base = declared ?? formatted;
-  return title.startsWith(base) && title !== base
-    ? formatted + title.slice(base.length)
-    : formatted;
 }
 
 function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
@@ -216,9 +212,7 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
 function shownTitle(input: CaseInput, resolveTerm: TermResolver): Narration {
   const parts = parseShownTitle(input.shown, input.result.row?.cells ?? null).map(
     (part): NarrationPart =>
-      part.kind === 'term'
-        ? resolveTerm(part.name, part.display, input.id)
-        : { value: part.kind === 'literal' ? part.value : part.name },
+      part.kind === 'term' ? resolveTerm(part.name, part.display, input.id) : { value: part.value },
   );
   return narrationOf(parts);
 }

@@ -171,7 +171,6 @@ function toResult(
     hookError && status === 'error' && errors.length === 0 ? [hookError] : errors;
   const clean = status === 'passed' || status === 'skipped' || status === 'xfailed';
   return {
-    testId: testCase.id,
     file: testCase.module.moduleId,
     describes: describesOf(testCase),
     title: testCase.name,

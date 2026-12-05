@@ -71,7 +71,6 @@ export interface CaseSpec {
 /** One test.for's cases, under one scenario ID and declared title. */
 export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): ScenarioResult[] {
   return specs.map((spec, index) => ({
-    testId: `${scenarioId}-${String(index)}`,
     file,
     describes: [],
     title: title.replace(/\$(\w+)/g, (_, key: string) => String(spec.cells[key] ?? `$${key}`)),

@@ -3,10 +3,21 @@ import type { Phrases } from '../schema.ts';
 import { spanRefusal, type TextPiece } from '../spans.ts';
 import { GroupingError } from './errors.ts';
 
-export type TitlePart =
-  | { kind: 'literal'; value: string }
-  | { kind: 'slot'; name: string; phrases: Phrases | null }
-  | { kind: 'term'; name: string; display: string };
+interface LiteralPart {
+  kind: 'literal';
+  value: string;
+}
+interface TermPart {
+  kind: 'term';
+  name: string;
+  display: string;
+}
+interface SlotPart {
+  kind: 'slot';
+  name: string;
+  phrases: Phrases | null;
+}
+export type TitlePart = LiteralPart | SlotPart | TermPart;
 
 // `{{` and `}}` are braces, `$name` is Vitest's own placeholder, `{name:a|b}` words a Boolean,
 // and `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs.
@@ -35,7 +46,7 @@ export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
 export function parseShownTitle(
   title: string,
   cells: Record<string, string | boolean> | null,
-): TitlePart[] {
+): (LiteralPart | TermPart)[] {
   return tokenize(title, (token, match) => {
     const [, , phraseName, whenTrue, whenFalse] = match;
     const value = phraseName === undefined ? undefined : cells?.[phraseName];
@@ -45,11 +56,11 @@ export function parseShownTitle(
   });
 }
 
-function tokenize(
+function tokenize<P extends LiteralPart | SlotPart>(
   title: string,
-  slot: (token: string, match: RegExpExecArray) => TitlePart,
-): TitlePart[] {
-  const parts: TitlePart[] = [];
+  slot: (token: string, match: RegExpExecArray) => P,
+): (P | LiteralPart | TermPart)[] {
+  const parts: (P | LiteralPart | TermPart)[] = [];
   const pieces: TextPiece[] = [];
   let literal = '';
   let last = 0;
