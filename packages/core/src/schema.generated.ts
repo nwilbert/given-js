@@ -4,6 +4,9 @@ export type ToolRole = 'language' | 'runtime' | 'runner' | 'recorder' | 'builder
 export type ReportSchemaVersion = 1;
 export type NarrationPart =
   NarrationLiteral | NarrationValue | NarrationPlaceholder | NarrationTermRef;
+/**
+ * How a scenario or a parametrize case came out. `error` means the test could not reach a verdict on the behavior it checks, such as a fixture failing outside the test body. A runner maps its own outcomes onto these: a JUnit XML `<error>`, an NUnit `Error`, a Playwright `interrupted` and a failing `beforeAll` or `beforeEach` hook are `error`; a timeout is `failed`; a Jest `todo`, a Mocha `pending`, a Playwright `fixme`, a JUnit `@Disabled` and an aborted JUnit test are `skipped`; a Jest `test.failing`, a Vitest `test.fails`, a Playwright `test.fail()` or an RSpec `pending` that fails is `xfailed`. A retried test records its last attempt.
+ */
 export type Status = 'passed' | 'failed' | 'error' | 'skipped' | 'xfailed';
 export type Phase = 'given' | 'when' | 'then';
 export type StepAttachment = Attachment | AttachmentRef;
@@ -79,9 +82,6 @@ export interface Scenario {
    */
   slug: string;
   tags: string[];
-  /**
-   * How the scenario came out. `error` means the test could not reach a verdict on the behavior it checks, such as a fixture failing outside the test body. A runner maps its own outcomes onto these: a JUnit XML `<error>`, an NUnit `Error`, a Playwright `interrupted` and a failing `beforeAll` or `beforeEach` hook are `error`; a timeout is `failed`; a Jest `todo`, a Mocha `pending`, a Playwright `fixme`, a JUnit `@Disabled` and an aborted JUnit test are `skipped`; a Jest `test.failing`, a Vitest `test.fails`, a Playwright `test.fail()` or an RSpec `pending` that fails is `xfailed`. A retried test records its last attempt.
-   */
   status: Status;
   duration_ms: number;
   steps: Step[];
