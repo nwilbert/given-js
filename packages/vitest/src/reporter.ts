@@ -17,6 +17,7 @@ import {
   renderFormats,
   type ReportFormat,
   requestedFormats,
+  requestedOutput,
   type RunnerError,
   type ScenarioMeta,
   type ScenarioResult,
@@ -105,9 +106,9 @@ export class GivenReporter implements Reporter {
       process.exitCode = 1;
       return;
     }
-    const output = this.options.output ?? process.env.GIVEN_OUTPUT;
+    const output = requestedOutput(this.options.output);
     // A shard holds some files only: --merge-reports writes the report from every shard's blob.
-    if (!output || config.shard) return;
+    if (output === null || config.shard) return;
     if (modules.length === 0 && testModules.length > 0) {
       vitest.logger.warn(
         `Given.js: no test file ran in the project ${project.name}, so no report is written.`,

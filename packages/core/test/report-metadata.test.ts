@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { collectMetadata, findProjectRoot } from '../src/report/metadata.ts';
-import { writeReport } from '../src/report/write.ts';
+import { requestedOutput, writeReport } from '../src/report/write.ts';
 import type { Report } from '../src/schema.ts';
 
 const project = fileURLToPath(new URL('fixtures/project/', import.meta.url));
@@ -56,5 +56,24 @@ describe('writeReport', () => {
     const path = writeReport({ scenarios: [] } as unknown as Report, dir);
     expect(path).toBe(join(dir, 'report.json'));
     expect(readFileSync(path, 'utf8')).toBe('{\n  "scenarios": []\n}\n');
+  });
+});
+
+describe('requestedOutput', () => {
+  test('takes the option over GIVEN_OUTPUT', () => {
+    vi.stubEnv('GIVEN_OUTPUT', 'from-env');
+    expect(requestedOutput('reports/given')).toBe('reports/given');
+  });
+
+  test('takes GIVEN_OUTPUT without the option', () => {
+    vi.stubEnv('GIVEN_OUTPUT', 'from-env');
+    expect(requestedOutput(undefined)).toBe('from-env');
+  });
+
+  test('is null without either, and for an empty GIVEN_OUTPUT', () => {
+    vi.stubEnv('GIVEN_OUTPUT', undefined);
+    expect(requestedOutput(undefined)).toBeNull();
+    vi.stubEnv('GIVEN_OUTPUT', '');
+    expect(requestedOutput(undefined)).toBeNull();
   });
 });
