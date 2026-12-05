@@ -164,7 +164,7 @@ function toResult(
   given: GivenResult | undefined,
 ): ScenarioResult {
   const result = testCase.result();
-  const errors = (result.errors ?? []).map(toRunnerError);
+  const errors = (result.errors ?? []).map((error) => toRunnerError(error));
   const hookError = keptFromRunning(testCase, given) ? suiteError(testCase) : null;
   const status = statusOf(testCase, given, hookError !== null);
   const [first, ...further] =
@@ -241,8 +241,11 @@ interface ReportedError {
   cause?: unknown;
 }
 
-function toRunnerError(error: ReportedError): RunnerError {
-  const cause = error.cause;
+/** Vitest's serialization keeps a chain of causes that leads back into itself; it ends there. */
+function toRunnerError(error: ReportedError, seen = new Set<unknown>([error])): RunnerError {
+  const next = error.cause;
+  const cause = typeof next === 'object' && next !== null && !seen.has(next) ? next : null;
+  if (cause) seen.add(cause);
   return {
     name: error.name ?? 'Error',
     message: error.message ?? '',
@@ -253,6 +256,6 @@ function toRunnerError(error: ReportedError): RunnerError {
       func: s.method,
     })),
     diff: error.diff ? stripVTControlCharacters(error.diff) : null,
-    cause: typeof cause === 'object' && cause !== null ? toRunnerError(cause) : null,
+    cause: cause ? toRunnerError(cause, seen) : null,
   };
 }

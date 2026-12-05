@@ -31,7 +31,11 @@ export function toErrorInfo(
   context: ErrorContext,
 ): ErrorInfo {
   const chain: RunnerError[] = [];
-  for (let cause = error.cause; cause; cause = cause.cause) chain.push(cause);
+  // A chain that leads back into itself ends where it would repeat.
+  for (let cause = error.cause; cause && cause !== error && !chain.includes(cause);) {
+    chain.push(cause);
+    cause = cause.cause;
+  }
   return {
     message: error.message,
     frames: frames(error, context),

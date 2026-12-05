@@ -82,6 +82,11 @@ describe('the reporter', () => {
     ]);
   });
 
+  test('reports an error whose cause leads back to itself', async () => {
+    const cyclic = await report(['cyclic-cause.test.ts']);
+    expect(cyclic.scenarios[0]?.error?.message).toBe('sold out');
+  });
+
   test('leaves out tests without scenario', () => {
     expect(written.scenarios.map((s) => s.id)).not.toContain('outcomes.test.ts > not a scenario');
   });

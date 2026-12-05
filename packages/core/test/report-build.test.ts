@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import type { CapturedCase } from '../src/capture.ts';
 import { type BuildContext, buildReport, type ScenarioResult } from '../src/report/build.ts';
-import { toErrorInfo } from '../src/report/errors.ts';
+import { type RunnerError, toErrorInfo } from '../src/report/errors.ts';
 import { context as groupingContext, hole, literal, root, step } from './grouping-support.ts';
 import { validateReport } from './validate.ts';
 
@@ -310,5 +310,25 @@ describe('toErrorInfo', () => {
     ]);
     expect(info.causes[0]?.connector).toBe('The error above caused the one below.');
     expect(info.further.map((f) => [f.message, f.further])).toEqual([['second', []]]);
+  });
+
+  test('ends a chain of causes that leads back into itself', () => {
+    const inner: RunnerError = {
+      name: 'Error',
+      message: 'retry',
+      frames: [],
+      diff: null,
+      cause: null,
+    };
+    const outer: RunnerError = {
+      name: 'Error',
+      message: 'failed',
+      frames: [],
+      diff: null,
+      cause: inner,
+    };
+    inner.cause = outer;
+    const info = toErrorInfo(outer, [], { root, internalPaths: [], sources: new Map() });
+    expect(info.causes.map((c) => c.error_tail)).toEqual(['Error: retry']);
   });
 });
