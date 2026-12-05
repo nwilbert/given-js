@@ -23,7 +23,7 @@ export function startTest(identity: TestIdentity): void {
   const running = s.recorder;
   // Two tests without scenario record nothing, so neither can take the other's steps. A test that
   // went on unrecorded still runs, and a scenario starting beside it would take its steps.
-  if (running && (identity.scenario || (running.kind !== 'dropped' && running.scenario))) {
+  if (running && (identity.scenario || running.scenario)) {
     // The running test goes on unrecorded, so its steps neither record nor fall to its block.
     s.recorder = dropped(running);
     throw new GivenError(
@@ -71,7 +71,7 @@ export function startBlock(id: string, parentId: string | null, name: string): v
       ? new Recorder({ testId: id, name, scenario: true, row: null }, 'block')
       : null;
   s.blocks.push({ id, recorder, open: true });
-  if (running?.kind === 'test' && running.scenario) {
+  if (running?.scenario) {
     s.recorder = dropped(running);
     throw new GivenError(
       `Given.js: block "${name}" started while test "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
@@ -94,10 +94,24 @@ export function finishBlock(id: string): void {
   if (index >= 0) blocks.splice(index, 1);
 }
 
-/** Where a step records: the current test, else the beforeAll hooks of the innermost block. */
+/**
+ * Where a step records: the current scenario, else the beforeAll hooks of the innermost block.
+ * Null, with a warning where it helps, when the step records nothing.
+ */
 export function stepTarget(): Recorder | null {
   const s = slot();
-  if (s.recorder) return s.recorder.kind === 'dropped' ? null : s.recorder;
+  const running = s.recorder;
+  if (running) {
+    if (running.kind === 'dropped') return null;
+    if (!running.scenario) {
+      warnOnce(
+        `no-scenario:${running.testId}`,
+        `Given.js: test "${running.name}" is without scenario(…), so its steps record nothing.`,
+      );
+      return null;
+    }
+    return running;
+  }
   if (s.pending) {
     warnOnce(
       'around',

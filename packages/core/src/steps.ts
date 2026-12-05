@@ -1,13 +1,13 @@
 import { type CapturedNarration, type CapturedPart, type CapturedValue, tagOf } from './capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from './printer.ts';
-import { type Recorder, stepTarget, warnOnce } from './recorder.ts';
+import { type Recorder, stepTarget } from './recorder.ts';
 import { GivenError } from './errors.ts';
 import { resolveName } from './glossary/read.ts';
 import { isTerm, type TermRef } from './glossary/term.ts';
 import type { Phase } from './schema.ts';
 import { workerGlossary } from './settings.ts';
 import { captureCallSite } from './source/call-site.ts';
-import { refuseSpans, spanRefusal, type TextPiece } from './spans.ts';
+import { spanRefusal, type TextPiece } from './spans.ts';
 import { functionParams, type HoleShape, readTemplate, type TemplateRead } from './source/parse.ts';
 
 type Narrate = (strings: TemplateStringsArray | string, ...values: unknown[]) => void;
@@ -34,7 +34,7 @@ export function attach(label: string, content: unknown): void {
   if (content instanceof Uint8Array) {
     throw new GivenError('Given.js: images arrive with the Playwright spec; attach text or JSON.');
   }
-  const recorder = recording();
+  const recorder = stepTarget();
   if (!recorder) return;
   if (typeof content === 'string') {
     recorder.attach({ label, content, contentType: 'text' });
@@ -64,11 +64,11 @@ function toJson(content: unknown): string {
 
 function stepTag(phase: Phase, chains: boolean) {
   const tag = (strings: TemplateStringsArray | string, ...values: unknown[]) => {
-    const recorder = recording();
+    const recorder = stepTarget();
     if (recorder) recorder.openLine(phase, narration(strings, values, recorder, tag));
     if (!chains) return undefined;
     const then: Narrate = (s, ...v) => {
-      const r = recording();
+      const r = stepTarget();
       if (r) r.chainThen(narration(s, v, r, then));
     };
     return { Then: then };
@@ -82,7 +82,7 @@ function stepTag(phase: Phase, chains: boolean) {
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
   const template = helperTemplate(phase, text, fn);
   return (...args: A): T => {
-    const recorder = recording();
+    const recorder = stepTarget();
     if (!recorder) return fn(...args);
     const parts: CapturedPart[] = template.map((piece) => {
       if (typeof piece === 'string') return { kind: 'literal', value: piece };
@@ -126,26 +126,14 @@ function helperTemplate(
     } else literal += token;
   }
   if (literal) pieces.push(literal);
-  refuseSpans(
+  const refusal = spanRefusal(
     `${label}'s text "${text}"`,
     pieces.map((piece) =>
       typeof piece === 'string' ? { literal: piece } : { hole: `{${piece.name}}` },
     ),
   );
+  if (refusal) throw new GivenError(refusal);
   return pieces;
-}
-
-function recording(): Recorder | null {
-  const recorder = stepTarget();
-  if (!recorder) return null;
-  if (!recorder.scenario) {
-    warnOnce(
-      `no-scenario:${recorder.testId}`,
-      `Given.js: test "${recorder.name}" is without scenario(…), so its steps record nothing.`,
-    );
-    return null;
-  }
-  return recorder;
 }
 
 const templates = new WeakMap<
