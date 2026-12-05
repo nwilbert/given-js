@@ -3,7 +3,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { term } from '../src/glossary/term.ts';
 import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
-import { currentRecorder, enterBody, finishTest, startTest } from '../src/record/recorder.ts';
+import { enterBody, startTest } from '../src/record/recorder.ts';
+import { finishCurrent } from './recorder-support.ts';
 import { readWorkerGlossary } from '../src/glossary/read.ts';
 import { configure } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/record/steps.ts';
@@ -13,7 +14,7 @@ function record(body: () => void, row: Record<string, unknown> | null = null): C
   startTest({ testId: 'steps', name: 'steps', scenario: true, row });
   enterBody();
   body();
-  const recorded = finishTest(false);
+  const recorded = finishCurrent();
   if (!recorded) throw new Error('nothing recorded');
   return recorded;
 }
@@ -23,7 +24,7 @@ function parts(recorded: CapturedCase, index = 0): CapturedPart[] {
 }
 
 afterEach(() => {
-  if (currentRecorder()) finishTest(false);
+  finishCurrent();
 });
 
 describe('step lines', () => {
@@ -117,7 +118,7 @@ describe('step lines', () => {
     const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
     startTest({ testId: 'plain', name: 'a plain test', scenario: false, row: null });
     When`I buy`;
-    expect(finishTest(false)).toBeNull();
+    expect(finishCurrent()).toBeNull();
     expect(String(emit.mock.calls[0]?.[0])).toContain('test "a plain test" is without scenario');
     emit.mockRestore();
   });

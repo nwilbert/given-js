@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url';
 import {
   type CaseRow,
   configure,
-  currentRecorder,
   customIdOf,
   endBlockSetup,
   enterBody,
@@ -189,7 +188,7 @@ export default class GivenRunner extends Base {
     if (overlap) {
       // Its recording went with the overlap. Vitest fails a test with the error its hook throws.
       overlapped.delete(test);
-      if (currentRecorder()?.testId === test.id) finishTest(false);
+      finishTest(test.id, false);
       test.meta.givenResult = {
         ...emptyResult(test.meta.givenResult?.row ?? null),
         bodyStarted: true,
@@ -201,11 +200,7 @@ export default class GivenRunner extends Base {
     const errorsBeforeTeardown =
       (current?.errorsAtFinish ?? errorCount(test)) - (current?.errorsAtStart ?? 0);
     const bodyStarted = current?.bodyStarted ?? false;
-    // A test without scenario that overlapped a later one leaves the slot to it.
-    const recorded =
-      currentRecorder()?.testId === test.id
-        ? finishTest(bodyStarted && errorsBeforeTeardown > 0)
-        : null;
+    const recorded = finishTest(test.id, bodyStarted && errorsBeforeTeardown > 0);
     test.meta.givenResult = {
       recorded,
       bodyStarted,

@@ -4,19 +4,18 @@ import {
   endBlockSetup,
   enterBody,
   finishBlock,
-  finishTest,
   pendTest,
   settleTest,
   startBlock,
   startTest,
 } from '../src/record/recorder.ts';
 import { attach, Given, When } from '../src/record/steps.ts';
-import { outline } from './recorder-support.ts';
+import { finishCurrent, outline } from './recorder-support.ts';
 
 const BLOCKS = ['file', 'outer', 'inner', 'left', 'right'];
 
 afterEach(() => {
-  if (currentRecorder()) finishTest(false);
+  finishCurrent();
   for (const id of BLOCKS) finishBlock(id);
   settleTest();
   vi.restoreAllMocks();
@@ -28,7 +27,7 @@ function scenario(name: string): string[] {
   Given`${name} is set up`;
   enterBody();
   When`${name} runs`;
-  return outline(finishTest(false)?.steps ?? []);
+  return outline(finishCurrent()?.steps ?? []);
 }
 
 /** A block whose beforeAll hooks narrate `given` and end. */
@@ -133,7 +132,7 @@ describe('concurrent blocks', () => {
     Given`the right machine`;
     expect(emit).not.toHaveBeenCalled();
     expect(currentRecorder()?.testId).toBe('left test');
-    expect(finishTest(false)).toBeNull();
+    expect(finishCurrent()).toBeNull();
   });
 
   test('a block starting while a scenario runs fails the scenario, which records nothing', () => {
@@ -148,7 +147,7 @@ describe('concurrent blocks', () => {
     Given`the right machine`;
     When`the first goes on`;
     expect(currentRecorder()?.testId).toBe('first');
-    expect(finishTest(false)).toBeNull();
+    expect(finishCurrent()).toBeNull();
     endBlockSetup();
     expect(scenario('right test')).toEqual(['given right test is set up', 'when right test runs']);
   });
@@ -176,7 +175,7 @@ describe('a test an overlapping one interrupted', () => {
     }).not.toThrow();
     expect(emit).not.toHaveBeenCalled();
     expect(currentRecorder()?.testId).toBe('first');
-    expect(finishTest(false)).toBeNull();
+    expect(finishCurrent()).toBeNull();
   });
 
   test('keeps a third scenario starting beside it from recording its steps', () => {
@@ -191,7 +190,7 @@ describe('a test an overlapping one interrupted', () => {
     enterBody();
     Given`the first goes on`;
     expect(currentRecorder()?.testId).toBe('first');
-    expect(finishTest(false)).toBeNull();
+    expect(finishCurrent()).toBeNull();
   });
 });
 

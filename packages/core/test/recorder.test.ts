@@ -8,7 +8,7 @@ import {
   startTest,
   warnOnce,
 } from '../src/record/recorder.ts';
-import { outline } from './recorder-support.ts';
+import { finishCurrent, outline } from './recorder-support.ts';
 
 function text(value: string): CapturedNarration {
   return { parts: [{ kind: 'literal', value }] };
@@ -27,7 +27,7 @@ function start(): void {
 }
 
 afterEach(() => {
-  if (currentRecorder()) finishTest(false);
+  finishCurrent();
 });
 
 describe('step lines', () => {
@@ -36,7 +36,7 @@ describe('step lines', () => {
     recorder().openLine('given', text('a machine'));
     recorder().openLine('when', text('I buy'));
     recorder().openLine('then', text('it is sold'));
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual([
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
       'given a machine',
       'when I buy',
       'then it is sold',
@@ -47,14 +47,14 @@ describe('step lines', () => {
     start();
     recorder().openLine('when', text('I try'));
     recorder().chainThen(text('it refuses'));
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I try', 'then it refuses']);
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I try', 'then it refuses']);
   });
 
   test('When…Then keeps only the when when an error escapes it', () => {
     start();
     recorder().openLine('when', text('I try'));
     recorder().chainThen(text('it refuses'));
-    expect(outline(finishTest(true)?.steps ?? [])).toEqual(['when I try']);
+    expect(outline(finishCurrent(true)?.steps ?? [])).toEqual(['when I try']);
   });
 
   test('When…Then followed by another line keeps both', () => {
@@ -62,7 +62,7 @@ describe('step lines', () => {
     recorder().openLine('when', text('I try'));
     recorder().chainThen(text('it refuses'));
     recorder().openLine('then', text('nothing changed'));
-    expect(outline(finishTest(true)?.steps ?? [])).toEqual([
+    expect(outline(finishCurrent(true)?.steps ?? [])).toEqual([
       'when I try',
       'then it refuses',
       'then nothing changed',
@@ -78,7 +78,7 @@ describe('helpers', () => {
       recorder().openLine('when', text('the coin drops'));
     });
     recorder().openLine('then', text('I get a coffee'));
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual([
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
       'when I order',
       '  when I insert 2 coins',
       '    when the coin drops',
@@ -91,7 +91,7 @@ describe('helpers', () => {
     recorder().openLine('when', text('I order'));
     recorder().runHelper('when', text('I insert 2 coins'), () => undefined);
     recorder().runHelper('when', text('I press the button'), () => undefined);
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual([
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
       'when I order',
       '  when I insert 2 coins',
       '  when I press the button',
@@ -102,7 +102,7 @@ describe('helpers', () => {
     start();
     recorder().openLine('when', text('I look'));
     recorder().runHelper('then', text('it shows READY'), () => undefined);
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I look', 'then it shows READY']);
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I look', 'then it shows READY']);
   });
 
   test('a step of another phase inside a helper throws', () => {
@@ -131,7 +131,7 @@ describe('helpers', () => {
       });
     recorder().openLine('when', text('I pay twice'));
     await Promise.all([pay(20), pay(5)]);
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual([
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
       'when I pay twice',
       '  when I pay 20',
       '    when paid 20',
@@ -146,7 +146,7 @@ describe('attach', () => {
     start();
     recorder().openLine('then', text('it shows'));
     recorder().attach({ label: 'State', content: '{}', contentType: 'json' });
-    expect(finishTest(false)?.steps[0]?.attachments).toEqual([
+    expect(finishCurrent()?.steps[0]?.attachments).toEqual([
       { label: 'State', content: '{}', contentType: 'json' },
     ]);
   });
@@ -167,7 +167,7 @@ describe('the current test', () => {
   test('a test without scenario records nothing', () => {
     startTest({ testId: 't2', name: 't2', scenario: false, row: null });
     expect(currentRecorder()?.scenario).toBe(false);
-    expect(finishTest(false)).toBeNull();
+    expect(finishCurrent()).toBeNull();
   });
 
   test('an attempt starting while a test is current names test.concurrent', () => {
@@ -183,12 +183,19 @@ describe('the current test', () => {
     expect(currentRecorder()?.testId).toBe('plain2');
   });
 
+  test('finishing a test that no longer holds the slot leaves it to the one that does', () => {
+    startTest({ testId: 'plain1', name: 'plain1', scenario: false, row: null });
+    startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });
+    expect(finishTest('plain1', false)).toBeNull();
+    expect(currentRecorder()?.testId).toBe('plain2');
+  });
+
   test('a test without scenario overlapping a scenario, or the reverse, names test.concurrent', () => {
     startTest({ testId: 'plain', name: 'plain', scenario: false, row: null });
     expect(() => {
       start();
     }).toThrow('test.concurrent');
-    finishTest(false);
+    finishCurrent();
     start();
     expect(() => {
       startTest({ testId: 'plain', name: 'plain', scenario: false, row: null });
@@ -216,7 +223,7 @@ describe("a test's stages", () => {
     expect(() => {
       recorder().runHelper('then', text('it is sold'), () => undefined);
     }).toThrow('Given.js: a then step before the test body ("it is sold")');
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['given a machine']);
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['given a machine']);
   });
 
   test('the body records every phase', () => {
@@ -224,7 +231,7 @@ describe("a test's stages", () => {
     enterBody();
     recorder().openLine('when', text('I buy'));
     recorder().openLine('then', text('it is sold'));
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I buy', 'then it is sold']);
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I buy', 'then it is sold']);
   });
 
   test('teardown refuses every step and attachment', () => {
@@ -244,7 +251,7 @@ describe("a test's stages", () => {
     }).toThrow(
       "Given.js: attach() after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown. Attach in the test body.",
     );
-    expect(outline(finishTest(false)?.steps ?? [])).toEqual(['when I buy']);
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I buy']);
   });
 
   test('stages act on the current test only, and do nothing without one', () => {

@@ -5,20 +5,19 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { cases, claimScenario, takeUnclaimedRows } from '../src/record/cases.ts';
 import { GivenError } from '../src/errors.ts';
 import {
-  currentRecorder,
   endBlockSetup,
   enterBody,
   enterTeardown,
   finishBlock,
-  finishTest,
   startBlock,
   startTest,
 } from '../src/record/recorder.ts';
 import type { CallSite } from '../src/capture.ts';
 import { attach, Given, Then, When } from '../src/record/steps.ts';
+import { finishCurrent } from './recorder-support.ts';
 
 afterEach(() => {
-  if (currentRecorder()) finishTest(false);
+  finishCurrent();
   finishBlock('file');
   takeUnclaimedRows();
 });
@@ -96,7 +95,7 @@ describe('every mistake Given.js refuses is a GivenError', () => {
         start('inner');
       }),
     ).toContain('beforeAll hooks were still running');
-    finishTest(false);
+    finishCurrent();
     endBlockSetup();
     start('first');
     expect(
@@ -104,7 +103,7 @@ describe('every mistake Given.js refuses is a GivenError', () => {
         start('second');
       }),
     ).toContain('test.concurrent');
-    finishTest(false);
+    finishCurrent();
     start('first');
     expect(
       refusal(() => {
