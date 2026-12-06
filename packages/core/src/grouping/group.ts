@@ -1,6 +1,7 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult } from '../capture.ts';
+import { invariant } from '../errors.ts';
 import { scenarioKey } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
@@ -87,7 +88,7 @@ export function groupScenarios(
 
 function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenario {
   const anchor = inputs[0];
-  if (!anchor) throw new Error('Given.js: a group without cases');
+  invariant(anchor, 'a group without cases');
   const rowKeys = anchor.result.meta.rowKeys ?? Object.keys(anchor.result.row?.cells ?? {});
   const group = buildGroup(
     { id: anchor.id, rowKeys, at: anchor.at, resolveTerm },

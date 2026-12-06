@@ -1,8 +1,24 @@
 import { describe, expect, test } from 'vitest';
-import { GivenError } from '../src/errors.ts';
+import { GivenError, invariant } from '../src/errors.ts';
 import { GroupingError } from '../src/grouping/errors.ts';
 
 const BRAND: unique symbol = Symbol.for('given-js.error') as never;
+
+describe('invariant', () => {
+  test('throws a plain Error, never a GivenError, when its condition fails', () => {
+    expect(() => {
+      invariant(true, 'holds');
+    }).not.toThrow();
+    let thrown: unknown;
+    try {
+      invariant(0, 'a group without cases');
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toEqual(new Error('Given.js: a group without cases'));
+    expect(thrown).not.toBeInstanceOf(GivenError);
+  });
+});
 
 describe('GivenError', () => {
   test('is recognised when another copy of Core threw it, as a module the reporter imports does', () => {

@@ -9,6 +9,7 @@ import type {
   ParamValue,
   Step,
 } from '../schema.ts';
+import { invariant } from '../errors.ts';
 import type { Group, GroupCase } from './context.ts';
 
 export type CellValue = ParamValue | Attachment;
@@ -119,11 +120,10 @@ export class ColumnBuilder {
   }
 }
 
-/** A cell as text, for comparing with what a slot rendered. */
+/** A param cell as text, for comparing with what a slot rendered. */
 export function cellText(cell: CellValue): string {
-  if (cell === null) return '';
-  if (typeof cell === 'object') return cell.content;
-  return String(cell);
+  invariant(cell === null || typeof cell !== 'object', 'a param column holds no attachment');
+  return cell === null ? '' : String(cell);
 }
 
 /** Column ids in the order a reader meets them: the title, then each step and its attachments. */

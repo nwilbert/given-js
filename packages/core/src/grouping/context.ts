@@ -2,6 +2,7 @@
 // walk agree on which cases are in play. A port of pytest-given's grouping/context.py.
 import type { CapturedPart, CapturedStep } from '../capture.ts';
 import type { ScenarioResult } from '../capture.ts';
+import { invariant } from '../errors.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type { ErrorInfo, Phase } from '../schema.ts';
 
@@ -48,7 +49,7 @@ export function buildGroup(
   });
   const comparable = indexedCases.filter((c) => c.result.status === 'passed');
   const first = indexedCases[0];
-  if (!first) throw new Error('Given.js: a group without cases');
+  invariant(first, 'a group without cases');
   return {
     ...base,
     cases: indexedCases,
