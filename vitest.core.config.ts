@@ -12,7 +12,7 @@ export default defineConfig({
       enabled: true,
       provider: 'v8',
       include: ['packages/core/src/**/*.ts'],
-      reporter: ['text-summary'],
+      reporter: ['text-summary', 'html'],
       reportsDirectory: 'coverage/core',
       // pytest-given's --fail-under 100 counts lines; branches are not gated.
       thresholds: { statements: 100, functions: 100, lines: 100 },

@@ -213,6 +213,9 @@ importers:
       '@vitest/istanbul-lib-coverage':
         specifier: 2.1.1
         version: 2.1.1
+      '@vitest/istanbul-lib-report':
+        specifier: 2.1.1
+        version: 2.1.1
       ajv:
         specifier: 8.20.0
         version: 8.20.0

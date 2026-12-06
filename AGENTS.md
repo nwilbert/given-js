@@ -40,7 +40,9 @@ so it stays out of `pnpm check`.
 
 - `pnpm coverage:core` holds Core at 100% of statements, functions and lines, from Core's own
   tests (`vitest.core.config.ts`), as pytest-given's `--fail-under 100` holds its lines. Branches
-  are not gated. A guard no input can reach is an `invariant(…)` (Core's `errors.ts`), the
+  are not gated, as pytest-given gates none: many a missed one is the `?? ''` that
+  `noUncheckedIndexedAccess` demands where no index can miss, and some arms run only from `dist/`.
+  A guard no input can reach is an `invariant(…)` (Core's `errors.ts`), the
   counterpart of Python's `assert`, not an ignore comment.
 - `pnpm coverage:adapter` holds the adapter at the same 100%, from the adapter's tests
   (`vitest.adapter.config.ts`, without the packed test). The runner and much of the reporter run
@@ -49,11 +51,10 @@ so it stays out of `pnpm check`.
   (`packages/vitest/test/nested-coverage.ts`). Subprocesses stay unmeasured, the Vitest CLI runs of
   the e2e, projects and shard tests, so a line only they reach gets an in-process test. The `given`
   command's tests call its `main()` in-process, as pytest-given's do; the packed test runs its bin.
-- `pnpm coverage` runs the whole suite with V8 coverage (text summary, HTML in `coverage/`),
-  without a threshold. It sees only the tests' own workers, not the Vitest runs a test starts
-  itself, so the runner reads as untested; `coverage:adapter` sees it.
-  Core reads low there too: a nested run that inlines Core loads a second copy of it into the
-  worker, and V8's coverage of the two copies merges by file.
+- Both gates write an HTML report, `coverage/core/index.html` and `coverage/adapter/index.html`.
+  There is no coverage run of the whole suite: it would not see the Vitest runs a test starts, and
+  a nested run that inlines Core loads a second copy of it into the worker, whose coverage V8
+  merges with the first by file.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.

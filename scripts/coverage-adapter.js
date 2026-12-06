@@ -10,6 +10,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { createCoverageMap } from '@vitest/istanbul-lib-coverage';
+import { create, createContext } from '@vitest/istanbul-lib-report';
 
 /** @typedef {import('@vitest/istanbul-lib-coverage').CoverageMapData} CoverageMapData */
 /** @typedef {import('@vitest/istanbul-lib-coverage').Totals} Totals */
@@ -46,6 +47,8 @@ for (const name of readdirSync(nested)) {
 // The `given` command's one line, which the packed test runs; its tests call main().
 map.filter((file) => file !== join(root, 'packages', 'vitest', 'src', 'bin.ts'));
 writeFileSync(join(out, 'coverage-final.json'), JSON.stringify(map.toJSON()));
+// As Vitest writes its own: coverage/adapter/index.html.
+create('html').execute(createContext({ dir: out, coverageMap: map }));
 
 const failing = report();
 process.exit(failing ? 1 : 0);
