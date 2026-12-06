@@ -147,6 +147,17 @@ describe('readScenarioCall', () => {
     });
   });
 
+  test('reads a scenario(…) spread into the test options', () => {
+    expect(readScenarioCall(siteOf('scenario(), timeout'))).toMatchObject({
+      title: 'Spread title',
+      table: null,
+      casesArgument: null,
+    });
+    const read = readScenarioCall(siteOf('scenario() }, ({ a })'));
+    expect(read).toMatchObject({ title: 'Spread rows $a', table: 'for' });
+    expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases([{ a'), 'cases'));
+  });
+
   test('reads a test.each without cases(…)', () => {
     expect(readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n});'))).toMatchObject({
       title: 'Each without cases',

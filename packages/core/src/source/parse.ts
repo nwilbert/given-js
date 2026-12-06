@@ -5,6 +5,7 @@ import {
   type CallExpression,
   type Function as FunctionNode,
   type Node,
+  type ObjectExpression,
   type ParamPattern,
   parseSync,
   type Program,
@@ -49,8 +50,9 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
   if (!file) return { unread: `cannot read ${where(site)}` };
   const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
   if (!found) return { unread: `no scenario(…) call at ${where(site, true)}` };
+  const options = spreadInto(found.node, found.ancestors) ?? found.node;
   const enclosing = found.ancestors.findLast(
-    (a): a is CallExpression => a.type === 'CallExpression' && a.arguments.includes(found.node),
+    (a): a is CallExpression => a.type === 'CallExpression' && a.arguments.includes(options),
   );
   const args = enclosing?.arguments ?? [];
   const callee = enclosing?.callee;
@@ -182,6 +184,16 @@ function holeShape(expression: Argument, source: string): HoleShape {
     }
   }
   return { kind: 'expression', text };
+}
+
+/** The object literal `{ ...call, … }` that spreads `call`, as in `{ ...scenario(), timeout }`. */
+function spreadInto(call: CallExpression, ancestors: Node[]): ObjectExpression | undefined {
+  const [object, spread] = ancestors.slice(-2);
+  return spread?.type === 'SpreadElement' &&
+    spread.argument === call &&
+    object?.type === 'ObjectExpression'
+    ? object
+    : undefined;
 }
 
 function declaredTitle(node: Argument): string | null {

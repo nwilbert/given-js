@@ -17,3 +17,8 @@ describe('Coffee machine', () => {
   test.for(cases([{ euros: 2 }]))('Paying for a coffee', scenario(), ({ euros }) => {});
   test.each([{ euros: 2 }])('Each without cases', scenario(), ({ euros }) => {});
 });
+
+describe('Spread options', () => {
+  test('Spread title', { ...scenario(), timeout: 5 }, () => {});
+  test.for(cases([{ a: 1 }]))('Spread rows $a', { timeout: 5, ...scenario() }, ({ a }) => {});
+});
