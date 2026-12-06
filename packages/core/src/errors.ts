@@ -1,9 +1,11 @@
+import { ok } from 'node:assert';
+
 // Symbol.for, since a module the reporter imports throws from its own copy of Core.
 const BRAND = Symbol.for('given-js.error');
 
 /** A broken invariant of Given.js itself, never a suite's mistake: Python's `assert`. */
 export function invariant(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(`Given.js: ${message}`);
+  ok(condition, message);
 }
 
 /** A mistake in how a suite uses Given.js: the run fails and no report is written. */

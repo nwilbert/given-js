@@ -1,3 +1,4 @@
+import { AssertionError } from 'node:assert';
 import { describe, expect, test } from 'vitest';
 import { GivenError, invariant } from '../src/errors.ts';
 import { GroupingError } from '../src/grouping/errors.ts';
@@ -5,7 +6,7 @@ import { GroupingError } from '../src/grouping/errors.ts';
 const BRAND: unique symbol = Symbol.for('given-js.error') as never;
 
 describe('invariant', () => {
-  test('throws a plain Error, never a GivenError, when its condition fails', () => {
+  test("throws an AssertionError, as Python's assert does, never a GivenError", () => {
     expect(() => {
       invariant(true, 'holds');
     }).not.toThrow();
@@ -15,7 +16,8 @@ describe('invariant', () => {
     } catch (error) {
       thrown = error;
     }
-    expect(thrown).toEqual(new Error('Given.js: a group without cases'));
+    expect(thrown).toBeInstanceOf(AssertionError);
+    expect(thrown).toHaveProperty('message', 'a group without cases');
     expect(thrown).not.toBeInstanceOf(GivenError);
   });
 });
