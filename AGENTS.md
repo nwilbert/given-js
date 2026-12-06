@@ -16,12 +16,17 @@ lines.** Steps are statements of their own, a scenario is an option on the runne
 and no test logic depends on Given.js. A feature that would make a test return a value through
 Given.js, move code into a callback or replace a runner function breaks that goal.
 
-pytest-given is the reference for everything else. When this file and the specs leave a
-question open (naming, API shape, error messages, docs, tooling, quality gates, how a spec
-reads), look at how pytest-given answers it, and follow that unless JavaScript, TypeScript or the
-runner make it a poor fit. Its sources, specs, tests and AGENTS.md are on
-[GitHub](https://github.com/nwilbert/pytest-given). Read a local checkout instead if one is open
-alongside this one.
+pytest-given is the reference for what crosses the language boundary: the concepts and their
+names, how a scenario reads, what the report holds, the messages a user sees and how a spec
+reads. When this file and the specs leave such a question open, look at how pytest-given answers
+it, and follow that unless JavaScript, TypeScript or the runner make it a poor fit. Its sources,
+specs, tests and AGENTS.md are on [GitHub](https://github.com/nwilbert/pytest-given). Read a
+local checkout instead if one is open alongside this one.
+
+How the project is built, checked and documented (tooling, quality gates, the documentation
+site) follows the JavaScript and TypeScript ecosystem instead: prefer the solution native to it,
+even where its design differs from pytest-given's. pytest-given's setup is one input there, not
+the default.
 
 ## Setup
 
