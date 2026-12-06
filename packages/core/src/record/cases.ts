@@ -17,7 +17,7 @@ export function cases<T extends object>(rows: readonly T[]): T[] {
   for (const row of rows) {
     if (!isObjectRow(row) || !sameKeys(Object.keys(row), keys)) {
       throw new GivenError(
-        'Given.js: cases(…): rows are objects with the same keys, which become the parameter table’s columns.',
+        'cases(…): rows are objects with the same keys, which become the parameter table’s columns.',
       );
     }
   }
@@ -68,13 +68,13 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
     if (read.table && !read.casesArgument) {
       throw new GivenError(
         pending
-          ? `Given.js: ${where(pending)}: write cases(…) inside the parentheses of the test.${read.table}(…) at ${describeSite(site)}, as test.${read.table}(cases([…])), so Given.js knows whose rows they are.`
-          : `Given.js: ${describeSite(site)}: wrap the rows of this test.${read.table}(…) in cases(…), so Given.js knows each case's row.`,
+          ? `${where(pending)}: write cases(…) inside the parentheses of the test.${read.table}(…) at ${describeSite(site)}, as test.${read.table}(cases([…])), so Given.js knows whose rows they are.`
+          : `${describeSite(site)}: wrap the rows of this test.${read.table}(…) in cases(…), so Given.js knows each case's row.`,
       );
     }
     if (!read.table && pending) {
       throw new GivenError(
-        `Given.js: ${where(pending)}: cases(…) belongs inside the parentheses of the test.for(…) or test.each(…) whose scenario(…) takes its rows, but the next scenario(…) is a plain test's, at ${describeSite(site)}.`,
+        `${where(pending)}: cases(…) belongs inside the parentheses of the test.for(…) or test.each(…) whose scenario(…) takes its rows, but the next scenario(…) is a plain test's, at ${describeSite(site)}.`,
       );
     }
     const start = pending?.site ? nodeStartAt(pending.site, 'cases') : null;
@@ -129,7 +129,7 @@ function state(): State {
 
 function unclaimed(pending: Pending): GivenError {
   return new GivenError(
-    `Given.js: ${where(pending)}: these cases(…) rows were never taken by a scenario(…). Give their test.for(…) a scenario(…).`,
+    `${where(pending)}: these cases(…) rows were never taken by a scenario(…). Give their test.for(…) a scenario(…).`,
   );
 }
 

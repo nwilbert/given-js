@@ -92,7 +92,7 @@ describe('readGlossary', () => {
       '| guest | Another person. |',
     );
     expect(() => readGlossary({ file: 'GLOSSARY.md', format: 'table' }, root)).toThrow(
-      `Given.js: ${join(root, 'GLOSSARY.md')}:4: term 'guest' (id 'guest') conflicts with an earlier row.`,
+      `${join(root, 'GLOSSARY.md')}:4: term 'guest' (id 'guest') conflicts with an earlier row.`,
     );
   });
 
@@ -208,7 +208,7 @@ describe('avoided words', () => {
     expect(() =>
       readGlossary({ file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' }, root),
     ).toThrow(
-      `Given.js: ${join(root, 'GLOSSARY.md')}:3: avoided word 'Customers' of term 'Guest' names term 'Customer'.`,
+      `${join(root, 'GLOSSARY.md')}:3: avoided word 'Customers' of term 'Guest' names term 'Customer'.`,
     );
   });
 

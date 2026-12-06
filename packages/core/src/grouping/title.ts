@@ -31,7 +31,7 @@ export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
     const name = dollarName ?? phraseName ?? '';
     if (!rowKeys.includes(name)) {
       throw new GroupingError(
-        `Given.js: ${token} in the title "${title}" names no row key (${rowKeys.join(', ')}).`,
+        `${token} in the title "${title}" names no row key (${rowKeys.join(', ')}).`,
       );
     }
     const phrases = phraseName === undefined ? null : phrasesOf(token, whenTrue, whenFalse);
@@ -125,7 +125,7 @@ function phrasesOf(token: string, whenTrue = '', whenFalse = ''): Phrases {
   const phrases = { true: whenTrue.trim(), false: whenFalse.trim() };
   if (phrases.true === phrases.false) {
     throw new GroupingError(
-      `Given.js: ${token} words true and false the same, so the title would say the same thing in every row. Word them differently.`,
+      `${token} words true and false the same, so the title would say the same thing in every row. Word them differently.`,
     );
   }
   return phrases;

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { GivenError, relPath } from '@given-js/core';
-import { messageOf } from './errors.ts';
+import { messageOf, prefixed } from './errors.ts';
 import { isCodeGlossary, syncModule } from './glossary.ts';
 import type { GivenOptions } from './reporter.ts';
 import { checkSkills, installSkills } from './skills.ts';
@@ -30,7 +30,7 @@ export async function main(argv: string[]): Promise<number> {
   } catch (error) {
     // Exit 1 means drift, so a config that fails to load must not exit with it.
     const message = messageOf(error);
-    process.stderr.write(error instanceof GivenError ? `${message}\n` : `Given.js: ${message}\n`);
+    process.stderr.write(`${prefixed(message)}\n`);
     return 2;
   }
 }
@@ -44,11 +44,11 @@ async function glossary(args: GlossaryArgs, cwd: string): Promise<number> {
     ...(args.configLoader ? { configLoader: args.configLoader } : {}),
   });
   const plugin = config.plugins.find((p) => p.name === 'given-js');
-  if (!plugin) throw new GivenError('Given.js: the Vitest config has no given() plugin.');
+  if (!plugin) throw new GivenError('the Vitest config has no given() plugin.');
   const { options } = plugin.api as { options: GivenOptions };
   if (isCodeGlossary(options.glossary)) {
     throw new GivenError(
-      'Given.js: a glossary declared in code has nothing to generate; its handles are its exports.',
+      'a glossary declared in code has nothing to generate; its handles are its exports.',
     );
   }
   // Without a glossary, the generator's own refusal of a missing `generate` applies.
@@ -56,13 +56,13 @@ async function glossary(args: GlossaryArgs, cwd: string): Promise<number> {
   const sync = syncModule(glossary, config.root, args.check ? 'check' : 'write');
   const shown = sync.files.map((f) => relPath(cwd, f)).join(' and ');
   if (sync.status === 'stale') {
-    process.stderr.write(`Given.js: ${shown} is stale; run npx given glossary.\n`);
+    process.stderr.write(`${prefixed(`${shown} is stale; run npx given glossary.`)}\n`);
     return 1;
   }
   process.stdout.write(
     sync.status === 'written'
-      ? `Given.js: wrote ${shown}.\n`
-      : `Given.js: ${shown} is up to date.\n`,
+      ? `${prefixed(`wrote ${shown}.`)}\n`
+      : `${prefixed(`${shown} is up to date.`)}\n`,
   );
   return 0;
 }

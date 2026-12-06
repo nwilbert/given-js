@@ -22,7 +22,7 @@ afterEach(() => {
   takeUnclaimedRows();
 });
 
-/** What `fn` throws, which must be a GivenError that says it is Given.js's. */
+/** What `fn` throws, which must be a GivenError. */
 function refusal(fn: () => unknown): string {
   let thrown: unknown;
   try {
@@ -32,7 +32,6 @@ function refusal(fn: () => unknown): string {
   }
   expect(thrown).toBeInstanceOf(GivenError);
   const { message } = thrown as GivenError;
-  expect(message).toMatch(/^Given\.js: /);
   return message;
 }
 

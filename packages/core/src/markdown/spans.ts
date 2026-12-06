@@ -13,7 +13,7 @@ export function spanRefusal(subject: string, pieces: readonly TextPiece[]): stri
   const spanned = spannedHole(pieces);
   if (!spanned) return null;
   return (
-    `Given.js: ${subject} puts ${spanned.hole} in ${spanned.kind}, but Markdown is read only in ` +
+    `${subject} puts ${spanned.hole} in ${spanned.kind}, but Markdown is read only in ` +
     'the text around a value, placeholder or term ref, so that span would not render. Keep the ' +
     'span within the text beside it, or drop its markers.'
   );

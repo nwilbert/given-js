@@ -25,7 +25,7 @@ import {
   writeReport,
 } from '@given-js/core';
 import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
-import { isRefusal, messageOf } from './errors.ts';
+import { isRefusal, messageOf, prefixed } from './errors.ts';
 import {
   checkGlossary,
   type GlossaryOption,
@@ -111,7 +111,7 @@ export class GivenReporter implements Reporter {
     // Whether or not a report is to be written, so that a test.fails that swallowed one still fails.
     const refusals = refusalsIn(modules, root);
     if (refusals.length > 0) {
-      for (const refusal of refusals) vitest.logger.error(refusal);
+      for (const refusal of refusals) vitest.logger.error(prefixed(refusal));
       process.exitCode = 1;
       return;
     }
@@ -121,7 +121,7 @@ export class GivenReporter implements Reporter {
     if (modules.length === 0 && testModules.length > 0) {
       if (output !== null) {
         vitest.logger.warn(
-          `Given.js: no test file ran in the project ${project.name}, so no report is written.`,
+          prefixed(`no test file ran in the project ${project.name}, so no report is written.`),
         );
       }
       return;
@@ -156,12 +156,12 @@ export class GivenReporter implements Reporter {
     } catch (error) {
       if (!(error instanceof GivenError)) throw error;
       // A report the recorder knows to be false is never written, and the run fails.
-      vitest.logger.error(error.message);
+      vitest.logger.error(prefixed(error.message));
       process.exitCode = 1;
       return;
     }
     const { report, warnings } = built;
-    for (const warning of warnings) vitest.logger.warn(warning);
+    for (const warning of warnings) vitest.logger.warn(prefixed(warning));
     // Built either way, as pytest-given builds it, so its refusals fail a run that writes nothing.
     if (output === null) return;
     this.written = writeReport(
@@ -170,7 +170,7 @@ export class GivenReporter implements Reporter {
     );
     const formats = requestedFormats(this.options.formats);
     for (const warning of await renderFormats(this.written, formats, renderCommand())) {
-      vitest.logger.warn(warning);
+      vitest.logger.warn(prefixed(warning));
     }
   }
 
@@ -198,9 +198,7 @@ export class GivenReporter implements Reporter {
     } catch (error) {
       // A declaration the module's copy of Core refused speaks for itself.
       if (error instanceof GivenError) throw error;
-      throw new GivenError(
-        `Given.js: cannot load the glossary module ${shown}: ${messageOf(error)}`,
-      );
+      throw new GivenError(`cannot load the glossary module ${shown}: ${messageOf(error)}`);
     }
     return codeGlossary(exports, shown, root);
   }

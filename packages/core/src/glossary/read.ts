@@ -64,25 +64,25 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
     const code = (error as { code?: string }).code;
     throw new GivenError(
       code === 'ENOENT'
-        ? `Given.js: glossary file not found: ${path}.`
-        : `Given.js: cannot read glossary file ${path}: ${String(error)}`,
+        ? `glossary file not found: ${path}.`
+        : `cannot read glossary file ${path}: ${String(error)}`,
     );
   }
   let rows: Row[];
   try {
     rows = options.format === 'table' ? tableRows(text, options) : paragraphRows(text);
   } catch (error) {
-    throw new GivenError(`Given.js: ${path}: ${(error as Error).message}`);
+    throw new GivenError(`${path}: ${(error as Error).message}`);
   }
   const relpath = relPath(root, path);
   const terms: GlossaryTerm[] = [];
   const ids = new Set<string>();
   for (const row of rows) {
-    const where = `Given.js: ${path}:${String(row.line)}:`;
+    const where = `${path}:${String(row.line)}: `;
     const id = requiredId(row.term, where);
     if (ids.has(id)) {
       throw new GivenError(
-        `${where} term '${row.term}' (id '${id}') conflicts with an earlier row.`,
+        `${where}term '${row.term}' (id '${id}') conflicts with an earlier row.`,
       );
     }
     ids.add(id);
@@ -97,16 +97,16 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
       avoid: [...new Set(row.avoid)],
     });
   }
-  checkAvoidedNames(terms, (term) => `Given.js: ${path}:${String(term.source?.line ?? '')}:`);
+  checkAvoidedNames(terms, (term) => `${path}:${String(term.source?.line ?? '')}: `);
   return withResolvedDefinitions({ terms });
 }
 
-/** A term's ID, or the run fails: `where` prefixes the message. */
+/** A term's ID, or the run fails: `where`, empty or ending in a space, prefixes the message. */
 export function requiredId(name: string, where: string): string {
   const id = derivedId(name);
   if (id === null) {
     throw new GivenError(
-      `${where} derived id is empty for '${name}'; provide a name with at least one ASCII alphanumeric character.`,
+      `${where}derived id is empty for '${name}'; provide a name with at least one ASCII alphanumeric character.`,
     );
   }
   return id;
@@ -166,7 +166,7 @@ function kindOf(raw: string | null, where: string): TermKind | null {
   const kind = KIND_ALIASES[raw.toLowerCase()];
   if (!kind) {
     throw new GivenError(
-      `${where} unrecognized kind '${raw}'; expected one of 'actor', 'object'/'work object', 'activity'.`,
+      `${where}unrecognized kind '${raw}'; expected one of 'actor', 'object'/'work object', 'activity'.`,
     );
   }
   return kind;

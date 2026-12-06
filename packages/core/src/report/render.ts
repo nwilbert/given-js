@@ -53,7 +53,7 @@ export async function renderFormats(
         : { reason: 'no command', unstarted: false };
       if (failure === null) return null;
       const hint = failure.unstarted && process.platform === 'win32' ? `${WINDOWS_HINT} ` : '';
-      return `Given.js: could not render the ${format} report (${failure.reason}). ${hint}Render it yourself: pytest-given report ${args.join(' ')}`;
+      return `could not render the ${format} report (${failure.reason}). ${hint}Render it yourself: pytest-given report ${args.join(' ')}`;
     }),
   );
   return warnings.filter((warning) => warning !== null);

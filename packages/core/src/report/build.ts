@@ -91,7 +91,7 @@ function declaredOrdinals(results: ScenarioResult[], root: string, warnings: str
       owners.set(id, ids);
       if (ids.length > 1) {
         warnings.push(
-          `Given.js: "${id}" is declared ${String(ids.length)} times in one block; the later one reports as "${numbered(title, ids.length)}".`,
+          `"${id}" is declared ${String(ids.length)} times in one block; the later one reports as "${numbered(title, ids.length)}".`,
         );
       }
     }

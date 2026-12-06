@@ -48,7 +48,7 @@ describe('a config with several projects', () => {
     const { code, stderr, output } = await run();
     expect(code).not.toBe(0);
     expect(stderr).toContain(
-      'Given.js: this config has the projects unit and browserish. Given.js records one project per run: pick one with vitest --project <name>.',
+      'this config has the projects unit and browserish. Given.js records one project per run: pick one with vitest --project <name>.',
     );
     expect(existsSync(join(output, 'report.json'))).toBe(false);
   });

@@ -104,7 +104,7 @@ describe('hooks and blocks', () => {
   describe('hooks', () => {
     test('a when step in beforeEach fails its test', () => {
       expect(of('is refused').errors).toEqual([
-        'Given.js: a when step before the test body ("I buy too early"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
+        'a when step before the test body ("I buy too early"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
       ]);
     });
 
@@ -112,7 +112,7 @@ describe('hooks and blocks', () => {
       expect(of('fails the test')).toEqual({
         steps: ['when I buy'],
         errors: [
-          'Given.js: a step ("a cleaned machine") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.',
+          'a step ("a cleaned machine") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.',
         ],
       });
     });
@@ -162,7 +162,7 @@ describe('hooks and blocks', () => {
         .find((s) => s.name === 'a block whose setup fails');
       expect((block?.errors() ?? []).map((e) => e.message)).toEqual([
         'the machine is broken',
-        'Given.js: a step ("a repaired machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
+        'a step ("a repaired machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
       ]);
     });
 
@@ -203,7 +203,7 @@ describe('concurrent tests', () => {
     });
     expect(outcome(modules, 'slow beside a block').errors).toEqual([
       expect.stringContaining(
-        'Given.js: block "two at a time > starts meanwhile" started while test "two at a time > slow beside a block" was still running in this worker.',
+        'block "two at a time > starts meanwhile" started while test "two at a time > slow beside a block" was still running in this worker.',
       ),
     ]);
   });

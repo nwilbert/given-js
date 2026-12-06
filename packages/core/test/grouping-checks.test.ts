@@ -31,7 +31,7 @@ function pricing(
 describe('the rejected forms', () => {
   test('rule 1: a plain-string step whose text varies', () => {
     expect(refusal(pricing((flavor) => plain('when', `I brew ${flavor}`)))).toBe(
-      `Given.js: step narration in ${id} varies across cases but records no holes — a plain string bakes case [vanilla]'s values. Use a tagged template: When\`…\`, or scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `step narration in ${id} varies across cases but records no holes — a plain string bakes case [vanilla]'s values. Use a tagged template: When\`…\`, or scenario({ groupCases: false }) to report one scenario per case.${at}`,
     );
   });
 
@@ -39,7 +39,7 @@ describe('the rejected forms', () => {
     expect(
       refusal(pricing((_f, i) => [literal('it costs '), hole(String(2 + i), 'order.total')])),
     ).toBe(
-      `Given.js: 'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,
+      `'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,
     );
   });
 
@@ -54,7 +54,7 @@ describe('the rejected forms', () => {
       }),
     );
     expect(refusal(results)).toBe(
-      `Given.js: a hole in ${id} varies across cases, but its source could not be read (no tagged template at coffee.test.ts:9:5), so nothing names its column. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `a hole in ${id} varies across cases, but its source could not be read (no tagged template at coffee.test.ts:9:5), so nothing names its column. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
     );
   });
 
@@ -72,7 +72,7 @@ describe('the rejected forms', () => {
       })),
     );
     expect(refusal(results)).toBe(
-      `Given.js: 'euros' in 'coffee.test.ts > Paying $euros' matches a row key but narrates a value that row does not hold (case [1] narrates '2') — the cell and the step would disagree. Either a local rebinds the row key, in which case rename the local; or the body changes the value before narrating it, in which case bind the result to its own name and narrate that.${at}`,
+      `'euros' in 'coffee.test.ts > Paying $euros' matches a row key but narrates a value that row does not hold (case [1] narrates '2') — the cell and the step would disagree. Either a local rebinds the row key, in which case rename the local; or the body changes the value before narrating it, in which case bind the result to its own name and narrate that.${at}`,
     );
   });
 
@@ -89,7 +89,7 @@ describe('the rejected forms', () => {
       })),
     );
     expect(refusal(results)).toBe(
-      `Given.js: attachment label 'mocha log' in ${id} is attached in case [mocha] but not case [vanilla] (or the other way round) — a label names the payload and must read the same in every case. Use a constant label and let the content vary: attach('<constant>', …).${at}`,
+      `attachment label 'mocha log' in ${id} is attached in case [mocha] but not case [vanilla] (or the other way round) — a label names the payload and must read the same in every case. Use a constant label and let the content vary: attach('<constant>', …).${at}`,
     );
   });
 
@@ -99,7 +99,7 @@ describe('the rejected forms', () => {
       { cells: { flavor: 'mocha' }, steps: [plain('given', 'a cup'), plain('when', 'I brew')] },
     ]);
     expect(refusal(results)).toBe(
-      `Given.js: case [mocha] of ${id} narrates a different step structure than case [vanilla] — a grouped scenario renders one tree for every row, so the cases cannot be merged honestly. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `case [mocha] of ${id} narrates a different step structure than case [vanilla] — a grouped scenario renders one tree for every row, so the cases cannot be merged honestly. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
     );
   });
 
@@ -148,7 +148,7 @@ describe('the rejected forms', () => {
       { cells: { served: 'no' }, steps: [plain('then', 'done')] },
     ]);
     expect(refusal(results)).toBe(
-      `Given.js: {served:is served|is refused} in the title of 'coffee.test.ts > The coffee {served:is served|is refused}' words a Boolean, but case [yes] binds it to 'yes'. Make the row value a Boolean, or drop the phrase and let the column hold the value.${at}`,
+      `{served:is served|is refused} in the title of 'coffee.test.ts > The coffee {served:is served|is refused}' words a Boolean, but case [yes] binds it to 'yes'. Make the row value a Boolean, or drop the phrase and let the column hold the value.${at}`,
     );
   });
 
@@ -166,7 +166,7 @@ describe('the rejected forms', () => {
       })),
     );
     expect(refusal(results)).toBe(
-      `Given.js: the term ref Pg.Guest(name) in 'coffee.test.ts > Greeting $name' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: Given\`\${Pg.Guest} \${name} …\`, or use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `the term ref Pg.Guest(name) in 'coffee.test.ts > Greeting $name' varies across cases — a term ref must name the same term and read the same in every case. Split the term ref from the value: Given\`\${Pg.Guest} \${name} …\`, or use scenario({ groupCases: false }) to report one scenario per case.${at}`,
     );
   });
 

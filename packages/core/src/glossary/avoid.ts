@@ -16,7 +16,7 @@ export function checkAvoidedNames(
       const keys = nameKeys(avoidedWord(entry));
       const hit = named.find((n) => overlaps(keys, n.keys));
       if (hit) {
-        throw new GivenError(`${where(avoiding)} ${avoidedWordMessage(entry, avoiding, hit.term)}`);
+        throw new GivenError(`${where(avoiding)}${avoidedWordMessage(entry, avoiding, hit.term)}`);
       }
     }
   }

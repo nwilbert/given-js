@@ -311,7 +311,7 @@ describe('term refs', () => {
     try {
       expect(() => {
         Given`${Stale} arrives`;
-      }).toThrow(`Given.js: Stale names no term of ${file}.`);
+      }).toThrow(`Stale names no term of ${file}.`);
     } finally {
       configure({});
     }
@@ -320,14 +320,14 @@ describe('term refs', () => {
   test('a glossary the adapter could not read raises in the step that names a term', () => {
     const file = fileURLToPath(new URL('fixtures/glossary/MISSING.md', import.meta.url));
     const glossary = readWorkerGlossary({ file, format: 'table' }, process.cwd());
-    expect(glossary).toEqual({ file, unreadable: `Given.js: glossary file not found: ${file}.` });
+    expect(glossary).toEqual({ file, unreadable: `glossary file not found: ${file}.` });
     configure({ glossary });
     startTest({ testId: 'unread', name: 'unread', scenario: true, row: null });
     enterBody();
     try {
       expect(() => {
         Given`${term('Guest')} arrives`;
-      }).toThrow(`Given.js: glossary file not found: ${file}.`);
+      }).toThrow(`glossary file not found: ${file}.`);
     } finally {
       configure({});
     }
@@ -344,7 +344,7 @@ describe('a span around a hole', () => {
       record(() => {
         When`I buy **${n}** coffees`;
       }),
-    ).toThrow(`Given.js: the step "I buy **\${n}** coffees" puts \${n} in bold, ${REST}`);
+    ).toThrow(`the step "I buy **\${n}** coffees" puts \${n} in bold, ${REST}`);
   });
 
   test('is refused around a term ref in italics', () => {
@@ -388,7 +388,7 @@ describe('a span around a hole', () => {
 
   test("is refused in a helper's text when the helper is defined", () => {
     expect(() => When.helper('I insert **{amount}** coins', (amount: number) => amount)).toThrow(
-      `Given.js: When.helper's text "I insert **{amount}** coins" puts {amount} in bold, ${REST}`,
+      `When.helper's text "I insert **{amount}** coins" puts {amount} in bold, ${REST}`,
     );
   });
 });

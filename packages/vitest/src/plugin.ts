@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
-import { messageOf } from './errors.ts';
+import { messageOf, prefixed } from './errors.ts';
 import { checkGlossary, isCodeGlossary, resolvedGlossary, syncModule } from './glossary.ts';
 import { oneProjectError, recordingProjects } from './projects.ts';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
@@ -45,7 +45,7 @@ export function given(options: GivenOptions = {}): Plugin {
           logged = null;
         } catch (error) {
           const message = messageOf(error);
-          if (message !== logged) server.config.logger.error(message);
+          if (message !== logged) server.config.logger.error(prefixed(message));
           logged = message;
         }
       };

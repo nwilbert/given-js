@@ -231,11 +231,11 @@ describe("a test's stages", () => {
     expect(() => {
       recorder().openLine('when', text('I buy'));
     }).toThrow(
-      'Given.js: a when step before the test body ("I buy"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
+      'a when step before the test body ("I buy"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
     );
     expect(() => {
       recorder().runHelper('then', text('it is sold'), () => undefined);
-    }).toThrow('Given.js: a then step before the test body ("it is sold")');
+    }).toThrow('a then step before the test body ("it is sold")');
     expect(outline(finishCurrent()?.steps ?? [])).toEqual(['given a machine']);
   });
 
@@ -252,7 +252,7 @@ describe("a test's stages", () => {
     recorder().openLine('when', text('I buy'));
     enterTeardown();
     const message =
-      'Given.js: a step ("the machine is cleaned") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.';
+      'a step ("the machine is cleaned") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.';
     expect(() => {
       recorder().openLine('given', text('the machine is cleaned'));
     }).toThrow(message);
@@ -262,7 +262,7 @@ describe("a test's stages", () => {
     expect(() => {
       recorder().attach({ label: 'Log', content: 'x', contentType: 'text' });
     }).toThrow(
-      "Given.js: attach() after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown. Attach in the test body.",
+      "attach() after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown. Attach in the test body.",
     );
     expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I buy']);
   });

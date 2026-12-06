@@ -191,5 +191,5 @@ function divergence(c: GroupCase, difference: string, group: Group): GroupingErr
 }
 
 function error(group: Group, body: string): GroupingError {
-  return new GroupingError(`Given.js: ${body}${group.at}`);
+  return new GroupingError(`${body}${group.at}`);
 }

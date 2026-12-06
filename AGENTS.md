@@ -164,6 +164,9 @@ only through `@given-js/core`.
 - pytest-given stays the authority on the report schema and on grouping's rules
   ([Per-case columns](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md)).
   Where Given.js and pytest-given disagree, Given.js is the one to fix.
+- A message starts with what went wrong, never with `Given.js:`: a `GivenError`'s type names it, as
+  pytest-given's `PytestGivenError` does, and a warning's `GivenJsWarning`. Where the adapter prints
+  a bare message, to a logger or the terminal, `prefixed(…)` adds the name.
 - **Doc comments only for what the code cannot say**: a non-obvious invariant, a constraint that
   makes the shape necessary, a trap for the next reader. A line or two at most.
 - Step-down rule: callers before callees, exported before internal. Read each file top-down.

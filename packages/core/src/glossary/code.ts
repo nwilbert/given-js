@@ -35,7 +35,7 @@ export function glossary(): CodeGlossary {
   const pg = Object.assign(declarations(registry, null), {
     section(name: string): GlossarySection {
       const stripped = name.trim();
-      if (!stripped) throw new GivenError('Given.js: a glossary section needs a name.');
+      if (!stripped) throw new GivenError('a glossary section needs a name.');
       return declarations(registry, stripped);
     },
   });
@@ -58,12 +58,10 @@ export function codeGlossary(
   );
   const [registry, ...others] = registries;
   if (!registry) {
-    throw new GivenError(
-      `Given.js: ${module} exports no glossary(); export const pg = glossary();`,
-    );
+    throw new GivenError(`${module} exports no glossary(); export const pg = glossary();`);
   }
   if (others.length > 0) {
-    throw new GivenError(`Given.js: ${module} exports more than one glossary(); a suite has one.`);
+    throw new GivenError(`${module} exports more than one glossary(); a suite has one.`);
   }
   return withResolvedDefinitions({
     terms: [...registry.values()].map(({ term, site }) => ({
@@ -113,7 +111,7 @@ interface Declaration {
 }
 
 function register(registry: Registry, d: Declaration, site: CallSite | null): TermHandle {
-  const id = requiredId(d.name, 'Given.js:');
+  const id = requiredId(d.name, '');
   const definition = d.definition?.trim();
   const avoided = avoidedWords(d.name, d.options?.avoid ?? []);
   const candidate: GlossaryTerm = {
@@ -133,7 +131,7 @@ function register(registry: Registry, d: Declaration, site: CallSite | null): Te
       ? `its registration at ${describeSite(existing.site)}`
       : 'an earlier registration';
     throw new GivenError(
-      `Given.js: term '${d.name}' (id '${id}') conflicts with ${where} (${differs.join('; ')}).`,
+      `term '${d.name}' (id '${id}') conflicts with ${where} (${differs.join('; ')}).`,
     );
   }
   const added: Registered = { term: candidate, site, keys: nameKeys(d.name), avoided };
@@ -166,15 +164,15 @@ function shown(value: string | null | string[]): string {
 function avoidedWords(name: string, entries: string[]): AvoidedWord[] {
   if (typeof entries === 'string') {
     throw new GivenError(
-      `Given.js: term '${name}' takes its avoided words as a list, as avoid: ['${String(entries)}'].`,
+      `term '${name}' takes its avoided words as a list, as avoid: ['${String(entries)}'].`,
     );
   }
   const kept = new Map<string, AvoidedWord>();
   for (const raw of entries) {
     const entry = raw.trim();
-    if (!entry) throw new GivenError(`Given.js: term '${name}' has an empty avoid entry.`);
+    if (!entry) throw new GivenError(`term '${name}' has an empty avoid entry.`);
     const word = avoidedWord(entry);
-    if (!word) throw new GivenError(`Given.js: avoid entry '${entry}' has no avoided word.`);
+    if (!word) throw new GivenError(`avoid entry '${entry}' has no avoided word.`);
     if (!kept.has(nameKey(word))) kept.set(nameKey(word), { entry, keys: nameKeys(word) });
   }
   return [...kept.values()];
@@ -197,5 +195,5 @@ function checkAvoidedWords(registry: Registry, added: Registered): void {
 }
 
 function avoidedWordError(entry: string, avoiding: GlossaryTerm, named: GlossaryTerm): GivenError {
-  return new GivenError(`Given.js: ${avoidedWordMessage(entry, avoiding, named)}`);
+  return new GivenError(avoidedWordMessage(entry, avoiding, named));
 }

@@ -9,14 +9,12 @@ export function termResolver(glossary: Glossary | null): TermResolver {
   return (name, display, where) => {
     if (!glossary) {
       throw new GivenError(
-        `Given.js: a step names the term '${name}', but no glossary is configured: given({ glossary: { file: … } }) or given({ glossary: { module: … } }).`,
+        `a step names the term '${name}', but no glossary is configured: given({ glossary: { file: … } }) or given({ glossary: { module: … } }).`,
       );
     }
     const term = resolveName(glossary, name);
     if (!term) {
-      throw new GivenError(
-        `Given.js: ${where} names the term '${name}', which the glossary does not have.`,
-      );
+      throw new GivenError(`${where} names the term '${name}', which the glossary does not have.`);
     }
     return { term_id: term.id, display };
   };

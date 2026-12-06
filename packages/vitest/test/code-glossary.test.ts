@@ -177,7 +177,7 @@ describe('a code glossary', () => {
   test('the plugin refuses a Markdown file and a code module together', () => {
     expect(() =>
       given({ glossary: { file: 'GLOSSARY.md', format: 'table', module: 'language.ts' } }),
-    ).toThrow('Given.js: given({ glossary }) takes a Markdown file or a code module, not both.');
+    ).toThrow('given({ glossary }) takes a Markdown file or a code module, not both.');
   });
 
   test('the reporter refuses a Markdown file and a code module together', () => {
@@ -186,7 +186,7 @@ describe('a code glossary', () => {
         new GivenReporter({
           glossary: { file: 'GLOSSARY.md', format: 'table', module: 'language.ts' },
         }),
-    ).toThrow('Given.js: given({ glossary }) takes a Markdown file or a code module, not both.');
+    ).toThrow('given({ glossary }) takes a Markdown file or a code module, not both.');
   });
 
   test('the plugin takes a module left undefined as none', () => {

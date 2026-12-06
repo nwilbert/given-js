@@ -112,7 +112,7 @@ describe('the plugin', () => {
     const root = project();
     expect(() => {
       start(given({ glossary: { ...glossary, file: 'MISSING.md' } }), fakeServer(root));
-    }).toThrow('Given.js: glossary file not found:');
+    }).toThrow('glossary file not found:');
   });
 
   test('writes nothing without generate', () => {

@@ -68,7 +68,7 @@ export function groupScenarios(
       if (!warned.has(key)) {
         warned.add(key);
         warnings.push(
-          `Given.js: the title of ${input.id} could not be read, so its cases report one scenario each.`,
+          `the title of ${input.id} could not be read, so its cases report one scenario each.`,
         );
       }
       out.push(input);

@@ -297,9 +297,7 @@ describe('a mistake Given.js refuses in a worker fails the run and writes no rep
 
   test('in a hook that a block runs', async () => {
     const modules = await runFixtures('runner', ['refused-hook.test.ts'], { runner });
-    expect(await refusedRun(modules)).toContain(
-      'Given.js: a step ("a cleaned machine") in an afterAll hook',
-    );
+    expect(await refusedRun(modules)).toContain('a step ("a cleaned machine") in an afterAll hook');
   });
 
   test('while Vitest collects a file', async () => {
@@ -350,7 +348,7 @@ describe('the plugin', () => {
     const configureVitest = given().configureVitest as unknown as (c: object) => void;
     expect(() => {
       configureVitest({ vitest: { config: { reporters: [] }, projects }, project: projects[0] });
-    }).toThrow('Given.js: this config has the projects unit and browserish.');
+    }).toThrow('this config has the projects unit and browserish.');
   });
 
   test('installs the runner', () => {
@@ -389,7 +387,7 @@ describe('the plugin', () => {
     reporter?.onTestRunStart();
     const file = join(root, 'GLOSSARY.md');
     expect(provided).toEqual([
-      ['givenGlossary', { file, unreadable: `Given.js: glossary file not found: ${file}.` }],
+      ['givenGlossary', { file, unreadable: `glossary file not found: ${file}.` }],
     ]);
   });
 

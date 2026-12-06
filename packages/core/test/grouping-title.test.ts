@@ -40,10 +40,10 @@ describe('parseTitle', () => {
 
   test('a token naming no row key fails the run', () => {
     expect(() => parseTitle('Paying $cents', ['euros'])).toThrow(
-      'Given.js: $cents in the title "Paying $cents" names no row key (euros).',
+      '$cents in the title "Paying $cents" names no row key (euros).',
     );
     expect(() => parseTitle('the coffee {hot:hot|iced}', ['served'])).toThrow(
-      'Given.js: {hot:hot|iced} in the title "the coffee {hot:hot|iced}" names no row key (served).',
+      '{hot:hot|iced} in the title "the coffee {hot:hot|iced}" names no row key (served).',
     );
   });
 
@@ -92,13 +92,13 @@ describe('term tokens', () => {
 describe('a span around a token', () => {
   test("is refused in a grouped scenario's title", () => {
     expect(() => parseTitle('Brew **$cupSize** ml', ['cupSize'])).toThrow(
-      'Given.js: the title "Brew **$cupSize** ml" puts $cupSize in bold, but Markdown is read only in the text around a value, placeholder or term ref',
+      'the title "Brew **$cupSize** ml" puts $cupSize in bold, but Markdown is read only in the text around a value, placeholder or term ref',
     );
   });
 
   test("is refused around a term token in a plain scenario's title", () => {
     expect(() => parseShownTitle('A *{@Guest}* books', null)).toThrow(
-      'Given.js: the title "A *{@Guest}* books" puts {@Guest} in italics',
+      'the title "A *{@Guest}* books" puts {@Guest} in italics',
     );
   });
 

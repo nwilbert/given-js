@@ -73,9 +73,7 @@ describe('a Markdown glossary', () => {
     await run(project(glossary(''), steps('Guestt')));
     expect(outcome()).toEqual({
       state: 'failed',
-      errors: [
-        expect.stringMatching(/^Given\.js: term\('Guestt'\) names no term of .*GLOSSARY\.md\.$/),
-      ],
+      errors: [expect.stringMatching(/^term\('Guestt'\) names no term of .*GLOSSARY\.md\.$/)],
     });
   });
 
@@ -94,7 +92,7 @@ describe('a Markdown glossary', () => {
     await run(project(null, steps('Guest')));
     expect(outcome()).toEqual({
       state: 'failed',
-      errors: [expect.stringMatching(/^Given\.js: glossary file not found: .*GLOSSARY\.md\.$/)],
+      errors: [expect.stringMatching(/^glossary file not found: .*GLOSSARY\.md\.$/)],
     });
   });
 

@@ -84,14 +84,14 @@ describe('glossary()', () => {
     const pg = glossary();
     pg.actor('Guest', 'A person.');
     expect(() => repeat(pg)).toThrow(
-      /^Given\.js: term '(Guest|guest)' \(id 'guest'\) conflicts with its registration at .*glossary-code\.test\.ts:\d+ /,
+      /^term '(Guest|guest)' \(id 'guest'\) conflicts with its registration at .*glossary-code\.test\.ts:\d+ /,
     );
     expect(() => repeat(pg)).toThrow(` (${differs}).`);
   });
 
   test('a name without an ASCII letter or digit is refused', () => {
     expect(() => glossary().actor('€')).toThrow(
-      "Given.js: derived id is empty for '€'; provide a name with at least one ASCII alphanumeric character.",
+      "derived id is empty for '€'; provide a name with at least one ASCII alphanumeric character.",
     );
   });
 
@@ -129,7 +129,7 @@ describe('sections', () => {
   });
 
   test('a section needs a name', () => {
-    expect(() => glossary().section('  ')).toThrow('Given.js: a glossary section needs a name.');
+    expect(() => glossary().section('  ')).toThrow('a glossary section needs a name.');
   });
 });
 
@@ -142,20 +142,20 @@ describe('avoided words', () => {
 
   test('an empty entry is refused', () => {
     expect(() => glossary().actor('Guest', undefined, { avoid: [' '] })).toThrow(
-      "Given.js: term 'Guest' has an empty avoid entry.",
+      "term 'Guest' has an empty avoid entry.",
     );
   });
 
   test('a string instead of a list is refused, showing the list', () => {
     const avoid = 'Customer' as unknown as string[];
     expect(() => glossary().actor('Guest', undefined, { avoid })).toThrow(
-      "Given.js: term 'Guest' takes its avoided words as a list, as avoid: ['Customer'].",
+      "term 'Guest' takes its avoided words as a list, as avoid: ['Customer'].",
     );
   });
 
   test('a note alone is refused', () => {
     expect(() => glossary().actor('Guest', undefined, { avoid: ['(in partner APIs)'] })).toThrow(
-      "Given.js: avoid entry '(in partner APIs)' has no avoided word.",
+      "avoid entry '(in partner APIs)' has no avoided word.",
     );
   });
 
@@ -163,18 +163,18 @@ describe('avoided words', () => {
     const first = glossary();
     first.actor('Customer');
     expect(() => first.actor('Guest', undefined, { avoid: ['Customers (legacy)'] })).toThrow(
-      "Given.js: avoided word 'Customers' of term 'Guest' names term 'Customer'.",
+      "avoided word 'Customers' of term 'Guest' names term 'Customer'.",
     );
     const second = glossary();
     second.actor('Guest', undefined, { avoid: ['Customer'] });
     expect(() => second.actor('Customer')).toThrow(
-      "Given.js: avoided word 'Customer' of term 'Guest' names term 'Customer'.",
+      "avoided word 'Customer' of term 'Guest' names term 'Customer'.",
     );
   });
 
   test('a term may not avoid its own name', () => {
     expect(() => glossary().actor('Guest', undefined, { avoid: ['guest'] })).toThrow(
-      "Given.js: avoided word 'guest' of term 'Guest' names term 'Guest'.",
+      "avoided word 'guest' of term 'Guest' names term 'Guest'.",
     );
   });
 
@@ -196,13 +196,13 @@ describe('codeGlossary', () => {
 
   test('a module exporting no glossary fails the run', () => {
     expect(() => codeGlossary({ other: 1 }, 'tests/language.ts', root)).toThrow(
-      'Given.js: tests/language.ts exports no glossary(); export const pg = glossary();',
+      'tests/language.ts exports no glossary(); export const pg = glossary();',
     );
   });
 
   test('a module exporting two glossaries fails the run', () => {
     expect(() => codeGlossary({ a: glossary(), b: glossary() }, 'language.ts', root)).toThrow(
-      'Given.js: language.ts exports more than one glossary(); a suite has one.',
+      'language.ts exports more than one glossary(); a suite has one.',
     );
   });
 

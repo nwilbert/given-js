@@ -27,7 +27,7 @@ export function startTest(identity: TestIdentity): void {
     // The running test goes on unrecorded, so its steps neither record nor fall to its block.
     s.recorder = dropped(running);
     throw new GivenError(
-      `Given.js: test "${identity.name}" started while "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
+      `test "${identity.name}" started while "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
   // A sibling block's beforeAll hooks still run (describe.concurrent): nothing tells their steps
@@ -37,7 +37,7 @@ export function startTest(identity: TestIdentity): void {
   if (open.length > 0 && identity.scenario) {
     s.recorder = dropped(identity);
     throw new GivenError(
-      `Given.js: test "${identity.name}" started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
+      `test "${identity.name}" started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
   const leads = s.blocks.flatMap((block) => block.recorder?.finish(false) ?? []);
@@ -74,7 +74,7 @@ export function startBlock(id: string, parentId: string | null, name: string): v
   if (running?.scenario) {
     s.recorder = dropped(running);
     throw new GivenError(
-      `Given.js: block "${name}" started while test "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
+      `block "${name}" started while test "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
 }
@@ -106,7 +106,7 @@ export function stepTarget(): Recorder | null {
     if (!running.scenario) {
       warnOnce(
         `no-scenario:${running.testId}`,
-        `Given.js: test "${running.name}" is without scenario(…), so its steps record nothing.`,
+        `test "${running.name}" is without scenario(…), so its steps record nothing.`,
       );
       return null;
     }
@@ -115,7 +115,7 @@ export function stepTarget(): Recorder | null {
   if (s.pending) {
     warnOnce(
       'around',
-      'Given.js: a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
+      'a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
     );
     return null;
   }
@@ -123,7 +123,7 @@ export function stepTarget(): Recorder | null {
   if (!block) {
     warnOnce(
       'outside',
-      'Given.js: a step outside any test records nothing (a module top level, or a promise that outlived its test).',
+      'a step outside any test records nothing (a module top level, or a promise that outlived its test).',
     );
     return null;
   }
@@ -185,7 +185,7 @@ const ONE_AT_A_TIME =
   'Given.js records one test at a time per worker, so scenarios cannot run as test.concurrent or in describe.concurrent.';
 
 const CONCURRENT =
-  "Given.js: steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
+  "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
 
 function dropped({ testId, name }: { testId: string; name: string }): Recorder {
   return new Recorder({ testId, name, scenario: false, row: null }, 'dropped');
@@ -291,7 +291,7 @@ export class Recorder {
     const target = frame.open?.step ?? frame.owner;
     if (!target)
       throw new GivenError(
-        'Given.js: attach() needs an open step: call it after a Given, When or Then line.',
+        'attach() needs an open step: call it after a Given, When or Then line.',
       );
     target.attachments.push(attachment);
   }
@@ -333,7 +333,7 @@ export class Recorder {
     if (this.stage === 'setup' && phase !== 'given') {
       const hook = this.kind === 'block' ? 'beforeAll' : 'beforeEach';
       throw new GivenError(
-        `Given.js: a ${phase} step before the test body ("${narrationText(narration)}"), in a ${hook} hook. Setup narrates given steps only: Given\`…\`.`,
+        `a ${phase} step before the test body ("${narrationText(narration)}"), in a ${hook} hook. Setup narrates given steps only: Given\`…\`.`,
       );
     }
   }
@@ -343,13 +343,13 @@ export class Recorder {
       this.kind === 'block'
         ? 'in an afterAll hook, or from a promise that outlived its test'
         : `after the test body, ${TEARDOWN}`;
-    return new GivenError(`Given.js: ${subject} ${when}. ${advice}`);
+    return new GivenError(`${subject} ${when}. ${advice}`);
   }
 
   private checkPhase(frame: Frame, phase: Phase): void {
     if (frame.owner && frame.owner.phase !== phase) {
       throw new GivenError(
-        `Given.js: a ${phase} step inside a ${frame.owner.phase} helper ("${narrationText(frame.owner.narration)}"). ` +
+        `a ${phase} step inside a ${frame.owner.phase} helper ("${narrationText(frame.owner.narration)}"). ` +
           'A helper narrates steps of its own phase only.',
       );
     }

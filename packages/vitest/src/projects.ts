@@ -10,7 +10,7 @@ export function recordingProjects(projects: readonly TestProject[]): TestProject
 
 export function oneProjectError(names: string[]): GivenError {
   return new GivenError(
-    `Given.js: this config has the projects ${listed(names.map((name) => name || '(unnamed)'))}. ` +
+    `this config has the projects ${listed(names.map((name) => name || '(unnamed)'))}. ` +
       'Given.js records one project per run: pick one with vitest --project <name>.',
   );
 }

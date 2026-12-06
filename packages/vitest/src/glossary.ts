@@ -30,9 +30,7 @@ export function syncModule(
 /** Refuses a glossary option that names both a Markdown file and a code module. */
 export function checkGlossary(glossary: GlossaryOption | undefined): void {
   if (isCodeGlossary(glossary) && 'file' in glossary) {
-    throw new GivenError(
-      'Given.js: given({ glossary }) takes a Markdown file or a code module, not both.',
-    );
+    throw new GivenError('given({ glossary }) takes a Markdown file or a code module, not both.');
   }
 }
 

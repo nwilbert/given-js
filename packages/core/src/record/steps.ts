@@ -39,10 +39,10 @@ export const Then: StepTag<void> = stepTag('then', false);
 /** Attaches to the open step: a string as text, anything else as JSON. */
 export function attach(label: string, content: unknown): void {
   if (typeof label !== 'string') {
-    throw new GivenError('Given.js: attachment labels are plain text; a template literal is fine.');
+    throw new GivenError('attachment labels are plain text; a template literal is fine.');
   }
   if (content instanceof Uint8Array) {
-    throw new GivenError('Given.js: images arrive with the Playwright spec; attach text or JSON.');
+    throw new GivenError('images arrive with the Playwright spec; attach text or JSON.');
   }
   const recorder = stepTarget();
   if (!recorder) return;
@@ -123,12 +123,12 @@ function helperTemplate(
       params ??= functionParams(fn);
       if (params === null) {
         throw new GivenError(
-          `Given.js: ${label}: {${name}} cannot name a destructured parameter; take it as a plain parameter.`,
+          `${label}: {${name}} cannot name a destructured parameter; take it as a plain parameter.`,
         );
       }
       const index = params.indexOf(name);
       if (index < 0) {
-        throw new GivenError(`Given.js: ${label}: {${name}} names no parameter of the function.`);
+        throw new GivenError(`${label}: {${name}} names no parameter of the function.`);
       }
       if (literal) pieces.push(literal);
       literal = '';
@@ -232,9 +232,7 @@ function valuePart(
 function termPart(ref: TermRef, expression: string | null): CapturedPart {
   const worker = workerGlossary();
   if (worker && !resolveName(worker.glossary, ref.name)) {
-    throw new GivenError(
-      `Given.js: ${expression ?? `term('${ref.name}')`} names no term of ${worker.file}.`,
-    );
+    throw new GivenError(`${expression ?? `term('${ref.name}')`} names no term of ${worker.file}.`);
   }
   return { kind: 'term', name: ref.name, display: ref.display, expression };
 }

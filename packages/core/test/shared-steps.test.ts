@@ -81,7 +81,7 @@ describe('a Given in a beforeAll hook', () => {
     expect(() => {
       When`I buy too early`;
     }).toThrow(
-      'Given.js: a when step before the test body ("I buy too early"), in a beforeAll hook. Setup narrates given steps only: Given`…`.',
+      'a when step before the test body ("I buy too early"), in a beforeAll hook. Setup narrates given steps only: Given`…`.',
     );
   });
 });
@@ -92,12 +92,12 @@ describe("a block's setup", () => {
     expect(() => {
       Given`a cleaned machine`;
     }).toThrow(
-      'Given.js: a step ("a cleaned machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
+      'a step ("a cleaned machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
     );
     expect(() => {
       attach('Log', 'x');
     }).toThrow(
-      'Given.js: attach() in an afterAll hook, or from a promise that outlived its test. Attach in the test body.',
+      'attach() in an afterAll hook, or from a promise that outlived its test. Attach in the test body.',
     );
   });
 });
@@ -115,7 +115,7 @@ describe('concurrent blocks', () => {
     endBlockSetup();
     expect(scenario('right test')).toEqual(['given right test is set up', 'when right test runs']);
     expect(emit.mock.calls.map((call) => String(call[0]))).toEqual([
-      "Given.js: steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.",
+      "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.",
     ]);
   });
 
@@ -127,7 +127,7 @@ describe('concurrent blocks', () => {
     expect(() => {
       startTest({ testId: 'left test', name: 'left > a test', scenario: true, row: null });
     }).toThrow(
-      `Given.js: test "left > a test" started while a block's beforeAll hooks were still running in this worker.`,
+      `test "left > a test" started while a block's beforeAll hooks were still running in this worker.`,
     );
     Given`the right machine`;
     expect(emit).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe('concurrent blocks', () => {
     expect(() => {
       startBlock('right', 'file', 'the right block');
     }).toThrow(
-      'Given.js: block "the right block" started while test "the first test" was still running in this worker.',
+      'block "the right block" started while test "the first test" was still running in this worker.',
     );
     Given`the right machine`;
     When`the first goes on`;
@@ -203,11 +203,11 @@ describe('a test about to start', () => {
     expect(scenario('around')).toEqual(['given around is set up', 'when around runs']);
     Given`a rolled back transaction`;
     expect(emit.mock.calls.map((call) => String(call[0]))).toEqual([
-      'Given.js: a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
+      'a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
     ]);
     settleTest();
     expect(() => {
       Given`a cleaned machine`;
-    }).toThrow('Given.js: a step ("a cleaned machine") in an afterAll hook');
+    }).toThrow('a step ("a cleaned machine") in an afterAll hook');
   });
 });

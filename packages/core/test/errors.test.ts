@@ -31,7 +31,7 @@ describe('GivenError', () => {
 
   test('is not any error', () => {
     expect(new Error('plain') instanceof GivenError).toBe(false);
-    expect({ message: 'Given.js: text' } instanceof GivenError).toBe(false);
+    expect({ message: 'text' } instanceof GivenError).toBe(false);
   });
 
   test('keeps its subclasses apart', () => {
