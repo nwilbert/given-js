@@ -224,7 +224,7 @@ function valuePart(
 ): CapturedValue {
   const row = recorder.row;
   const rowRendered =
-    expression !== null && row && expression in row ? render(row[expression]) : null;
+    expression !== null && row && Object.hasOwn(row, expression) ? render(row[expression]) : null;
   return { kind: 'value', rendered, expression, literal: false, phrases: null, rowRendered };
 }
 

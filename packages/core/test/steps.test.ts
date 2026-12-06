@@ -97,6 +97,17 @@ describe('step lines', () => {
     expect(parts(recorded)[1]).toEqual(hole('4.0', 'euros', { rowRendered: '2.0' }));
   });
 
+  test('a hole named like an Object.prototype member names no row key', () => {
+    const recorded = record(
+      () => {
+        const valueOf = 3;
+        When`I pay ${valueOf}`;
+      },
+      { euros: 2 },
+    );
+    expect(parts(recorded)[1]).toEqual(hole('3', 'valueOf'));
+  });
+
   test('a phrase naming a row key renders the row value as its phrase', () => {
     const recorded = record(
       () => {

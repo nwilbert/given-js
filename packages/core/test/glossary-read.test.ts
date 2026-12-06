@@ -113,6 +113,9 @@ describe('readGlossary', () => {
     expect(() =>
       readGlossary(options, glossaryFile(...table, '| Guest | A person. | person |')),
     ).toThrow("unrecognized kind 'person'");
+    expect(() =>
+      readGlossary(options, glossaryFile(...table, '| Guest | A person. | constructor |')),
+    ).toThrow("unrecognized kind 'constructor'");
   });
 
   test('a table in a block quote or a list reads its cells past the quote and list markers', () => {

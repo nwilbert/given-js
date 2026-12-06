@@ -153,17 +153,17 @@ function resolvedDefinition(text: string, glossary: Glossary): Definition {
   return { text, parts };
 }
 
-const KIND_ALIASES: Record<string, TermKind> = {
-  actor: 'actor',
-  object: 'object',
-  'work object': 'object',
-  work_object: 'object',
-  activity: 'activity',
-};
+const KIND_ALIASES = new Map<string, TermKind>([
+  ['actor', 'actor'],
+  ['object', 'object'],
+  ['work object', 'object'],
+  ['work_object', 'object'],
+  ['activity', 'activity'],
+]);
 
 function kindOf(raw: string | null, where: string): TermKind | null {
   if (raw === null) return null;
-  const kind = KIND_ALIASES[raw.toLowerCase()];
+  const kind = KIND_ALIASES.get(raw.toLowerCase());
   if (!kind) {
     throw new GivenError(
       `${where}unrecognized kind '${raw}'; expected one of 'actor', 'object'/'work object', 'activity'.`,
