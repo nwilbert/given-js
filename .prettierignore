@@ -11,3 +11,5 @@ examples/*/report.json
 examples/*/GLOSSARY.md
 # Generated from each example's glossary by the plugin.
 examples/*/*.generated.*
+# Read as a Markdown glossary, as pytest-given's is; Prettier would pad every row to the widest.
+GLOSSARY.md

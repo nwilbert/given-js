@@ -206,8 +206,11 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
 - Erasable syntax only: no `enum`, `namespace` or constructor parameter properties, so Node's
   type stripping can run any file.
 - Avoid `any`. Use precise types, generics and named type aliases for domain shapes.
-- Use the canonical vocabulary from pytest-given's [GLOSSARY.md](https://github.com/nwilbert/pytest-given/blob/main/GLOSSARY.md)
-  in prose as well as code (`term ref`, `parameter table`, `case ID`).
+- Use the canonical vocabulary from [GLOSSARY.md](GLOSSARY.md) in prose as well as code (`term ref`,
+  `parameter table`, `case ID`). A concept that crosses the language boundary keeps
+  pytest-given's name, and its [GLOSSARY.md](https://github.com/nwilbert/pytest-given/blob/main/GLOSSARY.md)
+  stays the authority on what it means. Rename or repurpose a term → update GLOSSARY.md in the
+  same commit.
 - pytest-given stays the authority on the report schema and on grouping's rules
   ([Per-case columns](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md)).
   Where Given.js and pytest-given disagree, Given.js is the one to fix.
