@@ -18,9 +18,10 @@ export function captureCallSite(below: (...args: never[]) => unknown): CallSite 
 }
 
 export function parseCallSiteLine(line: string): CallSite | null {
-  const trimmed = line.trim();
-  const location = /\(([^()]+)\)$/.exec(trimmed)?.[1] ?? /^at (.+)$/.exec(trimmed)?.[1];
-  if (location === undefined) return null;
+  const frame = /^at (.+)$/.exec(line.trim())?.[1];
+  if (frame === undefined) return null;
+  // `at fn (location)` or a bare `at location`; the location itself may hold parentheses.
+  const location = frame.endsWith(')') ? frame.slice(frame.indexOf('(') + 1, -1) : frame;
   const match = /^(.+?)(?:\?[^:]*)?:(\d+):(\d+)$/.exec(location);
   if (!match?.[1]) return null;
   const file = match[1].startsWith('file:') ? fileURLToPath(match[1]) : match[1];

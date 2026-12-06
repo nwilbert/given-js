@@ -36,6 +36,26 @@ describe('parseCallSiteLine', () => {
     expect(parseCallSiteLine('Error')).toBeNull();
   });
 
+  test('parses paths with parentheses, as in route groups and Program Files (x86)', () => {
+    const route = '/repo/app/(marketing)/page.test.ts';
+    expect(parseCallSiteLine(`    at Object.<anonymous> (${route}:3:5)`)).toEqual({
+      file: route,
+      line: 3,
+      column: 5,
+    });
+    const windows = String.raw`C:\Program Files (x86)\x.test.ts`;
+    expect(parseCallSiteLine(`    at async fn (${windows}:3:7)`)).toEqual({
+      file: windows,
+      line: 3,
+      column: 7,
+    });
+    expect(parseCallSiteLine(`    at ${windows}:3:7`)).toEqual({
+      file: windows,
+      line: 3,
+      column: 7,
+    });
+  });
+
   test('captures the caller of a function', () => {
     function step(): CallSite | null {
       return captureCallSite(step);
