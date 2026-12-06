@@ -104,8 +104,8 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   const title = parseTitle(anchor.title, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
-  const steps = templatizeSteps(group.baseline.steps, '', builder);
-  const narration = templatizeTitle(title, group);
+  const steps = templatizeSteps(group.baseline.result.recorded?.steps ?? [], '', builder);
+  const narration = templatizeTitle(title, group.resolveTerm, group.id);
   const table = builder.table(narratedOrder(narration, steps));
   return {
     kind: 'grouped',

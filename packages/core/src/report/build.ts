@@ -1,10 +1,9 @@
 import { type CapturedStep, scenarioKey, type ScenarioResult } from '../capture.ts';
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
-import { narrationOf } from '../grouping/templatize.ts';
+import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
 import { parseShownTitle } from '../grouping/title.ts';
 import { forgetPaths, relPath } from '../paths.ts';
-import { printValue } from '../printer.ts';
 import {
   REPORT_SCHEMA_URL,
   type Glossary,
@@ -105,7 +104,7 @@ function uniqueCaseIds(results: ScenarioResult[]): (string | null)[] {
   const seen = new Map<string, Map<string, number>>();
   return results.map((result) => {
     if (!result.row) return null;
-    const base = result.row.customId ?? Object.values(result.row.cells).map(printValue).join(', ');
+    const base = result.row.customId ?? Object.values(result.row.cells).map(String).join(', ');
     const key = scenarioKey(result);
     const counts = seen.get(key) ?? new Map<string, number>();
     seen.set(key, counts);
@@ -195,11 +194,11 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
 
 /** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
 function shownTitle(input: CaseInput, resolveTerm: TermResolver): Narration {
-  const parts = parseShownTitle(input.shown, input.result.row?.cells ?? null).map(
-    (part): NarrationPart =>
-      part.kind === 'term' ? resolveTerm(part.name, part.display, input.id) : { value: part.value },
+  return templatizeTitle(
+    parseShownTitle(input.shown, input.result.row?.cells ?? null),
+    resolveTerm,
+    input.id,
   );
-  return narrationOf(parts);
 }
 
 function toStep(step: CapturedStep, resolveTerm: TermResolver, where: string): Step {

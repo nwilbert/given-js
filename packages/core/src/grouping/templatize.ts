@@ -2,6 +2,7 @@
 // becomes a column plus a placeholder pointing at it. A port of pytest-given's
 // grouping/templatize.py.
 import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
+import type { TermResolver } from '../glossary/terms.ts';
 import type {
   Narration,
   NarrationPart,
@@ -34,11 +35,16 @@ export function templatizeSteps(
   });
 }
 
-export function templatizeTitle(parts: TitlePart[], group: Group): Narration {
+/** A title's narration, its term tokens resolved; `where` locates a term ref's refusal. */
+export function templatizeTitle(
+  parts: TitlePart[],
+  resolveTerm: TermResolver,
+  where: string,
+): Narration {
   return narrationOf(
     parts.map((part): NarrationPart => {
       if (part.kind === 'literal') return { value: part.value };
-      if (part.kind === 'term') return group.resolveTerm(part.name, part.display, group.id);
+      if (part.kind === 'term') return resolveTerm(part.name, part.display, where);
       return { name: part.name, column_id: part.name, literal: false, phrases: part.phrases };
     }),
   );

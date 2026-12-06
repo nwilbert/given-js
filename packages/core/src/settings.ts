@@ -16,8 +16,8 @@ export interface WorkerSettings {
 /** Replaces the worker's settings; whatever `settings` leaves out takes its default. */
 export function configure(settings: WorkerSettings): void {
   const s = state();
-  s.locale = settings.locale ?? 'en-US';
-  s.glossary = settings.glossary ?? null;
+  s.locale = settings.locale ?? DEFAULTS.locale;
+  s.glossary = settings.glossary ?? DEFAULTS.glossary;
 }
 
 export function workerLocale(): string {
@@ -35,6 +35,8 @@ interface State {
   glossary: WorkerGlossary | null;
 }
 
+const DEFAULTS: Readonly<State> = { locale: 'en-US', glossary: null };
+
 function state(): State {
-  return shared('given-js.settings', () => ({ locale: 'en-US', glossary: null }));
+  return shared('given-js.settings', () => ({ ...DEFAULTS }));
 }

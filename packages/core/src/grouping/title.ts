@@ -1,6 +1,6 @@
 import { lForm, sForm } from '../glossary/text.ts';
 import type { Phrases } from '../schema.ts';
-import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
+import { spanRefusal } from '../markdown/spans.ts';
 import { GroupingError } from './errors.ts';
 
 interface LiteralPart {
@@ -56,52 +56,60 @@ export function parseShownTitle(
   });
 }
 
+/** One stretch of a title: text as it reads, or a token that becomes a part of its own. */
+type Piece<P> = { piece: { literal: string } } | { piece: { hole: string }; part: P | TermPart };
+
 function tokenize<P extends LiteralPart | SlotPart>(
   title: string,
   slot: (token: string, match: RegExpExecArray) => P,
 ): (P | LiteralPart | TermPart)[] {
-  const parts: (P | LiteralPart | TermPart)[] = [];
-  const pieces: TextPiece[] = [];
-  let literal = '';
+  const pieces: Piece<P>[] = [];
   let last = 0;
-  const flush = () => {
+  for (const match of title.matchAll(TOKEN)) {
+    pieces.push({ piece: { literal: title.slice(last, match.index) } });
+    last = match.index + match[0].length;
+    pieces.push(pieceOf(match, slot));
+  }
+  pieces.push({ piece: { literal: title.slice(last) } });
+  const refusal = spanRefusal(
+    `the title "${title}"`,
+    pieces.map((p) => p.piece),
+  );
+  if (refusal) throw new GroupingError(refusal);
+  return joinedParts(pieces);
+}
+
+function pieceOf<P extends LiteralPart | SlotPart>(
+  match: RegExpExecArray,
+  slot: (token: string, match: RegExpExecArray) => P,
+): Piece<P> {
+  const [token, , , , , termName] = match;
+  if (token === '{{' || token === '}}') return { piece: { literal: token.charAt(0) } };
+  if (termName !== undefined) {
+    const name = termName.trim();
+    const display = termDisplay(name, match[6] ?? '', match[7]);
+    return { piece: { hole: token }, part: { kind: 'term', name, display } };
+  }
+  const part = slot(token, match);
+  return part.kind === 'literal'
+    ? { piece: { literal: part.value } }
+    : { piece: { hole: token }, part };
+}
+
+/** The pieces' parts, adjacent text joined into one literal part. */
+function joinedParts<P>(pieces: Piece<P>[]): (P | LiteralPart | TermPart)[] {
+  const parts: (P | LiteralPart | TermPart)[] = [];
+  let literal = '';
+  for (const p of pieces) {
+    if (!('part' in p)) {
+      literal += p.piece.literal;
+      continue;
+    }
     if (literal) parts.push({ kind: 'literal', value: literal });
     literal = '';
-  };
-  for (const match of title.matchAll(TOKEN)) {
-    pieces.push({ literal: title.slice(last, match.index) });
-    literal += title.slice(last, match.index);
-    last = match.index + match[0].length;
-    const token = match[0];
-    const termName = match[5];
-    if (token === '{{' || token === '}}') {
-      literal += token.charAt(0);
-      pieces.push({ literal: token.charAt(0) });
-    } else if (termName !== undefined) {
-      flush();
-      pieces.push({ hole: token });
-      parts.push({
-        kind: 'term',
-        name: termName.trim(),
-        display: termDisplay(termName.trim(), match[6] ?? '', match[7]),
-      });
-    } else {
-      const part = slot(token, match);
-      if (part.kind === 'literal') {
-        literal += part.value;
-        pieces.push({ literal: part.value });
-      } else {
-        flush();
-        parts.push(part);
-        pieces.push({ hole: token });
-      }
-    }
+    parts.push(p.part);
   }
-  literal += title.slice(last);
-  pieces.push({ literal: title.slice(last) });
-  flush();
-  const refusal = spanRefusal(`the title "${title}"`, pieces);
-  if (refusal) throw new GroupingError(refusal);
+  if (literal) parts.push({ kind: 'literal', value: literal });
   return parts;
 }
 

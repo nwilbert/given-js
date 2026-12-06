@@ -14,7 +14,6 @@ export interface GroupCase {
   caseId: string;
   nodeId: string;
   error: ErrorInfo | null;
-  steps: CapturedStep[];
   indexed: Map<StepPath, CapturedStep>;
 }
 
@@ -41,19 +40,19 @@ export interface PartSite {
 
 export function buildGroup(
   base: Omit<Group, 'baseline' | 'comparable' | 'cases'>,
-  cases: Omit<GroupCase, 'indexed' | 'steps'>[],
+  cases: Omit<GroupCase, 'indexed'>[],
 ): Group {
-  const indexedCases: GroupCase[] = cases.map((c) => {
-    const steps = c.result.recorded?.steps ?? [];
-    return { ...c, steps, indexed: new Map(walkSteps(steps)) };
-  });
+  const indexedCases: GroupCase[] = cases.map((c) => ({
+    ...c,
+    indexed: new Map(walkSteps(c.result.recorded?.steps ?? [])),
+  }));
   const comparable = indexedCases.filter((c) => c.result.status === 'passed');
   const first = indexedCases[0];
   invariant(first, 'a group without cases');
   return {
     ...base,
     cases: indexedCases,
-    baseline: comparable[0] ?? indexedCases.find((c) => c.steps.length > 0) ?? first,
+    baseline: comparable[0] ?? indexedCases.find((c) => c.indexed.size > 0) ?? first,
     comparable,
   };
 }

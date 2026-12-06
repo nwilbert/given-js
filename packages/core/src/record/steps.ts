@@ -148,7 +148,7 @@ function helperTemplate(
 
 const templates = new WeakMap<
   TemplateStringsArray,
-  { read: TemplateRead; refusal: string | null }
+  { read: TemplateRead; shapes: HoleShape[]; refusal: string | null }
 >();
 
 function narration(
@@ -165,13 +165,13 @@ function narration(
   if (!template) {
     const site = captureCallSite(tag);
     const read = site ? readTemplate(site, strings.raw) : { unread: 'no call site in the stack' };
-    template = { read, refusal: stepSpanRefusal(strings, 'holes' in read ? read.holes : []) };
+    const shapes = 'holes' in read ? read.holes : [];
+    template = { read, shapes, refusal: stepSpanRefusal(strings, shapes) };
     templates.set(strings, template);
   }
-  const { read, refusal } = template;
+  const { read, shapes, refusal } = template;
   if ('unread' in read) recorder.unread(read.unread);
   if (refusal) throw new GivenError(refusal);
-  const shapes = 'holes' in read ? read.holes : [];
   const parts: CapturedPart[] = [];
   strings.forEach((literal, i) => {
     if (literal) parts.push({ kind: 'literal', value: literal });

@@ -49,9 +49,7 @@ function promoteOccurrence(
       other?.content === attachment.content && other.contentType === attachment.contentType,
   );
   if (same) return toAttachment(attachment);
-  const column = builder.newColumn('attachment', attachment.label);
-  for (const [nodeId, other] of theirs)
-    builder.setCell(column.id, nodeId, other ? toAttachment(other) : null);
+  const column = attachmentColumn(builder, attachment.label, theirs);
   return { label: column.name, content_type: attachment.contentType, column_id: column.id };
 }
 
@@ -64,12 +62,24 @@ function promoteExtraOccurrences(
 ): void {
   const most = Math.max(0, ...[...others.values()].map((labels) => labels.get(label)?.length ?? 0));
   for (let occurrence = baseline.get(label)?.length ?? 0; occurrence < most; occurrence++) {
-    const column = builder.newColumn('attachment', label);
-    for (const [nodeId, labels] of others) {
-      const other = labels.get(label)?.[occurrence];
-      builder.setCell(column.id, nodeId, other ? toAttachment(other) : null);
-    }
+    const cells = [...others].map(
+      ([nodeId, labels]) => [nodeId, labels.get(label)?.[occurrence]] as const,
+    );
+    attachmentColumn(builder, label, cells);
   }
+}
+
+/** A new attachment column, with each case's attachment, or none, as its cell. */
+function attachmentColumn(
+  builder: ColumnBuilder,
+  label: string,
+  cells: Iterable<readonly [string, CapturedAttachment | undefined]>,
+) {
+  const column = builder.newColumn('attachment', label);
+  for (const [nodeId, other] of cells) {
+    builder.setCell(column.id, nodeId, other ? toAttachment(other) : null);
+  }
+  return column;
 }
 
 export function toAttachment(a: CapturedAttachment): Attachment {

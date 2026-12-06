@@ -26,7 +26,6 @@ export type ScenarioCallRead =
       title: string | null;
       table: 'for' | 'each' | null;
       casesArgument: { start: number } | null;
-      at: string;
     }
   | { unread: string };
 
@@ -62,7 +61,6 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
     title: args[0] ? declaredTitle(args[0]) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
-    at: where(site),
   };
 }
 
