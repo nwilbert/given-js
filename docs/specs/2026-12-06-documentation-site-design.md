@@ -98,7 +98,8 @@ Docusaurus's docs versioning, with versions per minor release as pytest-given ve
 
 - **Until the first release** the site has one version, the current docs, labelled "Next", without
   a banner: Docusaurus's unreleased banner would link Next to itself. Once a version is cut,
-  Next gets that banner by default.
+  Next gets that banner by default. The navbar's version dropdown waits for the first release
+  too, since it would offer Next alone.
 - **At each minor release** the release process runs `pnpm docusaurus docs:version <major.minor>`,
   which copies the current docs into `website/versioned_docs/` and records the version in
   `website/versions.json`. It then rewrites the copy's links into the repository from

@@ -4,6 +4,9 @@ title: Projects & shards
 
 # Projects & shards
 
+Given.js writes one report per Vitest project, and a sharded run's report once its shards are
+merged.
+
 ## Projects
 
 A config with several Vitest projects records one project per run: `vitest --project <name>` writes

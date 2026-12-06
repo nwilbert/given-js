@@ -157,8 +157,9 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
   output is gitignored. Until it
   has run, the report links 404 under `start`. Under `docusaurus serve` they redirect off the base
   URL, a quirk of its local server only: GitHub Pages serves the files.
-- **Versions.** Until the first release the site has one version, labelled Next. At each minor
-  release, run `pnpm --dir website docusaurus docs:version <major.minor>`, then rewrite
+- **Versions.** Until the first release the site has one version, labelled Next, with neither a
+  version dropdown nor a banner. The first release adds the dropdown to the navbar
+  (`website/docusaurus.config.ts` says where). At each minor release, run `pnpm --dir website docusaurus docs:version <major.minor>`, then rewrite
   `https://github.com/nwilbert/given-js/blob/main/` and `…/tree/main/` to `blob/v<version>/` and
   `tree/v<version>/` in the new `website/versioned_docs/version-<major.minor>/`, leaving links into
   pytest-given on `main`, and commit both. A patch release edits that copy

@@ -4,7 +4,8 @@ title: Producing reports
 
 # Producing reports
 
-Given.js writes `report.json`, the report pytest-given's language-neutral schema defines.
+Given.js writes `report.json`, the report pytest-given's language-neutral
+[JSON schema](https://nwilbert.github.io/pytest-given/latest/json-schemas/) defines.
 pytest-given renders it as HTML or Markdown, and builds delta reports and citations from it.
 
 ## `report.json`
@@ -39,10 +40,21 @@ uvx pytest-given report reports/given/report.json -o reports/given/report.md
 The extension after `-o` picks the format. Without `-o`, pytest-given writes the HTML to
 `given-report/report.html` and prints the Markdown.
 
+`pytest-given report` takes more options for the HTML report:
+
+- **`--source-link`** links each scenario to its file and line: `vscode`, `cursor`, `zed`,
+  `github`, or a URL template of your own. Run the command from the project's root, since a local
+  link joins the report's relative paths to the working directory. pytest-given's
+  [Source links](https://nwilbert.github.io/pytest-given/latest/configuration/source-links/) page
+  lists the presets and the template's variables.
+- **`--theme`** picks the colour scheme the report opens in: `light`, `dark` or `auto`.
+- **`--report-url`** overrides the report's public URL, which the citations it copies use.
+
 With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders
 next to `report.json` itself, through `uvx pytest-given report`. It runs the pytest-given release
 Given.js was tested with, and resolves its dependencies as uploaded by then, so a release published
-since never runs in your build. When rendering fails, the run warns and keeps the JSON.
+since never runs in your build. When rendering fails, the run warns and keeps the JSON. It renders
+without the options above; for those, run `pytest-given report` yourself.
 
 `GIVEN_REPORT_COMMAND` names another command, such as `pytest-given report` where pytest-given is
 installed. Quote a part that contains spaces:

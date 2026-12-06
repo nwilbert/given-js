@@ -49,7 +49,8 @@ const config: Config = {
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
         { to: '/examples', label: 'Examples', position: 'left' },
-        { type: 'docsVersionDropdown', position: 'right' },
+        // The first release adds `{ type: 'docsVersionDropdown', position: 'right' }` here: until
+        // then it would offer Next alone.
         { href: repo, label: 'GitHub', position: 'right' },
       ],
     },

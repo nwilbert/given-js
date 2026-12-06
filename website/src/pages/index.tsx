@@ -20,8 +20,20 @@ const example = `test.for(
 
 const pytestGiven = 'https://nwilbert.github.io/pytest-given/latest';
 
+const examples = [
+  ['coffeeshop', 'Coffeeshop', 'a tour of the core features.'],
+  ['coffeeshop-js', 'Coffeeshop in JavaScript', 'the same suite without its types.'],
+  [
+    'hotel-booking',
+    'Hotel booking',
+    'a glossary declared in code, with sections and avoided words.',
+  ],
+  ['table-glossary', 'Table glossary', 'a Markdown glossary and its generated term handles.'],
+] as const;
+
 export default function Home(): ReactNode {
-  const report = useBaseUrl('/examples/coffeeshop.html');
+  const reports = useBaseUrl('/examples');
+  const report = `${reports}/coffeeshop.html`;
   return (
     <Layout description="Narrated scenarios for TypeScript and JavaScript tests, reported with pytest-given">
       <div className="container">
@@ -87,6 +99,16 @@ export default function Home(): ReactNode {
           </li>
         </ul>
 
+        <Heading as="h3">Written by agents, reviewed by people</Heading>
+        <p>
+          Most tests are no longer written by hand. A person describes the behavior they want, in a
+          prompt or a spec, and an AI agent writes the tests along with the code. People review the
+          narrated report first, and the test code behind it where it matters. For a change or a
+          release, pytest-given's <a href={`${pytestGiven}/delta-report/`}>delta report</a> lists
+          only the scenarios and glossary terms it added, removed or changed.{' '}
+          <Link to="/docs/ai-agents">Working with AI agents</Link> explains how to set it up.
+        </p>
+
         <Heading as="h3">Glossary</Heading>
         <p>
           A <Link to="/docs/narration/glossary">glossary</Link> defines the terms your team uses, in
@@ -96,9 +118,18 @@ export default function Home(): ReactNode {
         </p>
 
         <Heading as="h2">Example reports</Heading>
+        <ul>
+          {examples.map(([name, title, what]) => (
+            <li key={name}>
+              <a href={`${reports}/${name}.html`} target="_blank" rel="noopener">
+                <b>{title}</b>
+              </a>
+              : {what}
+            </li>
+          ))}
+        </ul>
         <p>
-          The <Link to="/examples">Examples</Link> page links the report of each example suite, with
-          the test code behind it.
+          The <Link to="/examples">Examples</Link> page links the test code behind each report.
         </p>
 
         <Heading as="h2">Status and license</Heading>

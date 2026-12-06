@@ -64,9 +64,6 @@ the column's name says.
 ## Scenario titles
 
 A title is Vitest's own test name, so it can't hold holes. It takes tokens instead:
-
-- `$name`, Vitest's own placeholder, names a row key of a `test.for` scenario:
-  `'Brew a $cupSize ml cup'`. The title reads the same with and without Given.js.
-- `{flag:true phrase|false phrase}` words a Boolean row key.
-- `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs.
-- `{{` and `}}` are literal braces.
+`{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are
+[term refs](./glossary.md#term-refs), and `{{` and `}}` are literal braces. A `test.for` scenario's
+title also names its row keys; see [Parameter tables](./parameter-tables.md#scenario-titles).

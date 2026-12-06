@@ -122,6 +122,16 @@ test('Sold out is rejected', scenario(), () => {
 
 If the `when` ends with an error, only the `when` is recorded, and the test fails as usual.
 
+## Errors
+
+A scenario gets the status `error` (⚠) when the test reached no verdict on the behavior it checks:
+
+- a `beforeEach` or `beforeAll` hook, or a fixture's setup, failed before the body ran;
+- the body passed, and an `afterEach` hook or a fixture's teardown failed after it.
+
+A failure in the body stays `failed`, even when a teardown fails after it. A test Vitest retries
+reports its last attempt.
+
 ## Skipped tests and expected failures
 
 Vitest's own modifiers work as usual: `test.skip`, `test.only` and `test.todo`. `test.fails` reports

@@ -56,8 +56,9 @@ pytest-given's
 
 ## Scenario titles
 
-A title names row keys with Vitest's own `$name` placeholder, and words a Boolean row key with
-`{flag:true phrase|false phrase}`:
+A title names row keys with Vitest's own `$name` placeholder, so it reads the same with and
+without Given.js, and words a Boolean row key with `{flag:true phrase|false phrase}`. It takes
+[term refs](./glossary.md#term-refs) as any title does:
 
 ```ts
 test.for(cases([{ cupSize: 200 }, { cupSize: 300 }]))(

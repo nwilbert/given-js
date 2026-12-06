@@ -7,6 +7,13 @@ it is:
 npm install --save-dev @given-js/vitest
 ```
 
+If AI agents work in your repository, also install the bundled
+[agent skills](./ai-agents.md#agent-skills):
+
+```bash
+npx given skills install
+```
+
 Add the plugin to the Vitest config, with the directory the report goes in:
 
 ```ts
@@ -58,6 +65,9 @@ browser. With `formats: ['html']` in the
 plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself.
 [Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a
 report holds about failures.
+
+The coffeeshop example's report shows this same scenario:
+[Buying a coffee takes one from the machine](pathname:///given-js/examples/coffeeshop.html#scenario=coffeeshop/buying-a-coffee-takes-one-from-the-machine).
 
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
 step is a tagged template standing as a statement of its own.
