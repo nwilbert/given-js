@@ -7,7 +7,19 @@ export type ReportFormat = 'html' | 'md';
 // The release CI renders the examples with (scripts/render-examples.js), so users get the tested
 // one. Renovate's custom manager keeps both pins current.
 export const PYTEST_GIVEN_VERSION = '0.7.1';
-const DEFAULT_COMMAND = ['uvx', `pytest-given==${PYTEST_GIVEN_VERSION}`, 'report'];
+// pytest-given's own dependencies, which it pins by range only, as uploaded before this time, so a
+// release published since cannot reach a user's run. Moved by hand, in both files.
+export const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';
+const DEFAULT_COMMAND = [
+  'uvx',
+  '--exclude-newer',
+  PYTEST_GIVEN_DEPENDENCIES_BEFORE,
+  // pytest-given itself is pinned by version, which Renovate bumps without moving the date.
+  '--exclude-newer-package',
+  'pytest-given=false',
+  `pytest-given==${PYTEST_GIVEN_VERSION}`,
+  'report',
+];
 
 /**
  * The command that renders a report: `GIVEN_REPORT_COMMAND`, split on spaces outside quotes, or

@@ -63,7 +63,9 @@ uvx pytest-given report reports/given/report.json --format md
 ```
 
 With `formats: ['html']` in the plugin's options (or `GIVEN_FORMATS=html,md`), the plugin renders
-next to `report.json` itself, through `uvx pytest-given report`. `GIVEN_REPORT_COMMAND` names
+next to `report.json` itself, through `uvx pytest-given report`: the pytest-given release Given.js
+was tested with, and its dependencies as uploaded by then, so a release published since never runs
+in your build. `GIVEN_REPORT_COMMAND` names
 another command, such as `pytest-given report` where pytest-given is installed; quote a part that
 contains spaces (`"C:\Program Files\uv\uvx.exe" pytest-given report`). On Windows, Node.js
 starts no `.cmd` launcher such as `npx` by itself, so run one through `cmd /c`

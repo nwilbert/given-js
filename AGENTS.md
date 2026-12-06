@@ -144,7 +144,10 @@ only through `@given-js/core`.
   themselves once CI passes on their branch; majors open a pull request. Its `allowedVersions`
   rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
   updates the pytest-given that `scripts/render-examples.js` pins, and the same pin in Core's
-  `report/render.ts`, which the reporter's `formats` run.
+  `report/render.ts`, which the reporter's `formats` run. Both files also pin
+  `PYTEST_GIVEN_DEPENDENCIES_BEFORE`, the upload date uv resolves pytest-given's own dependencies
+  by, and no manager moves it: move it by hand, in both files, when a pytest-given release needs
+  a newer dependency (CI's render job then fails) or one of them ships a fix that matters.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
   current.
 

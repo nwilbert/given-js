@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
+  PYTEST_GIVEN_DEPENDENCIES_BEFORE,
   PYTEST_GIVEN_VERSION,
   renderCommand,
   renderFormats,
@@ -89,14 +90,25 @@ describe('renderFormats', () => {
 });
 
 describe('renderCommand', () => {
-  test('defaults to uvx with the pytest-given CI renders the examples with', () => {
+  test('defaults to uvx with the pytest-given and dependencies CI renders the examples with', () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', '');
-    expect(renderCommand()).toEqual(['uvx', `pytest-given==${PYTEST_GIVEN_VERSION}`, 'report']);
+    expect(renderCommand()).toEqual([
+      'uvx',
+      '--exclude-newer',
+      PYTEST_GIVEN_DEPENDENCIES_BEFORE,
+      '--exclude-newer-package',
+      'pytest-given=false',
+      `pytest-given==${PYTEST_GIVEN_VERSION}`,
+      'report',
+    ]);
     const script = readFileSync(
       new URL('../../../scripts/render-examples.js', import.meta.url),
       'utf8',
     );
     expect(script).toContain(`const PYTEST_GIVEN_VERSION = '${PYTEST_GIVEN_VERSION}';`);
+    expect(script).toContain(
+      `const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '${PYTEST_GIVEN_DEPENDENCIES_BEFORE}';`,
+    );
   });
 
   test('takes GIVEN_REPORT_COMMAND split on spaces', () => {

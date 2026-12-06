@@ -13,6 +13,8 @@ import { fileURLToPath, URL } from 'node:url';
 // Renovate keeps this pin current (renovate.json's custom manager), with the same one in Core's
 // report/render.ts.
 const PYTEST_GIVEN_VERSION = '0.7.1';
+// pytest-given's dependencies as Core's render command resolves them: moved by hand, in both files.
+const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';
 
 const examples = fileURLToPath(new URL('../examples', import.meta.url));
 const out = mkdtempSync(join(tmpdir(), 'given-render-'));
@@ -22,7 +24,9 @@ try {
     const report = join(examples, name, 'report.json');
     if (!existsSync(report)) continue;
     for (const format of ['md', 'html']) {
-      const args = ['--quiet', `pytest-given==${PYTEST_GIVEN_VERSION}`, 'report', report];
+      const args = ['--quiet', '--exclude-newer', PYTEST_GIVEN_DEPENDENCIES_BEFORE];
+      args.push('--exclude-newer-package', 'pytest-given=false');
+      args.push(`pytest-given==${PYTEST_GIVEN_VERSION}`, 'report', report);
       args.push('--format', format, '-o', join(out, `${name}.${format}`));
       const result = spawnSync('uvx', args, { encoding: 'utf8' });
       if (result.status === 0) continue;
