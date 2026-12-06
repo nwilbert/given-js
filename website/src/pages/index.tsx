@@ -4,6 +4,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import CodeBlock from '@theme/CodeBlock';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
+import ThemedImage from '@theme/ThemedImage';
 import styles from './index.module.css';
 
 const example = `test.for(
@@ -73,6 +74,22 @@ export default function Home(): ReactNode {
           The tests stay plain Vitest tests: removing Given.js deletes the step lines and the{' '}
           <code>scenario()</code> argument, unwraps <code>cases(…)</code>, and nothing else changes.
         </p>
+        <a
+          className={styles.shot}
+          href={`${reports}/hotel-booking.html#scenario=hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest`}
+          target="_blank"
+          rel="noopener"
+        >
+          <ThemedImage
+            alt="The HTML report of the Hotel booking example: a sidebar of status filters and browse options beside a list of scenarios, one expanded to its Given, When and Then steps with glossary terms underlined."
+            sources={{
+              light: useBaseUrl('/img/report-screenshot-light.png'),
+              dark: useBaseUrl('/img/report-screenshot-dark.png'),
+            }}
+            width={1120}
+            height={588}
+          />
+        </a>
 
         <Heading as="h2">Why Given.js?</Heading>
         <p>

@@ -157,6 +157,12 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
   output is gitignored. Until it
   has run, the report links 404 under `start`. Under `docusaurus serve` they redirect off the base
   URL, a quirk of its local server only: GitHub Pages serves the files.
+- **The report screenshot.** `website/static/img/report-screenshot-{light,dark}.png`, on the home
+  page and the README, are captured by hand as pytest-given's are: the Hotel booking example's rendered report at
+  a 1120×588 viewport and device scale 2, with _Cancelling a paid booking refunds it and notifies
+  the guest_ expanded, once per setting of the report's theme switch. Retake both when the
+  report's look changes. The favicon is pytest-given's report logo, copied from its
+  `src/pytest_given/report/templates/logo.svg`.
 - **Versions.** Until the first release the site has one version, labelled Next, with neither a
   version dropdown nor a banner. The first release adds the dropdown to the navbar
   (`website/docusaurus.config.ts` says where). At each minor release, run `pnpm --dir website docusaurus docs:version <major.minor>`, then rewrite

@@ -25,6 +25,15 @@ test.for(
 The tests stay plain Vitest tests: removing Given.js deletes the step lines and the `scenario()`
 argument, unwraps `cases(…)`, and nothing else changes.
 
+<p align="center">
+  <a href="https://nwilbert.github.io/given-js/examples/hotel-booking.html#scenario=hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nwilbert/given-js/main/website/static/img/report-screenshot-dark.png">
+      <img src="https://raw.githubusercontent.com/nwilbert/given-js/main/website/static/img/report-screenshot-light.png" alt="The HTML report of the Hotel booking example: a sidebar of status filters and browse options beside a list of scenarios, one expanded to its Given, When and Then steps with glossary terms underlined." width="840">
+    </picture>
+  </a>
+</p>
+
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables,
 shared `Given` steps from `beforeAll` hooks, term refs resolved against a Markdown glossary, with
 a typed module of term handles generated from it, or against a glossary declared in code, merged

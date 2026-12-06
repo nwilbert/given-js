@@ -82,3 +82,18 @@
     font-size: 1.1rem;
   }
 }
+
+/* The report screenshot, framed so its own page background stands apart from the site's. */
+.shot {
+  display: block;
+  margin: 1.5rem 0 2rem;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.08);
+}

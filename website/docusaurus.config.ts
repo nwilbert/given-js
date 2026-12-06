@@ -7,6 +7,8 @@ const repo = 'https://github.com/nwilbert/given-js';
 const config: Config = {
   title: 'Given.js',
   tagline: 'Narrated scenarios for TypeScript and JavaScript tests',
+  // pytest-given's report logo: Given.js has none of its own, and its reports carry this one.
+  favicon: 'img/favicon.svg',
   url: 'https://nwilbert.github.io',
   baseUrl: '/given-js/',
   organizationName: 'nwilbert',
