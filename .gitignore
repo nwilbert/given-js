@@ -12,3 +12,4 @@ website/node_modules/
 website/build/
 website/.docusaurus/
 website/static/examples/
+.playwright-mcp/
