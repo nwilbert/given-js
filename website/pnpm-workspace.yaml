@@ -1,0 +1,7 @@
+# The site is a workspace of its own, so the root workspace, its lockfile and `pnpm check` never
+# see its dependencies.
+packages: []
+# Neither script is needed: core-js only prints a notice, and pnpm installs @swc/core's binary.
+allowBuilds:
+  '@swc/core': false
+  core-js: false

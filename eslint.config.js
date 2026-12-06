@@ -11,6 +11,8 @@ export default defineConfig(
       'spike/',
       'packages/*/test/fixtures/',
       'examples/coffeeshop-js/',
+      // The site's own workspace, outside the root tsconfig.json.
+      'website/',
     ],
   },
   js.configs.recommended,
