@@ -32,9 +32,12 @@ pytest-given 0.7.0 or later renders the report. Run it through [uv](https://docs
 without installing it:
 
 ```bash
-uvx pytest-given report reports/given/report.json            # HTML
-uvx pytest-given report reports/given/report.json --format md
+uvx pytest-given report reports/given/report.json -o reports/given/report.html
+uvx pytest-given report reports/given/report.json -o reports/given/report.md
 ```
+
+The extension after `-o` picks the format. Without `-o`, pytest-given writes the HTML to
+`given-report/report.html` and prints the Markdown.
 
 With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders
 next to `report.json` itself, through `uvx pytest-given report`. It runs the pytest-given release

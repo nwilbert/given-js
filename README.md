@@ -59,8 +59,8 @@ A run then writes `reports/given/report.json`, which pytest-given 0.7.0 or later
 through [uv](https://docs.astral.sh/uv/) without installing it:
 
 ```bash
-uvx pytest-given report reports/given/report.json            # HTML
-uvx pytest-given report reports/given/report.json --format md
+uvx pytest-given report reports/given/report.json -o reports/given/report.html
+uvx pytest-given report reports/given/report.json -o reports/given/report.md
 ```
 
 The [documentation](https://nwilbert.github.io/given-js/) covers writing scenarios, parameter

@@ -49,11 +49,12 @@ pytest-given 0.7.0 or later renders the report. Run it through
 [uv](https://docs.astral.sh/uv/) without installing it:
 
 ```bash
-uvx pytest-given report reports/given/report.json            # HTML
-uvx pytest-given report reports/given/report.json --format md
+uvx pytest-given report reports/given/report.json -o reports/given/report.html
+uvx pytest-given report reports/given/report.json -o reports/given/report.md
 ```
 
-The HTML report is one file you can open directly in a browser. With `formats: ['html']` in the
+The extension after `-o` picks the format. The HTML report is one file you can open directly in a
+browser. With `formats: ['html']` in the
 plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself.
 [Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a
 report holds about failures.
