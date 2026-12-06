@@ -140,9 +140,10 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
 
 - **A workspace of its own.** `website/pnpm-workspace.yaml` makes `website/` a pnpm workspace with
   its own lockfile, so the root workspace, `pnpm check` and its `pnpm audit` never see the site's
-  dependencies. Run `pnpm install`, `pnpm start` and `pnpm build` inside `website/`. The
-  `docs.yml` workflow builds it on every push and pull request, audits its lockfile, and deploys it
-  from `main` to GitHub Pages. ESLint ignores `website/`; Prettier formats it.
+  dependencies. Run its commands with `pnpm --dir website <command>` (`install`, `start`, `build`,
+  `typecheck`, `audit`). The `docs.yml` workflow typechecks, audits and builds it on every push
+  and pull request, and deploys it from `main` to GitHub Pages. ESLint ignores `website/`;
+  Prettier formats it.
 - **Pages are Markdown** under `website/docs/`, read as CommonMark (`markdown.format: 'detect'`), so
   `<` and `{` in prose can't break the build. A page becomes `.mdx` only when it needs a component.
   Broken links fail the build; links to GitHub and pytest-given's site are not checked.
@@ -151,11 +152,14 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
   reports and citations, on its `latest` docs. Links into this repository are absolute GitHub URLs
   on `main`.
 - **Example reports.** `node scripts/render-examples.ts --html website/static/examples` renders them
-  for the unversioned examples page; the docs build runs it, and the output is gitignored.
+  for the unversioned examples page; the docs build runs it, and the output is gitignored. Until it
+  has run, the report links 404 under `start`. Under `docusaurus serve` they redirect off the base
+  URL, a quirk of its local server only: GitHub Pages serves the files.
 - **Versions.** Until the first release the site has one version, labelled Next. At each minor
-  release, run `pnpm docusaurus docs:version <major.minor>` in `website/`, then rewrite
-  `blob/main/` and `tree/main/` to `blob/v<version>/` and `tree/v<version>/` in the new
-  `website/versioned_docs/version-<major.minor>/`, and commit both. A patch release edits that copy
+  release, run `pnpm --dir website docusaurus docs:version <major.minor>`, then rewrite
+  `https://github.com/nwilbert/given-js/blob/main/` and `…/tree/main/` to `blob/v<version>/` and
+  `tree/v<version>/` in the new `website/versioned_docs/version-<major.minor>/`, leaving links into
+  pytest-given on `main`, and commit both. A patch release edits that copy
   directly when its fix touches the docs.
 
 ## Dependencies

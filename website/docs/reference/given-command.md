@@ -6,7 +6,7 @@ title: The given command
 
 `@given-js/vitest` installs a `given` command. Run it from the project, with `npx given` or your
 package manager's equivalent. It exits 0 on success, 1 when `--check` finds drift, and 2 on a usage
-error or a config that fails to load.
+error or any other failure, such as a config that fails to load or has no `glossary.generate`.
 
 ## `given glossary`
 

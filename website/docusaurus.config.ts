@@ -11,6 +11,8 @@ const config: Config = {
   baseUrl: '/given-js/',
   organizationName: 'nwilbert',
   projectName: 'given-js',
+  // As the build writes each page, `docs/x/index.html`, so GitHub Pages serves it without a redirect.
+  trailingSlash: true,
 
   future: { v4: true },
 
