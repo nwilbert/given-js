@@ -11,7 +11,7 @@ The site documents what Given.js does: writing scenarios in TypeScript and JavaS
 setup, glossaries, producing reports. What pytest-given does with a report (rendering it, delta
 reports, citations, coverage) stays documented on
 [pytest-given's site](https://nwilbert.github.io/pytest-given/), and the Given.js site links there.
-This is the line the [integration design](../2026-11-22-typescript-integration-design.md) draws
+This is the line the [integration design](2026-11-22-typescript-integration-design.md) draws
 between the two projects.
 
 **Non-goals:**

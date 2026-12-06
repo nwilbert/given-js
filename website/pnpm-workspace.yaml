@@ -5,3 +5,11 @@ packages: []
 allowBuilds:
   '@swc/core': false
   core-js: false
+# Advisories deep in Docusaurus 3.10.2's tree, written by `pnpm audit --fix`. tinypool renders
+# the pages and serialize-javascript runs in the bundler, so the build exercises both; uuid and
+# websocket-driver sit under the dev server's sockjs. Drop each once Docusaurus ships the fix.
+overrides:
+  serialize-javascript@<7.1.3: ^7.1.3
+  tinypool@<2.1.2: ^2.1.2
+  uuid@<11.1.1: ^11.1.1
+  websocket-driver@<0.8.3: ^0.8.3
