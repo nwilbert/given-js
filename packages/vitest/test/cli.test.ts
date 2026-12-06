@@ -8,37 +8,67 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { describe, expect, test } from 'vitest';
-import { type Exit, fromSource, runNode } from './golden.ts';
-import { cliCoverageEnv } from './nested-coverage.ts';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test, vi } from 'vitest';
+import { main } from '../src/cli.ts';
+import { given as plugin } from '../src/plugin.ts';
+import type { GivenOptions } from '../src/reporter.ts';
 
-const bin = fileURLToPath(new URL('../src/bin.ts', import.meta.url));
-const plugin = pathToFileURL(fileURLToPath(new URL('../src/plugin.ts', import.meta.url))).href;
 const glossaryFixture = fileURLToPath(
   new URL('../../core/test/fixtures/glossary/table/GLOSSARY.md', import.meta.url),
 );
-/** Runs `given` from source in `cwd`. */
-function given(cwd: string, args: string[]): Promise<Exit> {
-  return runNode(cwd, fromSource(bin, ...args), cliCoverageEnv());
+
+interface Exit {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+/** Runs `given` in `cwd`, as pytest-given's CLI tests do with monkeypatch.chdir and capsys. */
+async function given(cwd: string, args: string[]): Promise<Exit> {
+  const exit = { code: -1, stdout: '', stderr: '' };
+  const capture = (stream: 'stdout' | 'stderr') =>
+    vi.spyOn(process[stream], 'write').mockImplementation((chunk: string | Uint8Array) => {
+      exit[stream] += String(chunk);
+      return true;
+    });
+  const spies = [capture('stdout'), capture('stderr')];
+  const previous = process.cwd();
+  process.chdir(cwd);
+  try {
+    exit.code = await main(args);
+    return exit;
+  } finally {
+    process.chdir(previous);
+    for (const spy of spies) spy.mockRestore();
+  }
+}
+
+/**
+ * A Vitest config whose plugin is the given() plugin as the command reads it, its name and its api
+ * (plugin.test.ts holds given() to them): Node loads the config with no Given.js source to resolve.
+ */
+function config(options: GivenOptions | null, extra = ''): string {
+  const { name, api } = plugin(options ?? {}) as { name: string; api: unknown };
+  const plugins = options ? JSON.stringify([{ name, api }]) : '[]';
+  return `export default { ${extra}plugins: ${plugins} };\n`;
 }
 
 /** A project in the temp directory whose config's plugin options are `options`. */
-function project(options: string): string {
+function project(options: GivenOptions | null): string {
   const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
   copyFileSync(glossaryFixture, join(root, 'GLOSSARY.md'));
-  writeFileSync(
-    join(root, 'vitest.config.mjs'),
-    `import { given } from '${plugin}';\nexport default { plugins: [${options}] };\n`,
-  );
+  writeFileSync(join(root, 'vitest.config.mjs'), config(options));
   return root;
 }
 
-const withModule = `given({ glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' } })`;
+const withModule: GivenOptions = {
+  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
+};
 const glossaryArgs = ['glossary', '--configLoader', 'native'];
 
 describe('npx given glossary', () => {
-  test('writes the module', { timeout: 30_000 }, async () => {
+  test('writes the module', async () => {
     const root = project(withModule);
     expect(await given(root, glossaryArgs)).toEqual({
       code: 0,
@@ -50,7 +80,7 @@ describe('npx given glossary', () => {
     );
   });
 
-  test('reports an unchanged module up to date', { timeout: 30_000 }, async () => {
+  test('reports an unchanged module up to date', async () => {
     const root = project(withModule);
     await given(root, glossaryArgs);
     expect((await given(root, [...glossaryArgs, '--check'])).stdout).toBe(
@@ -58,7 +88,7 @@ describe('npx given glossary', () => {
     );
   });
 
-  test('--check fails on a stale module and leaves it', { timeout: 30_000 }, async () => {
+  test('--check fails on a stale module and leaves it', async () => {
     const root = project(withModule);
     await given(root, glossaryArgs);
     const module = join(root, 'tests', 'pg.generated.ts');
@@ -72,75 +102,70 @@ describe('npx given glossary', () => {
     expect(readFileSync(module, 'utf8')).toBe(edited);
   });
 
-  test('--config names another config file', { timeout: 30_000 }, async () => {
-    const root = project('');
-    writeFileSync(
-      join(root, 'other.config.mjs'),
-      `import { given } from '${plugin}';\nexport default { plugins: [${withModule}] };\n`,
-    );
+  test('--config names another config file', async () => {
+    const root = project(null);
+    writeFileSync(join(root, 'other.config.mjs'), config(withModule));
     expect((await given(root, [...glossaryArgs, '--config', 'other.config.mjs'])).stdout).toBe(
       'Given.js: wrote tests/pg.generated.ts.\n',
     );
   });
 
-  test('resolves the glossary against the root the config sets', { timeout: 30_000 }, async () => {
-    const root = project('');
+  test('resolves the glossary against the root the config sets', async () => {
+    const root = project(null);
     const sub = join(root, 'sub');
     mkdirSync(sub);
     copyFileSync(glossaryFixture, join(sub, 'GLOSSARY.md'));
     writeFileSync(
       join(sub, 'vitest.config.mjs'),
-      `import { given } from '${plugin}';\n` +
-        `export default { root: import.meta.dirname, plugins: [${withModule}] };\n`,
+      config(withModule, 'root: import.meta.dirname, '),
     );
     expect(
       await given(root, [...glossaryArgs, '--config', join('sub', 'vitest.config.mjs')]),
     ).toEqual({ code: 0, stdout: 'Given.js: wrote sub/tests/pg.generated.ts.\n', stderr: '' });
   });
 
-  test('fails without the plugin', { timeout: 30_000 }, async () => {
-    expect(await given(project(''), glossaryArgs)).toEqual({
+  test('fails without the plugin', async () => {
+    expect(await given(project(null), glossaryArgs)).toEqual({
       code: 2,
       stdout: '',
       stderr: 'Given.js: the Vitest config has no given() plugin.\n',
     });
   });
 
-  test('fails without generate', { timeout: 30_000 }, async () => {
-    const root = project(`given({ glossary: { file: 'GLOSSARY.md', format: 'table' } })`);
+  test('fails without generate', async () => {
+    const root = project({ glossary: { file: 'GLOSSARY.md', format: 'table' } });
     expect((await given(root, glossaryArgs)).stderr).toBe(
       'Given.js: given({ glossary }) names no module to generate.\n',
     );
   });
 
-  test('fails for a code glossary, which generates nothing', { timeout: 30_000 }, async () => {
+  test('fails for a code glossary, which generates nothing', async () => {
     expect(
-      (await given(project(`given({ glossary: { module: 'language.ts' } })`), glossaryArgs)).stderr,
+      (await given(project({ glossary: { module: 'language.ts' } }), glossaryArgs)).stderr,
     ).toBe(
       'Given.js: a glossary declared in code has nothing to generate; its handles are its exports.\n',
     );
   });
 
-  test('fails without a glossary', { timeout: 30_000 }, async () => {
-    expect((await given(project('given({})'), glossaryArgs)).stderr).toBe(
+  test('fails without a glossary', async () => {
+    expect((await given(project({}), glossaryArgs)).stderr).toBe(
       'Given.js: given({ glossary }) names no module to generate.\n',
     );
   });
 
-  test('fails on an unreadable glossary', { timeout: 30_000 }, async () => {
-    const root = project(
-      `given({ glossary: { file: 'MISSING.md', format: 'table', generate: 'pg.ts' } })`,
-    );
+  test('fails on an unreadable glossary', async () => {
+    const root = project({
+      glossary: { file: 'MISSING.md', format: 'table', generate: 'pg.ts' },
+    });
     const run = await given(root, glossaryArgs);
     expect(run.code).toBe(2);
     expect(run.stderr).toMatch(/^Given\.js: glossary file not found: .*MISSING\.md\.\n$/);
   });
 
-  test('fails on a missing config file without a stack trace', { timeout: 30_000 }, async () => {
+  test('fails on a missing config file without a stack trace', async () => {
     const run = await given(project(withModule), [...glossaryArgs, '--config', 'nope.config.mjs']);
     expect(run.code).toBe(2);
-    // Vite logs its own line first.
-    expect(run.stderr).toMatch(/\nGiven\.js: .*nope\.config\.mjs.*\n$/);
+    expect(run.stderr).toMatch(/^Given\.js: .*nope\.config\.mjs.*\n$/);
     expect(run.stderr).not.toMatch(/^\s+at /m);
   });
 
@@ -149,8 +174,8 @@ describe('npx given glossary', () => {
     ['an unknown option', ['glossary', '--verbose']],
     ['an unknown config loader', ['glossary', '--configLoader', 'webpack']],
     ['an option of skills install', ['glossary', '--dest', 'skills']],
-  ])('prints usage for %s', { timeout: 30_000 }, async ([, args]) => {
-    expect(await given(project(''), args as string[])).toEqual({
+  ])('prints usage for %s', async ([, args]) => {
+    expect(await given(project(null), args as string[])).toEqual({
       code: 2,
       stdout: '',
       stderr: USAGE,
@@ -165,7 +190,7 @@ const USAGE =
 describe('npx given skills install', () => {
   const skills = ['given-js-authoring', 'given-js-reviewing'];
 
-  test('writes both bundled skills', { timeout: 30_000 }, async () => {
+  test('writes both bundled skills', async () => {
     const run = await given(mkdtempSync(join(tmpdir(), 'given-cli-')), [
       'skills',
       'install',
@@ -178,7 +203,7 @@ describe('npx given skills install', () => {
     }
   });
 
-  test('installs into .claude/skills by default', { timeout: 30_000 }, async () => {
+  test('installs into .claude/skills by default', async () => {
     const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
     expect((await given(root, ['skills', 'install'])).code).toBe(0);
     expect(existsSync(join(root, '.claude', 'skills', 'given-js-authoring', 'SKILL.md'))).toBe(
@@ -186,7 +211,7 @@ describe('npx given skills install', () => {
     );
   });
 
-  test('--check exits 1 on drift and 0 in sync', { timeout: 30_000 }, async () => {
+  test('--check exits 1 on drift and 0 in sync', async () => {
     const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
     const check = ['skills', 'install', '--dest', 'agent-skills', '--check'];
     const drift = await given(root, check);
@@ -203,7 +228,7 @@ describe('npx given skills install', () => {
   test.for([
     ['without a subcommand', ['skills']],
     ['with an option of glossary', ['skills', 'install', '--config', 'vitest.config.ts']],
-  ])('prints usage %s', { timeout: 30_000 }, async ([, args]) => {
+  ])('prints usage %s', async ([, args]) => {
     expect(await given(mkdtempSync(join(tmpdir(), 'given-cli-')), args as string[])).toEqual({
       code: 2,
       stdout: '',

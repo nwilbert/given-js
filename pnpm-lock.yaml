@@ -186,9 +186,6 @@ catalogs:
     '@vitest/coverage-v8':
       specifier: 5.1.2
       version: 5.1.2
-    oxc-parser:
-      specifier: 0.160.0
-      version: 0.160.0
     vitest:
       specifier: 5.1.2
       version: 5.1.2
@@ -219,18 +216,12 @@ importers:
       ajv:
         specifier: 8.20.0
         version: 8.20.0
-      ast-v8-to-istanbul:
-        specifier: 1.0.8
-        version: 1.0.8
       eslint:
         specifier: 10.15.0
         version: 10.15.0(supports-color@7.2.0)
       eslint-config-prettier:
         specifier: 10.1.8
         version: 10.1.8(eslint@10.15.0(supports-color@7.2.0))
-      oxc-parser:
-        specifier: 'catalog:'
-        version: 0.160.0
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -289,7 +280,7 @@ importers:
         specifier: 14.3.3
         version: 14.3.3
       oxc-parser:
-        specifier: 'catalog:'
+        specifier: 0.160.0
         version: 0.160.0
     devDependencies:
       '@types/markdown-it':

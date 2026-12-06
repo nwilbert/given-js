@@ -42,14 +42,14 @@ so it stays out of `pnpm check`.
   counterpart of Python's `assert`, not an ignore comment.
 - `pnpm coverage:adapter` holds the adapter at the same 100%, from the adapter's tests
   (`vitest.adapter.config.ts`, without the packed test). The runner and much of the reporter run
-  only in the Vitest runs a test starts in its own process, and the `given` command only in a
-  subprocess, so `scripts/coverage-adapter.js` merges their coverage in: a test hands such a run
-  `nestedCoverage()` and the command `cliCoverageEnv()` (`packages/vitest/test/nested-coverage.ts`).
-  The Vitest CLI runs of the e2e, projects and shard tests stay unmeasured, so a line only they
-  reach gets an in-process test.
+  only in the Vitest runs a test starts in its own process, so `scripts/coverage-adapter.js`
+  merges their coverage in: a test hands such a run `nestedCoverage()`
+  (`packages/vitest/test/nested-coverage.ts`). Subprocesses stay unmeasured, the Vitest CLI runs of
+  the e2e, projects and shard tests, so a line only they reach gets an in-process test. The `given`
+  command's tests call its `main()` in-process, as pytest-given's do; the packed test runs its bin.
 - `pnpm coverage` runs the whole suite with V8 coverage (text summary, HTML in `coverage/`),
   without a threshold. It sees only the tests' own workers, not the Vitest runs a test starts
-  itself, so the runner and the `given` command read as untested; `coverage:adapter` sees them.
+  itself, so the runner reads as untested; `coverage:adapter` sees it.
   Core reads low there too: a nested run that inlines Core loads a second copy of it into the
   worker, and V8's coverage of the two copies merges by file.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.

@@ -4,7 +4,6 @@ packages:
 
 catalog:
   '@vitest/coverage-v8': 5.1.2
-  oxc-parser: 0.160.0
   vitest: 5.1.2
 
 overrides:
