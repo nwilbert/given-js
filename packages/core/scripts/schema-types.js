@@ -1,5 +1,5 @@
 // Writes src/schema.generated.ts, the report's types, from the copy of pytest-given's report schema:
-// `pnpm schema:types`. JavaScript, so that Node.js 22.12 runs it without a flag.
+// `pnpm schema:types`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';

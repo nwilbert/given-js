@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@12.24.0",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=24"
   },
   "scripts": {
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm coverage:core && pnpm coverage:adapter && pnpm test:packed && pnpm audit",
@@ -24,7 +24,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@eslint/js": "10.0.1",
-    "@types/node": "22.20.7",
+    "@types/node": "24.19.4",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/istanbul-lib-coverage": "2.1.1",
     "@vitest/istanbul-lib-report": "2.1.1",

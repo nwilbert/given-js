@@ -1,7 +1,6 @@
 // Renders each example's golden report with pytest-given: `pnpm test:render`, run by CI's render
 // job. pytest-given refuses reports the schema accepts (a slug or case ID repeated, among others),
-// so rendering is the only check of those rules. Needs uv. JavaScript, so that Node.js 22.12 runs
-// it without a flag.
+// so rendering is the only check of those rules. Needs uv.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';

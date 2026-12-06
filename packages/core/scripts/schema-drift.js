@@ -1,6 +1,5 @@
 // Fails when pytest-given publishes a report schema other than the copy in schema/:
-// `pnpm schema:drift`, run weekly by .github/workflows/schema.yml. JavaScript, so that Node.js 22.12
-// runs it without a flag.
+// `pnpm schema:drift`, run weekly by .github/workflows/schema.yml.
 import { readFileSync } from 'node:fs';
 import console from 'node:console';
 import process from 'node:process';

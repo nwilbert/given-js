@@ -35,7 +35,7 @@ and Vitest is the first runner. Stories come later, with
 
 ## Getting started
 
-Given.js needs Node.js 22.12 or later and Vitest 5.1 or later. Once it is published:
+Given.js needs Node.js 24 or later and Vitest 5.1 or later. Once it is published:
 
 ```bash
 npm install --save-dev @given-js/vitest

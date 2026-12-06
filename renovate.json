@@ -31,7 +31,7 @@
     {
       "description": "Node.js types follow the oldest supported Node.js, not the newest.",
       "matchPackageNames": ["@types/node"],
-      "allowedVersions": "<23"
+      "allowedVersions": "<25"
     }
   ],
   "customManagers": [

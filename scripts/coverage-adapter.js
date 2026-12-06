@@ -1,7 +1,7 @@
 // The adapter's coverage gate: `pnpm coverage:adapter`. The runner and much of the reporter run
 // only in the Vitest runs the adapter's tests start in their own process, so their coverage
 // (packages/vitest/test/nested-coverage.ts) is merged with the tests' own before the threshold
-// applies. JavaScript, so that Node.js 22.12 runs it without a flag.
+// applies.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

@@ -13,14 +13,9 @@ const vitestBin = join(
   dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
   'vitest.mjs',
 );
-// Node strips types itself from 22.18 on; earlier 22.x need the flag.
-const stripTypes = (process.features as { typescript?: unknown }).typescript
-  ? []
-  : ['--experimental-strip-types'];
-
 /** Node's arguments for running `script` with `args`, resolving Given.js to its sources. */
 export function fromSource(script: string, ...args: string[]): string[] {
-  return [...stripTypes, '--conditions=@given-js/source', script, ...args];
+  return ['--conditions=@given-js/source', script, ...args];
 }
 
 /**
