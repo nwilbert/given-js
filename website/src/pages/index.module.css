@@ -1,0 +1,22 @@
+.hero {
+  padding: 4rem 0 2.5rem;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.gwt {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+
+.punch {
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}

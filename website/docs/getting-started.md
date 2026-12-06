@@ -1,3 +1,62 @@
 # Getting started
 
-Given.js needs Node.js 24 or later and Vitest 5.1 or later.
+Given.js needs **Node.js 24** or later and **Vitest 5.1** or later. Nothing is published yet; once
+it is:
+
+```bash
+npm install --save-dev @given-js/vitest
+```
+
+Add the plugin to the Vitest config, with the directory the report goes in:
+
+```ts
+// vitest.config.ts
+import { given } from '@given-js/vitest/plugin';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [given({ output: 'reports/given', title: 'Coffee Shop' })],
+});
+```
+
+Then narrate a test. A test becomes a scenario with `scenario()` among its arguments, and its steps
+are lines of their own:
+
+```ts
+import { beforeEach, expect, test } from 'vitest';
+import { attach, Given, scenario, Then, When } from '@given-js/vitest';
+
+let machine: { coffees: number };
+
+beforeEach(() => {
+  Given`a coffee machine with 10 coffees`;
+  machine = { coffees: 10 };
+});
+
+test('Buying a coffee takes one from the machine', scenario({ tags: ['checkout'] }), () => {
+  When`I buy a coffee`;
+  machine.coffees -= 1;
+  Then`the machine has ${machine.coffees} coffees left`;
+  expect(machine.coffees).toBe(9);
+  attach('Machine state', machine);
+});
+```
+
+Run Vitest as usual. The run writes `reports/given/report.json`; `GIVEN_OUTPUT=<dir>` sets the
+directory for one run instead, and without either, nothing is written.
+
+pytest-given 0.7.0 or later renders the report. Run it through
+[uv](https://docs.astral.sh/uv/) without installing it:
+
+```bash
+uvx pytest-given report reports/given/report.json            # HTML
+uvx pytest-given report reports/given/report.json --format md
+```
+
+The HTML report is one file you can open directly in a browser. With `formats: ['html']` in the
+plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself.
+
+If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
+step is a tagged template standing as a statement of its own.
+
+The [Examples](/examples) page shows finished reports, with the test code behind each.
