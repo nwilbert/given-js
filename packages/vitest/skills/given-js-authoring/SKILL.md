@@ -72,7 +72,8 @@ export default defineConfig({ plugins: [given({ output: 'reports/given' })] });
 ```
 
 `GIVEN_OUTPUT=<dir>` sets the directory for one run instead. A config with several Vitest projects
-records one per run (`vitest --project <name>`), into `<output>/<project>/report.json`. Sharded runs
+records one per run (`vitest --project <name>`), into `<output>/<project>/report.json`. Only a
+project that installs the plugin counts, so a plain project beside it runs along. Sharded runs
 write no report until `vitest --merge-reports <dir>` merges their blobs; with several projects,
 the merge takes `--project <name>` too and writes that project's report.
 

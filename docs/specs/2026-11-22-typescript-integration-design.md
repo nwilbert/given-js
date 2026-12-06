@@ -768,6 +768,8 @@ locale and one configured runner. With several projects selected, the plugin fai
 the run as it starts and says to pick one with `vitest --project <name>`, which drops the others
 before any is set up. A config's browser instances are projects too, and count the same. The
 project Vitest adds for benchmarks runs no tests, so it does not count, and its files are left out.
+Nor does a project without the plugin in its own `plugins`: it keeps Vitest's own runner and
+records nothing, so a plain project runs beside a narrated one.
 
 A config that offers several projects to pick from, through `projects` or two or more browser
 instances, writes its report to `<output>/<project>/report.json`, the project's name with what a

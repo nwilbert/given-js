@@ -1,11 +1,24 @@
 // Given.js records one Vitest project per run: the plugin hands its workers one locale and runner
 // through the environment, which every project's workers share.
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { GivenError } from '@given-js/core';
 import type { TestProject } from 'vitest/node';
 
-/** The projects whose scenarios a run records: Vitest's benchmark projects run no tests. */
+// Under the source condition this module is .ts, after the build .js; the runner sits beside it.
+export const RUNNER = fileURLToPath(
+  new URL(import.meta.url.endsWith('.ts') ? './runner.ts' : './runner.js', import.meta.url),
+);
+
+/**
+ * The projects whose scenarios a run records: those running Given.js's runner, which the plugin
+ * installs, so a project without the plugin keeps Vitest's own. Benchmark projects run no tests.
+ */
 export function recordingProjects(projects: readonly TestProject[]): TestProject[] {
-  return projects.filter((project) => !project.config.benchmark.enabled);
+  return projects.filter(
+    ({ config }) =>
+      !config.benchmark.enabled && config.runner !== undefined && resolve(config.runner) === RUNNER,
+  );
 }
 
 export function oneProjectError(names: string[]): GivenError {

@@ -16,6 +16,7 @@ import type { Report } from '@given-js/core';
 import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../core/test/validate.ts';
 import { given } from '../src/plugin.ts';
+import { RUNNER } from '../src/projects.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from './golden.ts';
 import { runFixtures, runner } from './run-fixtures.ts';
@@ -199,7 +200,7 @@ describe('the reporter', () => {
 
 describe('the reporter at the edges of a run', () => {
   const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
-  const unit = { name: 'unit', config: { benchmark: { enabled: false } } };
+  const unit = { name: 'unit', config: { benchmark: { enabled: false }, runner: RUNNER } };
 
   /** A reporter on a Vitest of `projects`, outside Vitest, and what it logs as warnings. */
   function onVitest(options: GivenOptions, projects: unknown[], extra: object = {}) {
@@ -301,7 +302,7 @@ describe('a mistake Given.js refuses in a worker fails the run and writes no rep
   });
 
   test('while Vitest collects a file', async () => {
-    const modules = await runFixtures('cases', ['forgot.test.ts']);
+    const modules = await runFixtures('cases', ['forgot.test.ts'], { runner });
     expect(await refusedRun(modules)).toContain('in cases(…)');
   });
 });
@@ -341,9 +342,10 @@ describe('the plugin', () => {
   });
 
   test('refuses a run that records more than one project', () => {
+    // browserish as Vitest has configured it already, with Given.js's runner.
     const projects = ['unit', 'browserish'].map((name) => ({
       name,
-      config: { root, benchmark: { enabled: false } },
+      config: { root, benchmark: { enabled: false }, runner: name === 'unit' ? undefined : RUNNER },
     }));
     const configureVitest = given().configureVitest as unknown as (c: object) => void;
     expect(() => {
@@ -380,7 +382,7 @@ describe('the plugin', () => {
     const reporter = reporters.find((r) => r instanceof GivenReporter);
     const provided: unknown[] = [];
     const project = {
-      config: { benchmark: { enabled: false } },
+      config: { benchmark: { enabled: false }, runner: RUNNER },
       provide: (key: string, value: unknown) => provided.push([key, value]),
     };
     reporter?.onInit({ config: { root: resolve('vitest-root') }, projects: [project] } as never);

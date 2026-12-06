@@ -8,6 +8,7 @@ import { runNode, vitestCli } from './golden.ts';
 
 const fixture = fileURLToPath(new URL('fixtures/projects/', import.meta.url));
 const benchFixture = fileURLToPath(new URL('fixtures/bench/', import.meta.url));
+const oneRecording = fileURLToPath(new URL('fixtures/one-recording/', import.meta.url));
 
 function temp(): string {
   return mkdtempSync(join(tmpdir(), 'given-projects-'));
@@ -66,6 +67,23 @@ describe('a config with several projects', () => {
     },
   );
 });
+
+test(
+  'a project without the plugin runs beside the one with it, which alone records',
+  { timeout: 60_000 },
+  async () => {
+    const output = temp();
+    const { code, stderr } = await runNode(oneRecording, vitestCli('run', '--reporter=dot'), {
+      GIVEN_OUTPUT: output,
+    });
+    expect(stderr).not.toContain('Given.js');
+    expect(code).toBe(0);
+    expect(scenarioIds(join(output, 'narrated', 'report.json'))).toEqual([
+      'test/fixtures/one-recording/narrated.test.ts > Buying a coffee',
+    ]);
+    expect(existsSync(join(output, 'plain'))).toBe(false);
+  },
+);
 
 describe('merged blobs of a config with several projects', () => {
   test(

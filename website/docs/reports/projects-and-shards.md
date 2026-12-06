@@ -13,6 +13,10 @@ A config with several Vitest projects records one project per run: `vitest --pro
 `<output>/<name>/report.json`, the name percent-encoded where a file name can't hold it. Without
 `--project`, the run fails as it starts.
 
+Only a project that installs the plugin records. Put `given()` in one project's own `plugins`, and
+the others keep Vitest's own runner: `vitest` then runs them all, and writes that one project's
+report.
+
 ## Shards
 
 Sharded runs write no report of their own. `vitest --merge-reports <dir>` writes the one an
