@@ -146,6 +146,9 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
   Prettier formats it.
 - **Pages are Markdown** under `website/docs/`, read as CommonMark (`markdown.format: 'detect'`), so
   `<` and `{` in prose can't break the build. A page becomes `.mdx` only when it needs a component.
+  Inline code that is a statement or an expression starts with `#!ts ` (or `#!py `), as in
+  ``#!ts When`I pay ${euros} €`;``, and is highlighted like a code block
+  (`website/src/theme/CodeInline.tsx`); a bare name, a signature and a heading's code stay plain.
   Broken links fail the build; links to GitHub and pytest-given's site are not checked.
 - **A feature's commit updates its page**, as it updates its tests.
 - **Given.js documents what it does** and links to pytest-given's pages for reading reports, delta

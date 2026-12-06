@@ -9,12 +9,12 @@ title: Authoring API
 
 ## `Given`, `When`, `Then`
 
-A step line: a tagged template (``Given`a printed receipt`;``) or a call with a plain string
-(`When('I buy a coffee')`). Each returns nothing a test reads, except `When`, whose result offers
+A step line: a tagged template (``#!ts Given`a printed receipt`;``) or a call with a plain string
+(`#!ts When('I buy a coffee')`). Each returns nothing a test reads, except `When`, whose result offers
 `.Then`. See [Scenarios & steps](../narration/scenarios.md) and
 [Step text](../narration/step-text.md).
 
-- ``When`…`.Then`…`;`` records a sibling `then` once the `when` closes without an error. See
+- ``#!ts When`…`.Then`…`;`` records a sibling `then` once the `when` closes without an error. See
   [Expected errors](../narration/scenarios.md#expected-errors).
 - `Given.helper(text, fn)`, `When.helper(text, fn)` and `Then.helper(text, fn)` return `fn`
   wrapped, so each call records a step; `{name}` in `text` names a parameter of `fn`. See
@@ -22,7 +22,7 @@ A step line: a tagged template (``Given`a printed receipt`;``) or a call with a 
 
 ## `scenario(options?)`
 
-Returns Vitest test options that make the test a scenario: `test('…', scenario(), () => …)`.
+Returns Vitest test options that make the test a scenario: `#!ts test('…', scenario(), () => …)`.
 Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`.
 
 | Option       | Type       | Default |                                                                                     |
@@ -33,7 +33,7 @@ Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`.
 ## `cases(rows)` and `named(id, row)`
 
 `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.
-`named('case-id', row)` gives a row a case ID and returns the row. See
+`#!ts named('case-id', row)` gives a row a case ID and returns the row. See
 [Parameter tables](../narration/parameter-tables.md).
 
 ## `attach(label, content)`
@@ -66,7 +66,7 @@ See [Code glossary](../narration/glossary.md#code-glossary).
 
 A hand-written handle for the glossary term `name`; the generated module of a Markdown glossary
 holds one per term. A handle renders the term in a hole, `.l` lowercases it, `.s` gives its S-form,
-and calling it with any text, as in `Pg.person('people')`, gives another wording. See
+and calling it with any text, as in `#!ts Pg.person('people')`, gives another wording. See
 [Term refs](../narration/glossary.md#term-refs).
 
 ## Types

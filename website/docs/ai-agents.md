@@ -37,5 +37,5 @@ other: `pytest-given-navigating`, `pytest-given-citing` and `pytest-given-delta`
 The agent writes both the code and the claim about it, and nothing checks that a step's text matches
 its code: Given.js has no narration lint yet. So the report is a review aid, not evidence. Read the
 step text against the code it narrates, as the `given-js-reviewing` skill does: asking whether the
-code after ``When`I insert ${euros} euros`;`` inserts that amount is quicker than reading the test
+code after ``#!ts When`I insert ${euros} euros`;`` inserts that amount is quicker than reading the test
 cold.

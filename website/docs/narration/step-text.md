@@ -5,17 +5,17 @@ title: Step text & placeholders
 # Step text & placeholders
 
 A step's text is a template literal, and each hole in it is a value the report highlights. A plain
-string, as in `When('I buy a coffee')`, is shown as written.
+string, as in `#!ts When('I buy a coffee')`, is shown as written.
 
 ## Holes
 
-| Hole                  | Example                                                                       | How it renders                                                                                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A value               | ``When`I pay ${euros} €`;``                                                   | Highlighted. In a [parameter table](./parameter-tables.md), a bare name that is a row key becomes a column.                                                              |
-| A Boolean phrase pair | ``Then`the coffee ${served ? 'is served' : 'is refused'}`;``                  | The phrase that applies. In a parameter table, both phrases, when the condition is a bare row key and both branches are string literals (see [below](#boolean-phrases)). |
-| A formatted value     | ``Then`the total is ${fmt(total, { style: 'currency', currency: 'EUR' })}`;`` | The value formatted with `Intl` options, or with a function: `fmt(total, (t) => t.toFixed(2))`.                                                                          |
-| A literal value       | ``Given`a guest named ${literal(name)}`;``                                    | The value's exact characters, quotes included, so a padded or an empty string can be seen.                                                                               |
-| A term ref            | ``When`${Pg.Guest} ${Pg.book.s} a ${Pg.Room.l}`;``                            | The term, linked to its definition. See [Glossary](./glossary.md#term-refs).                                                                                             |
+| Hole                  | Example                                                                            | How it renders                                                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A value               | ``#!ts When`I pay ${euros} €`;``                                                   | Highlighted. In a [parameter table](./parameter-tables.md), a bare name that is a row key becomes a column.                                                              |
+| A Boolean phrase pair | ``#!ts Then`the coffee ${served ? 'is served' : 'is refused'}`;``                  | The phrase that applies. In a parameter table, both phrases, when the condition is a bare row key and both branches are string literals (see [below](#boolean-phrases)). |
+| A formatted value     | ``#!ts Then`the total is ${fmt(total, { style: 'currency', currency: 'EUR' })}`;`` | The value formatted with `Intl` options, or with a function: `#!ts fmt(total, (t) => t.toFixed(2))`.                                                                     |
+| A literal value       | ``#!ts Given`a guest named ${literal(name)}`;``                                    | The value's exact characters, quotes included, so a padded or an empty string can be seen.                                                                               |
+| A term ref            | ``#!ts When`${Pg.Guest} ${Pg.book.s} a ${Pg.Room.l}`;``                            | The term, linked to its definition. See [Glossary](./glossary.md#term-refs).                                                                                             |
 
 Values render with one printer: strings as they are, numbers and Booleans as `String()` writes
 them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
@@ -35,7 +35,7 @@ lists in full:
 - **No escapes:** a backslash shows as written. To show a marker, put it in a code span.
 
 Markdown is read only in the text you write, never in a value or a term ref. So a span can't hold a
-hole: ``Then`**${guest}** books`;`` fails, since its markers would show as written. Keep the markers
+hole: ``#!ts Then`**${guest}** books`;`` fails, since its markers would show as written. Keep the markers
 inside the plain text beside the hole.
 
 ## Boolean phrases

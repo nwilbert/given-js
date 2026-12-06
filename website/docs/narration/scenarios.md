@@ -53,7 +53,7 @@ step belongs to no step. Steps don't nest in a test body: each step line closes 
 
 Choose the phase by what the code does:
 
-- `Given` sets things up. This includes setup calls that change state, like `machine.insert(200)` or
+- `Given` sets things up. This includes setup calls that change state, like `#!ts machine.insert(200)` or
   seeding a database.
 - `When` performs the one action under test.
 - `Then` only checks the outcome.
@@ -108,7 +108,7 @@ function.
 ## Expected errors
 
 Sometimes one call is both the action and the thing you check, most often when you expect an error.
-``When`…`.Then`…`;`` records a `when` around the call and its check, and a sibling `then` once the
+``#!ts When`…`.Then`…`;`` records a `when` around the call and its check, and a sibling `then` once the
 `when` closes without an error:
 
 ```ts

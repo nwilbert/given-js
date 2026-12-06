@@ -112,12 +112,12 @@ break. A bold span is a definition ref: bold another term's name or its S-form, 
 A term ref is a glossary term used in a step or a scenario title. Every handle has four forms; use
 the simplest one that fits the sentence:
 
-| Form      | In a step                        | In a title         | Renders                                                                           |
-| --------- | -------------------------------- | ------------------ | --------------------------------------------------------------------------------- |
-| Bare      | `${Pg.Room}`                     | `{@Room}`          | the term as declared: _Room_                                                      |
-| Lowercase | `${Pg.Room.l}`                   | `{@Room.l}`        | _room_, the usual form mid-sentence; acronyms keep their case                     |
-| S-form    | `${Pg.Room.l.s}`, `${Pg.book.s}` | `{@Room.l.s}`      | _rooms_, _books_: adds -s, -es or -ies to the last word                           |
-| Called    | `${Pg.person('people')}`         | `{@person:people}` | any other wording: an irregular form, or an instance like `Pg.Organizer('Carol')` |
+| Form      | In a step                        | In a title         | Renders                                                                                |
+| --------- | -------------------------------- | ------------------ | -------------------------------------------------------------------------------------- |
+| Bare      | `${Pg.Room}`                     | `{@Room}`          | the term as declared: _Room_                                                           |
+| Lowercase | `${Pg.Room.l}`                   | `{@Room.l}`        | _room_, the usual form mid-sentence; acronyms keep their case                          |
+| S-form    | `${Pg.Room.l.s}`, `${Pg.book.s}` | `{@Room.l.s}`      | _rooms_, _books_: adds -s, -es or -ies to the last word                                |
+| Called    | `#!ts ${Pg.person('people')}`    | `{@person:people}` | any other wording: an irregular form, or an instance like `#!ts Pg.Organizer('Carol')` |
 
 `.l` and `.s` chain, and apply to the called form too. The Glossary tab lists every called form of
 a term under _Other forms_.
@@ -137,7 +137,7 @@ are, they will also infer a term's kind from where it stands in their sentences.
 A section groups terms. In a Markdown glossary, a term's section is the nearest heading above its
 table or term paragraph. The file's only level-1 heading is its title and names no section, nor does
 a `Language` or `Terms` heading in a paragraph glossary. In code, declare terms through
-`pg.section('Booking')`, which offers the same declarations. The report shows sections only when
+`#!ts pg.section('Booking')`, which offers the same declarations. The report shows sections only when
 the terms name at least two.
 
 ## Avoided words
