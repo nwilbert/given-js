@@ -16,6 +16,7 @@ export {
 export { configure, type WorkerGlossary, type WorkerSettings } from './settings.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './record/steps.ts';
 export {
+  caseRow,
   cases,
   claimScenario,
   customIdOf,

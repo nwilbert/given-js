@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import {
+  caseRow,
   cases,
   claimScenario,
   customIdOf,
@@ -80,5 +81,16 @@ describe('named', () => {
     expect(Object.keys(result)).toEqual(['euros', 'served']);
     expect(customIdOf(result)).toBe('a-euro-short');
     expect(customIdOf({ euros: 2 })).toBeNull();
+  });
+});
+
+describe('caseRow', () => {
+  test('prints each cell in the order of the keys, a Boolean kept as one', () => {
+    const row = named('short', { served: false, euros: 1.5, items: ['tea'] });
+    expect(caseRow(row, ['euros', 'served', 'items'], 2)).toEqual({
+      cells: { euros: '1.5', served: false, items: "[ 'tea' ]" },
+      customId: 'short',
+      index: 2,
+    });
   });
 });

@@ -1,7 +1,8 @@
-import type { CallSite } from '../capture.ts';
+import type { CallSite, CaseRow } from '../capture.ts';
 import { captureCallSite, describeSite } from '../source/call-site.ts';
 import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts';
 import { GivenError } from '../errors.ts';
+import { printValue } from '../printer.ts';
 import { shared } from '../shared.ts';
 
 // Symbol.for: rows go in through the test file's copy of Core and come out through the runner's.
@@ -33,6 +34,17 @@ export function named<T extends object>(id: string, row: T): T {
 export function customIdOf(row: object): string | null {
   const id = (row as Record<symbol, unknown>)[CUSTOM_ID];
   return typeof id === 'string' ? id : null;
+}
+
+/** A case's row as the report takes it: its cells in the order of `keys`, the first row's. */
+export function caseRow(row: object, keys: string[], index: number): CaseRow {
+  const values = row as Record<string, unknown>;
+  const cells: Record<string, string | boolean> = {};
+  for (const key of keys) {
+    const value = values[key];
+    cells[key] = typeof value === 'boolean' ? value : printValue(value);
+  }
+  return { cells, customId: customIdOf(row), index };
 }
 
 export interface ClaimedScenario {

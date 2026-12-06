@@ -3,8 +3,8 @@
 import { pathToFileURL } from 'node:url';
 import {
   type CaseRow,
+  caseRow,
   configure,
-  customIdOf,
   endBlockSetup,
   enterBody,
   enterTeardown,
@@ -12,7 +12,6 @@ import {
   finishTest,
   forgetFiles,
   pendTest,
-  printValue,
   rowsFor,
   settleTest,
   startBlock,
@@ -270,17 +269,6 @@ function errorCount(test: RunnerTestCase): number {
 function rowOf(test: RunnerTestCase): object | undefined {
   const scenarioId = test.meta.given?.scenarioId;
   return scenarioId ? rowsFor(scenarioId)?.[caseIndex(test)] : undefined;
-}
-
-/** The row's cells in the order of `keys`, the first row's, whatever order this row lists them in. */
-function caseRow(row: object, keys: string[], index: number): CaseRow {
-  const values = row as Record<string, unknown>;
-  const cells: Record<string, string | boolean> = {};
-  for (const key of keys) {
-    const value = values[key];
-    cells[key] = typeof value === 'boolean' ? value : printValue(value);
-  }
-  return { cells, customId: customIdOf(row), index };
 }
 
 /** Each case's position among its block's tests of the same scenario, counted once per block. */
