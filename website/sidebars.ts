@@ -27,6 +27,17 @@ const sidebars: SidebarsConfig = {
         { type: 'link', label: 'Example reports', href: '/examples' },
       ],
     },
+    {
+      type: 'category',
+      label: 'Reference',
+      collapsed: false,
+      items: [
+        'reference/authoring-api',
+        'reference/plugin-options',
+        'reference/given-command',
+        'reference/coming-from-pytest-given',
+      ],
+    },
   ],
 };
 
