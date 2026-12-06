@@ -65,11 +65,17 @@ uvx pytest-given report reports/given/report.json --format md
 With `formats: ['html']` in the plugin's options (or `GIVEN_FORMATS=html,md`), the plugin renders
 next to `report.json` itself, through `uvx pytest-given report`: the pytest-given release Given.js
 was tested with, and its dependencies as uploaded by then, so a release published since never runs
-in your build. `GIVEN_REPORT_COMMAND` names
-another command, such as `pytest-given report` where pytest-given is installed; quote a part that
-contains spaces (`"C:\Program Files\uv\uvx.exe" pytest-given report`). On Windows, Node.js
-starts no `.cmd` launcher such as `npx` by itself, so run one through `cmd /c`
-(`cmd /c npx pytest-given report`). When rendering fails, the run warns and keeps the JSON.
+in your build. `GIVEN_REPORT_COMMAND` names another command, such as `pytest-given report` where
+pytest-given is installed; quote a part that contains spaces
+(`"C:\Program Files\uv\uvx.exe" pytest-given report`). On Windows, Node.js starts no `.cmd`
+launcher such as `npx` by itself, so run one through `cmd /c` (`cmd /c npx pytest-given report`).
+`cmd` reads the report's path as part of its own command line, so keep `&`, `|`, `^` and `%` out
+of the project's path and the output directory. When rendering fails, the run warns and keeps the
+JSON.
+
+A report holds each failure as the run reported it: the error message, the diff, and the source
+line of every stack frame, a frame outside the project under its absolute path. Mind that before
+publishing a report a CI run wrote: a secret in an assertion's message ends up in it.
 
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
 step is a tagged template standing as a statement of its own.
