@@ -252,6 +252,22 @@ describe('the reporter at the edges of a run', () => {
     ]);
   });
 
+  test('orders the scenarios by test file, whichever file finished first', scenario(), async () => {
+    Given`two test files, outcomes.test.ts and statuses.test.ts`;
+    const modules = await runFixtures('runner', ['outcomes.test.ts', 'statuses.test.ts'], {
+      runner,
+    });
+    When`Vitest hands them to the ${Gj.Reporter.l} with statuses.test.ts first`;
+    const reversed = [...modules].sort((a, b) => b.moduleId.localeCompare(a.moduleId));
+    const output = outputDir();
+    await endRun(new GivenReporter({ output }), reversed);
+    Then`the ${Gj.Report.l} holds the ${Gj.Scenario.l.s} of outcomes.test.ts first`;
+    const files = readReport(output).scenarios.map((s) => s.id.split(' > ')[0]);
+    expect(files.indexOf('statuses.test.ts')).toBeGreaterThan(
+      files.lastIndexOf('outcomes.test.ts'),
+    );
+  });
+
   test("logs the report's warnings", async () => {
     const modules = await runFixtures('runner', ['twice.test.ts'], { runner });
     const { warnings } = await endRun(new GivenReporter({ output: outputDir() }), modules);

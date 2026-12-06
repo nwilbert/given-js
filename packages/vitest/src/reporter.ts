@@ -105,7 +105,11 @@ export class GivenReporter implements Reporter {
     if (!project) return;
     // --merge-reports reads every blob it is given, and files of a project not selected land in
     // another project, never in this one.
-    const modules = testModules.filter((module) => module.project === project);
+    const modules = testModules
+      .filter((module) => module.project === project)
+      // Vitest starts the slowest files first, by the durations it cached, and finishes them in
+      // any order: by path, the report reads the same from run to run.
+      .sort((a, b) => byPath(a.moduleId, b.moduleId));
     const config = vitest.config;
     const root = projectRoot(config);
     // Whether or not a report is to be written, so that a test.fails that swallowed one still fails.
@@ -202,6 +206,11 @@ export class GivenReporter implements Reporter {
     }
     return codeGlossary(exports, shown, root);
   }
+}
+
+function byPath(a: string, b: string): number {
+  const [x, y] = [posix(a), posix(b)];
+  return x < y ? -1 : x > y ? 1 : 0;
 }
 
 /** Where the report's paths are relative to: the package the Vitest config belongs to. */

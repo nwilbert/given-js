@@ -27,6 +27,9 @@ but the run still builds the report, so a [refused parameter table](../narration
 fails it either way. `title` names the report. With several Vitest projects, or with shards, see
 [Projects & shards](./projects-and-shards.md).
 
+The report holds the scenarios by the path of their test file, and a file's in the order they are
+declared, so every run of the same tests lists them alike, whichever file Vitest finished first.
+
 ## Rendering
 
 pytest-given 0.7.0 or later renders the report. Run it through [uv](https://docs.astral.sh/uv/)
