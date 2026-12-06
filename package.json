@@ -7,7 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm coverage:core && pnpm coverage:adapter && pnpm test:packed && pnpm audit",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm coverage:core && pnpm coverage:adapter && pnpm test:packed && pnpm audit",
     "build": "tsc -b packages/core/tsconfig.build.json packages/vitest/tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",

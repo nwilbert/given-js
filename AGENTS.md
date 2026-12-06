@@ -29,10 +29,12 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 
 ## Quality gates
 
-`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `coverage:core`,
-`coverage:adapter`, `test:packed`, `audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
-release, and runs `test:packed` once more against the lowest Vitest the peer range allows. A third
-CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, which
+`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `coverage:core`,
+`coverage:adapter`, `test:packed`, `audit`. **Run it before every commit.** The two coverage
+gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
+gets a `coverage:<name>` gate, which is how its tests get into `pnpm check`. CI runs it on Linux
+and Windows, on Node.js 22 and the current release, and runs `test:packed` once more against the
+lowest Vitest the peer range allows. A third CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, which
 checks the rules its reader enforces beyond the schema. It needs [uv](https://docs.astral.sh/uv/),
 so it stays out of `pnpm check`.
 
