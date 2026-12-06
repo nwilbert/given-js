@@ -29,16 +29,22 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 
 ## Quality gates
 
-`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `test:packed`,
-`audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
+`pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `coverage:core`,
+`test:packed`, `audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
 release, and runs `test:packed` once more against the lowest Vitest the peer range allows. A third
 CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, which
 checks the rules its reader enforces beyond the schema. It needs [uv](https://docs.astral.sh/uv/),
 so it stays out of `pnpm check`.
 
-- `pnpm coverage` runs the tests with V8 coverage (text summary, HTML in `coverage/`), without a
-  threshold yet. It sees only the tests' own workers, not the Vitest runs a test starts itself, so
-  the runner and the `given` command read as untested.
+- `pnpm coverage:core` holds Core at 100% of statements, functions and lines, from Core's own
+  tests (`vitest.core.config.ts`), as pytest-given's `--fail-under 100` holds its lines. Branches
+  are not gated. A guard no input can reach is an `invariant(…)` (Core's `errors.ts`), the
+  counterpart of Python's `assert`, not an ignore comment.
+- `pnpm coverage` runs the whole suite with V8 coverage (text summary, HTML in `coverage/`),
+  without a threshold. It sees only the tests' own workers, not the Vitest runs a test starts
+  itself, so the runner and the `given` command read as untested. Core reads low there too: a
+  nested run that inlines Core loads a second copy of it into the worker, and V8's coverage of the
+  two copies merges by file.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.

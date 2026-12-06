@@ -7,7 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:packed && pnpm audit",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm coverage:core && pnpm test:packed && pnpm audit",
     "build": "tsc -b packages/core/tsconfig.build.json packages/vitest/tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
@@ -15,6 +15,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
+    "coverage:core": "vitest run --config vitest.core.config.ts",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
     "schema:types": "node packages/core/scripts/schema-types.js",
     "schema:drift": "node packages/core/scripts/schema-drift.js",
