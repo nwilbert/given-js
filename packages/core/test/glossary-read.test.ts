@@ -115,6 +115,23 @@ describe('readGlossary', () => {
     ).toThrow("unrecognized kind 'person'");
   });
 
+  test('a table in a block quote or a list reads its cells past the quote and list markers', () => {
+    const root = glossaryFile(
+      '> | Term | Definition |',
+      '> |---|---|',
+      '> | Guest | A person staying. |',
+      '',
+      '- > | Term | Definition |',
+      '  > |---|---|',
+      '  > | Room | A place to sleep. |',
+    );
+    const glossary = readGlossary({ file: 'GLOSSARY.md', format: 'table' }, root);
+    expect(glossary.terms.map((t) => [t.canonical, t.definition?.text])).toEqual([
+      ['Guest', 'A person staying.'],
+      ['Room', 'A place to sleep.'],
+    ]);
+  });
+
   test('a table whose header names none of the named columns is skipped', () => {
     const root = glossaryFile(
       '| Price | Amount |',

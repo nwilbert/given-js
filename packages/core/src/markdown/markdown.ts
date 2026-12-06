@@ -3,6 +3,7 @@
 // pytest-given's markdown/blocks.py reads markdown-it-py's.
 import { createRequire } from 'node:module';
 import type MarkdownIt from 'markdown-it';
+import { invariant } from '../errors.ts';
 
 export type InlineSpan =
   | { kind: 'plain'; text: string }
@@ -147,7 +148,7 @@ export function documentBlocks(source: string): DocumentBlock[] {
       for (let j = i + 1; j < tokens.length && tokens[j]?.type !== 'table_close'; j++) {
         const row = tokens[j];
         if (row?.type !== 'tr_open' || !row.map) continue;
-        const raw = lines[row.map[0]] ?? '';
+        const raw = (lines[row.map[0]] ?? '').slice(rowColumns.get(row) ?? 0);
         rows.push({
           cells: tableCellSpans(raw).map(([a, b]) => cellContent(raw.slice(a, b))),
           line: row.map[0] + 1,
@@ -162,14 +163,49 @@ export function documentBlocks(source: string): DocumentBlock[] {
 
 let parser: MarkdownIt | undefined;
 
+type Token = ReturnType<MarkdownIt['parse']>[number];
+type RuleBlock = Parameters<MarkdownIt['block']['ruler']['at']>[1];
+type StateBlock = Parameters<RuleBlock>[0];
+
+// Where each table row's text starts in its line, past any block quote and list markers.
+const rowColumns = new WeakMap<Token, number>();
+
 // Required on first use, not imported: every test file loads this module for its spans, and
 // markdown-it takes tens of milliseconds to load where only a Markdown glossary needs it.
 function blockParser(): MarkdownIt {
   if (!parser) {
     const Parser = createRequire(import.meta.url)('markdown-it') as typeof MarkdownIt;
     parser = new Parser('commonmark').enable('table');
+    const table = parser.block.ruler.getRules('').find((rule) => rule.name === 'table');
+    invariant(table, 'markdown-it has no table rule.');
+    parser.block.ruler.at('table', recordingRowColumns(table));
   }
   return parser;
+}
+
+/**
+ * markdown-it's `table` rule, recording on each row the column its text starts at: markdown-it knows it while the
+ * rule runs, but its tokens do not say. pytest-given's blocks.py records it the same way.
+ */
+function recordingRowColumns(table: RuleBlock): RuleBlock {
+  return (state, start, end, silent) => {
+    const made = state.tokens.length;
+    const matched = table(state, start, end, silent);
+    if (matched && !silent) {
+      for (const token of state.tokens.slice(made)) {
+        if (token.type === 'tr_open' && token.map)
+          rowColumns.set(token, column(state, token.map[0]));
+      }
+    }
+    return matched;
+  };
+}
+
+// Normalizing the source rewrites line breaks, and NULs one for one, so a column within a line
+// of it is one in the source line too.
+function column(state: StateBlock, line: number): number {
+  const textStart = (state.bMarks[line] ?? 0) + (state.tShift[line] ?? 0);
+  return textStart - (state.src.lastIndexOf('\n', textStart - 1) + 1);
 }
 
 /** Each cell's span in a GFM table row, its outer pipes left out; `\|` belongs to its cell. */
