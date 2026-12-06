@@ -60,22 +60,25 @@
   --docusaurus-highlighted-code-line-bg: rgba(201, 166, 220, 0.14);
 }
 
-/* pytest-given's footer: a slim grey strip with one small line, left-aligned. */
+/* A quiet footer: one muted, centred line on the page's own background, under a thin rule. */
 .footer {
-  padding: 0.9rem var(--ifm-navbar-padding-horizontal);
-  background-color: var(--ifm-color-emphasis-100);
-  font-size: 0.8rem;
+  padding: 1.75rem var(--ifm-navbar-padding-horizontal);
+  border-top: 1px solid var(--ifm-toc-border-color);
+  background-color: var(--ifm-background-color);
+  font-size: 0.85rem;
 }
-/* Under the navbar's title, not the content column, which docs pages place beside the sidebar. */
-.footer .container {
-  max-width: none;
-  margin: 0;
-  padding: 0;
+/* Muted, but readable on each background: Docusaurus's grey scale runs the other way in dark mode. */
+.footer__copyright {
+  color: #6b7280;
 }
-.footer__bottom {
-  text-align: left;
+[data-theme='dark'] .footer__copyright {
+  color: #9ca3af;
 }
 .footer__copyright a {
   color: inherit;
+  text-decoration: none;
+}
+.footer__copyright a:hover {
+  color: var(--ifm-color-primary);
   text-decoration: underline;
 }
