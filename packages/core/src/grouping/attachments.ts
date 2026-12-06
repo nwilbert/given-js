@@ -35,6 +35,10 @@ export function byLabel(step: CapturedStep | undefined): ByLabel {
   return out;
 }
 
+export function toAttachment(a: CapturedAttachment): Attachment {
+  return { label: a.label, content: a.content, content_type: a.contentType };
+}
+
 function promoteOccurrence(
   attachment: CapturedAttachment,
   occurrence: number,
@@ -80,8 +84,4 @@ function attachmentColumn(
     builder.setCell(column.id, nodeId, other ? toAttachment(other) : null);
   }
   return column;
-}
-
-export function toAttachment(a: CapturedAttachment): Attachment {
-  return { label: a.label, content: a.content, content_type: a.contentType };
 }

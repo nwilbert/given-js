@@ -55,41 +55,6 @@ export function spanText(span: InlineSpan): string {
   return span.kind === 'emphasis' ? span.content.map((part) => part.text).join('') : span.text;
 }
 
-// A lone backtick, never one of a run, so no two code spans touch.
-const CODE_SPAN = '(?<!`)`[^`]+`(?!`)';
-// A letter or digit; CommonMark counts `_` as punctuation.
-const ALNUM = '[\\p{L}\\p{N}]';
-
-function emphasis(marker: string, content: string): string {
-  const e = marker.replace(/\*/g, '\\*');
-  const opener = `(?<!\\*)(?:(?<!${ALNUM})${e}(?=[^\\s*])|${e}(?=${ALNUM}))`;
-  const closer = `(?:(?<=${ALNUM})${e}|(?<=[^\\s*])${e}(?!${ALNUM}))(?!\\*)`;
-  const unmarked = `${CODE_SPAN}|[^*\`]|(?!${CODE_SPAN})\``;
-  return `${opener}((?:${unmarked}|${content})+?)${closer}`;
-}
-
-// Bold content may hold a lone `*`; either may hold a marker between spaces.
-const SPAN = new RegExp(
-  `(${CODE_SPAN})|${emphasis('**', '(?<!\\*)\\*(?!\\*)|(?<=\\s)\\*\\*(?=\\s)')}|${emphasis('*', '(?<=\\s)\\*(?=\\s)')}`,
-  'gsu',
-);
-
-function codeSpans(text: string): { kind: 'plain' | 'code'; text: string }[] {
-  const spans: { kind: 'plain' | 'code'; text: string }[] = [];
-  let end = 0;
-  for (const match of text.matchAll(new RegExp(CODE_SPAN, 'gu'))) {
-    if (match.index > end) spans.push({ kind: 'plain', text: text.slice(end, match.index) });
-    spans.push({ kind: 'code', text: match[0].slice(1, -1) });
-    end = match.index + match[0].length;
-  }
-  if (end < text.length) spans.push({ kind: 'plain', text: text.slice(end) });
-  return spans;
-}
-
-function locatedPlain(text: string, start: number, end: number): LocatedSpan[] {
-  return end > start ? [{ span: { kind: 'plain', text: text.slice(start, end) }, start, end }] : [];
-}
-
 export interface Heading {
   kind: 'heading';
   level: number;
@@ -164,6 +129,41 @@ export function documentBlocks(source: string): DocumentBlock[] {
     }
   }
   return blocks;
+}
+
+// A lone backtick, never one of a run, so no two code spans touch.
+const CODE_SPAN = '(?<!`)`[^`]+`(?!`)';
+// A letter or digit; CommonMark counts `_` as punctuation.
+const ALNUM = '[\\p{L}\\p{N}]';
+
+function emphasis(marker: string, content: string): string {
+  const e = marker.replace(/\*/g, '\\*');
+  const opener = `(?<!\\*)(?:(?<!${ALNUM})${e}(?=[^\\s*])|${e}(?=${ALNUM}))`;
+  const closer = `(?:(?<=${ALNUM})${e}|(?<=[^\\s*])${e}(?!${ALNUM}))(?!\\*)`;
+  const unmarked = `${CODE_SPAN}|[^*\`]|(?!${CODE_SPAN})\``;
+  return `${opener}((?:${unmarked}|${content})+?)${closer}`;
+}
+
+// Bold content may hold a lone `*`; either may hold a marker between spaces.
+const SPAN = new RegExp(
+  `(${CODE_SPAN})|${emphasis('**', '(?<!\\*)\\*(?!\\*)|(?<=\\s)\\*\\*(?=\\s)')}|${emphasis('*', '(?<=\\s)\\*(?=\\s)')}`,
+  'gsu',
+);
+
+function codeSpans(text: string): { kind: 'plain' | 'code'; text: string }[] {
+  const spans: { kind: 'plain' | 'code'; text: string }[] = [];
+  let end = 0;
+  for (const match of text.matchAll(new RegExp(CODE_SPAN, 'gu'))) {
+    if (match.index > end) spans.push({ kind: 'plain', text: text.slice(end, match.index) });
+    spans.push({ kind: 'code', text: match[0].slice(1, -1) });
+    end = match.index + match[0].length;
+  }
+  if (end < text.length) spans.push({ kind: 'plain', text: text.slice(end) });
+  return spans;
+}
+
+function locatedPlain(text: string, start: number, end: number): LocatedSpan[] {
+  return end > start ? [{ span: { kind: 'plain', text: text.slice(start, end) }, start, end }] : [];
 }
 
 let parser: MarkdownIt | undefined;

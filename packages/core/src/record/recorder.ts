@@ -164,53 +164,6 @@ export function warnOnce(key: string, message: string): void {
   process.emitWarning(message, 'GivenJsWarning');
 }
 
-/** Before the body only given steps record; after it nothing does. */
-type Stage = 'setup' | 'body' | 'teardown';
-
-/**
- * A test records its own steps; a block records its beforeAll steps, which lead its tests; a test
- * that a concurrent one interrupted records nothing, and says nothing about it.
- */
-type Kind = 'test' | 'block' | 'dropped';
-
-interface Block {
-  id: string;
-  /** Null once the block is found to run concurrently with a sibling or a test. */
-  recorder: Recorder | null;
-  /** Its beforeAll hooks still run. */
-  open: boolean;
-}
-
-const ONE_AT_A_TIME =
-  'Given.js records one test at a time per worker, so scenarios cannot run as test.concurrent or in describe.concurrent.';
-
-const CONCURRENT =
-  "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
-
-function dropped({ testId, name }: { testId: string; name: string }): Recorder {
-  return new Recorder({ testId, name, scenario: false, row: null }, 'dropped');
-}
-
-function concurrent(block: Block): void {
-  if (block.open && block.recorder?.recordedAny()) warnOnce('concurrent', CONCURRENT);
-  block.recorder = null;
-}
-
-interface OpenStep {
-  step: CapturedStep;
-  pendingThen: CapturedNarration | null;
-}
-
-interface Frame {
-  list: CapturedStep[];
-  open: OpenStep | null;
-  owner: CapturedStep | null;
-}
-
-// A helper's frame follows the async call tree, so concurrent helper calls stay siblings. One for
-// all recorders: every live AsyncLocalStorage slows each later async operation in the process.
-const helperFrames = new AsyncLocalStorage<{ recorder: Recorder; frame: Frame }>();
-
 export class Recorder {
   readonly testId: string;
   readonly name: string;
@@ -355,6 +308,53 @@ export class Recorder {
     }
   }
 }
+
+/** Before the body only given steps record; after it nothing does. */
+type Stage = 'setup' | 'body' | 'teardown';
+
+/**
+ * A test records its own steps; a block records its beforeAll steps, which lead its tests; a test
+ * that a concurrent one interrupted records nothing, and says nothing about it.
+ */
+type Kind = 'test' | 'block' | 'dropped';
+
+interface Block {
+  id: string;
+  /** Null once the block is found to run concurrently with a sibling or a test. */
+  recorder: Recorder | null;
+  /** Its beforeAll hooks still run. */
+  open: boolean;
+}
+
+const ONE_AT_A_TIME =
+  'Given.js records one test at a time per worker, so scenarios cannot run as test.concurrent or in describe.concurrent.';
+
+const CONCURRENT =
+  "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
+
+function dropped({ testId, name }: { testId: string; name: string }): Recorder {
+  return new Recorder({ testId, name, scenario: false, row: null }, 'dropped');
+}
+
+function concurrent(block: Block): void {
+  if (block.open && block.recorder?.recordedAny()) warnOnce('concurrent', CONCURRENT);
+  block.recorder = null;
+}
+
+interface OpenStep {
+  step: CapturedStep;
+  pendingThen: CapturedNarration | null;
+}
+
+interface Frame {
+  list: CapturedStep[];
+  open: OpenStep | null;
+  owner: CapturedStep | null;
+}
+
+// A helper's frame follows the async call tree, so concurrent helper calls stay siblings. One for
+// all recorders: every live AsyncLocalStorage slows each later async operation in the process.
+const helperFrames = new AsyncLocalStorage<{ recorder: Recorder; frame: Frame }>();
 
 const TEARDOWN =
   "in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown";

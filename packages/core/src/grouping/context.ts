@@ -57,14 +57,6 @@ export function buildGroup(
   };
 }
 
-/** Each step with its path, depth first in pre-order. */
-function walkSteps(steps: CapturedStep[], prefix = ''): [StepPath, CapturedStep][] {
-  return steps.flatMap((step, index) => {
-    const path = childPath(prefix, index);
-    return [[path, step] as [StepPath, CapturedStep], ...walkSteps(step.children, path)];
-  });
-}
-
 export function childPath(prefix: StepPath, index: number): StepPath {
   return prefix ? `${prefix}.${String(index)}` : String(index);
 }
@@ -74,5 +66,13 @@ export function partsAt(group: Group, site: PartSite): [GroupCase, CapturedPart]
   return group.comparable.flatMap((c) => {
     const part = c.indexed.get(site.path)?.narration.parts[site.index];
     return part ? [[c, part] as [GroupCase, CapturedPart]] : [];
+  });
+}
+
+/** Each step with its path, depth first in pre-order. */
+function walkSteps(steps: CapturedStep[], prefix = ''): [StepPath, CapturedStep][] {
+  return steps.flatMap((step, index) => {
+    const path = childPath(prefix, index);
+    return [[path, step] as [StepPath, CapturedStep], ...walkSteps(step.children, path)];
   });
 }

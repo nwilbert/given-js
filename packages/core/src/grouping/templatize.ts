@@ -86,6 +86,12 @@ export function paramFormats(group: Group): Map<string, Map<string, string>> {
   return formats;
 }
 
+/** A narration with its text derived from its parts; a narration without holes keeps none. */
+export function narrationOf(parts: NarrationPart[]): Narration {
+  const text = parts.map(partText).join('');
+  return { text, parts: parts.every((part) => 'value' in part) ? [] : parts };
+}
+
 function templatizeNarration(step: CapturedStep, path: string, builder: ColumnBuilder): Narration {
   return narrationOf(
     step.narration.parts.map((part, index) =>
@@ -135,12 +141,6 @@ function placeholder(
   column: Pick<ParameterColumn, 'id' | 'name'>,
 ): NarrationPlaceholder {
   return { name: column.name, column_id: column.id, literal: part.literal, phrases: part.phrases };
-}
-
-/** A narration with its text derived from its parts; a narration without holes keeps none. */
-export function narrationOf(parts: NarrationPart[]): Narration {
-  const text = parts.map(partText).join('');
-  return { text, parts: parts.every((part) => 'value' in part) ? [] : parts };
 }
 
 function partText(part: NarrationPart): string {
