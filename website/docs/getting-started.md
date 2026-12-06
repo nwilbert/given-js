@@ -55,8 +55,11 @@ uvx pytest-given report reports/given/report.json --format md
 
 The HTML report is one file you can open directly in a browser. With `formats: ['html']` in the
 plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself.
+[Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a
+report holds about failures.
 
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
 step is a tagged template standing as a statement of its own.
 
-The [Examples](/examples) page shows finished reports, with the test code behind each.
+Next: [Scenarios & steps](./narration/scenarios.md) for the full API, or the [Examples](/examples)
+page for finished reports, with the test code behind each.

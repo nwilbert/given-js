@@ -1,0 +1,65 @@
+---
+title: Producing reports
+---
+
+# Producing reports
+
+Given.js writes `report.json`, the report pytest-given's language-neutral schema defines.
+pytest-given renders it as HTML or Markdown, and builds delta reports and citations from it.
+
+## `report.json`
+
+The plugin writes the report into the directory its `output` option names:
+
+```ts
+// vitest.config.ts
+import { given } from '@given-js/vitest/plugin';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [given({ output: 'reports/given', title: 'Coffee Shop' })],
+});
+```
+
+`GIVEN_OUTPUT=<dir>` sets the directory for one run instead. Without either, nothing is written,
+but the run still builds the report, so a [refused parameter table](../narration/parameter-tables.md#refused-forms)
+fails it either way. `title` names the report. With several Vitest projects, or with shards, see
+[Projects & shards](./projects-and-shards.md).
+
+## Rendering
+
+pytest-given 0.7.0 or later renders the report. Run it through [uv](https://docs.astral.sh/uv/)
+without installing it:
+
+```bash
+uvx pytest-given report reports/given/report.json            # HTML
+uvx pytest-given report reports/given/report.json --format md
+```
+
+With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders
+next to `report.json` itself, through `uvx pytest-given report`. It runs the pytest-given release
+Given.js was tested with, and resolves its dependencies as uploaded by then, so a release published
+since never runs in your build. When rendering fails, the run warns and keeps the JSON.
+
+`GIVEN_REPORT_COMMAND` names another command, such as `pytest-given report` where pytest-given is
+installed. Quote a part that contains spaces:
+
+```bash
+GIVEN_REPORT_COMMAND='"C:\Program Files\uv\uvx.exe" pytest-given report'
+```
+
+On Windows, Node.js starts no `.cmd` launcher such as `npx` by itself, so run one through `cmd /c`
+(`cmd /c npx pytest-given report`). `cmd` reads the report's path as part of its own command line,
+so keep `&`, `|`, `^` and `%` out of the project's path and the output directory.
+
+## Where the report is published
+
+`reportUrl` stores the URL where the published report lives. pytest-given's
+[citations](https://nwilbert.github.io/pytest-given/latest/guide/citations/) recognize links into
+the report by it.
+
+## Failures and secrets
+
+A report holds each failure as the run reported it: the error message, the diff, and the source
+line of every stack frame, a frame outside the project under its absolute path. Mind that before
+publishing a report a CI run wrote: a secret in an assertion's message ends up in it.

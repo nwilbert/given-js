@@ -30,5 +30,6 @@ you are reading.
   [`GLOSSARY.md`](https://github.com/nwilbert/given-js/blob/main/examples/table-glossary/GLOSSARY.md)
   through the handles the plugin generates from it.
 
-pytest-given's own [example reports](https://nwilbert.github.io/pytest-given/latest/examples/) show the same
+[Reading reports](/docs/reports/reading-reports) explains what a report shows. pytest-given's own
+[example reports](https://nwilbert.github.io/pytest-given/latest/examples/) show the same
 examples as pytest suites.

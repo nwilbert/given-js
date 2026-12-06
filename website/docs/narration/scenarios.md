@@ -1,0 +1,129 @@
+---
+title: Scenarios & steps
+---
+
+# Scenarios & steps
+
+A narrated test uses two things: `scenario()` among its arguments, which puts the test in the
+report, and the step lines `Given`, `When` and `Then`, which describe what it does.
+
+## `scenario()`
+
+`scenario({ tags, groupCases })`
+
+Only tests with `scenario()` appear in the report. It returns Vitest test options, so it takes the
+place of the options argument; spread it to combine it with others:
+
+```ts
+test('Brewing takes a minute', { ...scenario(), timeout: 10_000 }, () => {
+  // …
+});
+```
+
+- `tags` takes any strings. Use `/` to nest tags in the report's Tags sidebar: `ticket/ABC-123`
+  appears under a `ticket` heading. Tags only affect the report; they are not Vitest's own `tags`
+  option.
+- `groupCases: false` turns off grouping for a `test.for` scenario; see
+  [Parameter tables](./parameter-tables.md#declining-the-merge).
+
+The title is Vitest's own test name. It can use [bold, italic and code](./step-text.md#formatting),
+[row keys](./parameter-tables.md#scenario-titles) and [term refs](./glossary.md#term-refs).
+
+## `Given` / `When` / `Then`
+
+A step is a line of its own: a tagged template, or a call with a plain string.
+
+```ts
+Given`an empty cart`;
+const cart: string[] = [];
+When`I add an item`;
+cart.push('coffee');
+Then('the cart has one item');
+expect(cart).toHaveLength(1);
+```
+
+A step opens when its line runs and stays open until the next step opens, or until the test, hook
+or helper that opened it ends. The statements in between are the step's code; code before the first
+step belongs to no step. Steps don't nest in a test body: each step line closes the one before it.
+
+### Choosing the phase
+
+Choose the phase by what the code does:
+
+- `Given` sets things up. This includes setup calls that change state, like `machine.insert(200)` or
+  seeding a database.
+- `When` performs the one action under test.
+- `Then` only checks the outcome.
+
+Given.js has no narration lint yet, so nothing checks these rules for you. The
+[agent skills](./ai-agents.md) teach them to an agent.
+
+### Steps outside a scenario
+
+A step in a test without `scenario()` records nothing, and Given.js warns once with a
+`GivenJsWarning`. A step outside any test, such as at a module's top level or in a promise that
+outlived its test, records nothing and warns too.
+
+### In hooks and fixtures
+
+Setup is narrated where it happens:
+
+- A `Given` in a `beforeEach` hook or a `test.extend` fixture records in each test it runs for, and
+  lasts until the next step or the end of the hook or the fixture's setup.
+- A `Given` in a `beforeAll` hook is recorded once and leads every scenario of its `describe` block,
+  outermost block first.
+
+```ts
+beforeEach(() => {
+  Given`a coffee machine with 10 coffees`;
+  machine = { coffees: 10, price: 2 };
+});
+```
+
+Only `Given` steps are allowed before the body. A step in `afterEach`, `afterAll`,
+`onTestFinished` or a fixture's teardown throws, and one in an `aroundEach` hook records nothing and
+warns.
+
+### On helper functions
+
+A step line inside a helper is a statement like any other: it follows the caller's step as a
+sibling and stays open after the helper returns, until the caller's next step.
+
+`When.helper(text, fn)`, and `Given.helper` and `Then.helper` likewise, wraps a function instead.
+Each call is a step that closes when the call returns or its promise settles:
+
+```ts
+const insert = When.helper('I insert {amount} coins', (amount: number) => {
+  machine.insert(amount);
+});
+```
+
+`{amount}` names a parameter of the function, which must not be destructured. Called while a step of
+the same phase is open, the helper's step nests inside it. Removing Given.js unwraps it to the
+function.
+
+## Expected errors
+
+Sometimes one call is both the action and the thing you check, most often when you expect an error.
+``When`…`.Then`…`;`` records a `when` around the call and its check, and a sibling `then` once the
+`when` closes without an error:
+
+```ts
+test('Sold out is rejected', scenario(), () => {
+  Given`a machine that has sold its last coffee`;
+  machine.coffees = 0;
+  When`a customer tries to buy a coffee`.Then`the machine reports it is sold out`;
+  expect(() => machine.buy()).toThrow('sold out');
+});
+```
+
+If the `when` ends with an error, only the `when` is recorded, and the test fails as usual.
+
+## Skipped tests and expected failures
+
+Vitest's own modifiers work as usual: `test.skip`, `test.only` and `test.todo`. `test.fails` reports
+an expected failure: the report keeps its steps up to where it broke, and the error that broke it,
+and doesn't count it as failing.
+
+The main use is a scenario written ahead of its implementation, as an executable statement of
+planned behavior. Once it starts passing, the run fails, so the mark comes off.

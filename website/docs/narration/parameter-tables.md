@@ -1,0 +1,91 @@
+---
+title: Parameter tables
+---
+
+# Parameter tables
+
+A `test.for` scenario's cases merge into one scenario with a parameter table. The report shows the
+steps once, and a reader uses the table as a decision table: one row per input combination, with
+its outcomes.
+
+## Rows
+
+The rows go through `cases(…)`, which hands them to `scenario()` and returns them unchanged:
+
+```ts
+test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2, allowed: true }]))(
+  'Paying for a coffee',
+  scenario(),
+  ({ euros, allowed }) => {
+    When`I insert ${euros} euros`;
+    const purchase = machine.pay(euros);
+    Then`the purchase ${allowed ? 'is allowed' : 'is refused'}`;
+    expect(purchase.allowed).toBe(allowed);
+  },
+);
+```
+
+- **Rows are objects with the same keys.** The keys are the columns. Destructure them in the body's
+  parameter list, so each is a bare name in the holes. Array rows have no names to make columns
+  from, so they fail the run.
+- **Write `test.for(cases([…]))`.** A forgotten `cases(…)` fails the run, naming its line, and so do
+  rows handed to `test.for` through a variable.
+- **`named('case-id', row)` gives a row a case ID.** The table then starts with a `case ID` column.
+  Name the row's purpose, such as `touching-edges`, never a value the columns already show. Rows
+  without one get generated IDs, which only repeat their values.
+
+`cases` and `named` return what they are given, so removing Given.js unwraps them.
+
+## Grouping
+
+Anything that differs between cases becomes a column:
+
+- a hole naming a row key, which shows a placeholder in the step;
+- a [Boolean phrase pair](./step-text.md#boolean-phrases) on a row key, which shows both phrases;
+- an attachment whose content differs, headed by its label.
+
+To narrate an input derived from a row, bind it to a `const` of its own first
+(`const price = cupSize * 0.01;`, then `${price}`): it becomes a derived column. Columns appear in
+the order the narration first shows them, so inputs come before outcomes. A value whose exact
+characters matter, such as a padded string, goes through [`literal`](./step-text.md#holes), and the
+column then shows it with its quotes.
+
+The scenario's status, and the status column a table gets when its cases differ, follow
+pytest-given's
+[grouping rules](https://nwilbert.github.io/pytest-given/latest/guide/parametrized/#grouping).
+
+## Scenario titles
+
+A title names row keys with Vitest's own `$name` placeholder, and words a Boolean row key with
+`{flag:true phrase|false phrase}`:
+
+```ts
+test.for(cases([{ cupSize: 200 }, { cupSize: 300 }]))(
+  'Brew a $cupSize ml cup',
+  scenario(),
+  ({ cupSize }) => {
+    // …
+  },
+);
+```
+
+## Declining the merge
+
+Grouping only works when every case has the same steps, with different values. If the steps really
+differ from case to case, add `scenario({ groupCases: false })`: each case is then its own scenario,
+titled as Vitest names it, without a parameter table. When the cases are different behaviors rather
+than one behavior narrated two ways, split them into separate scenarios instead.
+
+## Refused forms
+
+Some ways of writing a `test.for` scenario would make the merged scenario show the wrong text.
+Given.js refuses them: the run fails and says how to fix it, following pytest-given's
+[grouping rules](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md).
+
+| Refused                                                               | Fix                                                       |
+| --------------------------------------------------------------------- | --------------------------------------------------------- |
+| A step line inside an `if` on a row value, so the cases' steps differ | `scenario({ groupCases: false })`, or separate scenarios  |
+| A varying hole that isn't a bare name, like `${order.total}`          | Bind it to a `const` first and use that name              |
+| A hole naming a row key after the body assigned it a new value        | Give the new value a new name                             |
+| A step whose text varies without naming a row key                     | Put the varying part in a hole that names a row key       |
+| A step whose `attach` labels differ between cases                     | Keep the labels the same, and let only the content differ |

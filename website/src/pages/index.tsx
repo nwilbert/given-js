@@ -89,9 +89,10 @@ export default function Home(): ReactNode {
 
         <Heading as="h3">Glossary</Heading>
         <p>
-          A glossary defines the terms your team uses, in Markdown or in code, and the report links
-          them wherever a step mentions them. From a Markdown glossary, Given.js generates a typed
-          module of term handles, so a misspelled term is a type error.
+          A <Link to="/docs/narration/glossary">glossary</Link> defines the terms your team uses, in
+          Markdown or in code, and the report links them wherever a step mentions them. From a
+          Markdown glossary, Given.js generates a typed module of term handles, so a misspelled term
+          is a type error.
         </p>
 
         <Heading as="h2">Example reports</Heading>

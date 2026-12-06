@@ -1,0 +1,71 @@
+---
+title: Step text & placeholders
+---
+
+# Step text & placeholders
+
+A step's text is a template literal, and each hole in it is a value the report highlights. A plain
+string, as in `When('I buy a coffee')`, is shown as written.
+
+## Holes
+
+| Hole                  | Example                                                                       | How it renders                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| A value               | ``When`I pay ${euros} €`;``                                                   | Highlighted. In a [parameter table](./parameter-tables.md), a bare name that is a row key becomes a column.            |
+| A Boolean phrase pair | ``Then`the coffee ${served ? 'is served' : 'is refused'}`;``                  | Both phrases, when the condition is a bare name and both branches are string literals (see [below](#boolean-phrases)). |
+| A formatted value     | ``Then`the total is ${fmt(total, { style: 'currency', currency: 'EUR' })}`;`` | The value formatted with `Intl` options, or with a function: `fmt(total, (t) => t.toFixed(2))`.                        |
+| A literal value       | ``Given`a guest named ${literal(name)}`;``                                    | The value's exact characters, quotes included, so a padded or an empty string can be seen.                             |
+| A term ref            | ``When`${Pg.Guest} ${Pg.book.s} a ${Pg.Room.l}`;``                            | The term, linked to its definition. See [Glossary](./glossary.md#term-refs).                                           |
+
+Values render with one printer: strings as they are, numbers and Booleans as `String()` writes
+them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
+`util.inspect`. `fmt`'s `Intl` options use the locale the plugin's `locale` option names, `en-US`
+by default.
+
+## Formatting
+
+Scenario titles, step text and glossary definitions can use a little Markdown: `**bold**`,
+`*italic*` and `` `code` ``. Everything else shows exactly as written. The rules are pytest-given's,
+which its [Step text page](https://nwilbert.github.io/pytest-given/latest/guide/step-text/#formatting)
+lists in full:
+
+- **Code takes single backticks.**
+- **Underscores never format**, so `__init__` and `snake_case` show as written.
+- **One level:** bold and italic can contain code, but nothing else.
+- **No escapes:** a backslash shows as written. To show a marker, put it in a code span.
+
+Markdown is read only in the text you write, never in a value or a term ref. So a span can't hold a
+hole: ``Then`**${guest}** books`;`` fails, since its markers would show as written. Keep the markers
+inside the plain text beside the hole.
+
+## Boolean phrases
+
+To word a Boolean in a step, write a conditional with two string literals. The true phrase comes
+first:
+
+```ts
+test.for(cases([{ paid: false }, { paid: true }]))(
+  'Paying confirms a booking',
+  scenario(),
+  ({ paid }) => {
+    // …
+    Then`the booking ${paid ? 'is confirmed' : 'stays pending'}`;
+    expect(booking.confirmed).toBe(paid);
+  },
+);
+```
+
+The step shows `the booking {is confirmed / stays pending}`, and the parameter table keeps `true`
+and `false`. Hovering a row in the HTML report puts that row's phrase into the sentence. Any other
+conditional is an ordinary value. The two phrases should complete the same sentence and word what
+the column's name says.
+
+## Scenario titles
+
+A title is Vitest's own test name, so it can't hold holes. It takes tokens instead:
+
+- `$name`, Vitest's own placeholder, names a row key of a `test.for` scenario:
+  `'Brew a $cupSize ml cup'`. The title reads the same with and without Given.js.
+- `{flag:true phrase|false phrase}` words a Boolean row key.
+- `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs.
+- `{{` and `}}` are literal braces.

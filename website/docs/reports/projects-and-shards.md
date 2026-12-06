@@ -1,0 +1,23 @@
+---
+title: Projects & shards
+---
+
+# Projects & shards
+
+## Projects
+
+A config with several Vitest projects records one project per run: `vitest --project <name>` writes
+`<output>/<name>/report.json`, the name percent-encoded where a file name can't hold it. Without
+`--project`, the run fails as it starts.
+
+## Shards
+
+Sharded runs write no report of their own. `vitest --merge-reports <dir>` writes the one an
+unsharded run would. With several projects it takes `--project <name>` too, so one directory of
+blobs gives each project's report:
+
+```bash
+vitest run --project unit --shard=1/2 --reporter=blob --outputFile=blobs/unit-1.json
+vitest run --project unit --shard=2/2 --reporter=blob --outputFile=blobs/unit-2.json
+vitest run --merge-reports blobs --project unit    # writes reports/given/unit/report.json
+```
