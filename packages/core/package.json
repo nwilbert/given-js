@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "Runner-independent core of Given.js: steps, recorder, grouping, glossary and the report writer.",
   "license": "MIT",
+  "homepage": "https://nwilbert.github.io/given-js/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nwilbert/given-js.git",

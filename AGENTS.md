@@ -86,6 +86,7 @@ packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, th
                    command. Depends on Core, has Vitest as a peer dependency, re-exports
                    Core's authoring API. Its skills/ holds the agent skills it ships.
 examples/          Example suites as workspace packages, each with its golden report.json.
+website/           The documentation site: a Docusaurus workspace of its own (Documentation).
 ```
 
 Core's sources have a strict dependency direction, held by `packages/core/test/architecture.test.ts`:
@@ -131,6 +132,31 @@ only through `@given-js/core`.
   tarballs with publint and attw, installs them into a project in the temp directory and runs the
   examples there against the same golden reports. It is the only test that sees `dist/` and
   `publishConfig`. `GIVEN_PACKED_VITEST=minimum` installs the peer range's lower bound instead.
+
+## Documentation
+
+The site at https://nwilbert.github.io/given-js/ is built with Docusaurus from `website/`. Its
+design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-12-06-documentation-site-design.md).
+
+- **A workspace of its own.** `website/pnpm-workspace.yaml` makes `website/` a pnpm workspace with
+  its own lockfile, so the root workspace, `pnpm check` and its `pnpm audit` never see the site's
+  dependencies. Run `pnpm install`, `pnpm start` and `pnpm build` inside `website/`. The
+  `docs.yml` workflow builds it on every push and pull request, audits its lockfile, and deploys it
+  from `main` to GitHub Pages. ESLint ignores `website/`; Prettier formats it.
+- **Pages are Markdown** under `website/docs/`, read as CommonMark (`markdown.format: 'detect'`), so
+  `<` and `{` in prose can't break the build. A page becomes `.mdx` only when it needs a component.
+  Broken links fail the build; links to GitHub and pytest-given's site are not checked.
+- **A feature's commit updates its page**, as it updates its tests.
+- **Given.js documents what it does** and links to pytest-given's pages for reading reports, delta
+  reports and citations, on its `latest` docs. Links into this repository are absolute GitHub URLs
+  on `main`.
+- **Example reports.** `node scripts/render-examples.ts --html website/static/examples` renders them
+  for the unversioned examples page; the docs build runs it, and the output is gitignored.
+- **Versions.** Until the first release the site has one version, labelled Next. At each minor
+  release, run `pnpm docusaurus docs:version <major.minor>` in `website/`, then rewrite
+  `blob/main/` and `tree/main/` to `blob/v<version>/` and `tree/v<version>/` in the new
+  `website/versioned_docs/version-<major.minor>/`, and commit both. A patch release edits that copy
+  directly when its fix touches the docs.
 
 ## Dependencies
 

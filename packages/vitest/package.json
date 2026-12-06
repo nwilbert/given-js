@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "Given.js for Vitest: scenario, runner, reporter and Vite plugin.",
   "license": "MIT",
+  "homepage": "https://nwilbert.github.io/given-js/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nwilbert/given-js.git",
