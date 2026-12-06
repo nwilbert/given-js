@@ -132,7 +132,12 @@ export function documentBlocks(source: string): DocumentBlock[] {
     const topLevel = token.level === 0;
     const line = token.map[0] + 1;
     if (token.type === 'heading_open') {
-      const text = tokens[i + 1]?.content ?? '';
+      // A setext heading may span lines, which read as one, as in a paragraph.
+      const content = tokens[i + 1]?.content ?? '';
+      const text = content
+        .split('\n')
+        .map((l) => l.trim())
+        .join(' ');
       blocks.push({
         block: { kind: 'heading', level: Number(token.tag.slice(1)), text, line },
         topLevel,

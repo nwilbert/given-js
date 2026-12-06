@@ -132,6 +132,20 @@ describe('readGlossary', () => {
     ]);
   });
 
+  test('a setext heading over several lines names its section in one line', () => {
+    const root = glossaryFile(
+      'Rooms and',
+      '  their guests',
+      '---',
+      '',
+      '| Term | Definition |',
+      '|---|---|',
+      '| Guest | A person staying. |',
+    );
+    const glossary = readGlossary({ file: 'GLOSSARY.md', format: 'table' }, root);
+    expect(glossary.terms[0]?.section).toBe('Rooms and their guests');
+  });
+
   test('a table whose header names none of the named columns is skipped', () => {
     const root = glossaryFile(
       '| Price | Amount |',
