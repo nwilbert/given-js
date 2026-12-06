@@ -35,6 +35,7 @@ const examples = [
 export default function Home(): ReactNode {
   const reports = useBaseUrl('/examples');
   const report = `${reports}/coffeeshop.html`;
+  const hotelReport = `${reports}/hotel-booking.html#scenario=hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest`;
   return (
     <Layout description="Narrated scenarios for TypeScript and JavaScript tests, reported with pytest-given">
       <div className="container">
@@ -74,22 +75,27 @@ export default function Home(): ReactNode {
           The tests stay plain Vitest tests: removing Given.js deletes the step lines and the{' '}
           <code>scenario()</code> argument, unwraps <code>cases(…)</code>, and nothing else changes.
         </p>
-        <a
-          className={styles.shot}
-          href={`${reports}/hotel-booking.html#scenario=hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest`}
-          target="_blank"
-          rel="noopener"
-        >
-          <ThemedImage
-            alt="The HTML report of the Hotel booking example: a sidebar of status filters and browse options beside a list of scenarios, one expanded to its Given, When and Then steps with glossary terms underlined."
-            sources={{
-              light: useBaseUrl('/img/report-screenshot-light.png'),
-              dark: useBaseUrl('/img/report-screenshot-dark.png'),
-            }}
-            width={1120}
-            height={588}
-          />
-        </a>
+        <figure className={styles.shot}>
+          <a href={hotelReport} target="_blank" rel="noopener">
+            <ThemedImage
+              alt="The HTML report of the Hotel booking example: a sidebar of status filters and browse options beside a list of scenarios, one expanded to its Given, When and Then steps with glossary terms underlined."
+              sources={{
+                light: useBaseUrl('/img/report-screenshot-light.png'),
+                dark: useBaseUrl('/img/report-screenshot-dark.png'),
+              }}
+              width={1120}
+              height={588}
+            />
+          </a>
+          <figcaption>
+            The report generated from the Hotel booking example's tests: each scenario's steps as
+            the test recorded them, with glossary terms linked.{' '}
+            <a href={hotelReport} target="_blank" rel="noopener">
+              Open the report
+            </a>{' '}
+            to filter, search and browse it.
+          </figcaption>
+        </figure>
 
         <Heading as="h2">Why Given.js?</Heading>
         <p>

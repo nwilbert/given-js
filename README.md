@@ -32,6 +32,8 @@ argument, unwraps `cases(…)`, and nothing else changes.
       <img src="https://raw.githubusercontent.com/nwilbert/given-js/main/website/static/img/report-screenshot-light.png" alt="The HTML report of the Hotel booking example: a sidebar of status filters and browse options beside a list of scenarios, one expanded to its Given, When and Then steps with glossary terms underlined." width="840">
     </picture>
   </a>
+  <br>
+  <em>The report generated from the Hotel booking example's tests.</em>
 </p>
 
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables,
