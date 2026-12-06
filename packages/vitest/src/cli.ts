@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { GivenError, relPath } from '@given-js/core';
-import { resolveConfig } from 'vitest/node';
+import { messageOf } from './errors.ts';
 import { isCodeGlossary, syncModule } from './glossary.ts';
 import type { GivenOptions } from './reporter.ts';
 import { checkSkills, installSkills } from './skills.ts';
@@ -29,13 +29,15 @@ export async function main(argv: string[]): Promise<number> {
     return args.command === 'skills' ? skills(args, cwd) : await glossary(args, cwd);
   } catch (error) {
     // Exit 1 means drift, so a config that fails to load must not exit with it.
-    const message = error instanceof Error ? error.message : String(error);
+    const message = messageOf(error);
     process.stderr.write(error instanceof GivenError ? `${message}\n` : `Given.js: ${message}\n`);
     return 2;
   }
 }
 
 async function glossary(args: GlossaryArgs, cwd: string): Promise<number> {
+  // Imported here, so `skills install` never loads Vitest.
+  const { resolveConfig } = await import('vitest/node');
   // No root: one the config sets applies, as under `vitest` without --root.
   const config = await resolveConfig({
     ...(args.config ? { config: resolve(cwd, args.config) } : {}),

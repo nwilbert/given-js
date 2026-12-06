@@ -27,6 +27,7 @@ import {
   type RunnerTestSuite,
   type TestTryOptions,
 } from 'vitest';
+import { isRefusal } from './errors.ts';
 import { GLOSSARY_KEY, type GivenResult, type InjectGlossary } from './meta.ts';
 
 // What the plugin hands this worker through the environment: the locale Core's steps use, and
@@ -257,7 +258,7 @@ function emptyResult(row: CaseRow | null): GivenResult {
 function refusalsOf(test: RunnerTestCase, errorsAtStart: number): string[] {
   return (test.result?.errors ?? [])
     .slice(errorsAtStart)
-    .filter((error) => error.name === 'GivenError')
+    .filter(isRefusal)
     .map((error) => error.message);
 }
 

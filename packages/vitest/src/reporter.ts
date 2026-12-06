@@ -25,6 +25,7 @@ import {
   writeReport,
 } from '@given-js/core';
 import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
+import { isRefusal, messageOf } from './errors.ts';
 import {
   checkGlossary,
   type GlossaryOption,
@@ -175,7 +176,7 @@ export class GivenReporter implements Reporter {
       // A declaration the module's copy of Core refused speaks for itself.
       if (error instanceof GivenError) throw error;
       throw new GivenError(
-        `Given.js: cannot load the glossary module ${shown}: ${error instanceof Error ? error.message : String(error)}`,
+        `Given.js: cannot load the glossary module ${shown}: ${messageOf(error)}`,
       );
     }
     return codeGlossary(exports, shown, root);
@@ -190,7 +191,7 @@ function refusalsIn(modules: readonly TestModule[], root: string): string[] {
   const refusals = new Set<string>();
   const refused = (errors: readonly { name?: string; message?: string }[], where: string) => {
     for (const error of errors) {
-      if (error.name === 'GivenError') refusals.add(`${error.message ?? ''} (${where})`);
+      if (isRefusal(error)) refusals.add(`${error.message ?? ''} (${where})`);
     }
   };
   for (const module of modules) {

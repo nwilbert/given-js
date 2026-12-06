@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
+import { messageOf } from './errors.ts';
 import { checkGlossary, isCodeGlossary, resolvedGlossary, syncModule } from './glossary.ts';
 import { oneProjectError, recordingProjects } from './projects.ts';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
@@ -43,7 +44,7 @@ export function given(options: GivenOptions = {}): Plugin {
           syncModule(glossary, root, 'write');
           logged = null;
         } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
+          const message = messageOf(error);
           if (message !== logged) server.config.logger.error(message);
           logged = message;
         }
