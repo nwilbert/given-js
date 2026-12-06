@@ -10,7 +10,15 @@ deals with. Domain-Driven Design calls this shared vocabulary the
 titles refer to its terms through handles. The report highlights each such word, shows the term's
 definition on hover, and lists all terms in a **Glossary** tab that can filter scenarios by term.
 
-A suite has one glossary, kept in Markdown or declared in code.
+A suite has one glossary, kept in Markdown or declared in code:
+
+- **You keep a `GLOSSARY.md`, or want one:** [Markdown glossary](#markdown-glossary), the
+  recommended default.
+- **You'd rather declare terms next to the tests:** [Code glossary](#code-glossary).
+- **Either way, to use a term in a step or a title:** [Term refs](#term-refs).
+
+The rest of the page applies to both: [definitions](#definitions), [kinds](#kinds),
+[sections](#glossary-sections) and [avoided words](#avoided-words).
 
 ## Markdown glossary
 
