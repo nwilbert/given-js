@@ -4,7 +4,13 @@ import type { CapturedCase } from '../src/capture.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
 import { type BuildContext, buildReport } from '../src/report/build.ts';
 import { toErrorInfo } from '../src/report/errors.ts';
-import { context as groupingContext, hole, literal, root, step } from './grouping-support.ts';
+import {
+  context as groupingContext,
+  substitution,
+  literal,
+  root,
+  step,
+} from './grouping-support.ts';
 import { validateReport } from './validate.ts';
 
 const file = join(root, 'tests', 'coffee.test.ts');
@@ -19,7 +25,7 @@ const recorded: CapturedCase = {
     step('when', [literal('I buy a coffee')], {
       attachments: [{ label: 'State', content: '{}', contentType: 'json' }],
     }),
-    step('then', [literal('I pay '), hole('2', 'euros'), literal(' €')]),
+    step('then', [literal('I pay '), substitution('2', 'euros'), literal(' €')]),
   ],
   unread: [],
 };

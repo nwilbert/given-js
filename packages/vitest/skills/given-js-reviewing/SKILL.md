@@ -53,7 +53,7 @@ constant or helper the test uses may be elsewhere too, so read around before you
 **Step text may abstract, but it must never overstate.**
 
 - **Values:** a quantity, date or amount in the text must match the code's data, even when every
-  assertion passes. Ask for a hole (`${BATCH_SIZE}`) over a literal copied from a constant.
+  assertion passes. Ask for a substitution (`${BATCH_SIZE}`) over a literal copied from a constant.
 - **Phrase pairs:** in `${paid ? 'is confirmed' : 'stays pending'}` the true phrase comes first, and
   nothing checks that the words fit. Read the first phrase against a row whose value is `true`:
   `${paid ? 'stays pending' : 'is confirmed'}` over code that confirms when `paid` runs green and

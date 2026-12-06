@@ -71,52 +71,54 @@ describe('readTemplate', () => {
     const site = { file, line: 1, column: 1 };
     writeFileSync(file, 'When`I pay ${euros} €`;\n');
     expect(readTemplate(site, ['I pay ', ' €'])).toEqual({
-      holes: [{ kind: 'name', text: 'euros' }],
+      substitutions: [{ kind: 'name', text: 'euros' }],
     });
     writeFileSync(file, 'When`I pay ${cents} cents`;\n');
     expect(readTemplate(site, ['I pay ', ' cents'])).toHaveProperty('unread');
     forgetFiles();
     expect(readTemplate(site, ['I pay ', ' cents'])).toEqual({
-      holes: [{ kind: 'name', text: 'cents' }],
+      substitutions: [{ kind: 'name', text: 'cents' }],
     });
   });
 
   test('reads a bare name', () => {
     expect(readTemplate(siteOf('When`I pay'), ['I pay ', ' €'])).toEqual({
-      holes: [{ kind: 'name', text: 'euros' }],
+      substitutions: [{ kind: 'name', text: 'euros' }],
     });
   });
 
   test('reads a phrase', () => {
     expect(readTemplate(siteOf('Then`the coffee'), ['the coffee ', ''])).toEqual({
-      holes: [{ kind: 'phrase', name: 'served', whenTrue: 'is served', whenFalse: 'is refused' }],
+      substitutions: [
+        { kind: 'phrase', name: 'served', whenTrue: 'is served', whenFalse: 'is refused' },
+      ],
     });
   });
 
   test('reads a compound expression', () => {
     expect(readTemplate(siteOf('Then`it costs'), ['it costs ', ''])).toEqual({
-      holes: [{ kind: 'expression', text: 'order.total' }],
+      substitutions: [{ kind: 'expression', text: 'order.total' }],
     });
   });
 
   test('reads fmt and literal by their first argument', () => {
     expect(readTemplate(siteOf('Then`it shows'), ['it shows ', ''])).toEqual({
-      holes: [{ kind: 'fmt', text: 'price' }],
+      substitutions: [{ kind: 'fmt', text: 'price' }],
     });
     expect(readTemplate(siteOf('Given`a guest'), ['a guest named ', ''])).toEqual({
-      holes: [{ kind: 'literal', text: 'name' }],
+      substitutions: [{ kind: 'literal', text: 'name' }],
     });
   });
 
   test('counts UTF-16 columns after non-ASCII text on the line', () => {
     expect(readTemplate(siteOf('When`after unicode'), ['after unicode ', ''])).toEqual({
-      holes: [{ kind: 'name', text: 'x' }],
+      substitutions: [{ kind: 'name', text: 'x' }],
     });
   });
 
   test('reads a multi-line template', () => {
     expect(readTemplate(siteOf('When`a multi-line'), ['a multi-line\n  template ', ''])).toEqual({
-      holes: [{ kind: 'name', text: 'y' }],
+      substitutions: [{ kind: 'name', text: 'y' }],
     });
   });
 
@@ -143,7 +145,7 @@ describe('readScenarioCall', () => {
     });
   });
 
-  test('reads a template title without holes, and none with holes', () => {
+  test('reads a template title without substitutions, and none with substitutions', () => {
     expect(readScenarioCall(siteOf('scenario(), () => {});\n  test(`Held'))).toMatchObject({
       title: 'Template title',
     });

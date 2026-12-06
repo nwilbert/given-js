@@ -21,9 +21,9 @@ JavaScript's BDD tools are Gherkin (cucumber-js, jest-cucumber), the screenplay 
 Playwright's `test.step`). None narrates a test body with typed values, and none carries a
 glossary, stories, parameter tables, citations or a delta.
 
-The .NET and JVM designs each found a compiler feature to get a hole's source text:
+The .NET and JVM designs each found a compiler feature to get a substitution's source text:
 `CallerArgumentExpression` in C#, a placeholder name or a compiler plugin on the JVM. JavaScript
-has the closest counterpart of Python's t-strings, tagged templates, but a tag receives a hole's
+has the closest counterpart of Python's t-strings, tagged templates, but a tag receives a substitution's
 value without its source text, and the runners load TypeScript through four different transform
 pipelines. This design reads the source text at run time instead, from the call site, the way
 Jest's and Vitest's inline snapshots find the call they rewrite.
@@ -110,23 +110,23 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
   modifier needs a counterpart (`scenario.skip`, `scenario.fails`, …), and removing Given.js renames
   every call.
 
-**A hole's source text.**
+**A substitution's source text.**
 
-- **Tagged templates, with hole source read from the call site** (chosen). `` When`I pay ${euros} €` ``
+- **Tagged templates, with substitution source read from the call site** (chosen). `` When`I pay ${euros} €` ``
   is ordinary JavaScript. At the call, the recorder reads the caller's frame from a stack trace,
   which the runner has already mapped to the original file, line and column, parses the tagged
-  template there and takes each hole's source text. It works under every runner, since each maps
+  template there and takes each substitution's source text. It works under every runner, since each maps
   stack traces for its own error output, so later adapters inherit it
   ([spike 1](#spikes) confirmed it under Vitest, `node:test` and Playwright Test).
-- **A transform plugin that passes hole source text** (rejected as the primary mechanism). It needs
+- **A transform plugin that passes substitution source text** (rejected as the primary mechanism). It needs
   a plugin per pipeline (Vite for Vitest, babel-jest, ts-jest and SWC for Jest), and Playwright
   Test and `node:test` load TypeScript with no plugin hook. A Vite plugin may later serve Vitest as
   a faster path that records the same expressions.
-- **Naming holes in the value** (rejected). `` When`I pay ${{euros}} €` `` passes an object whose
-  one key names the hole and needs nothing at run time. Every named hole gets double braces, and an
+- **Naming substitutions in the value** (rejected). `` When`I pay ${{euros}} €` `` passes an object whose
+  one key names the substitution and needs nothing at run time. Every named substitution gets double braces, and an
   object with one key becomes ambiguous with an object value.
 - **A placeholder string with a values object** (held as the fallback). `When('I pay {euros} €',
-  { euros })` names each hole through the shorthand property, so it needs no source reading. Every
+  { euros })` names each substitution through the shorthand property, so it needs no source reading. Every
   name is written twice, and `order.total` needs an explicit `{ total: order.total }`. It is the
   way out if source reading fails ([spike 1](#spikes)).
 
@@ -147,11 +147,11 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 | First runner | xUnit.net v3 | JUnit Jupiter | Vitest |
 | Scenario marker | `[Scenario]` beside `[Fact]` | `@Scenario` beside `@Test` | `scenario(…)` as an option of `test(…)` |
 | Step text | interpolated string handler | template and arguments, Kotlin string templates | tagged template |
-| A hole's source text | `CallerArgumentExpression` | the placeholder's name, the Kotlin compiler plugin | read from the call site at run time |
+| A substitution's source text | `CallerArgumentExpression` | the placeholder's name, the Kotlin compiler plugin | read from the call site at run time |
 | Step shapes | `using` block, delegate | try-with-resources, `run` | a statement marker, `When.helper` for helpers |
 | Open steps | `AsyncLocal` | thread-local, `GivenContext` for coroutines | the current test's open step |
 | Phrases | `{served:is served\|is refused}` | the same, `.phrase(…)` in Kotlin | `${served ? 'is served' : 'is refused'}` |
-| Literal hole | open question | open question | `${literal(x)}` |
+| Literal substitution | open question | open question | `${literal(x)}` |
 | Outcomes | the platform's message bus | the platform listener | the runner's reporter |
 | Glossary handles | source generator, PascalCase | build task, UPPER_SNAKE_CASE | generated module, term names as keys |
 | Static lint | Roslyn analyzers | javac plugin | the type checker, an ESLint plugin later |
@@ -159,7 +159,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 
 Two differences matter beyond spelling. A JavaScript test has no method name, so its title is
 its identity: retitling a scenario renames it, and the delta's [rename log](https://github.com/nwilbert/pytest-given/blob/main/docs/site/delta-report.md)
-matters more than on the other platforms. And a literal hole costs nothing in JavaScript, since
+matters more than on the other platforms. And a literal substitution costs nothing in JavaScript, since
 a wrapper call is idiomatic there. The .NET and JVM specs list `Literal(x)` among their options,
 and this design's choice speaks for it.
 
@@ -284,7 +284,7 @@ leaves them in the title.
 
 Vitest hands the reporter only the formatted title, so the recorder reads the title as declared
 from the source at the `scenario(…)` call: the string literal, or the template literal without
-holes, that the enclosing `test` or `test.for` call takes first. A `$name` naming no row key fails
+substitutions, that the enclosing `test` or `test.for` call takes first. A `$name` naming no row key fails
 the run, with the grouping refusals. A `test.for` scenario whose title cannot be read, because it
 is neither of those or the source is unreadable, reports one per-case scenario per row, with a
 warning. The type checker
@@ -349,7 +349,7 @@ raises until image attachments arrive with the Playwright spec. Called with no s
 raises.
 
 **Plain strings.** `When('I buy a coffee');` takes a string, exactly Python's plain string. A
-template without holes needs no such call, as ``When`I buy a coffee`;`` holds no values either.
+template without substitutions needs no such call, as ``When`I buy a coffee`;`` holds no values either.
 
 **Lint configuration.** typescript-eslint's `no-unused-expressions`, part of its `recommended`
 configs, reports a tagged template standing as a statement of its own unless the rule's
@@ -359,22 +359,22 @@ A plain-string step is a call, which the rule allows.
 
 ### Step text: tagged templates
 
-A tag receives the template's literal parts (`strings`, with `strings.raw`) and the holes' values,
-which map onto narration parts directly. What a tag does not receive is each hole's source text,
+A tag receives the template's literal parts (`strings`, with `strings.raw`) and the substitutions' values,
+which map onto narration parts directly. What a tag does not receive is each substitution's source text,
 which grouping matches against row keys. The recorder reads it from the call site (see
-[Source reading](#source-reading)), so a hole records:
+[Source reading](#source-reading)), so a substitution records:
 
 - **`${euros}`**: a value with its rendering and `euros` as its expression. `${order.total}`
   records the expression `order.total`, which renders fine and cannot become a column, as in
   Python. A row is destructured in the body's parameter list, so its keys are bare names in the
-  holes.
+  substitutions.
 - **`${served ? 'is served' : 'is refused'}`**: a phrase. A conditional whose test is a bare name
   and whose branches are string literals records a value with the expression `served` and the
   part's `phrases`. Any other conditional is an ordinary value.
 - **`${fmt(price, { minimumFractionDigits: 2 })}`** and **`${fmt(price, (p) => p.toFixed(2))}`**: a
   formatted value. `fmt` takes `Intl.NumberFormatOptions`, `Intl.DateTimeFormatOptions` or a
   function, and returns the text. Its expression is `price`, and the recorder keeps the formatter
-  with the value, so grouping can render a row's value the way the hole did.
+  with the value, so grouping can render a row's value the way the substitution did.
 - **`${literal(name)}`**: sets the placeholder's `literal`, for values whose exact characters
   matter, as Python's `!r` does.
 - **`${Pg.Guest}`**, **`${Pg.Guest.l}`**, **`${Pg.Guest('guests')}`**: a term ref.
@@ -390,13 +390,13 @@ off. `fmt`'s `Intl` options use the locale `en-US` unless the adapter's `locale`
 another.
 
 **Markdown is read within each literal part alone**, as pytest-given reads it, so a span whose
-markers sit on either side of a hole (``When`I buy **${n}** coffees`;``) would render its markers
+markers sit on either side of a substitution (``When`I buy **${n}** coffees`;``) would render its markers
 as written. A step line like that raises when it runs, a helper's text when the helper is defined,
-and a scenario title fails the run, each naming the hole and the span, as pytest-given refuses it.
-A span within the text beside a hole is fine.
+and a scenario title fails the run, each naming the substitution and the span, as pytest-given refuses it.
+A span within the text beside a substitution is fine.
 
-**When the source cannot be read**, the holes record their values with no expression. The text
-still reports. A hole that varies between cases then fails grouping, and the refusal names the
+**When the source cannot be read**, the substitutions record their values with no expression. The text
+still reports. A substitution that varies between cases then fails grouping, and the refusal names the
 unread call site and the reason (no source map, a bundled file, a template whose literal parts no
 longer match).
 
@@ -416,7 +416,7 @@ itself (Vitest's `experimental.viteModuleRunner: false`, `node:test`), positions
 the text agrees with the frame. Vitest reads its own task locations from the `stack` text too.
 
 For a step, it then parses that file, finds the innermost tagged template containing the
-position, and takes each hole's source text and shape (bare name, conditional, `fmt`, `literal`).
+position, and takes each substitution's source text and shape (bare name, conditional, `fmt`, `literal`).
 It confirms the match by comparing the template's literal parts with the tag's `strings.raw`, so a
 frame that a runner left unmapped is caught there. A mismatch drops the expressions, as an
 unreadable file does. V8's columns count UTF-16 code units, as JavaScript parsers' offsets do, so
@@ -480,9 +480,9 @@ rules of [Per-case columns](https://github.com/nwilbert/pytest-given/blob/main/d
 authority for every recorder: the grouped step tree shows only what every case shares, and
 anything that varies becomes a column.
 
-- A varying hole whose expression names a row key becomes a placeholder for that key's `param`
+- A varying substitution whose expression names a row key becomes a placeholder for that key's `param`
   column.
-- A varying hole whose expression is another bare name becomes a `derived` column named for it.
+- A varying substitution whose expression is another bare name becomes a `derived` column named for it.
 - An attachment whose content varies under one label becomes an `attachment` column, its badge
   staying on its step.
 - A term ref bound to a row key becomes a column of term refs.
@@ -490,12 +490,12 @@ anything that varies becomes a column.
 The five [rejected authoring forms](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md#rejected-authoring-forms)
 fail the run, each with its TypeScript fix:
 
-1. Step text that varies but records no holes: a plain string built at run time. *Use a tagged
+1. Step text that varies but records no substitutions: a plain string built at run time. *Use a tagged
    template.*
-2. A varying hole whose expression is not a bare name, or is unknown because the source could not
+2. A varying substitution whose expression is not a bare name, or is unknown because the source could not
    be read. *Bind it to a `const` and narrate that*, or the unread call site and its reason.
-3. A hole whose expression names a row key but whose value does not render as that key's value
-   does, because the body rebound the name. The recorder renders the row's value with the hole's
+3. A substitution whose expression names a row key but whose value does not render as that key's value
+   does, because the body rebound the name. The recorder renders the row's value with the substitution's
    own formatter and compares the text. *Rename the local.*
 4. A term ref that varies between cases without naming a row key. *Split the term ref from the
    value.*
@@ -543,7 +543,7 @@ raises even when a failed `beforeAll` hook kept every test of the block from run
 ### Helpers
 
 A helper narrates itself in one of two ways. A step written in its body is a statement like any
-other, its holes naming the helper's parameters. It follows the caller's step as a sibling and
+other, its substitutions naming the helper's parameters. It follows the caller's step as a sibling and
 stays open after the helper returns, until the caller's next step:
 
 ```ts
@@ -707,7 +707,7 @@ When either is a scenario, one could record the other's steps, so both fail with
 unrecorded, and a scenario starting while it still runs fails as well. Two tests without scenario
 record nothing and run concurrently as they would without Given.js.
 
-A mistake Given.js refuses in a worker, such as these overlaps, a span around a hole or a step
+A mistake Given.js refuses in a worker, such as these overlaps, a span around a substitution or a step
 after the test body, throws a `GivenError`. It fails its test, and the run as well: the runner
 keeps each attempt's `GivenError`s in the test's `meta` before Vitest drops those of a
 `test.fails` that failed as expected, and the reporter writes no report while a test, block or file
@@ -738,7 +738,7 @@ Tests run in workers, and the reporter runs in the main process. The runner's `o
 after every hook and teardown of the attempt, writes the recorded case into `task.meta`, which
 Vitest serializes to the main process, and the reporter reads it from `testCase.meta()`.
 
-What crosses is Core's own recorded case: steps with each hole's expression, the case's row and
+What crosses is Core's own recorded case: steps with each substitution's expression, the case's row and
 its outcome. It never leaves the run, so it carries no version, as pytest-given's pytest-xdist
 hand-off carries none.
 
@@ -1017,8 +1017,8 @@ how to write one (`output`) and then point to them.
 
 - **Source reading is the foundation.** A runner whose stack traces are not mapped to the original
   file, a library that replaces `Error.prepareStackTrace` with one that does not map, or a bundler
-  that inlines test files, leaves every hole without an expression. Text still reports, and only
-  varying holes in grouped scenarios fail, with a message naming the cause. The same leaves
+  that inlines test files, leaves every substitution without an expression. Text still reports, and only
+  varying substitutions in grouped scenarios fail, with a message naming the cause. The same leaves
   `cases(…)` unchecked at collection.
 - **Two implementations of grouping and the glossary.** The TypeScript rules can drift from
   pytest-given's: a table pytest-given would refuse, or a term ID derived differently. The per-case
@@ -1051,7 +1051,7 @@ how to write one (`output`) and then point to them.
 - **Nesting in a test body.** A callback form beside the step lines, ``When`…`(() => …)``, would
   nest steps in a test body. Removing it restructures a test, which is why the design leaves it
   out. Worth it only if users ask.
-- **A Vite plugin** that passes hole source text at transform time, for Vitest suites where source
+- **A Vite plugin** that passes substitution source text at transform time, for Vitest suites where source
   maps are switched off.
 - **Several Vitest projects per run.** Given.js records one project per run (see
   [Projects](#projects)). Several would need each project's options in its own workers. A lead:

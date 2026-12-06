@@ -86,7 +86,7 @@ export function paramFormats(group: Group): Map<string, Map<string, string>> {
   return formats;
 }
 
-/** A narration with its text derived from its parts; a narration without holes keeps none. */
+/** A narration with its text derived from its parts; a narration without substitutions keeps none. */
 export function narrationOf(parts: NarrationPart[]): Narration {
   const text = parts.map(partText).join('');
   return { text, parts: parts.every((part) => 'value' in part) ? [] : parts };
@@ -130,7 +130,7 @@ function caseCells(site: PartSite, builder: ColumnBuilder): Map<string, CellValu
   return cells;
 }
 
-/** What a column holds for a hole: the text it rendered, or the Boolean behind a phrase. */
+/** What a column holds for a substitution: the text it rendered, or the Boolean behind a phrase. */
 function cellOf(part: CapturedValue): CellValue {
   return part.phrases ? part.rendered === part.phrases.true : part.rendered;
 }

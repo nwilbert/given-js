@@ -4,12 +4,12 @@ title: Step text & placeholders
 
 # Step text & placeholders
 
-A step's text is a template literal, and each hole in it is a value the report highlights. A plain
+A step's text is a template literal, and each substitution in it is a value the report highlights. A plain
 string, as in `#!ts When('I buy a coffee')`, is shown as written.
 
-## Holes
+## Substitutions
 
-| Hole                  | Example                                                                            | How it renders                                                                                                                                                           |
+| Substitution          | Example                                                                            | How it renders                                                                                                                                                           |
 | --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A value               | ``#!ts When`I pay ${euros} €`;``                                                   | Highlighted. In a [parameter table](./parameter-tables.md), a bare name that is a row key becomes a column.                                                              |
 | A Boolean phrase pair | ``#!ts Then`the coffee ${served ? 'is served' : 'is refused'}`;``                  | The phrase that applies. In a parameter table, both phrases, when the condition is a bare row key and both branches are string literals (see [below](#boolean-phrases)). |
@@ -35,8 +35,8 @@ lists in full:
 - **No escapes:** a backslash shows as written. To show a marker, put it in a code span.
 
 Markdown is read only in the text you write, never in a value or a term ref. So a span can't hold a
-hole: ``#!ts Then`**${guest}** books`;`` fails, since its markers would show as written. Keep the markers
-inside the plain text beside the hole.
+substitution: ``#!ts Then`**${guest}** books`;`` fails, since its markers would show as written. Keep the markers
+inside the plain text beside the substitution.
 
 ## Boolean phrases
 
@@ -63,7 +63,7 @@ the column's name says.
 
 ## Scenario titles
 
-A title is Vitest's own test name, so it can't hold holes. It takes tokens instead:
+A title is Vitest's own test name, so it can't hold substitutions. It takes tokens instead:
 `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are
 [term refs](./glossary.md#term-refs), and `{{` and `}}` are literal braces. A `test.for` scenario's
 title also names its row keys; see [Parameter tables](./parameter-tables.md#scenario-titles).

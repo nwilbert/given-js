@@ -16,11 +16,11 @@ import { shared } from '../shared.ts';
 import type { CallSite } from '../capture.ts';
 import { describeSite as where } from './call-site.ts';
 
-export type HoleShape =
+export type SubstitutionShape =
   | { kind: 'name' | 'expression' | 'fmt' | 'literal'; text: string }
   | { kind: 'phrase'; name: string; whenTrue: string; whenFalse: string };
 
-export type TemplateRead = { holes: HoleShape[] } | { unread: string };
+export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: string };
 
 export type ScenarioCallRead =
   | {
@@ -30,7 +30,7 @@ export type ScenarioCallRead =
     }
   | { unread: string };
 
-/** The tagged template at `site`, confirmed by its literal parts, with each hole's shape. */
+/** The tagged template at `site`, confirmed by its literal parts, with each substitution's shape. */
 export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRead {
   const file = parsed(site.file);
   if (!file) return { unread: `cannot read ${where(site)}` };
@@ -41,7 +41,7 @@ export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRe
   if (quasis.length !== raw.length || quasis.some((q, i) => q !== raw[i])) {
     return { unread: `the template at ${where(site, true)} no longer matches its call` };
   }
-  return { holes: quasi.expressions.map((e) => holeShape(e, file.source)) };
+  return { substitutions: quasi.expressions.map((e) => substitutionShape(e, file.source)) };
 }
 
 /** The `test`, `test.for(…)` or `test.each(…)` call whose arguments hold the `scenario(…)` at `site`. */
@@ -164,7 +164,7 @@ function isTaggedTemplate(node: Node): node is TaggedTemplateExpression {
   return node.type === 'TaggedTemplateExpression';
 }
 
-function holeShape(expression: Argument, source: string): HoleShape {
+function substitutionShape(expression: Argument, source: string): SubstitutionShape {
   const e = unwrap(expression);
   const text = source.slice(e.start, e.end);
   if (e.type === 'Identifier') return { kind: 'name', text };

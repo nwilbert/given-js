@@ -9,7 +9,7 @@ export interface Formatted {
   readonly [FORMATTED]: true;
   readonly value: unknown;
   readonly text: string;
-  /** Kept so a row's value can be rendered the way this hole rendered its own. */
+  /** Kept so a row's value can be rendered the way this substitution rendered its own. */
   readonly format: Format<never>;
 }
 

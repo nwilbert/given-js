@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { GroupingError } from '../src/grouping/errors.ts';
 import { buildReport } from '../src/report/build.ts';
-import { cases, context, hole, literal, plain, step } from './grouping-support.ts';
+import { cases, context, substitution, literal, plain, step } from './grouping-support.ts';
 
 function refusal(results: Parameters<typeof buildReport>[0]): string {
   try {
@@ -31,34 +31,37 @@ function pricing(
 describe('the rejected forms', () => {
   test('rule 1: a plain-string step whose text varies', () => {
     expect(refusal(pricing((flavor) => plain('when', `I brew ${flavor}`)))).toBe(
-      `step narration in ${id} varies across cases but records no holes — a plain string bakes case [vanilla]'s values. Use a tagged template: When\`…\`, or scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `step narration in ${id} varies across cases but records no substitutions — a plain string bakes case [vanilla]'s values. Use a tagged template: When\`…\`, or scenario({ groupCases: false }) to report one scenario per case.${at}`,
     );
   });
 
-  test('rule 2: a varying hole whose expression is not a bare name', () => {
+  test('rule 2: a varying substitution whose expression is not a bare name', () => {
     expect(
-      refusal(pricing((_f, i) => [literal('it costs '), hole(String(2 + i), 'order.total')])),
+      refusal(
+        pricing((_f, i) => [literal('it costs '), substitution(String(2 + i), 'order.total')]),
+      ),
     ).toBe(
       `'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,
     );
   });
 
-  test('an unread varying hole names its call site', () => {
-    const results = pricing((_f, i) => [literal('it costs '), hole(String(2 + i), null)]).map(
-      (r) => ({
-        ...r,
-        recorded: r.recorded && {
-          ...r.recorded,
-          unread: ['no tagged template at coffee.test.ts:9:5'],
-        },
-      }),
-    );
+  test('an unread varying substitution names its call site', () => {
+    const results = pricing((_f, i) => [
+      literal('it costs '),
+      substitution(String(2 + i), null),
+    ]).map((r) => ({
+      ...r,
+      recorded: r.recorded && {
+        ...r.recorded,
+        unread: ['no tagged template at coffee.test.ts:9:5'],
+      },
+    }));
     expect(refusal(results)).toBe(
-      `a hole in ${id} varies across cases, but its source could not be read (no tagged template at coffee.test.ts:9:5), so nothing names its column. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+      `a substitution in ${id} varies across cases, but its source could not be read (no tagged template at coffee.test.ts:9:5), so nothing names its column. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,
     );
   });
 
-  test('rule 3: a hole naming a row key that narrates another value', () => {
+  test('rule 3: a substitution naming a row key that narrates another value', () => {
     const results = cases(
       'Paying $euros',
       ['1', '2'].map((euros) => ({
@@ -66,7 +69,7 @@ describe('the rejected forms', () => {
         steps: [
           step('when', [
             literal('I pay '),
-            hole(String(Number(euros) * 2), 'euros', { rowRendered: euros }),
+            substitution(String(Number(euros) * 2), 'euros', { rowRendered: euros }),
           ]),
         ],
       })),
@@ -108,7 +111,7 @@ describe('the rejected forms', () => {
       refusal(
         pricing((flavor, i) => [
           literal(i ? 'I owe ' : 'I pay '),
-          hole(flavor, 'flavor', { rowRendered: flavor }),
+          substitution(flavor, 'flavor', { rowRendered: flavor }),
         ]),
       ),
     ).toContain(
@@ -118,7 +121,7 @@ describe('the rejected forms', () => {
       refusal(
         pricing((flavor, i) => [
           literal('I pay '),
-          hole(flavor, i ? 'other' : 'flavor', { rowRendered: flavor }),
+          substitution(flavor, i ? 'other' : 'flavor', { rowRendered: flavor }),
         ]),
       ),
     ).toContain("narrates a different expression ('flavor' vs 'other') in its when step");
@@ -127,7 +130,7 @@ describe('the rejected forms', () => {
   test('rule 6: a differently shaped narration, or a different formatting', () => {
     const paid = (flavor: string) => [
       literal('I pay '),
-      hole(flavor, 'flavor', { rowRendered: flavor }),
+      substitution(flavor, 'flavor', { rowRendered: flavor }),
     ];
     expect(
       refusal(pricing((flavor, i) => (i ? [...paid(flavor), literal(' now')] : paid(flavor)))),
@@ -136,7 +139,7 @@ describe('the rejected forms', () => {
       refusal(
         pricing((flavor, i) => [
           literal('I pay '),
-          hole(flavor, 'flavor', { rowRendered: flavor, literal: i === 1 }),
+          substitution(flavor, 'flavor', { rowRendered: flavor, literal: i === 1 }),
         ]),
       ),
     ).toContain("narrates a different formatting of 'flavor' in its when step");
@@ -189,7 +192,7 @@ describe('the rejected forms', () => {
   });
 
   test('none fires when the text is constant across cases', () => {
-    const results = pricing(() => [literal('it costs '), hole('2', 'order.total')]);
+    const results = pricing(() => [literal('it costs '), substitution('2', 'order.total')]);
     expect(() => buildReport(results, context)).not.toThrow();
   });
 });

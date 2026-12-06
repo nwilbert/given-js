@@ -11,7 +11,7 @@ export type CapturedPart =
       expression: string | null;
       literal: boolean;
       phrases: Phrases | null;
-      /** The row's value under `expression`, rendered the way this hole renders it. */
+      /** The row's value under `expression`, rendered the way this substitution renders it. */
       rowRendered: string | null;
     }
   | {
@@ -35,7 +35,7 @@ export function partText(part: CapturedPart): string {
 }
 
 export interface CapturedNarration {
-  /** Only literals for a plain string or a template without holes. */
+  /** Only literals for a plain string or a template without substitutions. */
   parts: CapturedPart[];
 }
 
@@ -43,7 +43,7 @@ export function narrationText(narration: CapturedNarration): string {
   return narration.parts.map(partText).join('');
 }
 
-export function hasHoles(narration: CapturedNarration): boolean {
+export function hasSubstitutions(narration: CapturedNarration): boolean {
   return narration.parts.some((part) => part.kind !== 'literal');
 }
 

@@ -24,7 +24,7 @@ export function literal(value: string): CapturedPart {
   return { kind: 'literal', value };
 }
 
-export function hole(
+export function substitution(
   rendered: string,
   expression: string | null,
   extra: {

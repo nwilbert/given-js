@@ -43,9 +43,9 @@ Attaches a string as text, anything else as JSON, to the open step. See
 
 ## `fmt(value, format)` and `literal(value)`
 
-`fmt` renders a number, a bigint or a `Date` in a hole with `Intl` options or a function
-`(value) => string`. `literal` shows a hole's exact characters, quotes included. See
-[Holes](../narration/step-text.md#holes).
+`fmt` renders a number, a bigint or a `Date` in a substitution with `Intl` options or a function
+`(value) => string`. `literal` shows a substitution's exact characters, quotes included. See
+[Substitutions](../narration/step-text.md#substitutions).
 
 ## `glossary()`
 
@@ -65,7 +65,7 @@ See [Code glossary](../narration/glossary.md#code-glossary).
 ## `term(name)`
 
 A hand-written handle for the glossary term `name`; the generated module of a Markdown glossary
-holds one per term. A handle renders the term in a hole, `.l` lowercases it, `.s` gives its S-form,
+holds one per term. A handle renders the term in a substitution, `.l` lowercases it, `.s` gives its S-form,
 and calling it with any text, as in `#!ts Pg.person('people')`, gives another wording. See
 [Term refs](../narration/glossary.md#term-refs).
 

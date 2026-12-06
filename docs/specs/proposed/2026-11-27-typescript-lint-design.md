@@ -47,7 +47,7 @@ step's line, up to the next step's line in the same block or the end of the bloc
 | `@given-js/conditional-check` | `GIVEN103` | warn | A `Then` whose checks all sit under an `if`, a loop, a `switch` or a `catch`. |
 | `@given-js/check-outside-then` | `GIVEN104` | warn | A checking call in a `Given`'s or `When`'s code, a ``When`…`.Then`…` `` step's code excepted. |
 | `@given-js/action-in-then` | `GIVEN105` | warn | No `When` performs an action, and a `Then` folds it into its check. |
-| `@given-js/unused-interpolation` | `GIVEN106` | warn | A hole naming a local or parameter the step's code never uses. |
+| `@given-js/unused-interpolation` | `GIVEN106` | warn | A substitution naming a local or parameter the step's code never uses. |
 
 A *checking call* is a call to `expect` or `expect.soft` with a matcher, a call on `assert` (Node's
 `node:assert`, chai), or a call whose name starts with `assert`, `verify` or `should`. A rule

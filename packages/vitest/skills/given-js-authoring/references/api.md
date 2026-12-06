@@ -11,8 +11,8 @@
 | `cases`                 | `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.                                                                                                                       |
 | `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                     |
 | `attach`                | `attach(label, content)` attaches a string as text, anything else as JSON, to the open step.                                                                                                                  |
-| `fmt`                   | `fmt(value, options \| (value) => string)` renders a hole with `Intl` options or a function.                                                                                                                  |
-| `literal`               | `literal(value)` shows a hole's exact characters, quotes included.                                                                                                                                            |
+| `fmt`                   | `fmt(value, options \| (value) => string)` renders a substitution with `Intl` options or a function.                                                                                                          |
+| `literal`               | `literal(value)` shows a substitution's exact characters, quotes included.                                                                                                                                    |
 | `term`                  | `term('Name')` is a hand-written handle for a glossary term.                                                                                                                                                  |
 | `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                        |
 
@@ -21,7 +21,7 @@ Types: `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `Term
 
 ## Step text
 
-A hole in a step's template records:
+A substitution in a step's template records:
 
 - `${euros}`: a value; a bare name that is a row key becomes a column.
 - `${served ? 'is served' : 'is refused'}`: a phrase pair, when the test is a bare name and both

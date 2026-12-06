@@ -8,7 +8,7 @@ import { finishCurrent } from './recorder-support.ts';
 import { readWorkerGlossary } from '../src/glossary/read.ts';
 import { configure } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/record/steps.ts';
-import { hole } from './grouping-support.ts';
+import { substitution } from './grouping-support.ts';
 
 function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
   startTest({ testId: 'steps', name: 'steps', scenario: true, row });
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe('step lines', () => {
-  test('a template records its literal parts and each hole with its expression', () => {
+  test('a template records its literal parts and each substitution with its expression', () => {
     const euros = 2;
     const recorded = record(() => {
       When`I pay ${euros} €`;
@@ -36,12 +36,12 @@ describe('step lines', () => {
     expect(recorded.steps[0]?.phase).toBe('when');
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I pay ' },
-      hole('2', 'euros'),
+      substitution('2', 'euros'),
       { kind: 'literal', value: ' €' },
     ]);
   });
 
-  test('a plain string records one literal and no holes', () => {
+  test('a plain string records one literal and no substitutions', () => {
     const recorded = record(() => {
       When('I buy a coffee');
     });
@@ -50,7 +50,7 @@ describe('step lines', () => {
     });
   });
 
-  test('a template without holes records no holes', () => {
+  test('a template without substitutions records no substitutions', () => {
     const recorded = record(() => {
       Given`a coffee machine`;
     });
@@ -66,7 +66,7 @@ describe('step lines', () => {
       Then`the coffee ${served ? 'is served' : 'is refused'}`;
     });
     expect(parts(recorded)[1]).toEqual(
-      hole('is refused', 'served', { phrases: { true: 'is served', false: 'is refused' } }),
+      substitution('is refused', 'served', { phrases: { true: 'is served', false: 'is refused' } }),
     );
   });
 
@@ -75,7 +75,7 @@ describe('step lines', () => {
     const recorded = record(() => {
       Then`it costs ${fmt(price, { minimumFractionDigits: 2 })}`;
     });
-    expect(parts(recorded)[1]).toEqual(hole('2.00', 'price'));
+    expect(parts(recorded)[1]).toEqual(substitution('2.00', 'price'));
   });
 
   test('literal marks the value', () => {
@@ -83,10 +83,10 @@ describe('step lines', () => {
     const recorded = record(() => {
       Given`a guest named ${literal(name)}`;
     });
-    expect(parts(recorded)[1]).toEqual(hole(' Ann ', 'name', { literal: true }));
+    expect(parts(recorded)[1]).toEqual(substitution(' Ann ', 'name', { literal: true }));
   });
 
-  test('a hole naming a row key renders the row value the way the hole does', () => {
+  test('a substitution naming a row key renders the row value the way the substitution does', () => {
     const recorded = record(
       () => {
         const euros = 4;
@@ -94,10 +94,10 @@ describe('step lines', () => {
       },
       { euros: 2 },
     );
-    expect(parts(recorded)[1]).toEqual(hole('4.0', 'euros', { rowRendered: '2.0' }));
+    expect(parts(recorded)[1]).toEqual(substitution('4.0', 'euros', { rowRendered: '2.0' }));
   });
 
-  test('a hole named like an Object.prototype member names no row key', () => {
+  test('a substitution named like an Object.prototype member names no row key', () => {
     const recorded = record(
       () => {
         const valueOf = 3;
@@ -105,7 +105,7 @@ describe('step lines', () => {
       },
       { euros: 2 },
     );
-    expect(parts(recorded)[1]).toEqual(hole('3', 'valueOf'));
+    expect(parts(recorded)[1]).toEqual(substitution('3', 'valueOf'));
   });
 
   test('a phrase naming a row key renders the row value as its phrase', () => {
@@ -118,20 +118,20 @@ describe('step lines', () => {
       { served: true },
     );
     expect(parts(recorded)[1]).toEqual(
-      hole('is refused', 'served', {
+      substitution('is refused', 'served', {
         phrases: { true: 'is served', false: 'is refused' },
         rowRendered: 'is served',
       }),
     );
   });
 
-  test('a template whose source is not a tagged template records holes without expressions', () => {
+  test('a template whose source is not a tagged template records substitutions without expressions', () => {
     const strings = Object.assign(['I pay ', ' €'], { raw: ['I pay ', ' €'] });
     const recorded = record(() => {
       When(strings, 2);
       When(strings, 3);
     });
-    expect(parts(recorded, 1)[1]).toEqual(hole('3', null));
+    expect(parts(recorded, 1)[1]).toEqual(substitution('3', null));
     expect(recorded.unread).toHaveLength(1);
     expect(recorded.unread[0]).toContain('no tagged template at');
   });
@@ -174,7 +174,7 @@ describe('helpers', () => {
     expect(result).toBe(6);
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I insert ' },
-      hole('3', 'amount'),
+      substitution('3', 'amount'),
       { kind: 'literal', value: ' coins' },
     ]);
   });
@@ -186,7 +186,7 @@ describe('helpers', () => {
     });
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I see {amount} as ' },
-      hole('3', 'amount'),
+      substitution('3', 'amount'),
     ]);
   });
 
@@ -278,7 +278,7 @@ describe('attach', () => {
 describe('term refs', () => {
   const Pg = { Guest: term('Guest'), Room: term('Room') };
 
-  test('a term hole records the term and how it reads', () => {
+  test('a term substitution records the term and how it reads', () => {
     const recorded = record(() => {
       Given`${Pg.Guest} books a ${Pg.Room.l}`;
       When`${Pg.Guest('Alice')} arrives`;
@@ -345,11 +345,11 @@ describe('term refs', () => {
   });
 });
 
-describe('a span around a hole', () => {
+describe('a span around a substitution', () => {
   const REST =
     'but Markdown is read only in the text around a value, placeholder or term ref, so that span would not render. Keep the span within the text beside it, or drop its markers.';
 
-  test('is refused in a step, naming the hole as written', () => {
+  test('is refused in a step, naming the substitution as written', () => {
     const n = 3;
     expect(() =>
       record(() => {
@@ -376,7 +376,7 @@ describe('a span around a hole', () => {
     ).toThrow('puts ${command} in a code span');
   });
 
-  test('is refused around a hole whose source is unread, shown as ${…}', () => {
+  test('is refused around a substitution whose source is unread, shown as ${…}', () => {
     const strings = Object.assign(['*I pay ', '*'], { raw: ['*I pay ', '*'] });
     expect(() =>
       record(() => {
@@ -385,14 +385,14 @@ describe('a span around a hole', () => {
     ).toThrow('the step "*I pay ${…}*"');
   });
 
-  test('is fine within the text beside a hole', () => {
+  test('is fine within the text beside a substitution', () => {
     const n = 3;
     const recorded = record(() => {
       When`I buy ${n} **fresh** coffees`;
     });
     expect(parts(recorded)).toEqual([
       { kind: 'literal', value: 'I buy ' },
-      hole('3', 'n'),
+      substitution('3', 'n'),
       { kind: 'literal', value: ' **fresh** coffees' },
     ]);
   });

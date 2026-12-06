@@ -15,7 +15,7 @@ import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
 import {
   functionParams,
-  type HoleShape,
+  type SubstitutionShape,
   readTemplate,
   type TemplateRead,
 } from '../source/parse.ts';
@@ -139,7 +139,7 @@ function helperTemplate(
   const refusal = spanRefusal(
     `${label}'s text "${text}"`,
     pieces.map((piece) =>
-      typeof piece === 'string' ? { literal: piece } : { hole: `{${piece.name}}` },
+      typeof piece === 'string' ? { literal: piece } : { substitution: `{${piece.name}}` },
     ),
   );
   if (refusal) throw new GivenError(refusal);
@@ -148,7 +148,7 @@ function helperTemplate(
 
 const templates = new WeakMap<
   TemplateStringsArray,
-  { read: TemplateRead; shapes: HoleShape[]; refusal: string | null }
+  { read: TemplateRead; shapes: SubstitutionShape[]; refusal: string | null }
 >();
 
 function narration(
@@ -165,7 +165,7 @@ function narration(
   if (!template) {
     const site = captureCallSite(tag);
     const read = site ? readTemplate(site, strings.raw) : { unread: 'no call site in the stack' };
-    const shapes = 'holes' in read ? read.holes : [];
+    const shapes = 'substitutions' in read ? read.substitutions : [];
     template = { read, shapes, refusal: stepSpanRefusal(strings, shapes) };
     templates.set(strings, template);
   }
@@ -175,28 +175,37 @@ function narration(
   const parts: CapturedPart[] = [];
   strings.forEach((literal, i) => {
     if (literal) parts.push({ kind: 'literal', value: literal });
-    if (i < values.length) parts.push(holePart(values[i], shapes[i], recorder));
+    if (i < values.length) parts.push(substitutionPart(values[i], shapes[i], recorder));
   });
   return { parts };
 }
 
-function stepSpanRefusal(strings: TemplateStringsArray, shapes: HoleShape[]): string | null {
+function stepSpanRefusal(
+  strings: TemplateStringsArray,
+  shapes: SubstitutionShape[],
+): string | null {
   const pieces: TextPiece[] = [];
   strings.raw.forEach((literal, i) => {
     pieces.push({ literal });
-    if (i < strings.length - 1) pieces.push({ hole: holeAsWritten(shapes[i]) });
+    if (i < strings.length - 1) pieces.push({ substitution: substitutionAsWritten(shapes[i]) });
   });
-  const shown = pieces.map((piece) => ('literal' in piece ? piece.literal : piece.hole)).join('');
+  const shown = pieces
+    .map((piece) => ('literal' in piece ? piece.literal : piece.substitution))
+    .join('');
   return spanRefusal(`the step "${shown}"`, pieces);
 }
 
-function holeAsWritten(shape: HoleShape | undefined): string {
+function substitutionAsWritten(shape: SubstitutionShape | undefined): string {
   if (!shape) return '${…}';
   if (shape.kind !== 'phrase') return '${' + shape.text + '}';
   return '${' + `${shape.name} ? '${shape.whenTrue}' : '${shape.whenFalse}'` + '}';
 }
 
-function holePart(value: unknown, shape: HoleShape | undefined, recorder: Recorder): CapturedPart {
+function substitutionPart(
+  value: unknown,
+  shape: SubstitutionShape | undefined,
+  recorder: Recorder,
+): CapturedPart {
   if (isTerm(value)) return termPart(value, expressionOf(shape));
   if (isLiteral(value)) {
     const part = valuePart(printValue(value.value), expressionOf(shape), recorder, printValue);
@@ -237,7 +246,7 @@ function termPart(ref: TermRef, expression: string | null): CapturedPart {
   return { kind: 'term', name: ref.name, display: ref.display, expression };
 }
 
-function expressionOf(shape: HoleShape | undefined): string | null {
+function expressionOf(shape: SubstitutionShape | undefined): string | null {
   if (!shape) return null;
   return shape.kind === 'phrase' ? shape.name : shape.text;
 }

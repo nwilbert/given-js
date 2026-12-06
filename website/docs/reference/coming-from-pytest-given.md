@@ -17,7 +17,7 @@ JavaScript and Vitest differ:
 | `#!py when_then(w, t)` + `#!py pytest.raises`              | ``#!ts When`…`.Then`…`;`` and then `#!ts expect(() => …).toThrow()` | [Expected errors](../narration/scenarios.md#expected-errors)                       |
 | a fixture + `#!py @given('label')`                         | a `Given` step in `beforeEach`, `beforeAll` or a test fixture       | [In hooks and fixtures](../narration/scenarios.md#in-hooks-and-fixtures)           |
 | `#!py @when(Template('I insert {amount}'))`                | `#!ts When.helper('I insert {amount}', (amount) => …)`              | [On helper functions](../narration/scenarios.md#on-helper-functions)               |
-| `{x!r}`                                                    | `#!ts ${literal(x)}`                                                | [Holes](../narration/step-text.md#holes)                                           |
+| `{x!r}`                                                    | `#!ts ${literal(x)}`                                                | [Substitutions](../narration/step-text.md#substitutions)                           |
 | `{flag:true phrase\|false phrase}`                         | `#!ts ${flag ? 'true phrase' : 'false phrase'}`                     | [Boolean phrases](../narration/step-text.md#boolean-phrases)                       |
 | `#!py g['Guest']`, `.l`, `.s`, `#!py g['x']('other')`      | `#!ts Pg.Guest`, `.l`, `.s`, `#!ts Pg.x('other')`                   | [Term refs](../narration/glossary.md#term-refs)                                    |
 | `#!py attach(label, content)`                              | `#!ts attach(label, content)`                                       | [Attachments](../narration/attachments.md)                                         |

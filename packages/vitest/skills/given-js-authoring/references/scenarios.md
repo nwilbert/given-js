@@ -63,7 +63,7 @@ a diff.
   report.
 - **Don't format unless asked.** Put a code identifier in a code span (`` `test.extend` ``); leave
   bold and italic to the user. Titles and steps render `**bold**`, `*italic*` and `` `code` ``.
-  Underscores never format. Markdown is read only in the text beside a hole, a `$name` placeholder
+  Underscores never format. Markdown is read only in the text beside a substitution, a `$name` placeholder
   or a term token, so a span around one fails: keep the markers inside the plain text next to it.
 - **Statements only.** No questions, and no phrases like "how much detail is recorded" next to
   statements. A table's title states the rule its rows decide: "Open alerts of any tool suppress,

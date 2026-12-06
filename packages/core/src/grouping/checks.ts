@@ -5,7 +5,7 @@ import {
   type CapturedStep,
   type CapturedTerm,
   type CapturedValue,
-  hasHoles,
+  hasSubstitutions,
   narrationText,
   tagOf,
 } from '../capture.ts';
@@ -44,7 +44,7 @@ export function checkSameTemplate(group: Group): void {
   }
 }
 
-/** Rule 3: a hole naming a row key narrates exactly what the row holds. */
+/** Rule 3: a substitution naming a row key narrates exactly what the row holds. */
 export function checkRowValues(group: Group): void {
   for (const c of group.comparable) {
     for (const step of c.indexed.values()) {
@@ -61,14 +61,14 @@ export function checkRowValues(group: Group): void {
   }
 }
 
-/** Rule 2, and an unread hole: a varying hole about to become a column needs a bare name. */
+/** Rule 2, and an unread substitution: a varying substitution about to become a column needs a bare name. */
 export function checkPromotable(part: CapturedValue, site: PartSite, group: Group): string {
   const expression = part.expression;
   if (expression === null) {
     const reasons = [...new Set(group.cases.flatMap((c) => c.result.recorded?.unread ?? []))];
     throw error(
       group,
-      `a hole in '${group.id}' varies across cases, but its source could not be read (${reasons.join('; ') || 'no call site'}), so nothing names its column. Use ${PER_CASE}.`,
+      `a substitution in '${group.id}' varies across cases, but its source could not be read (${reasons.join('; ') || 'no call site'}), so nothing names its column. Use ${PER_CASE}.`,
     );
   }
   if (isIdentifier(expression)) return expression;
@@ -142,11 +142,11 @@ function shapeOf(c: GroupCase): string {
 function checkNarration(c: GroupCase, step: CapturedStep, other: CapturedStep, group: Group): void {
   const ours = step.narration;
   const theirs = other.narration;
-  if (!hasHoles(ours) && !hasHoles(theirs)) {
+  if (!hasSubstitutions(ours) && !hasSubstitutions(theirs)) {
     if (narrationText(ours) === narrationText(theirs)) return;
     throw error(
       group,
-      `step narration in '${group.id}' varies across cases but records no holes — a plain string bakes case [${group.baseline.caseId}]'s values. Use a tagged template: ${tagOf(step.phase)}\`…\`, or ${PER_CASE}.`,
+      `step narration in '${group.id}' varies across cases but records no substitutions — a plain string bakes case [${group.baseline.caseId}]'s values. Use a tagged template: ${tagOf(step.phase)}\`…\`, or ${PER_CASE}.`,
     );
   }
   const difference = narrationDifference(ours.parts, theirs.parts);

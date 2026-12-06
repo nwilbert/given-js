@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { buildReport } from '../src/report/build.ts';
 import type { Scenario } from '../src/schema.ts';
 import { validateReport } from './validate.ts';
-import { cases, context, hole, literal, plain, root, step } from './grouping-support.ts';
+import { cases, context, substitution, literal, plain, root, step } from './grouping-support.ts';
 
 const phrases = { true: 'is served', false: 'is refused' };
 
@@ -13,12 +13,12 @@ function paying(euros: string, served: boolean) {
     steps: [
       step('when', [
         literal('I pay '),
-        hole(euros, 'euros', { rowRendered: euros }),
+        substitution(euros, 'euros', { rowRendered: euros }),
         literal(' €'),
       ]),
       step('then', [
         literal('the coffee '),
-        hole(served ? phrases.true : phrases.false, 'served', {
+        substitution(served ? phrases.true : phrases.false, 'served', {
           phrases,
           rowRendered: served ? phrases.true : phrases.false,
         }),
@@ -98,7 +98,7 @@ describe('grouping a test.for', () => {
         'Pricing $flavor',
         ['vanilla', 'mocha'].map((flavor, i) => ({
           cells: { flavor },
-          steps: [step('then', [literal('size '), hole(String(2 + i), 'größe')])],
+          steps: [step('then', [literal('size '), substitution(String(2 + i), 'größe')])],
         })),
       ),
     );
@@ -111,7 +111,7 @@ describe('grouping a test.for', () => {
         'Pricing $flavor',
         ['vanilla', 'mocha'].map((flavor, i) => ({
           cells: { flavor },
-          steps: [step('then', [literal('it costs '), hole(String(2 + i), 'price')])],
+          steps: [step('then', [literal('it costs '), substitution(String(2 + i), 'price')])],
         })),
       ),
     );
@@ -133,7 +133,7 @@ describe('grouping a test.for', () => {
         'Pricing $flavor',
         ['vanilla', 'mocha'].map((flavor) => ({
           cells: { flavor },
-          steps: [step('then', [literal('it costs '), hole('2', 'price')])],
+          steps: [step('then', [literal('it costs '), substitution('2', 'price')])],
         })),
       ),
     );
@@ -150,8 +150,8 @@ describe('grouping a test.for', () => {
         ['vanilla', 'mocha'].map((flavor, i) => ({
           cells: { flavor },
           steps: [
-            step('when', [literal('I pay '), hole(String(1 + i), 'price')]),
-            step('then', [literal('it costs '), hole(String(5 + i), 'price')]),
+            step('when', [literal('I pay '), substitution(String(1 + i), 'price')]),
+            step('then', [literal('it costs '), substitution(String(5 + i), 'price')]),
           ],
         })),
       ),
@@ -178,7 +178,7 @@ describe('grouping a test.for', () => {
               'given',
               [
                 literal('the machine is primed for '),
-                hole(flavor, 'flavor', { rowRendered: flavor }),
+                substitution(flavor, 'flavor', { rowRendered: flavor }),
               ],
               {
                 attachments: [
@@ -231,7 +231,7 @@ describe('grouping a test.for', () => {
           steps: [
             step('when', [
               literal('I pay '),
-              hole(`${euros}.00`, 'euros', { rowRendered: `${euros}.00` }),
+              substitution(`${euros}.00`, 'euros', { rowRendered: `${euros}.00` }),
             ]),
           ],
         })),
@@ -250,9 +250,9 @@ describe('grouping a test.for', () => {
           steps: [
             step('when', [
               literal('I pay '),
-              hole(`${euros}.00`, 'euros', { rowRendered: `${euros}.00` }),
+              substitution(`${euros}.00`, 'euros', { rowRendered: `${euros}.00` }),
               literal(' or '),
-              hole(euros, 'euros', { rowRendered: euros }),
+              substitution(euros, 'euros', { rowRendered: euros }),
             ]),
           ],
         })),
@@ -271,7 +271,7 @@ describe('grouping a test.for', () => {
       cases(
         'Brewing $flavor',
         ['vanilla', 'mocha'].map((flavor, i) => {
-          const slot = hole(i ? ready.false : ready.true, 'ready', { phrases: ready });
+          const slot = substitution(i ? ready.false : ready.true, 'ready', { phrases: ready });
           return {
             cells: { flavor },
             steps: [

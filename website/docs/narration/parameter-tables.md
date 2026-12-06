@@ -26,7 +26,7 @@ test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2,
 ```
 
 - **Rows are objects with the same keys.** The keys are the columns. Destructure them in the body's
-  parameter list, so each is a bare name in the holes. Array rows have no names to make columns
+  parameter list, so each is a bare name in the substitutions. Array rows have no names to make columns
   from, so they fail the run.
 - **Write `#!ts test.for(cases([…]))`.** A forgotten `cases(…)` fails the run, naming its line, and so do
   rows handed to `test.for` through a variable.
@@ -40,14 +40,14 @@ test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2,
 
 Anything that differs between cases becomes a column:
 
-- a hole naming a row key, which shows a placeholder in the step;
+- a substitution naming a row key, which shows a placeholder in the step;
 - a [Boolean phrase pair](./step-text.md#boolean-phrases) on a row key, which shows both phrases;
 - an attachment whose content differs, headed by its label.
 
 To narrate an input derived from a row, bind it to a `const` of its own first
 (`const price = cupSize * 0.01;`, then `${price}`): it becomes a derived column. Columns appear in
 the order the narration first shows them, so inputs come before outcomes. A value whose exact
-characters matter, such as a padded string, goes through [`literal`](./step-text.md#holes), and the
+characters matter, such as a padded string, goes through [`literal`](./step-text.md#substitutions), and the
 column then shows it with its quotes.
 
 The scenario's status, and the status column a table gets when its cases differ, follow
@@ -83,11 +83,11 @@ Some ways of writing a `test.for` scenario would make the merged scenario show t
 Given.js refuses them: the run fails and says how to fix it, following pytest-given's
 [grouping rules](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md).
 
-| Refused                                                               | Fix                                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------------- |
-| A step line inside an `if` on a row value, so the cases' steps differ | `#!ts scenario({ groupCases: false })`, or separate scenarios |
-| A varying hole that isn't a bare name, like `${order.total}`          | Bind it to a `const` first and use that name                  |
-| A hole naming a row key after the body assigned it a new value        | Give the new value a new name                                 |
-| A step whose text varies without naming a row key                     | Put the varying part in a hole that names a row key           |
-| A step whose `attach` labels differ between cases                     | Keep the labels the same, and let only the content differ     |
-| A title placeholder with a property path, like `$order.total`         | Give the value a row key of its own                           |
+| Refused                                                                | Fix                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| A step line inside an `if` on a row value, so the cases' steps differ  | `#!ts scenario({ groupCases: false })`, or separate scenarios |
+| A varying substitution that isn't a bare name, like `${order.total}`   | Bind it to a `const` first and use that name                  |
+| A substitution naming a row key after the body assigned it a new value | Give the new value a new name                                 |
+| A step whose text varies without naming a row key                      | Put the varying part in a substitution that names a row key   |
+| A step whose `attach` labels differ between cases                      | Keep the labels the same, and let only the content differ     |
+| A title placeholder with a property path, like `$order.total`          | Give the value a row key of its own                           |

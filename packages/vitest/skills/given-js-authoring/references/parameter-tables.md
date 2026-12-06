@@ -18,21 +18,21 @@ test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2,
 ```
 
 - **Rows are objects with the same keys.** The keys are the columns, and every row has them all.
-  Destructure them in the body's parameter list, so each is a bare name in the holes. Array rows
+  Destructure them in the body's parameter list, so each is a bare name in the substitutions. Array rows
   have no names to make columns from, so they fail the run. A forgotten `cases(…)` fails too, naming
   its line, and so do rows handed to `test.for` through a variable: write `test.for(cases([…]))`.
 - **Step structure must not depend on row values.** Every row is shown against the step structure
   of the first case, so a step line inside an `if` on a row value fails the run. When the steps
   really differ per case, decline the merge with `scenario({ groupCases: false })`. When the cases
   are different behaviors, not one behavior narrated two ways, split them into separate scenarios.
-- **Narrate what varies with a hole that names a row key.** ``When`the drink costs ${price} euros`;``
+- **Narrate what varies with a substitution that names a row key.** ``When`the drink costs ${price} euros`;``
   puts a placeholder in the step and fills the column with each case's value. Keep everything else
   the same across cases: the sentence, the `attach` labels, the term refs. To narrate an input
   derived from a row, bind it to a `const` of its own first (`const price = cupSize * 0.01;`, then
   `${price}`); it becomes a derived column. An expected outcome is a row key of its own (see the
-  last rule). A varying hole whose expression is not a bare name (`${order.total}`) can't become a
+  last rule). A varying substitution whose expression is not a bare name (`${order.total}`) can't become a
   column and fails the run.
-- **Don't rebind a row key.** A hole naming a row key must render the row's value. A body that
+- **Don't rebind a row key.** A substitution naming a row key must render the row's value. A body that
   assigns a new value to that name before narrating it fails the run: rename the local.
 - **Narrate a value with `${literal(name)}` when its exact characters matter.** A padded or an empty
   string can't be seen otherwise. The column then shows each value with its quotes, set in a

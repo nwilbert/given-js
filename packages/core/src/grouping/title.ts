@@ -63,7 +63,8 @@ export function parseShownTitle(
 }
 
 /** One stretch of a title: text as it reads, or a token that becomes a part of its own. */
-type Piece<P> = { piece: { literal: string } } | { piece: { hole: string }; part: P | TermPart };
+type Piece<P> =
+  { piece: { literal: string } } | { piece: { substitution: string }; part: P | TermPart };
 
 function tokenize<P extends LiteralPart | SlotPart>(
   title: string,
@@ -94,12 +95,12 @@ function pieceOf<P extends LiteralPart | SlotPart>(
   if (termName !== undefined) {
     const name = termName.trim();
     const display = termDisplay(name, match[6] ?? '', match[7]);
-    return { piece: { hole: token }, part: { kind: 'term', name, display } };
+    return { piece: { substitution: token }, part: { kind: 'term', name, display } };
   }
   const part = slot(token, match);
   return part.kind === 'literal'
     ? { piece: { literal: part.value } }
-    : { piece: { hole: token }, part };
+    : { piece: { substitution: token }, part };
 }
 
 /** The pieces' parts, adjacent text joined into one literal part. */

@@ -20,14 +20,14 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 |---|---|
 | Scenario | A test that narrates the rule it demonstrates, marked by `scenario()` among its Vitest test options. Tests without it stay out of the **report**. |
 | Scenario title | The statement of the rule a **scenario** demonstrates: Vitest's own test name, which may hold **title tokens**. |
-| Title token | A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. A title holds no **holes**. |
+| Title token | A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. A title holds no **substitutions**. |
 | Status | How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails` is the expected failure, `xfailed` once it fails. |
 | Step | A unit of narration in one **phase**, recorded by a **step line**. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. |
 | Step line | A statement of its own in a test body or hook that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else. |
 | Phase | The category of a **step**: `given`, `when` or `then`. A step has exactly one phase. |
 | Narration | The human-readable text of a **step** or a **scenario title**, which may mix plain text with values and **term refs**. |
-| Hole | A `${…}` in a **step line**'s tagged template: a value the **report** highlights. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are holes too. |
-| Boolean phrase | Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **hole**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean. |
+| Substitution | A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too. |
+| Boolean phrase | Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **substitution**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean. |
 | when_then | A `when` and its `then` written as one **step line**, ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps. |
 | Helper | A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. |
 | Shared step | A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**. |
@@ -42,9 +42,9 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Parameterized scenario | A **scenario** written with `test.for`, so it runs once per **case**. Given.js **groups** the results. |
 | Case | One row of a **parameterized scenario**: its **case ID**, its row, its **status**, any error and a skip reason. |
 | Row | The object a `test.for` case receives, handed over through `cases(…)`. An array row has no names, so it makes no columns. |
-| Row key | A key of a **row**. A **hole** that is a bare row key, or a **title token**, becomes a `param` column. |
+| Row key | A key of a **row**. A **substitution** that is a bare row key, or a **title token**, becomes a `param` column. |
 | Case ID | A **case**'s ID, unique within its **parameter table**: Vitest's own, or a custom one from `named('case-id', row)`. |
-| Parameter table | The per-scenario table of **cases** and columns. A column is a `param` (a **row key**), a `derived` (a **hole** that varies across cases without being a row key) or an `attachment` (an **attachment** whose content varies). |
+| Parameter table | The per-scenario table of **cases** and columns. A column is a `param` (a **row key**), a `derived` (a **substitution** that varies across cases without being a row key) or an `attachment` (an **attachment** whose content varies). |
 | Group | Collapsing the **cases** of a **parameterized scenario** into one scenario carrying a **parameter table**. `scenario({ groupCases: false })` declines the merge, so each case lives on as a **per-case scenario**. |
 | Per-case scenario | One **case** of a scenario that declined the **group**: it carries a **case ID** and no **parameter table**. |
 | Templatize | Derive a grouped **step**'s text by comparing the **cases** that passed: what all of them share stays inline, and what varies points at a **parameter table** column. |
@@ -53,9 +53,9 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 
 | Term | Meaning |
 |---|---|
-| Source reading | Reading a test file's source at a **call site**, which gives a **hole** its **source text**: what a template tag receives holds only the hole's value. |
+| Source reading | Reading a test file's source at a **call site**, which gives a **substitution** its **source text**: what a template tag receives holds only the substitution's value. |
 | Call site | The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. |
-| Source text | A **hole**'s expression as the test file writes it, such as `euros` or `order.total`. |
+| Source text | A **substitution**'s expression as the test file writes it, such as `euros` or `order.total`. |
 | Current test | The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook. Scenarios cannot run concurrently, since each **worker** records one test at a time. |
 | Recorder | What gathers one test's **steps** and **attachments**, or one **block**'s **shared steps**, in the **worker** it runs in. |
 | Worker | The process or thread Vitest runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata. |
@@ -92,7 +92,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Term | A **glossary** entry: an actor, a work object, an activity, or a term without a kind. Each carries a canonical name, an optional definition, an optional **glossary section** and any **avoided words**. |
 | Glossary section | A named group of **terms**: the heading a **Markdown glossary** term sits under, or the `pg.section(…)` a **code glossary** declares it through. |
 | Avoided word | A rejected synonym a **term** lists. |
-| Term handle | What stands for a **term** in a **hole**: from a **code glossary**, from `term('Name')`, or from the module Given.js generates from a **Markdown glossary**. It renders as a **term ref** in one of four forms: bare, `.l` (lowercased), `.s` (the **S-form**) or called (`Pg.person('people')`). |
+| Term handle | What stands for a **term** in a **substitution**: from a **code glossary**, from `term('Name')`, or from the module Given.js generates from a **Markdown glossary**. It renders as a **term ref** in one of four forms: bare, `.l` (lowercased), `.s` (the **S-form**) or called (`Pg.person('people')`). |
 | S-form | A **term**'s name with the regular English -s ending, from the `.s` form of its **term handle**: *rooms*, *books*. |
 | Term ref | An occurrence of a **term** in **narration** or in a definition. |
 | Definition ref | A bold span in a **term**'s definition that names another term of the same **glossary**. The **report** renders it as a **term ref**. |

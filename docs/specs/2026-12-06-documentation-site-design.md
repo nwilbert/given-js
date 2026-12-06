@@ -168,7 +168,7 @@ rendered examples, with links to their test files on GitHub.
 | | Getting started | README: Getting started |
 | | AI agents | README: Agent skills; pytest-given: AI agents. The skills and reviewing what an agent wrote, at the top level as in pytest-given |
 | Narration | Scenarios & steps | README: Writing scenarios; pytest-given: Scenarios & steps |
-| | Step text & placeholders | README: holes, `fmt`, `literal`, helpers, title placeholders; pytest-given: Step text & placeholders |
+| | Step text & placeholders | README: substitutions, `fmt`, `literal`, helpers, title placeholders; pytest-given: Step text & placeholders |
 | | Parameter tables | README: Parameter tables; pytest-given: Parametrized scenarios |
 | | Attachments | README: `attach`; pytest-given: Attachments |
 | | Glossary | README: Glossaries; pytest-given: Glossary; term kinds, linking pytest-given's Domain Storytelling page |
