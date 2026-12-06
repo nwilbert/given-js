@@ -108,12 +108,14 @@ export class GivenReporter implements Reporter {
       return;
     }
     const output = requestedOutput(this.options.output);
-    // A shard holds some files only: --merge-reports writes the report from every shard's blob.
-    if (output === null || config.shard) return;
+    // A shard holds some files only: --merge-reports builds the report from every shard's blob.
+    if (config.shard) return;
     if (modules.length === 0 && testModules.length > 0) {
-      vitest.logger.warn(
-        `Given.js: no test file ran in the project ${project.name}, so no report is written.`,
-      );
+      if (output !== null) {
+        vitest.logger.warn(
+          `Given.js: no test file ran in the project ${project.name}, so no report is written.`,
+        );
+      }
       return;
     }
     const results: ScenarioResult[] = [];
@@ -152,6 +154,8 @@ export class GivenReporter implements Reporter {
     }
     const { report, warnings } = built;
     for (const warning of warnings) vitest.logger.warn(warning);
+    // Built either way, as pytest-given builds it, so its refusals fail a run that writes nothing.
+    if (output === null) return;
     this.written = writeReport(
       report,
       resolve(config.root, output, reportDir(config, project.name)),

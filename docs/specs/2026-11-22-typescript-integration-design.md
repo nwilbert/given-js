@@ -507,7 +507,9 @@ refusal the author would rather not fix, gives one per-case scenario per row ins
 case ID and node ID in `case_identity`.
 
 A refusal writes no report and fails the run, as it does under pytest: the reporter prints the
-message and sets a failing exit code. A report known to be false is never written.
+message and sets a failing exit code. A report known to be false is never written. The reporter
+builds the report whether or not an output is configured, as pytest-given does, so a refusal fails a
+run that writes nothing too.
 
 *Builder's call:* how Core lays out the comparison. Its tests follow the per-case columns spec's
 [Verification](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-08-14-parametrized-case-columns-design.md#verification) case by case.

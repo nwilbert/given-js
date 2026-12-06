@@ -139,6 +139,20 @@ describe('the reporter', () => {
     );
   });
 
+  // As a bare pytest fails on one: whether a report is written does not decide what it may say.
+  test('a refused grouping fails a run without an output too', async () => {
+    vi.stubEnv('GIVEN_OUTPUT', '');
+    const modules = await runFixtures('runner', ['refused.test.ts'], { runner });
+    const previous = process.exitCode;
+    try {
+      const { errors } = await endRun(new GivenReporter({}), modules);
+      expect(process.exitCode).toBe(1);
+      expect(errors.join('\n')).toContain("'order.total' in 'refused.test.ts > Refused $euros'");
+    } finally {
+      process.exitCode = previous;
+    }
+  });
+
   test('renders the requested formats, warning when it cannot', async () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', 'given-js-no-such-command');
     const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
@@ -150,8 +164,10 @@ describe('the reporter', () => {
 
   test('writes nothing without an output', async () => {
     vi.stubEnv('GIVEN_OUTPUT', '');
+    const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
     const reporter = new GivenReporter({});
-    await runFixtures('runner', ['outcomes.test.ts'], { runner, reporters: [reporter] });
+    const { errors } = await endRun(reporter, modules);
+    expect(errors).toEqual([]);
     expect(reporter.written).toBeNull();
   });
 
@@ -192,6 +208,16 @@ describe('the reporter at the edges of a run', () => {
     const { reporter } = onVitest({ output: outputDir() }, [bench]);
     await reporter.onTestRunEnd([]);
     expect(reporter.written).toBeNull();
+  });
+
+  test('leaves the report of a shard to --merge-reports', async () => {
+    const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
+    const projects = [...new Set(modules.map((m) => m.project))];
+    const config = { root, config: undefined, browser: {}, shard: { index: 1, count: 2 } };
+    const { reporter, warnings } = onVitest({ output: outputDir() }, projects, { config });
+    await reporter.onTestRunEnd(modules);
+    expect(reporter.written).toBeNull();
+    expect(warnings).toEqual([]);
   });
 
   test("warns, writing nothing, when the run holds only another project's files", async () => {
