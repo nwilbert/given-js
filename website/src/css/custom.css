@@ -82,3 +82,17 @@
   color: var(--ifm-color-primary);
   text-decoration: underline;
 }
+
+/* Tables a step below the body, as pytest-given's are, so a column of code wraps less. */
+.markdown table {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+/* As pytest-given's: headers over their columns, and a row's cells start on one line. A column
+   aligned in the Markdown keeps its own alignment, set inline. */
+.markdown th {
+  text-align: left;
+}
+.markdown td {
+  vertical-align: top;
+}
