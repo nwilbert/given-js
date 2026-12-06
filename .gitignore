@@ -13,5 +13,5 @@ website/build/
 website/.docusaurus/
 website/static/examples/
 .playwright-mcp/
-# pnpm self-report
-self-report/
+# pnpm self-report: the JSON and the Markdown are committed
+self-report/report.html

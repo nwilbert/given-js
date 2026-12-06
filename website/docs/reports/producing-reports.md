@@ -43,6 +43,10 @@ uvx pytest-given report reports/given/report.json -o reports/given/report.md
 The extension after `-o` picks the format. Without `-o`, pytest-given writes the HTML to
 `given-report/report.html` and prints the Markdown.
 
+A Markdown report committed beside the tests shows in a pull request's diff how their narration
+changed. Render it with `--no-lines`, which leaves the line number out of the test named under each
+scenario's heading, so that moving a test changes nothing in it.
+
 `pytest-given report` takes more options for the HTML report:
 
 - **`--source-link`** links each scenario to its file and line: `vscode`, `cursor`, `zed`,

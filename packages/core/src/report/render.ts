@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 
 export type ReportFormat = 'html' | 'md';
 
-// The release CI renders the examples with (scripts/render-examples.ts), so users get the tested
+// The release CI renders the examples with (scripts/pytest-given.ts), so users get the tested
 // one. Renovate's custom manager keeps both pins current.
 export const PYTEST_GIVEN_VERSION = '0.7.1';
 // pytest-given's own dependencies, which it pins by range only, as uploaded before this time, so a

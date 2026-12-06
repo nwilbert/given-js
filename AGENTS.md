@@ -46,9 +46,10 @@ version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
 gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
 gets a `coverage:<name>` gate, which is how its tests get into `pnpm check`. CI runs it on Linux
 and Windows, on Node.js 24 and the current release, and runs `test:packed` once more against the
-lowest Vitest the peer range allows. A third CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, and the
-self-report of a run of the suite, which checks the rules its reader enforces beyond the schema. It
-needs [uv](https://docs.astral.sh/uv/), so it stays out of `pnpm check`.
+lowest Vitest the peer range allows. A third CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report,
+and the committed self-report, which checks the rules its reader enforces beyond the schema. A
+fourth regenerates the self-report and fails when its committed Markdown differs (Self-report).
+Both need [uv](https://docs.astral.sh/uv/), so they stay out of `pnpm check`.
 
 - Both coverage gates build first, and run the plugin and the narration from `dist/`
   (`narrationFromDist()` in `vitest.projects.ts`), so a line counts only when a test reaches it,
@@ -142,9 +143,18 @@ only through `@given-js/core`.
 ## Self-report
 
 Given.js's own tests are narrated with Given.js, as pytest-given's are
-([spec](docs/specs/2026-12-06-self-report-design.md)). `pnpm self-report` writes the report into
-`self-report/narrated/`; the docs build puts it on the Examples page.
+([spec](docs/specs/2026-12-06-self-report-design.md)). `pnpm self-report` writes `report.json`
+and `report.md` into `self-report/`, and the docs build renders the JSON on the Examples page.
 
+- **Commit `self-report/` with every change to a narrated test or GLOSSARY.md.** CI's
+  `self-report` job runs `pnpm self-report` and fails when `report.md` differs from the committed
+  one; the Markdown holds no time, commit, duration or line, so only narration changes it. Its
+  diff is how a commit shows what it changed in the narration. The JSON changes on every run
+  (time, commit, durations) and is only checked through the Markdown written with it.
+- **Delta reports.** On a pull request, the job builds pytest-given's delta of the self-report
+  committed on the base against the one it regenerated: its counts land on the run summary and in
+  a comment on the pull request, which the `delta-comment` job edits on every push, and its HTML
+  is the `self-report-delta` artifact.
 - Steps name the terms of [GLOSSARY.md](GLOSSARY.md) through `Gj`, from `glossary.generated.ts`,
   which the plugin regenerates on every run: commit it with the glossary. A term's rename updates
   the steps that name it in the same commit.
@@ -215,7 +225,7 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
   days after its release, and one of a published package's `dependencies` two weeks, since it
   reaches every user. Its `allowedVersions`
   rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
-  updates the pytest-given that `scripts/render-examples.ts` pins, and the same pin in Core's
+  updates the pytest-given that `scripts/pytest-given.ts` pins for the scripts, and the same pin in Core's
   `report/render.ts`, which the reporter's `formats` run. Both files also pin
   `PYTEST_GIVEN_DEPENDENCIES_BEFORE`, the upload date uv resolves pytest-given's own dependencies
   by, and no manager moves it: move it by hand, in both files, when a pytest-given release needs

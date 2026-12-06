@@ -18,11 +18,11 @@ export const WORKER_STATE_TESTS = [
   'packages/vitest/test/scenario.test.ts',
 ];
 
-const { GIVEN_SELF_REPORT: output, GIVEN_SELF_REPORT_FORMATS: formats } = process.env;
+const output = process.env.GIVEN_SELF_REPORT;
 
 /**
- * The plugin's options (pnpm self-report sets the two variables). Not GIVEN_OUTPUT and
- * GIVEN_FORMATS, which the Vitest runs the adapter's tests start would inherit.
+ * The plugin's options (pnpm self-report sets the variable). Not GIVEN_OUTPUT, which the Vitest
+ * runs the adapter's tests start would inherit.
  */
 export const SELF_REPORT: GivenOptions = {
   title: 'Given.js Self-Report',
@@ -33,7 +33,6 @@ export const SELF_REPORT: GivenOptions = {
     handle: 'Gj',
   },
   ...(output ? { output } : {}),
-  ...(formats ? { formats: formats.split(',') as NonNullable<GivenOptions['formats']> } : {}),
 };
 
 /** The narrated project, `include` less the worker-state tests, and a project of those it holds. */

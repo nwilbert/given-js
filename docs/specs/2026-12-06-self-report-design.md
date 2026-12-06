@@ -57,14 +57,37 @@ runner's and a test file's copy always do. The coverage scripts build first.
 
 ## Running it
 
-`pnpm self-report [dir]` runs the `narrated` project and writes `report.json`, `report.md` and
-`report.html` into `<dir>/narrated/`, `self-report/` by default. It sets `GIVEN_SELF_REPORT` and
-`GIVEN_SELF_REPORT_FORMATS`, which only the root config reads: the Vitest runs the adapter's tests
-start inherit the environment, and would take `GIVEN_OUTPUT` or `GIVEN_FORMATS` for their own.
+`pnpm self-report` runs the `narrated` project and writes `report.json` and `report.md` into
+`self-report/`, both committed, with `report.html` beside them, gitignored. It sets
+`GIVEN_SELF_REPORT`, which only the root config reads: the Vitest runs the adapter's tests start
+inherit the environment, and would take `GIVEN_OUTPUT` for their own. The Markdown is rendered with
+`--no-lines`, so it holds no time, commit, duration or line, and two runs of the same narration
+write the same file. That needs the report's scenarios in the same order on every run, which the
+reporter gives them by test file path: Vitest finishes its files in any order.
 
-`scripts/render-examples.ts` runs it beside the examples. The docs build renders it into the
-Examples page, and CI's render job checks that pytest-given renders it. Nothing of it is committed
-but the generated module.
+`scripts/render-examples.ts` renders the committed `report.json` beside the examples' golden
+reports, so CI's render job checks that pytest-given reads it, and the docs build renders it into
+the Examples page. `scripts/pytest-given.ts` holds the pytest-given the scripts run.
+
+## The committed report
+
+As pytest-given commits its own: the Markdown's diff shows in each commit, and in a pull request,
+how the narration changed. CI's `self-report` job runs `pnpm self-report` and fails when
+`report.md` differs from the committed one, which is what keeps it current. The JSON is committed
+as the run wrote it, time, commit and durations included, so it changes on every run; it is checked
+only through the Markdown written with it, and is there for the delta's base.
+
+## Delta reports
+
+On a pull request, the `self-report` job builds
+[pytest-given's delta](https://nwilbert.github.io/pytest-given/latest/delta-report/) of the
+self-report committed on the merge commit's first parent, the base, against the one it just
+regenerated, as pytest-given's CI does. The delta's counts go to the run summary, its HTML to the
+`self-report-delta` artifact. A `delta-comment` job posts the counts and the artifact's link on
+the pull request, and edits that comment on later pushes; it is a job of its own, so the write token
+never meets the pull request's code. A fork's pull request gets no write token, and its delta stays
+on the run summary. A base without a committed self-report, or with a report of another schema
+version, gets no delta, and the job still passes.
 
 ## Writing self-report scenarios
 
@@ -78,8 +101,7 @@ As pytest-given's:
 
 ## Left open
 
-- Committing the Markdown self-report, so a pull request's diff shows how the narration changed, as
-  pytest-given commits its own. It wants the time and durations normalized, as the golden reports
-  are.
+- A delta of the examples, or of a release against the one before, as pytest-given keeps for its
+  releases.
 - The narration lint, once Given.js has one
   ([proposed](proposed/2026-11-27-typescript-lint-design.md)), as a gate on the self-report.

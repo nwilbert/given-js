@@ -58,7 +58,7 @@ jobs:
           GIVEN_PACKED_VITEST: minimum
 
   render:
-    name: pytest-given renders the examples' reports
+    name: pytest-given renders the examples' reports and the self-report
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -69,5 +69,97 @@ jobs:
         with:
           node-version: '24'
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-      # No install: the script needs only Node.js and uv.
+      # No install: the script needs only Node.js and uv, since it renders the committed reports.
       - run: node scripts/render-examples.ts
+
+  self-report:
+    name: The self-report is current
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      delta-summary: ${{ steps.delta.outputs.summary }}
+      delta-url: ${{ steps.delta-artifact.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The delta reads the self-report committed on the merge commit's first parent.
+          fetch-depth: 2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm self-report
+      # What merging the pull request changes about the self-report: the base's committed report
+      # against the one just regenerated. It never fails the job: a base without a self-report, or
+      # one of another schema version, cannot be compared.
+      - name: Self-report delta
+        id: delta
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git show HEAD^1:self-report/report.json > "$RUNNER_TEMP/before.json" 2>/dev/null; then
+            node scripts/pytest-given.ts delta "$RUNNER_TEMP/before.json" self-report/report.json \
+              --before-label "$BASE_REF" --after-label "#$PR_NUMBER" \
+              --title "Given.js self-report changes in #$PR_NUMBER" \
+              --html "$RUNNER_TEMP/delta.html" > "$RUNNER_TEMP/delta.txt" 2>&1 || true
+          else
+            echo "$BASE_REF has no committed self-report to compare with." > "$RUNNER_TEMP/delta.txt"
+          fi
+          {
+            echo '### Self-report delta'
+            echo '```'
+            cat "$RUNNER_TEMP/delta.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "summary=$(grep -m1 '^delta: ' "$RUNNER_TEMP/delta.txt" || true)" >> "$GITHUB_OUTPUT"
+      - id: delta-artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-report-delta
+          path: ${{ runner.temp }}/delta.html
+          if-no-files-found: ignore
+      # The Markdown holds no time, commit, duration or line, so a difference is narration that the
+      # commit changed without regenerating self-report/.
+      - name: The committed Markdown matches the run
+        run: |
+          git diff --exit-code -- self-report/report.md || {
+            echo '::error file=self-report/report.md::The self-report is stale: run pnpm self-report and commit self-report/.'
+            exit 1
+          }
+
+  # Posts the self-report delta's counts on the pull request, editing its own earlier comment on
+  # later pushes. A job of its own, so the write token never meets the pull request's code. A
+  # fork's pull request gets no write token, so its delta stays on the run summary. `--edit-last`
+  # edits the newest comment by github-actions, so no other workflow may comment as github-actions.
+  delta-comment:
+    needs: self-report
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.number }}
+          SUMMARY: ${{ needs.self-report.outputs.delta-summary }}
+          ARTIFACT_URL: ${{ needs.self-report.outputs.delta-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -n "$SUMMARY" ] && [ -n "$ARTIFACT_URL" ]; then
+            body=$(printf '### Self-report delta\n\n`%s`\n\nDownload [delta.html](%s) and open it locally, or read the [run summary](%s).\n' \
+              "$SUMMARY" "$ARTIFACT_URL" "$RUN_URL")
+          else
+            body=$(printf '### Self-report delta\n\nNo delta was built. See the [run summary](%s).\n' "$RUN_URL")
+          fi
+          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body "$body"

@@ -1,0 +1,3622 @@
+{
+  "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
+  "metadata": {
+    "project": "given-js",
+    "timestamp": "2026-12-06T18:21:39.410Z",
+    "tools": [
+      {
+        "role": "language",
+        "name": "TypeScript",
+        "version": "6.0.3"
+      },
+      {
+        "role": "runtime",
+        "name": "Node.js",
+        "version": "26.14.0"
+      },
+      {
+        "role": "runner",
+        "name": "vitest",
+        "version": "5.1.2"
+      },
+      {
+        "role": "recorder",
+        "name": "@given-js/vitest",
+        "version": "0.0.0"
+      }
+    ],
+    "commit_sha": "977efac6b09fef0399d3f6106364c48ff28af245",
+    "title": "Given.js Self-Report",
+    "report_url": null,
+    "kind": "report",
+    "schema_version": 1
+  },
+  "scenarios": [
+    {
+      "id": "packages/core/test/grouping-checks.test.ts > the rejected forms > rule 2: a varying substitution whose expression is not a bare name",
+      "narration": {
+        "text": "rule 2: a varying substitution whose expression is not a bare name",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "grouping-checks.test.ts",
+        "the rejected forms"
+      ],
+      "case_identity": null,
+      "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 4,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a substitution whose source text is order.total",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "substitution",
+                "display": "substitution"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "source-text",
+                "display": "source text"
+              },
+              {
+                "value": " is order.total"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "its value varies across the cases",
+            "parts": [
+              {
+                "value": "its value varies across the "
+              },
+              {
+                "term_id": "case",
+                "display": "cases"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the cases group",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "case",
+                "display": "cases"
+              },
+              {
+                "value": " "
+              },
+              {
+                "term_id": "group",
+                "display": "group"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run fails, saying to bind it to a local and narrate that, since no column is named order.total",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/grouping-checks.test.ts",
+        "line": 40
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/grouping-title.test.ts > parseTitle > a token naming no row key fails the run",
+      "narration": {
+        "text": "a token naming no row key fails the run",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "grouping-title.test.ts",
+        "parseTitle"
+      ],
+      "case_identity": null,
+      "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a parameterized scenario whose only row key is euros",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "parameterized-scenario",
+                "display": "parameterized scenario"
+              },
+              {
+                "value": " whose only "
+              },
+              {
+                "term_id": "row-key",
+                "display": "row key"
+              },
+              {
+                "value": " is euros"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "its scenario title holds the title token $cents",
+            "parts": [
+              {
+                "value": "its "
+              },
+              {
+                "term_id": "scenario-title",
+                "display": "scenario title"
+              },
+              {
+                "value": " holds the "
+              },
+              {
+                "term_id": "title-token",
+                "display": "title token"
+              },
+              {
+                "value": " $cents"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run fails, naming the token and the row keys there are",
+            "parts": [
+              {
+                "value": "the run fails, naming the token and the "
+              },
+              {
+                "term_id": "row-key",
+                "display": "row keys"
+              },
+              {
+                "value": " there are"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a Boolean phrase token naming no row key fails the run alike",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "boolean-phrase",
+                "display": "Boolean phrase"
+              },
+              {
+                "value": " token naming no "
+              },
+              {
+                "term_id": "row-key",
+                "display": "row key"
+              },
+              {
+                "value": " fails the run alike"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/grouping-title.test.ts",
+        "line": 58
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/grouping.test.ts > grouping a test.for > merges the cases into one scenario with a parameter table",
+      "narration": {
+        "text": "merges the cases into one scenario with a parameter table",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "grouping.test.ts",
+        "grouping a test.for"
+      ],
+      "case_identity": null,
+      "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 7,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two cases of a parameterized scenario that pay 1 and 2 euros",
+            "parts": [
+              {
+                "value": "two "
+              },
+              {
+                "term_id": "case",
+                "display": "cases"
+              },
+              {
+                "value": " of a "
+              },
+              {
+                "term_id": "parameterized-scenario",
+                "display": "parameterized scenario"
+              },
+              {
+                "value": " that pay 1 and 2 euros"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is built from them",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is built from them"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "they group into one scenario, whose title token names a column",
+            "parts": [
+              {
+                "value": "they "
+              },
+              {
+                "term_id": "group",
+                "display": "group"
+              },
+              {
+                "value": " into one "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": ", whose "
+              },
+              {
+                "term_id": "title-token",
+                "display": "title token"
+              },
+              {
+                "value": " names a column"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each step's varying substitution names its column",
+            "parts": [
+              {
+                "value": "each step's varying "
+              },
+              {
+                "term_id": "substitution",
+                "display": "substitution"
+              },
+              {
+                "value": " names its column"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "its parameter table holds each case by its case ID and values",
+            "parts": [
+              {
+                "value": "its "
+              },
+              {
+                "term_id": "parameter-table",
+                "display": "parameter table"
+              },
+              {
+                "value": " holds each "
+              },
+              {
+                "term_id": "case",
+                "display": "case"
+              },
+              {
+                "value": " by its "
+              },
+              {
+                "term_id": "case-id",
+                "display": "case ID"
+              },
+              {
+                "value": " and values"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/grouping.test.ts",
+        "line": 63
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning",
+      "narration": {
+        "text": "a title declared twice in one block gets (2), with a warning",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-build.test.ts",
+        "buildReport"
+      ],
+      "case_identity": null,
+      "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 3,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two scenarios declared with the scenario title \"Buying a coffee\" in one block",
+            "parts": [
+              {
+                "value": "two "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " declared with the "
+              },
+              {
+                "term_id": "scenario-title",
+                "display": "scenario title"
+              },
+              {
+                "value": " \"Buying a coffee\" in one "
+              },
+              {
+                "term_id": "block",
+                "display": "block"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is built",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is built"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the later one reports as \"Buying a coffee (2)\"",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run warns about the repeat",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-build.test.ts",
+        "line": 150
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-slugs.test.ts > uniqueSlugs > colliding names take their tails, then their parents",
+      "narration": {
+        "text": "colliding names take their tails, then their parents",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-slugs.test.ts",
+        "uniqueSlugs"
+      ],
+      "case_identity": null,
+      "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "three scenarios whose titles fold to the slug cart/adds",
+            "parts": [
+              {
+                "value": "three "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " whose titles fold to the "
+              },
+              {
+                "term_id": "slug",
+                "display": "slug"
+              },
+              {
+                "value": " cart/adds"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two of them sit under web with the tails [a] and [b], and the third under api",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "each gets its slug",
+            "parts": [
+              {
+                "value": "each gets its "
+              },
+              {
+                "term_id": "slug",
+                "display": "slug"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the two under web take their tails, and the third keeps cart/adds",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-slugs.test.ts",
+        "line": 19
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-terms.test.ts > term refs in the report > a term the glossary lacks fails the run",
+      "narration": {
+        "text": "a term the glossary lacks fails the run",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-terms.test.ts",
+        "term refs in the report"
+      ],
+      "case_identity": null,
+      "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 6,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a glossary without the term Customer",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              },
+              {
+                "value": " without the "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " Customer"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a step whose term ref names Customer",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "term-ref",
+                "display": "term ref"
+              },
+              {
+                "value": " names Customer"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is built",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is built"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run fails, saying the glossary does not have Customer",
+            "parts": [
+              {
+                "value": "the run fails, saying the "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              },
+              {
+                "value": " does not have Customer"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-terms.test.ts",
+        "line": 78
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/cli.test.ts > npx given glossary > writes the module",
+      "narration": {
+        "text": "writes the module",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "cli.test.ts",
+        "npx given glossary"
+      ],
+      "case_identity": null,
+      "slug": "cli/writes-the-module",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 389,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a Vitest config whose plugin generates term handles from a Markdown glossary",
+            "parts": [
+              {
+                "value": "a Vitest config whose "
+              },
+              {
+                "term_id": "plugin",
+                "display": "plugin"
+              },
+              {
+                "value": " generates "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handles"
+              },
+              {
+                "value": " from a "
+              },
+              {
+                "term_id": "markdown-glossary",
+                "display": "Markdown glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the given command runs as given glossary",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " runs as given glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the module, with a term handle for each term",
+            "parts": [
+              {
+                "value": "it writes the module, with a "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handle"
+              },
+              {
+                "value": " for each "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/cli.test.ts",
+        "line": 73
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > fails the step that names a term it lacks",
+      "narration": {
+        "text": "fails the step that names a term it lacks",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "markdown-glossary.test.ts",
+        "a Markdown glossary"
+      ],
+      "case_identity": null,
+      "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 751,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a Markdown glossary with the term Guest",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "markdown-glossary",
+                "display": "Markdown glossary"
+              },
+              {
+                "value": " with the "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " Guest"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "a step names Guestt through term('Guestt')",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " names Guestt through term('Guestt')"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "that step's test fails, saying the glossary has no such term",
+            "parts": [
+              {
+                "value": "that "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": "'s test fails, saying the "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              },
+              {
+                "value": " has no such "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/markdown-glossary.test.ts",
+        "line": 74
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/projects.test.ts > a project without the plugin runs beside the one with it, which alone records",
+      "narration": {
+        "text": "a project without the plugin runs beside the one with it, which alone records",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "projects.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 652,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a config with two Vitest projects, the plugin in only one of them",
+            "parts": [
+              {
+                "value": "a config with two Vitest projects, the "
+              },
+              {
+                "term_id": "plugin",
+                "display": "plugin"
+              },
+              {
+                "value": " in only one of them"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "vitest runs them both",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run passes, and the project with the plugin alone writes a report",
+            "parts": [
+              {
+                "value": "the run passes, and the project with the "
+              },
+              {
+                "term_id": "plugin",
+                "display": "plugin"
+              },
+              {
+                "value": " alone writes a "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/projects.test.ts",
+        "line": 75
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/reporter.test.ts > the reporter > maps each outcome to a status",
+      "narration": {
+        "text": "maps each outcome to a status",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "reporter.test.ts",
+        "the reporter"
+      ],
+      "case_identity": null,
+      "slug": "reporter/maps-each-outcome-to-a-status",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 3,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "scenarios that pass, fail, fail in a hook, are skipped, to do, or test.fails",
+            "parts": [
+              {
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " that pass, fail, fail in a hook, are skipped, to do, or test.fails"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the reporter has built the report of their run",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " has built the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " of their run"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each has the status pytest-given names: passed, failed, error, skipped or xfailed",
+            "parts": [
+              {
+                "value": "each has the "
+              },
+              {
+                "term_id": "status",
+                "display": "status"
+              },
+              {
+                "value": " pytest-given names: passed, failed, error, skipped or xfailed"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a test.fails that passes is failed, and a todo or a skip with a note keeps its reason",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/reporter.test.ts",
+        "line": 80
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/reporter.test.ts > the reporter at the edges of a run > orders the scenarios by test file, whichever file finished first",
+      "narration": {
+        "text": "orders the scenarios by test file, whichever file finished first",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "reporter.test.ts",
+        "the reporter at the edges of a run"
+      ],
+      "case_identity": null,
+      "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 231,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two test files, outcomes.test.ts and statuses.test.ts",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Vitest hands them to the reporter with statuses.test.ts first",
+            "parts": [
+              {
+                "value": "Vitest hands them to the "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " with statuses.test.ts first"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report holds the scenarios of outcomes.test.ts first",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " holds the "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " of outcomes.test.ts first"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/reporter.test.ts",
+        "line": 255
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/runner.test.ts > the runner > records nothing for a test without scenario",
+      "narration": {
+        "text": "records nothing for a test without scenario",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "runner.test.ts",
+        "the runner"
+      ],
+      "case_identity": null,
+      "slug": "runner/records-nothing-for-a-test-without-scenario",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a test with step lines, but without scenario() among its options",
+            "parts": [
+              {
+                "value": "a test with "
+              },
+              {
+                "term_id": "step-line",
+                "display": "step lines"
+              },
+              {
+                "value": ", but without scenario() among its options"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the test runs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "nothing is recorded for it, so it stays out of the report",
+            "parts": [
+              {
+                "value": "nothing is recorded for it, so it stays out of the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/runner.test.ts",
+        "line": 41
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/runner.test.ts > the runner > a failing afterEach after a passing body counts as a teardown error",
+      "narration": {
+        "text": "a failing afterEach after a passing body counts as a teardown error",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "runner.test.ts",
+        "the runner"
+      ],
+      "case_identity": null,
+      "slug": "runner/a-failing-aftereach-after-a-passing-body-counts-as-a-teardown-error",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario whose body passes, and whose afterEach hook throws",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " whose body passes, and whose afterEach hook throws"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the test runs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the failure is recorded as its teardown's, after a body that started and passed",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/runner.test.ts",
+        "line": 53
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/runner.test.ts > the runner > an error in the body drops the then of a When…Then",
+      "narration": {
+        "text": "an error in the body drops the then of a When…Then",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "runner.test.ts",
+        "the runner"
+      ],
+      "case_identity": null,
+      "slug": "runner/an-error-in-the-body-drops-the-then-of-a-when-then",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario whose when_then wraps a purchase that throws",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "when-then",
+                "display": "when_then"
+              },
+              {
+                "value": " wraps a purchase that throws"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the test runs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "only its when is recorded, and the error counts as the body's",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/runner.test.ts",
+        "line": 63
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/runner.test.ts > hooks and blocks > shared steps > a beforeAll in the file leads its scenarios",
+      "narration": {
+        "text": "a beforeAll in the file leads its scenarios",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "runner.test.ts",
+        "hooks and blocks",
+        "shared steps"
+      ],
+      "case_identity": null,
+      "slug": "runner/a-beforeall-in-the-file-leads-its-scenarios",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 1,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a beforeAll at a test file's top level that records \"a coffee machine\"",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "a scenario in that file runs",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " in that file runs"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "its steps start with that shared step, before its own",
+            "parts": [
+              {
+                "value": "its "
+              },
+              {
+                "term_id": "step",
+                "display": "steps"
+              },
+              {
+                "value": " start with that "
+              },
+              {
+                "term_id": "shared-step",
+                "display": "shared step"
+              },
+              {
+                "value": ", before its own"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/runner.test.ts",
+        "line": 140
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/shards.test.ts > sharded runs > merged shards write the report an unsharded run writes",
+      "narration": {
+        "text": "merged shards write the report an unsharded run writes",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "shards.test.ts",
+        "sharded runs"
+      ],
+      "case_identity": null,
+      "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2253,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a suite of two scenarios run as two shards, each writing a blob",
+            "parts": [
+              {
+                "value": "a suite of two "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " run as two shards, each writing a blob"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "vitest --merge-reports merges the blobs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the report an unsharded run of the suite writes",
+            "parts": [
+              {
+                "value": "it writes the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " an unsharded run of the suite writes"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/shards.test.ts",
+        "line": 43
+      },
+      "story_ids": [],
+      "pins": null
+    }
+  ],
+  "glossary": {
+    "terms": [
+      {
+        "id": "scenario",
+        "kind": null,
+        "canonical": "Scenario",
+        "definition": {
+          "text": "A test that narrates the rule it demonstrates, marked by `scenario()` among its Vitest test options. Tests without it stay out of the **report**.",
+          "parts": [
+            {
+              "value": "A test that narrates the rule it demonstrates, marked by `scenario()` among its Vitest test options. Tests without it stay out of the "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 21
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "scenario-title",
+        "kind": null,
+        "canonical": "Scenario title",
+        "definition": {
+          "text": "The statement of the rule a **scenario** demonstrates: Vitest's own test name, which may hold **title tokens**.",
+          "parts": [
+            {
+              "value": "The statement of the rule a "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " demonstrates: Vitest's own test name, which may hold "
+            },
+            {
+              "term_id": "title-token",
+              "display": "title tokens"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 22
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "title-token",
+        "kind": null,
+        "canonical": "Title token",
+        "definition": {
+          "text": "A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. A title holds no **substitutions**.",
+          "parts": [
+            {
+              "value": "A `$name` in a "
+            },
+            {
+              "term_id": "scenario-title",
+              "display": "scenario title"
+            },
+            {
+              "value": ", Vitest's own placeholder for a "
+            },
+            {
+              "term_id": "row-key",
+              "display": "row key"
+            },
+            {
+              "value": ". A "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": " shows it as a placeholder. A title holds no "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitutions"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 23
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "status",
+        "kind": null,
+        "canonical": "Status",
+        "definition": {
+          "text": "How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails` is the expected failure, `xfailed` once it fails.",
+          "parts": [
+            {
+              "value": "How a "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " or "
+            },
+            {
+              "term_id": "case",
+              "display": "case"
+            },
+            {
+              "value": " came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails` is the expected failure, `xfailed` once it fails."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 24
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "step",
+        "kind": null,
+        "canonical": "Step",
+        "definition": {
+          "text": "A unit of narration in one **phase**, recorded by a **step line**. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**.",
+          "parts": [
+            {
+              "value": "A unit of narration in one "
+            },
+            {
+              "term_id": "phase",
+              "display": "phase"
+            },
+            {
+              "value": ", recorded by a "
+            },
+            {
+              "term_id": "step-line",
+              "display": "step line"
+            },
+            {
+              "value": ". Steps have no "
+            },
+            {
+              "term_id": "status",
+              "display": "status"
+            },
+            {
+              "value": " of their own: a failure belongs to the "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": ", and to its "
+            },
+            {
+              "term_id": "case",
+              "display": "case"
+            },
+            {
+              "value": " in a "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 25
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "step-line",
+        "kind": null,
+        "canonical": "Step line",
+        "definition": {
+          "text": "A statement of its own in a test body or hook that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else.",
+          "parts": [
+            {
+              "value": "A statement of its own in a test body or hook that records a "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": ": a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 26
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "phase",
+        "kind": null,
+        "canonical": "Phase",
+        "definition": {
+          "text": "The category of a **step**: `given`, `when` or `then`. A step has exactly one phase.",
+          "parts": [
+            {
+              "value": "The category of a "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": ": `given`, `when` or `then`. A step has exactly one phase."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 27
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "narration",
+        "kind": null,
+        "canonical": "Narration",
+        "definition": {
+          "text": "The human-readable text of a **step** or a **scenario title**, which may mix plain text with values and **term refs**.",
+          "parts": [
+            {
+              "value": "The human-readable text of a "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": " or a "
+            },
+            {
+              "term_id": "scenario-title",
+              "display": "scenario title"
+            },
+            {
+              "value": ", which may mix plain text with values and "
+            },
+            {
+              "term_id": "term-ref",
+              "display": "term refs"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 28
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "substitution",
+        "kind": null,
+        "canonical": "Substitution",
+        "definition": {
+          "text": "A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too.",
+          "parts": [
+            {
+              "value": "A `${…}` in a "
+            },
+            {
+              "term_id": "step-line",
+              "display": "step line"
+            },
+            {
+              "value": "'s tagged template, as ECMAScript names it: a value the "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": " highlights. Its "
+            },
+            {
+              "term_id": "source-text",
+              "display": "source text"
+            },
+            {
+              "value": " names a "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": " column when it varies across "
+            },
+            {
+              "term_id": "case",
+              "display": "cases"
+            },
+            {
+              "value": ". A "
+            },
+            {
+              "term_id": "boolean-phrase",
+              "display": "Boolean phrase"
+            },
+            {
+              "value": ", `fmt(…)`, `literal(…)` and a "
+            },
+            {
+              "term_id": "term-handle",
+              "display": "term handle"
+            },
+            {
+              "value": " are substitutions too."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 29
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "boolean-phrase",
+        "kind": null,
+        "canonical": "Boolean phrase",
+        "definition": {
+          "text": "Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **substitution**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean.",
+          "parts": [
+            {
+              "value": "Either of the two texts that word a Boolean in a "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": ", written as a conditional with two string literals in a "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitution"
+            },
+            {
+              "value": ": `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": " keeps the Boolean."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 30
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "when-then",
+        "kind": null,
+        "canonical": "when_then",
+        "definition": {
+          "text": "A `when` and its `then` written as one **step line**, ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps.",
+          "parts": [
+            {
+              "value": "A `when` and its `then` written as one "
+            },
+            {
+              "term_id": "step-line",
+              "display": "step line"
+            },
+            {
+              "value": ", ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 31
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "helper",
+        "kind": null,
+        "canonical": "Helper",
+        "definition": {
+          "text": "A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments.",
+          "parts": [
+            {
+              "value": "A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": " each time it is called, its text filled in from the arguments."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 32
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "shared-step",
+        "kind": null,
+        "canonical": "Shared step",
+        "definition": {
+          "text": "A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**.",
+          "parts": [
+            {
+              "value": "A `given` "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": " recorded in a `beforeAll` hook, which leads every "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " of its "
+            },
+            {
+              "term_id": "block",
+              "display": "block"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 33
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "block",
+        "kind": null,
+        "canonical": "Block",
+        "definition": {
+          "text": "A `describe` block, or a test file at its top level, as the **recorder** sees it: the scope of its `beforeAll` hooks' **shared steps**.",
+          "parts": [
+            {
+              "value": "A `describe` block, or a test file at its top level, as the "
+            },
+            {
+              "term_id": "recorder",
+              "display": "recorder"
+            },
+            {
+              "value": " sees it: the scope of its `beforeAll` hooks' "
+            },
+            {
+              "term_id": "shared-step",
+              "display": "shared steps"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 34
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "tag",
+        "kind": null,
+        "canonical": "Tag",
+        "definition": {
+          "text": "A free-form label on a **scenario**, from `scenario({ tags })`. A `/` nests it: `ticket/ABC-123` sits under `ticket`.",
+          "parts": [
+            {
+              "value": "A free-form label on a "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": ", from `scenario({ tags })`. A `/` nests it: `ticket/ABC-123` sits under `ticket`."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 35
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "attachment",
+        "kind": null,
+        "canonical": "Attachment",
+        "definition": {
+          "text": "A labeled piece of text or JSON bound to the **step** being recorded, from `attach(label, content)`.",
+          "parts": [
+            {
+              "value": "A labeled piece of text or JSON bound to the "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": " being recorded, from `attach(label, content)`."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 36
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "parameterized-scenario",
+        "kind": null,
+        "canonical": "Parameterized scenario",
+        "definition": {
+          "text": "A **scenario** written with `test.for`, so it runs once per **case**. Given.js **groups** the results.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " written with `test.for`, so it runs once per "
+            },
+            {
+              "term_id": "case",
+              "display": "case"
+            },
+            {
+              "value": ". Given.js "
+            },
+            {
+              "term_id": "group",
+              "display": "groups"
+            },
+            {
+              "value": " the results."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 42
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "case",
+        "kind": null,
+        "canonical": "Case",
+        "definition": {
+          "text": "One row of a **parameterized scenario**: its **case ID**, its row, its **status**, any error and a skip reason.",
+          "parts": [
+            {
+              "value": "One row of a "
+            },
+            {
+              "term_id": "parameterized-scenario",
+              "display": "parameterized scenario"
+            },
+            {
+              "value": ": its "
+            },
+            {
+              "term_id": "case-id",
+              "display": "case ID"
+            },
+            {
+              "value": ", its row, its "
+            },
+            {
+              "term_id": "status",
+              "display": "status"
+            },
+            {
+              "value": ", any error and a skip reason."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 43
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "row",
+        "kind": null,
+        "canonical": "Row",
+        "definition": {
+          "text": "The object a `test.for` case receives, handed over through `cases(…)`. An array row has no names, so it makes no columns.",
+          "parts": [
+            {
+              "value": "The object a `test.for` case receives, handed over through `cases(…)`. An array row has no names, so it makes no columns."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 44
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "row-key",
+        "kind": null,
+        "canonical": "Row key",
+        "definition": {
+          "text": "A key of a **row**. A **substitution** that is a bare row key, or a **title token**, becomes a `param` column.",
+          "parts": [
+            {
+              "value": "A key of a "
+            },
+            {
+              "term_id": "row",
+              "display": "row"
+            },
+            {
+              "value": ". A "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitution"
+            },
+            {
+              "value": " that is a bare row key, or a "
+            },
+            {
+              "term_id": "title-token",
+              "display": "title token"
+            },
+            {
+              "value": ", becomes a `param` column."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 45
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "case-id",
+        "kind": null,
+        "canonical": "Case ID",
+        "definition": {
+          "text": "A **case**'s ID, unique within its **parameter table**: Vitest's own, or a custom one from `named('case-id', row)`.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "case",
+              "display": "case"
+            },
+            {
+              "value": "'s ID, unique within its "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": ": Vitest's own, or a custom one from `named('case-id', row)`."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 46
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "parameter-table",
+        "kind": null,
+        "canonical": "Parameter table",
+        "definition": {
+          "text": "The per-scenario table of **cases** and columns. A column is a `param` (a **row key**), a `derived` (a **substitution** that varies across cases without being a row key) or an `attachment` (an **attachment** whose content varies).",
+          "parts": [
+            {
+              "value": "The per-scenario table of "
+            },
+            {
+              "term_id": "case",
+              "display": "cases"
+            },
+            {
+              "value": " and columns. A column is a `param` (a "
+            },
+            {
+              "term_id": "row-key",
+              "display": "row key"
+            },
+            {
+              "value": "), a `derived` (a "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitution"
+            },
+            {
+              "value": " that varies across cases without being a row key) or an `attachment` (an "
+            },
+            {
+              "term_id": "attachment",
+              "display": "attachment"
+            },
+            {
+              "value": " whose content varies)."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 47
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "group",
+        "kind": null,
+        "canonical": "Group",
+        "definition": {
+          "text": "Collapsing the **cases** of a **parameterized scenario** into one scenario carrying a **parameter table**. `scenario({ groupCases: false })` declines the merge, so each case lives on as a **per-case scenario**.",
+          "parts": [
+            {
+              "value": "Collapsing the "
+            },
+            {
+              "term_id": "case",
+              "display": "cases"
+            },
+            {
+              "value": " of a "
+            },
+            {
+              "term_id": "parameterized-scenario",
+              "display": "parameterized scenario"
+            },
+            {
+              "value": " into one scenario carrying a "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": ". `scenario({ groupCases: false })` declines the merge, so each case lives on as a "
+            },
+            {
+              "term_id": "per-case-scenario",
+              "display": "per-case scenario"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 48
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "per-case-scenario",
+        "kind": null,
+        "canonical": "Per-case scenario",
+        "definition": {
+          "text": "One **case** of a scenario that declined the **group**: it carries a **case ID** and no **parameter table**.",
+          "parts": [
+            {
+              "value": "One "
+            },
+            {
+              "term_id": "case",
+              "display": "case"
+            },
+            {
+              "value": " of a scenario that declined the "
+            },
+            {
+              "term_id": "group",
+              "display": "group"
+            },
+            {
+              "value": ": it carries a "
+            },
+            {
+              "term_id": "case-id",
+              "display": "case ID"
+            },
+            {
+              "value": " and no "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 49
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "templatize",
+        "kind": null,
+        "canonical": "Templatize",
+        "definition": {
+          "text": "Derive a grouped **step**'s text by comparing the **cases** that passed: what all of them share stays inline, and what varies points at a **parameter table** column.",
+          "parts": [
+            {
+              "value": "Derive a grouped "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": "'s text by comparing the "
+            },
+            {
+              "term_id": "case",
+              "display": "cases"
+            },
+            {
+              "value": " that passed: what all of them share stays inline, and what varies points at a "
+            },
+            {
+              "term_id": "parameter-table",
+              "display": "parameter table"
+            },
+            {
+              "value": " column."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 50
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "source-reading",
+        "kind": null,
+        "canonical": "Source reading",
+        "definition": {
+          "text": "Reading a test file's source at a **call site**, which gives a **substitution** its **source text**: what a template tag receives holds only the substitution's value.",
+          "parts": [
+            {
+              "value": "Reading a test file's source at a "
+            },
+            {
+              "term_id": "call-site",
+              "display": "call site"
+            },
+            {
+              "value": ", which gives a "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitution"
+            },
+            {
+              "value": " its "
+            },
+            {
+              "term_id": "source-text",
+              "display": "source text"
+            },
+            {
+              "value": ": what a template tag receives holds only the substitution's value."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 56
+        },
+        "section": "Recording",
+        "avoid": []
+      },
+      {
+        "id": "call-site",
+        "kind": null,
+        "canonical": "Call site",
+        "definition": {
+          "text": "The file, line and column a **step line**, `scenario()` or `cases(…)` was called from.",
+          "parts": [
+            {
+              "value": "The file, line and column a "
+            },
+            {
+              "term_id": "step-line",
+              "display": "step line"
+            },
+            {
+              "value": ", `scenario()` or `cases(…)` was called from."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 57
+        },
+        "section": "Recording",
+        "avoid": []
+      },
+      {
+        "id": "source-text",
+        "kind": null,
+        "canonical": "Source text",
+        "definition": {
+          "text": "A **substitution**'s expression as the test file writes it, such as `euros` or `order.total`.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitution"
+            },
+            {
+              "value": "'s expression as the test file writes it, such as `euros` or `order.total`."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 58
+        },
+        "section": "Recording",
+        "avoid": []
+      },
+      {
+        "id": "current-test",
+        "kind": null,
+        "canonical": "Current test",
+        "definition": {
+          "text": "The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook. Scenarios cannot run concurrently, since each **worker** records one test at a time.",
+          "parts": [
+            {
+              "value": "The test whose "
+            },
+            {
+              "term_id": "step",
+              "display": "steps"
+            },
+            {
+              "value": " a "
+            },
+            {
+              "term_id": "step-line",
+              "display": "step line"
+            },
+            {
+              "value": " records into, which the "
+            },
+            {
+              "term_id": "runner",
+              "display": "runner"
+            },
+            {
+              "value": " sets around each test and hook. Scenarios cannot run concurrently, since each "
+            },
+            {
+              "term_id": "worker",
+              "display": "worker"
+            },
+            {
+              "value": " records one test at a time."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 59
+        },
+        "section": "Recording",
+        "avoid": []
+      },
+      {
+        "id": "recorder",
+        "kind": null,
+        "canonical": "Recorder",
+        "definition": {
+          "text": "What gathers one test's **steps** and **attachments**, or one **block**'s **shared steps**, in the **worker** it runs in.",
+          "parts": [
+            {
+              "value": "What gathers one test's "
+            },
+            {
+              "term_id": "step",
+              "display": "steps"
+            },
+            {
+              "value": " and "
+            },
+            {
+              "term_id": "attachment",
+              "display": "attachments"
+            },
+            {
+              "value": ", or one "
+            },
+            {
+              "term_id": "block",
+              "display": "block"
+            },
+            {
+              "value": "'s "
+            },
+            {
+              "term_id": "shared-step",
+              "display": "shared steps"
+            },
+            {
+              "value": ", in the "
+            },
+            {
+              "term_id": "worker",
+              "display": "worker"
+            },
+            {
+              "value": " it runs in."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 60
+        },
+        "section": "Recording",
+        "avoid": []
+      },
+      {
+        "id": "worker",
+        "kind": null,
+        "canonical": "Worker",
+        "definition": {
+          "text": "The process or thread Vitest runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata.",
+          "parts": [
+            {
+              "value": "The process or thread Vitest runs test files in. Its "
+            },
+            {
+              "term_id": "recorder",
+              "display": "recorders"
+            },
+            {
+              "value": " hand what they recorded to the "
+            },
+            {
+              "term_id": "reporter",
+              "display": "reporter"
+            },
+            {
+              "value": " through Vitest's task metadata."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 61
+        },
+        "section": "Recording",
+        "avoid": []
+      },
+      {
+        "id": "core",
+        "kind": null,
+        "canonical": "Core",
+        "definition": {
+          "text": "`@given-js/core`: the **step lines**, **source reading**, the **recorder**, grouping, the **glossary** and the **report** writer. It imports no test runner.",
+          "parts": [
+            {
+              "value": "`@given-js/core`: the "
+            },
+            {
+              "term_id": "step-line",
+              "display": "step lines"
+            },
+            {
+              "value": ", "
+            },
+            {
+              "term_id": "source-reading",
+              "display": "source reading"
+            },
+            {
+              "value": ", the "
+            },
+            {
+              "term_id": "recorder",
+              "display": "recorder"
+            },
+            {
+              "value": ", grouping, the "
+            },
+            {
+              "term_id": "glossary",
+              "display": "glossary"
+            },
+            {
+              "value": " and the "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": " writer. It imports no test runner."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 67
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "adapter",
+        "kind": null,
+        "canonical": "Adapter",
+        "definition": {
+          "text": "A package that brings Given.js to one test runner, built on **Core**. `@given-js/vitest` is the first.",
+          "parts": [
+            {
+              "value": "A package that brings Given.js to one test runner, built on "
+            },
+            {
+              "term_id": "core",
+              "display": "Core"
+            },
+            {
+              "value": ". `@given-js/vitest` is the first."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 68
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "plugin",
+        "kind": null,
+        "canonical": "Plugin",
+        "definition": {
+          "text": "The Vite plugin `given(…)` from `@given-js/vitest/plugin`, which installs the **runner** and the **reporter** and takes the options.",
+          "parts": [
+            {
+              "value": "The Vite plugin `given(…)` from `@given-js/vitest/plugin`, which installs the "
+            },
+            {
+              "term_id": "runner",
+              "display": "runner"
+            },
+            {
+              "value": " and the "
+            },
+            {
+              "term_id": "reporter",
+              "display": "reporter"
+            },
+            {
+              "value": " and takes the options."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 69
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "runner",
+        "kind": null,
+        "canonical": "Runner",
+        "definition": {
+          "text": "Given.js's Vitest runner: Vitest's own, or one the project configured, with hooks that set the **current test**.",
+          "parts": [
+            {
+              "value": "Given.js's Vitest runner: Vitest's own, or one the project configured, with hooks that set the "
+            },
+            {
+              "term_id": "current-test",
+              "display": "current test"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 70
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "reporter",
+        "kind": null,
+        "canonical": "Reporter",
+        "definition": {
+          "text": "The Vitest reporter that builds the **report** from what the **workers** recorded, and writes it.",
+          "parts": [
+            {
+              "value": "The Vitest reporter that builds the "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": " from what the "
+            },
+            {
+              "term_id": "worker",
+              "display": "workers"
+            },
+            {
+              "value": " recorded, and writes it."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 71
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "base-runner",
+        "kind": null,
+        "canonical": "Base runner",
+        "definition": {
+          "text": "A runner the project configured itself, which the **runner** extends instead of replacing.",
+          "parts": [
+            {
+              "value": "A runner the project configured itself, which the "
+            },
+            {
+              "term_id": "runner",
+              "display": "runner"
+            },
+            {
+              "value": " extends instead of replacing."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 72
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "given-command",
+        "kind": null,
+        "canonical": "Given command",
+        "definition": {
+          "text": "`given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** the **plugin** would generate, and `given skills install` copies the agent skills into a project.",
+          "parts": [
+            {
+              "value": "`given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of "
+            },
+            {
+              "term_id": "term-handle",
+              "display": "term handles"
+            },
+            {
+              "value": " the "
+            },
+            {
+              "term_id": "plugin",
+              "display": "plugin"
+            },
+            {
+              "value": " would generate, and `given skills install` copies the agent skills into a project."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 73
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "report",
+        "kind": null,
+        "canonical": "Report",
+        "definition": {
+          "text": "The JSON document pytest-given's report schema v1 defines, which Given.js writes and pytest-given renders as HTML or Markdown.",
+          "parts": [
+            {
+              "value": "The JSON document pytest-given's report schema v1 defines, which Given.js writes and pytest-given renders as HTML or Markdown."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 79
+        },
+        "section": "Report",
+        "avoid": []
+      },
+      {
+        "id": "suite",
+        "kind": null,
+        "canonical": "Suite",
+        "definition": {
+          "text": "Where a **scenario** sits: its test file's directories, the file name, then the title of each `describe` block around it.",
+          "parts": [
+            {
+              "value": "Where a "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " sits: its test file's directories, the file name, then the title of each `describe` block around it."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 80
+        },
+        "section": "Report",
+        "avoid": []
+      },
+      {
+        "id": "slug",
+        "kind": null,
+        "canonical": "Slug",
+        "definition": {
+          "text": "What `#scenario=` addresses a **scenario** by in the HTML **report**, unique within the report (`hotel-booking/rebooking-restores-a-cancelled-booking`).",
+          "parts": [
+            {
+              "value": "What `#scenario=` addresses a "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " by in the HTML "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": ", unique within the report (`hotel-booking/rebooking-restores-a-cancelled-booking`)."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 81
+        },
+        "section": "Report",
+        "avoid": []
+      },
+      {
+        "id": "golden-report",
+        "kind": null,
+        "canonical": "Golden report",
+        "definition": {
+          "text": "An example's committed `report.json`, with placeholders for the time, the commit, durations and versions, against which the end-to-end test compares the example's run.",
+          "parts": [
+            {
+              "value": "An example's committed `report.json`, with placeholders for the time, the commit, durations and versions, against which the end-to-end test compares the example's run."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 82
+        },
+        "section": "Report",
+        "avoid": []
+      },
+      {
+        "id": "glossary",
+        "kind": null,
+        "canonical": "Glossary",
+        "definition": {
+          "text": "The shared vocabulary a domain speaks in: its Ubiquitous Language. One per **report**.",
+          "parts": [
+            {
+              "value": "The shared vocabulary a domain speaks in: its Ubiquitous Language. One per "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 88
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "markdown-glossary",
+        "kind": null,
+        "canonical": "Markdown glossary",
+        "definition": {
+          "text": "A **glossary** read from a Markdown file, from its pipe tables or its **term paragraphs**.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "glossary",
+              "display": "glossary"
+            },
+            {
+              "value": " read from a Markdown file, from its pipe tables or its "
+            },
+            {
+              "term_id": "term-paragraph",
+              "display": "term paragraphs"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 89
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "term-paragraph",
+        "kind": null,
+        "canonical": "Term paragraph",
+        "definition": {
+          "text": "A **term** in a **Markdown glossary** written as one paragraph: `**Term**:`, its definition, and an optional `_Avoid_:` line.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "term",
+              "display": "term"
+            },
+            {
+              "value": " in a "
+            },
+            {
+              "term_id": "markdown-glossary",
+              "display": "Markdown glossary"
+            },
+            {
+              "value": " written as one paragraph: `**Term**:`, its definition, and an optional `_Avoid_:` line."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 90
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "code-glossary",
+        "kind": null,
+        "canonical": "Code glossary",
+        "definition": {
+          "text": "A **glossary** a module declares with `glossary()` and exports.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "glossary",
+              "display": "glossary"
+            },
+            {
+              "value": " a module declares with `glossary()` and exports."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 91
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "term",
+        "kind": null,
+        "canonical": "Term",
+        "definition": {
+          "text": "A **glossary** entry: an actor, a work object, an activity, or a term without a kind. Each carries a canonical name, an optional definition, an optional **glossary section** and any **avoided words**.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "glossary",
+              "display": "glossary"
+            },
+            {
+              "value": " entry: an actor, a work object, an activity, or a term without a kind. Each carries a canonical name, an optional definition, an optional "
+            },
+            {
+              "term_id": "glossary-section",
+              "display": "glossary section"
+            },
+            {
+              "value": " and any "
+            },
+            {
+              "term_id": "avoided-word",
+              "display": "avoided words"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 92
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "glossary-section",
+        "kind": null,
+        "canonical": "Glossary section",
+        "definition": {
+          "text": "A named group of **terms**: the heading a **Markdown glossary** term sits under, or the `pg.section(…)` a **code glossary** declares it through.",
+          "parts": [
+            {
+              "value": "A named group of "
+            },
+            {
+              "term_id": "term",
+              "display": "terms"
+            },
+            {
+              "value": ": the heading a "
+            },
+            {
+              "term_id": "markdown-glossary",
+              "display": "Markdown glossary"
+            },
+            {
+              "value": " term sits under, or the `pg.section(…)` a "
+            },
+            {
+              "term_id": "code-glossary",
+              "display": "code glossary"
+            },
+            {
+              "value": " declares it through."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 93
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "avoided-word",
+        "kind": null,
+        "canonical": "Avoided word",
+        "definition": {
+          "text": "A rejected synonym a **term** lists.",
+          "parts": [
+            {
+              "value": "A rejected synonym a "
+            },
+            {
+              "term_id": "term",
+              "display": "term"
+            },
+            {
+              "value": " lists."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 94
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "term-handle",
+        "kind": null,
+        "canonical": "Term handle",
+        "definition": {
+          "text": "What stands for a **term** in a **substitution**: from a **code glossary**, from `term('Name')`, or from the module Given.js generates from a **Markdown glossary**. It renders as a **term ref** in one of four forms: bare, `.l` (lowercased), `.s` (the **S-form**) or called (`Pg.person('people')`).",
+          "parts": [
+            {
+              "value": "What stands for a "
+            },
+            {
+              "term_id": "term",
+              "display": "term"
+            },
+            {
+              "value": " in a "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitution"
+            },
+            {
+              "value": ": from a "
+            },
+            {
+              "term_id": "code-glossary",
+              "display": "code glossary"
+            },
+            {
+              "value": ", from `term('Name')`, or from the module Given.js generates from a "
+            },
+            {
+              "term_id": "markdown-glossary",
+              "display": "Markdown glossary"
+            },
+            {
+              "value": ". It renders as a "
+            },
+            {
+              "term_id": "term-ref",
+              "display": "term ref"
+            },
+            {
+              "value": " in one of four forms: bare, `.l` (lowercased), `.s` (the "
+            },
+            {
+              "term_id": "s-form",
+              "display": "S-form"
+            },
+            {
+              "value": ") or called (`Pg.person('people')`)."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 95
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "s-form",
+        "kind": null,
+        "canonical": "S-form",
+        "definition": {
+          "text": "A **term**'s name with the regular English -s ending, from the `.s` form of its **term handle**: *rooms*, *books*.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "term",
+              "display": "term"
+            },
+            {
+              "value": "'s name with the regular English -s ending, from the `.s` form of its "
+            },
+            {
+              "term_id": "term-handle",
+              "display": "term handle"
+            },
+            {
+              "value": ": *rooms*, *books*."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 96
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "term-ref",
+        "kind": null,
+        "canonical": "Term ref",
+        "definition": {
+          "text": "An occurrence of a **term** in **narration** or in a definition.",
+          "parts": [
+            {
+              "value": "An occurrence of a "
+            },
+            {
+              "term_id": "term",
+              "display": "term"
+            },
+            {
+              "value": " in "
+            },
+            {
+              "term_id": "narration",
+              "display": "narration"
+            },
+            {
+              "value": " or in a definition."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 97
+        },
+        "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "definition-ref",
+        "kind": null,
+        "canonical": "Definition ref",
+        "definition": {
+          "text": "A bold span in a **term**'s definition that names another term of the same **glossary**. The **report** renders it as a **term ref**.",
+          "parts": [
+            {
+              "value": "A bold span in a "
+            },
+            {
+              "term_id": "term",
+              "display": "term"
+            },
+            {
+              "value": "'s definition that names another term of the same "
+            },
+            {
+              "term_id": "glossary",
+              "display": "glossary"
+            },
+            {
+              "value": ". The "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": " renders it as a "
+            },
+            {
+              "term_id": "term-ref",
+              "display": "term ref"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 98
+        },
+        "section": "Glossary",
+        "avoid": []
+      }
+    ]
+  },
+  "stories": []
+}

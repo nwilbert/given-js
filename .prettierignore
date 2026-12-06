@@ -15,3 +15,4 @@ examples/*/*.generated.*
 GLOSSARY.md
 # Generated from GLOSSARY.md by the self-report's plugin.
 glossary.generated.ts
+self-report/

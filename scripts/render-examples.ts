@@ -1,5 +1,5 @@
-// Renders each example's golden report with pytest-given, and the self-report of a run of Given.js's
-// own tests: `pnpm test:render`, run by CI's render job. pytest-given refuses reports the schema
+// Renders each example's golden report with pytest-given, and the committed self-report:
+// `pnpm test:render`, run by CI's render job. pytest-given refuses reports the schema
 // accepts (a slug or case ID repeated, among others), so rendering is the only check of those
 // rules. Needs uv. `--html <dir>` is the docs build's: it runs each example and renders that run's
 // report into the directory, since a golden report holds placeholders for the time, the commit,
@@ -13,13 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { runSelfReport } from './self-report.ts';
-
-// Renovate keeps this pin current (renovate.json's custom manager), with the same one in Core's
-// report/render.ts.
-const PYTEST_GIVEN_VERSION = '0.7.1';
-// pytest-given's dependencies as Core's render command resolves them: moved by hand, in both files.
-const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';
+import { PYTEST_GIVEN_VERSION, pytestGiven } from './pytest-given.ts';
 
 const { values } = parseArgs({ options: { html: { type: 'string' } } });
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -36,21 +30,21 @@ try {
       const golden = join(examples, name, 'report.json');
       return [name, values.html === undefined ? golden : run(name, failures)];
     });
-  const self = runSelfReport(join(out, 'runs', 'self-report'));
-  if ('why' in self) failures.push(`self-report (run): ${self.why}`);
-  reports.push(['self-report', 'report' in self ? self.report : null]);
+  // Its time, commit and durations are real, so the docs render it as committed, unlike an example's.
+  reports.push(['self-report', join(repo, 'self-report', 'report.json')]);
   for (const [name, report] of reports) {
     if (report === null) continue;
     for (const format of ['md', 'html']) {
-      const args = ['--quiet', '--exclude-newer', PYTEST_GIVEN_DEPENDENCIES_BEFORE];
-      args.push('--exclude-newer-package', 'pytest-given=false');
-      args.push(`pytest-given==${PYTEST_GIVEN_VERSION}`, 'report', report);
       const dir = format === 'html' ? html : out;
-      args.push('--format', format, '-o', join(dir, `${name}.${format}`));
-      const result = spawnSync('uvx', args, { encoding: 'utf8' });
-      if (result.status === 0) continue;
-      const why = result.error?.message ?? `${result.stdout}${result.stderr}`.trim();
-      failures.push(`${name} (${format}): ${why}`);
+      const why = pytestGiven([
+        'report',
+        report,
+        '--format',
+        format,
+        '-o',
+        join(dir, `${name}.${format}`),
+      ]);
+      if (why !== null) failures.push(`${name} (${format}): ${why}`);
     }
   }
 } finally {
