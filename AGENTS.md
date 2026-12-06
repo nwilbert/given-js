@@ -36,6 +36,9 @@ CI job runs `pnpm test:render`: a pinned pytest-given renders each example's gol
 checks the rules its reader enforces beyond the schema. It needs [uv](https://docs.astral.sh/uv/),
 so it stays out of `pnpm check`.
 
+- `pnpm coverage` runs the tests with V8 coverage (text summary, HTML in `coverage/`), without a
+  threshold yet. It sees only the tests' own workers, not the Vitest runs a test starts itself, so
+  the runner and the `given` command read as untested.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.

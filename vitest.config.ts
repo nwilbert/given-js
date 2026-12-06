@@ -13,5 +13,10 @@ export default defineConfig({
       'packages/*/test/packed.test.ts',
     ],
     passWithNoTests: true,
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.ts'],
+      reporter: ['text', 'html'],
+    },
   },
 });
