@@ -35,4 +35,9 @@ describe('a failing beforeAll', () => {
   test.skip('skipped anyway', scenario(), () => {
     When`unreachable`;
   });
+  describe('a nested block', () => {
+    test('never runs either', scenario(), () => {
+      When`unreachable`;
+    });
+  });
 });

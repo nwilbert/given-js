@@ -104,6 +104,11 @@ describe('the reporter', () => {
       ['hook-skips.test.ts > a skipped block > never runs', 'skipped', null],
       ['hook-skips.test.ts > a failing beforeAll > never runs', 'error', 'database down'],
       ['hook-skips.test.ts > a failing beforeAll > skipped anyway', 'skipped', null],
+      [
+        'hook-skips.test.ts > a failing beforeAll > a nested block > never runs either',
+        'error',
+        'database down',
+      ],
     ]);
   });
 
@@ -158,6 +163,77 @@ describe('the reporter', () => {
       reporters: [new GivenReporter({})],
     });
     expect(existsSync(join(output, 'report.json'))).toBe(true);
+  });
+});
+
+describe('the reporter at the edges of a run', () => {
+  const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
+  const unit = { name: 'unit', config: { benchmark: { enabled: false } } };
+
+  /** A reporter on a Vitest of `projects`, outside Vitest, and what it logs as warnings. */
+  function onVitest(options: GivenOptions, projects: unknown[], extra: object = {}) {
+    const reporter = new GivenReporter(options);
+    const warnings: string[] = [];
+    const logger = { error: () => undefined, warn: (m: string) => warnings.push(m) };
+    const config = { root, config: undefined, browser: {} };
+    reporter.onInit({ config, projects, version: '5.1.2', logger, ...extra } as never);
+    return { reporter, warnings };
+  }
+
+  test('does nothing before Vitest hands it the run', async () => {
+    const reporter = new GivenReporter({ output: outputDir() });
+    reporter.onTestRunStart();
+    await reporter.onTestRunEnd([]);
+    expect(reporter.written).toBeNull();
+  });
+
+  test('writes nothing when every project is a benchmark', async () => {
+    const bench = { name: 'bench', config: { benchmark: { enabled: true } } };
+    const { reporter } = onVitest({ output: outputDir() }, [bench]);
+    await reporter.onTestRunEnd([]);
+    expect(reporter.written).toBeNull();
+  });
+
+  test("warns, writing nothing, when the run holds only another project's files", async () => {
+    const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
+    const { reporter, warnings } = onVitest({ output: outputDir() }, [unit]);
+    await reporter.onTestRunEnd(modules);
+    expect(reporter.written).toBeNull();
+    expect(warnings).toEqual([
+      'Given.js: no test file ran in the project unit, so no report is written.',
+    ]);
+  });
+
+  test("logs the report's warnings", async () => {
+    const modules = await runFixtures('runner', ['twice.test.ts'], { runner });
+    const { warnings } = await endRun(new GivenReporter({ output: outputDir() }), modules);
+    expect(warnings).toEqual([
+      'Given.js: "twice.test.ts > Paying" is declared 2 times in one block; the later one reports as "Paying (2)".',
+    ]);
+  });
+
+  test('reports a test that a bail kept from running as skipped', async () => {
+    const output = outputDir();
+    await runFixtures('runner', ['bail.test.ts'], {
+      runner,
+      bail: 1,
+      reporters: [new GivenReporter({ output })],
+    });
+    expect(readReport(output).scenarios.map((s) => [s.id, s.status, s.error])).toEqual([
+      ['bail.test.ts > fails first', 'failed', expect.objectContaining({ message: 'jammed' })],
+      ['bail.test.ts > never reached', 'skipped', null],
+    ]);
+  });
+
+  test('throws a fault that is no refusal', async () => {
+    const exports = {
+      get pg(): never {
+        throw new TypeError('a broken getter');
+      },
+    };
+    const options = { output: outputDir(), glossary: { module: 'language.ts' } };
+    const { reporter } = onVitest(options, [unit], { import: () => Promise.resolve(exports) });
+    await expect(reporter.onTestRunEnd([])).rejects.toThrow(TypeError);
   });
 });
 
@@ -223,6 +299,17 @@ describe('the plugin', () => {
     for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE']) {
       Reflect.deleteProperty(process.env, name);
     }
+  });
+
+  test('refuses a run that records more than one project', () => {
+    const projects = ['unit', 'browserish'].map((name) => ({
+      name,
+      config: { root, benchmark: { enabled: false } },
+    }));
+    const configureVitest = given().configureVitest as unknown as (c: object) => void;
+    expect(() => {
+      configureVitest({ vitest: { config: { reporters: [] }, projects }, project: projects[0] });
+    }).toThrow('Given.js: this config has the projects unit and browserish.');
   });
 
   test('installs the runner', () => {

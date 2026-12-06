@@ -269,11 +269,10 @@ function keptFromRunning(testCase: TestCase, given: GivenResult | undefined): bo
 
 /** A failed beforeAll leaves its error on the suite, beside any error an afterAll adds. */
 function suiteError(testCase: TestCase): RunnerError | null {
-  for (let parent = testCase.parent; ; parent = parent.parent) {
-    const error = parent.errors()[0];
-    if (error) return toRunnerError(error);
-    if (parent.type === 'module') return null;
-  }
+  let parent = testCase.parent;
+  while (parent.type === 'suite' && parent.errors().length === 0) parent = parent.parent;
+  const error = parent.errors()[0];
+  return error ? toRunnerError(error) : null;
 }
 
 function describesOf(testCase: TestCase): string[] {

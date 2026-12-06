@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { startVitest, type Vitest } from 'vitest/node';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
+import { readReport } from './golden.ts';
 import { runner } from './run-fixtures.ts';
 
 const conditions = ['@given-js/source'];
@@ -38,7 +39,7 @@ afterEach(async () => {
   process.exitCode = 0;
 });
 
-async function run(root: string, watch = false): Promise<void> {
+async function run(root: string, watch = false, reporterOptions = options): Promise<void> {
   vitest = await startVitest(
     [],
     {
@@ -46,7 +47,7 @@ async function run(root: string, watch = false): Promise<void> {
       config: false,
       root,
       include: ['*.test.ts'],
-      reporters: [new GivenReporter(options)],
+      reporters: [new GivenReporter(reporterOptions)],
       runner,
     },
     { resolve: { conditions }, ssr: { resolve: { conditions } } },
@@ -79,6 +80,12 @@ describe('a Markdown glossary', () => {
   test('passes the step that names a term it has', async () => {
     await run(project(glossary(''), steps('Guest')));
     expect(outcome()).toEqual({ state: 'passed', errors: [] });
+  });
+
+  test('is in the report, its terms read from the file', async () => {
+    const root = project(glossary(''), steps('Guest'));
+    await run(root, false, { ...options, output: join(root, 'reports') });
+    expect(readReport(join(root, 'reports')).glossary?.terms.map((t) => t.id)).toEqual(['guest']);
   });
 
   test('that cannot be read fails the step that names a term, with why', async () => {

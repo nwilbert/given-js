@@ -143,8 +143,13 @@ describe('npx given glossary', () => {
     expect(run.stderr).not.toMatch(/^\s+at /m);
   });
 
-  test('prints usage for an unknown command', { timeout: 30_000 }, async () => {
-    expect(await given(project(''), ['gloss'])).toEqual({
+  test.for([
+    ['an unknown command', ['gloss']],
+    ['an unknown option', ['glossary', '--verbose']],
+    ['an unknown config loader', ['glossary', '--configLoader', 'webpack']],
+    ['an option of skills install', ['glossary', '--dest', 'skills']],
+  ])('prints usage for %s', { timeout: 30_000 }, async ([, args]) => {
+    expect(await given(project(''), args as string[])).toEqual({
       code: 2,
       stdout: '',
       stderr: USAGE,
@@ -194,8 +199,11 @@ describe('npx given skills install', () => {
     });
   });
 
-  test('prints usage without a subcommand', { timeout: 30_000 }, async () => {
-    expect(await given(mkdtempSync(join(tmpdir(), 'given-cli-')), ['skills'])).toEqual({
+  test.for([
+    ['without a subcommand', ['skills']],
+    ['with an option of glossary', ['skills', 'install', '--config', 'vitest.config.ts']],
+  ])('prints usage %s', { timeout: 30_000 }, async ([, args]) => {
+    expect(await given(mkdtempSync(join(tmpdir(), 'given-cli-')), args as string[])).toEqual({
       code: 2,
       stdout: '',
       stderr: USAGE,

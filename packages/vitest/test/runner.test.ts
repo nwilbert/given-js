@@ -196,6 +196,18 @@ describe('hooks and blocks', () => {
 });
 
 describe('concurrent tests', () => {
+  test('a block that starts while a scenario runs fails that scenario', async () => {
+    const modules = await runFixtures('runner', ['late-block.test.ts'], {
+      runner,
+      maxConcurrency: 2,
+    });
+    expect(outcome(modules, 'slow beside a block').errors).toEqual([
+      expect.stringContaining(
+        'Given.js: block "two at a time > starts meanwhile" started while test "two at a time > slow beside a block" was still running in this worker.',
+      ),
+    ]);
+  });
+
   test('without scenario run as they would without Given.js', async () => {
     const modules = await runFixtures('runner', ['plain-concurrent.test.ts'], { runner });
     const states = modules.flatMap((m) =>

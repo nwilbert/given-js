@@ -17,6 +17,8 @@ export async function runFixtures(
     plugins?: Plugin[];
     /** Every file in one worker, one after the other in the order of their names. */
     isolate?: false;
+    bail?: number;
+    maxConcurrency?: number;
   } = {},
 ): Promise<TestModule[]> {
   const root = fileURLToPath(new URL(`fixtures/${dir}/`, import.meta.url));
@@ -30,6 +32,8 @@ export async function runFixtures(
       root,
       include,
       reporters: options.reporters ?? [],
+      ...(options.bail ? { bail: options.bail } : {}),
+      ...(options.maxConcurrency ? { maxConcurrency: options.maxConcurrency } : {}),
       ...(options.runner ? { runner: options.runner } : {}),
       ...(options.isolate === false
         ? { isolate: false, maxWorkers: 1, sequence: { sequencer: ByName } }
