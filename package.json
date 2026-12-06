@@ -15,11 +15,11 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "coverage:core": "vitest run --config vitest.core.config.ts",
-    "coverage:adapter": "node scripts/coverage-adapter.js",
+    "coverage:adapter": "node scripts/coverage-adapter.ts",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
-    "schema:types": "node packages/core/scripts/schema-types.js",
-    "schema:drift": "node packages/core/scripts/schema-drift.js",
-    "test:render": "node scripts/render-examples.js"
+    "schema:types": "node packages/core/scripts/schema-types.ts",
+    "schema:drift": "node packages/core/scripts/schema-drift.ts",
+    "test:render": "node scripts/render-examples.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

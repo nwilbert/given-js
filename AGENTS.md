@@ -58,7 +58,7 @@ so it stays out of `pnpm check`.
   counterpart of Python's `assert`, not an ignore comment.
 - `pnpm coverage:adapter` holds the adapter at the same 100%, from the adapter's tests
   (`vitest.adapter.config.ts`, without the packed test). The runner and much of the reporter run
-  only in the Vitest runs a test starts in its own process, so `scripts/coverage-adapter.js`
+  only in the Vitest runs a test starts in its own process, so `scripts/coverage-adapter.ts`
   merges their coverage in: a test hands such a run `nestedCoverage()`
   (`packages/vitest/test/nested-coverage.ts`). Subprocesses stay unmeasured, the Vitest CLI runs of
   the e2e, projects and shard tests, so a line only they reach gets an in-process test. The `given`
@@ -150,7 +150,7 @@ only through `@given-js/core`.
   days after its release, and one of a published package's `dependencies` two weeks, since it
   reaches every user. Its `allowedVersions`
   rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
-  updates the pytest-given that `scripts/render-examples.js` pins, and the same pin in Core's
+  updates the pytest-given that `scripts/render-examples.ts` pins, and the same pin in Core's
   `report/render.ts`, which the reporter's `formats` run. Both files also pin
   `PYTEST_GIVEN_DEPENDENCIES_BEFORE`, the upload date uv resolves pytest-given's own dependencies
   by, and no manager moves it: move it by hand, in both files, when a pytest-given release needs

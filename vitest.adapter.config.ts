@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// The adapter's tests, measured over the adapter's sources. scripts/coverage-adapter.js runs it
+// The adapter's tests, measured over the adapter's sources. scripts/coverage-adapter.ts runs it
 // (pnpm coverage:adapter) and merges in what the runs the tests start collected.
 export default defineConfig({
   resolve: { conditions: ['@given-js/source'] },

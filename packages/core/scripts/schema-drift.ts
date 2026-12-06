@@ -7,14 +7,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 const COPY = 'packages/core/schema/report-v1.schema.json';
 
-/**
- * Null while the published schema and the copy are the same text, else what to do.
- *
- * @param {string} published
- * @param {string} copy
- * @param {string} url
- */
-export function driftMessage(published, copy, url) {
+/** Null while the published schema and the copy are the same text, else what to do. */
+export function driftMessage(published: string, copy: string, url: string): string | null {
   if (published === copy) return null;
   return (
     `The report schema published at ${url} differs from ${COPY}. ` +
@@ -24,9 +18,7 @@ export function driftMessage(published, copy, url) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const copy = readFileSync(new URL('../schema/report-v1.schema.json', import.meta.url), 'utf8');
-  /** @type {unknown} */
-  const schema = JSON.parse(copy);
-  const url = /** @type {{ $id: string }} */ (schema).$id;
+  const url = (JSON.parse(copy) as { $id: string }).$id;
   const response = await globalThis.fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${String(response.status)}`);
   const message = driftMessage(await response.text(), copy, url);

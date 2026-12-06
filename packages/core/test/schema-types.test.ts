@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { driftMessage } from '../scripts/schema-drift.js';
-import { GENERATED, SCHEMA, schemaTypes } from '../scripts/schema-types.js';
+import { driftMessage } from '../scripts/schema-drift.ts';
+import { GENERATED, SCHEMA, schemaTypes } from '../scripts/schema-types.ts';
 import { REPORT_SCHEMA_URL } from '../src/schema.ts';
 
 describe("the report's types", () => {

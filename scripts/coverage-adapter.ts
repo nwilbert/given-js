@@ -10,10 +10,8 @@ import { dirname, join, relative, sep } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { createCoverageMap } from '@vitest/istanbul-lib-coverage';
+import type { CoverageMapData, Totals } from '@vitest/istanbul-lib-coverage';
 import { create, createContext } from '@vitest/istanbul-lib-report';
-
-/** @typedef {import('@vitest/istanbul-lib-coverage').CoverageMapData} CoverageMapData */
-/** @typedef {import('@vitest/istanbul-lib-coverage').Totals} Totals */
 
 // Of statements, functions and lines, as Core's gate (vitest.core.config.ts).
 const THRESHOLD = 100;
@@ -37,12 +35,10 @@ const run = spawnSync(process.execPath, [vitest, 'run', '--config', 'vitest.adap
 });
 if (run.status !== 0) process.exit(run.status ?? 1);
 
-const map = createCoverageMap(
-  /** @type {CoverageMapData} */ (readJson(join(workers, 'coverage-final.json'))),
-);
+const map = createCoverageMap(readCoverage(join(workers, 'coverage-final.json')));
 for (const name of readdirSync(nested)) {
   const file = join(nested, name, 'coverage-final.json');
-  if (existsSync(file)) map.merge(/** @type {CoverageMapData} */ (readJson(file)));
+  if (existsSync(file)) map.merge(readCoverage(file));
 }
 // The `given` command's one line, which the packed test runs; its tests call main().
 map.filter((file) => file !== join(root, 'packages', 'vitest', 'src', 'bin.ts'));
@@ -53,15 +49,14 @@ create('html').execute(createContext({ dir: out, coverageMap: map }));
 const failing = report();
 process.exit(failing ? 1 : 0);
 
-/** @param {string} path */
-function readJson(path) {
-  return /** @type {unknown} */ (JSON.parse(readFileSync(path, 'utf8')));
+function readCoverage(path: string): CoverageMapData {
+  return JSON.parse(readFileSync(path, 'utf8')) as CoverageMapData;
 }
 
 /** Prints each file short of the threshold and the totals; whether the totals fall short. */
-function report() {
+function report(): boolean {
   const totals = map.getCoverageSummary();
-  const metrics = /** @type {const} */ (['statements', 'functions', 'lines']);
+  const metrics = ['statements', 'functions', 'lines'] as const;
   console.log('\nAdapter coverage (statements, functions, lines):');
   for (const file of map.files().sort()) {
     const coverage = map.fileCoverageFor(file);
@@ -81,10 +76,7 @@ function report() {
   return short.length > 0;
 }
 
-/**
- * A summary's percentage, an empty one's as 0, so that a run measuring nothing fails.
- * @param {Totals} totals
- */
-function pct(totals) {
+/** A summary's percentage, an empty one's as 0, so that a run measuring nothing fails. */
+function pct(totals: Totals): number {
   return typeof totals.pct === 'number' ? totals.pct : 0;
 }

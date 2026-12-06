@@ -39,7 +39,7 @@
       "customType": "regex",
       "description": "The pytest-given that renders the examples' reports in CI, and the one the reporter's formats run.",
       "managerFilePatterns": [
-        "/^scripts/render-examples\\.js$/",
+        "/^scripts/render-examples\\.ts$/",
         "/^packages/core/src/report/render\\.ts$/"
       ],
       "matchStrings": ["const PYTEST_GIVEN_VERSION = '(?<currentValue>[^']+)';"],

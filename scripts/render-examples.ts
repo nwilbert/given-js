@@ -17,7 +17,7 @@ const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';
 
 const examples = fileURLToPath(new URL('../examples', import.meta.url));
 const out = mkdtempSync(join(tmpdir(), 'given-render-'));
-const failures = [];
+const failures: string[] = [];
 try {
   for (const name of readdirSync(examples).sort()) {
     const report = join(examples, name, 'report.json');

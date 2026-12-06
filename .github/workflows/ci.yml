@@ -70,4 +70,4 @@ jobs:
           node-version: '24'
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       # No install: the script needs only Node.js and uv.
-      - run: node scripts/render-examples.js
+      - run: node scripts/render-examples.ts

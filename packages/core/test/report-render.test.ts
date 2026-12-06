@@ -102,7 +102,7 @@ describe('renderCommand', () => {
       'report',
     ]);
     const script = readFileSync(
-      new URL('../../../scripts/render-examples.js', import.meta.url),
+      new URL('../../../scripts/render-examples.ts', import.meta.url),
       'utf8',
     );
     expect(script).toContain(`const PYTEST_GIVEN_VERSION = '${PYTEST_GIVEN_VERSION}';`);
