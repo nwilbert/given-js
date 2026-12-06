@@ -18,6 +18,12 @@
       "automergeType": "branch"
     },
     {
+      "description": "What the published packages depend on reaches every user: its updates wait two weeks, so a compromised release is found and pulled before it lands.",
+      "matchFileNames": ["packages/*/package.json"],
+      "matchDepTypes": ["dependencies"],
+      "minimumReleaseAge": "14 days"
+    },
+    {
       "description": "TypeScript stays on 6.x until typescript-eslint supports TypeScript 7.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"

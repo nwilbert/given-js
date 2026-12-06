@@ -141,7 +141,9 @@ only through `@given-js/core`.
   Raise its lower bound when the code starts using a newer Vitest API.
 - Renovate (`renovate.json`) updates dependencies weekly once its GitHub App is installed on the
   repository, which it is not yet. Non-major updates merge into main by
-  themselves once CI passes on their branch; majors open a pull request. Its `allowedVersions`
+  themselves once CI passes on their branch; majors open a pull request. An update waits three
+  days after its release, and one of a published package's `dependencies` two weeks, since it
+  reaches every user. Its `allowedVersions`
   rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
   updates the pytest-given that `scripts/render-examples.js` pins, and the same pin in Core's
   `report/render.ts`, which the reporter's `formats` run. Both files also pin
