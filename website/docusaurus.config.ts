@@ -44,6 +44,7 @@ const config: Config = {
       title: 'Given.js',
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
+        { to: '/examples', label: 'Examples', position: 'left' },
         { type: 'docsVersionDropdown', position: 'right' },
         { href: repo, label: 'GitHub', position: 'right' },
       ],

@@ -1,0 +1,34 @@
+---
+title: Example reports
+description: The example suites' reports, rendered by pytest-given.
+---
+
+# Example reports
+
+The example suites live under
+[`examples/`](https://github.com/nwilbert/given-js/tree/main/examples), each with the
+`report.json` its run writes. The reports below are rendered from those files by pytest-given when
+this site is built, so they show the examples as they are on `main`, whichever version of the docs
+you are reading.
+
+- [`coffeeshop/coffeeshop.test.ts`](https://github.com/nwilbert/given-js/blob/main/examples/coffeeshop/coffeeshop.test.ts)
+  · [report](pathname:///given-js/examples/coffeeshop.html) — pytest-given's coffee shop
+  example, ported to Vitest: every authoring form, including `Given` steps in `beforeAll` and
+  `beforeEach` hooks, attachments, helpers, an expected error, and `test.for` cases merged into
+  parameter tables with case IDs from `named(…)`.
+- [`coffeeshop-js/coffeeshop.test.js`](https://github.com/nwilbert/given-js/blob/main/examples/coffeeshop-js/coffeeshop.test.js)
+  · [report](pathname:///given-js/examples/coffeeshop-js.html) — the same suite in plain
+  JavaScript, without its types.
+- [`hotel-booking/hotel-booking.test.ts`](https://github.com/nwilbert/given-js/blob/main/examples/hotel-booking/hotel-booking.test.ts)
+  · [report](pathname:///given-js/examples/hotel-booking.html) — pytest-given's hotel booking
+  example over a glossary declared in code
+  ([`language.ts`](https://github.com/nwilbert/given-js/blob/main/examples/hotel-booking/language.ts)),
+  with sections and avoided words. One case fails on purpose, to show how a failure reads.
+- [`table-glossary/table-glossary.test.ts`](https://github.com/nwilbert/given-js/blob/main/examples/table-glossary/table-glossary.test.ts)
+  · [report](pathname:///given-js/examples/table-glossary.html) — a hotel booking whose steps
+  name the terms of a Markdown
+  [`GLOSSARY.md`](https://github.com/nwilbert/given-js/blob/main/examples/table-glossary/GLOSSARY.md)
+  through the handles the plugin generates from it.
+
+pytest-given's own [example reports](https://nwilbert.github.io/pytest-given/latest/examples/) show the same
+examples as pytest suites.
