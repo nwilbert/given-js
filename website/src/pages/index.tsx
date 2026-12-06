@@ -24,8 +24,8 @@ export default function Home(): ReactNode {
   const report = useBaseUrl('/examples/coffeeshop.html');
   return (
     <Layout description="Narrated scenarios for TypeScript and JavaScript tests, reported with pytest-given">
-      <header className={styles.hero}>
-        <div className="container">
+      <div className="container">
+        <header className={styles.hero}>
           <Heading as="h1">Given.js</Heading>
           <p className={styles.gwt}>
             <span>
@@ -41,11 +41,11 @@ export default function Home(): ReactNode {
           </p>
           <p className={styles.punch}>What people and agents read is what the code does.</p>
           <div className={styles.actions}>
-            <Link className="button button--primary button--lg" to="/docs/getting-started">
+            <Link className={`button button--lg ${styles.primary}`} to="/docs/getting-started">
               Getting started
             </Link>
             <a
-              className="button button--secondary button--lg"
+              className={`button button--lg ${styles.secondary}`}
               href={report}
               target="_blank"
               rel="noopener"
@@ -53,9 +53,9 @@ export default function Home(): ReactNode {
               See a report
             </a>
           </div>
-        </div>
-      </header>
-      <main className="container margin-vert--lg">
+        </header>
+      </div>
+      <main className="container margin-bottom--lg">
         <CodeBlock language="ts">{example}</CodeBlock>
         <p>
           The tests stay plain Vitest tests: removing Given.js deletes the step lines and the{' '}

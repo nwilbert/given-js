@@ -32,7 +32,9 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl: `${repo}/edit/main/website/`,
-          versions: { current: { label: 'Next', banner: 'unreleased' } },
+          // No banner while Next is the only version: an "unreleased" one would link to itself.
+          // Once a version is cut, Docusaurus puts that banner on Next by default.
+          versions: { current: { label: 'Next' } },
         },
         blog: false,
         theme: { customCss: './src/css/custom.css' },

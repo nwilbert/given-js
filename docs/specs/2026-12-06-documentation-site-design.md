@@ -96,8 +96,9 @@ folder; Docusaurus's output folders are gitignored, which Prettier respects.
 Docusaurus's docs versioning, with versions per minor release as pytest-given versions per
 `major.minor`:
 
-- **Until the first release** the site has one version, the current docs, labelled "Next" with
-  Docusaurus's unreleased banner.
+- **Until the first release** the site has one version, the current docs, labelled "Next", without
+  a banner: Docusaurus's unreleased banner would link Next to itself. Once a version is cut,
+  Next gets that banner by default.
 - **At each minor release** the release process runs `pnpm docusaurus docs:version <major.minor>`,
   which copies the current docs into `website/versioned_docs/` and records the version in
   `website/versions.json`. It then rewrites the copy's links into the repository from

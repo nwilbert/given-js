@@ -1,22 +1,61 @@
+/* pytest-given's look: its self-hosted fonts and aubergine brand colour, so following a link
+   between the two sites stays within one family. The fonts' licences: ../fonts/LICENSES.txt. */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../fonts/source-sans-3-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../fonts/source-sans-3-latin-wght-italic.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../fonts/source-code-pro-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../fonts/source-code-pro-latin-wght-italic.woff2') format('woff2-variations');
+}
+
+/* The shades around each primary mix it 10, 15 and 30% towards black and white, as Docusaurus's
+   palette generator does. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --ifm-font-family-base: 'Source Sans 3', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'Source Code Pro', ui-monospace, monospace;
+  /* Source Sans 3 has a small x-height, so the body steps up to read at the usual size. */
+  --ifm-font-size-base: 106.25%;
+  --ifm-code-font-size: 90%;
+  --ifm-color-primary: #5b2c6f;
+  --ifm-color-primary-dark: #522864;
+  --ifm-color-primary-darker: #4d255e;
+  --ifm-color-primary-darkest: #401f4e;
+  --ifm-color-primary-light: #6b417d;
+  --ifm-color-primary-lighter: #744c85;
+  --ifm-color-primary-lightest: #8c6b9a;
+  --ifm-menu-color-background-active: rgba(91, 44, 111, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(91, 44, 111, 0.1);
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --ifm-color-primary: #c9a6dc;
+  --ifm-color-primary-dark: #b595c6;
+  --ifm-color-primary-darker: #ab8dbb;
+  --ifm-color-primary-darkest: #8d749a;
+  --ifm-color-primary-light: #ceafe0;
+  --ifm-color-primary-lighter: #d1b3e1;
+  --ifm-color-primary-lightest: #d9c1e7;
+  --ifm-menu-color-background-active: rgba(201, 166, 220, 0.14);
+  --docusaurus-highlighted-code-line-bg: rgba(201, 166, 220, 0.14);
 }
