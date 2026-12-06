@@ -54,14 +54,10 @@ const config: Config = {
         { href: repo, label: 'GitHub', position: 'right' },
       ],
     },
+    // One slim line, as pytest-given's footer: the navbar already links the docs and GitHub.
     footer: {
-      style: 'dark',
-      links: [
-        { label: 'Getting started', to: '/docs/getting-started' },
-        { label: 'pytest-given', href: 'https://nwilbert.github.io/pytest-given/latest/' },
-        { label: 'GitHub', href: repo },
-      ],
-      copyright: 'Given.js is MIT licensed.',
+      style: 'light',
+      copyright: `Given.js is <a href="${repo}/blob/main/LICENSE">MIT</a> licensed · Made with <a href="https://docusaurus.io">Docusaurus</a>`,
     },
     prism: {
       theme: prismThemes.github,
