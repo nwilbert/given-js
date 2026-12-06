@@ -2,11 +2,11 @@
 // pytest-given's `skills install` does. Only the bundled skills' directories are read or written.
 import {
   type Dirent,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmdirSync,
-  statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -67,7 +67,8 @@ function files(root: string, prefix = ''): string[] {
 
 /**
  * What no bundled file accounts for under the bundled skills' directories in `dest`: the entries to
- * unlink, a symlink among them whatever it points at, then the directories to prune, children first.
+ * unlink, then the directories to prune, children first. A link is stale wherever it stands, a
+ * skill's directory or a bundled file's path included, so nothing is deleted or written through it.
  */
 function staleEntries(dest: string, bundled: string[]): { stale: string[]; staleDirs: string[] } {
   const known = new Set(bundled.map((rel) => join(dest, rel)));
@@ -85,11 +86,14 @@ function staleEntries(dest: string, bundled: string[]): { stale: string[]; stale
       if (entry.isDirectory()) {
         dirs.push(path);
         walk(path);
-      } else if (!known.has(path)) stale.push(path);
+      } else if (entry.isSymbolicLink() || !known.has(path)) stale.push(path);
     }
   };
   for (const skill of new Set(bundled.map((rel) => rel.split(sep)[0] ?? ''))) {
-    if (isDirectory(join(dest, skill))) walk(join(dest, skill));
+    const path = join(dest, skill);
+    const entry = lstatSync(path, { throwIfNoEntry: false });
+    if (entry?.isSymbolicLink()) stale.push(path);
+    else if (entry?.isDirectory()) walk(path);
   }
   return { stale, staleDirs: dirs.reverse().filter((dir) => !needed.has(dir)) };
 }
@@ -101,9 +105,5 @@ function entries(dir: string): Dirent[] {
 }
 
 function isFile(path: string): boolean {
-  return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
-}
-
-function isDirectory(path: string): boolean {
-  return statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
+  return lstatSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 }
