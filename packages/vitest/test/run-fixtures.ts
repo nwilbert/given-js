@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vitest/config';
 import type { Reporter, TestModule, TestSpecification } from 'vitest/node';
 import { BaseSequencer, startVitest } from 'vitest/node';
+import { nestedCoverage } from './nested-coverage.ts';
 
 const conditions = ['@given-js/source'];
 
@@ -32,6 +33,7 @@ export async function runFixtures(
       root,
       include,
       reporters: options.reporters ?? [],
+      ...nestedCoverage(),
       ...(options.bail ? { bail: options.bail } : {}),
       ...(options.maxConcurrency ? { maxConcurrency: options.maxConcurrency } : {}),
       ...(options.runner ? { runner: options.runner } : {}),

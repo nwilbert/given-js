@@ -30,7 +30,7 @@ version itself (on Windows: `choco install pnpm`). Node.js 22.12 or later.
 ## Quality gates
 
 `pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `test`, `coverage:core`,
-`test:packed`, `audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
+`coverage:adapter`, `test:packed`, `audit`. **Run it before every commit.** CI runs it on Linux and Windows, on Node.js 22 and the current
 release, and runs `test:packed` once more against the lowest Vitest the peer range allows. A third
 CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, which
 checks the rules its reader enforces beyond the schema. It needs [uv](https://docs.astral.sh/uv/),
@@ -40,11 +40,18 @@ so it stays out of `pnpm check`.
   tests (`vitest.core.config.ts`), as pytest-given's `--fail-under 100` holds its lines. Branches
   are not gated. A guard no input can reach is an `invariant(…)` (Core's `errors.ts`), the
   counterpart of Python's `assert`, not an ignore comment.
+- `pnpm coverage:adapter` holds the adapter at the same 100%, from the adapter's tests
+  (`vitest.adapter.config.ts`, without the packed test). The runner and much of the reporter run
+  only in the Vitest runs a test starts in its own process, and the `given` command only in a
+  subprocess, so `scripts/coverage-adapter.js` merges their coverage in: a test hands such a run
+  `nestedCoverage()` and the command `cliCoverageEnv()` (`packages/vitest/test/nested-coverage.ts`).
+  The Vitest CLI runs of the e2e, projects and shard tests stay unmeasured, so a line only they
+  reach gets an in-process test.
 - `pnpm coverage` runs the whole suite with V8 coverage (text summary, HTML in `coverage/`),
   without a threshold. It sees only the tests' own workers, not the Vitest runs a test starts
-  itself, so the runner and the `given` command read as untested. Core reads low there too: a
-  nested run that inlines Core loads a second copy of it into the worker, and V8's coverage of the
-  two copies merges by file.
+  itself, so the runner and the `given` command read as untested; `coverage:adapter` sees them.
+  Core reads low there too: a nested run that inlines Core loads a second copy of it into the
+  worker, and V8's coverage of the two copies merges by file.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.

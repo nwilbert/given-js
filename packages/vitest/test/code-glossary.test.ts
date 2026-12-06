@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { startVitest, type Vitest } from 'vitest/node';
+import { nestedCoverage } from './nested-coverage.ts';
 import { given } from '../src/plugin.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from './golden.ts';
@@ -75,6 +76,7 @@ async function run(root: string, reporter: GivenReporter, watch = false): Promis
       include: ['*.test.ts'],
       reporters: [reporter],
       runner,
+      ...nestedCoverage(),
       // The main process imports the glossary module too; inlined, its Core is the source's
       // rather than whatever dist/ Node would load.
       server: { deps: { inline: ['@given-js/core', '@given-js/vitest'] } },

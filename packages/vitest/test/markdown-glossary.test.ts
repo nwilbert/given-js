@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { startVitest, type Vitest } from 'vitest/node';
+import { nestedCoverage } from './nested-coverage.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from './golden.ts';
 import { runner } from './run-fixtures.ts';
@@ -49,6 +50,7 @@ async function run(root: string, watch = false, reporterOptions = options): Prom
       include: ['*.test.ts'],
       reporters: [new GivenReporter(reporterOptions)],
       runner,
+      ...nestedCoverage(),
     },
     { resolve: { conditions }, ssr: { resolve: { conditions } } },
   );

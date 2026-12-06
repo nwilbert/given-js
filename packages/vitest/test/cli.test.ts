@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { type Exit, fromSource, runNode } from './golden.ts';
+import { cliCoverageEnv } from './nested-coverage.ts';
 
 const bin = fileURLToPath(new URL('../src/bin.ts', import.meta.url));
 const plugin = pathToFileURL(fileURLToPath(new URL('../src/plugin.ts', import.meta.url))).href;
@@ -19,7 +20,7 @@ const glossaryFixture = fileURLToPath(
 );
 /** Runs `given` from source in `cwd`. */
 function given(cwd: string, args: string[]): Promise<Exit> {
-  return runNode(cwd, fromSource(bin, ...args), {});
+  return runNode(cwd, fromSource(bin, ...args), cliCoverageEnv());
 }
 
 /** A project in the temp directory whose config's plugin options are `options`. */
