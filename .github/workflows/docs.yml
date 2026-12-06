@@ -24,9 +24,12 @@ jobs:
         with:
           node-version: '24'
           cache: pnpm
-          cache-dependency-path: website/pnpm-lock.yaml
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            website/pnpm-lock.yaml
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-      # No root install: the script needs only Node.js and uv.
+      # The root install is for the examples, which the script runs to render fresh reports.
+      - run: pnpm install --frozen-lockfile
       - run: node scripts/render-examples.ts --html website/static/examples
       - run: pnpm install --frozen-lockfile
         working-directory: website

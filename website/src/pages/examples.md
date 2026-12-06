@@ -6,10 +6,9 @@ description: The example suites' reports, rendered by pytest-given.
 # Example reports
 
 The example suites live under
-[`examples/`](https://github.com/nwilbert/given-js/tree/main/examples), each with the
-`report.json` its run writes. The reports below are rendered from those files by pytest-given when
-this site is built, so they show the examples as they are on `main`, whichever version of the docs
-you are reading.
+[`examples/`](https://github.com/nwilbert/given-js/tree/main/examples). Each is run when this site
+is built, and pytest-given renders the report the run writes, so the reports show the examples as
+they are on `main`, whichever version of the docs you are reading.
 
 - [`coffeeshop/coffeeshop.test.ts`](https://github.com/nwilbert/given-js/blob/main/examples/coffeeshop/coffeeshop.test.ts)
   · [report](pathname:///given-js/examples/coffeeshop.html) — pytest-given's coffee shop

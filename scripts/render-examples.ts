@@ -1,12 +1,14 @@
 // Renders each example's golden report with pytest-given: `pnpm test:render`, run by CI's render
 // job. pytest-given refuses reports the schema accepts (a slug or case ID repeated, among others),
-// so rendering is the only check of those rules. Needs uv. `--html <dir>` keeps the HTML reports
-// there, which the docs build serves on the examples page.
+// so rendering is the only check of those rules. Needs uv. `--html <dir>` is the docs build's: it
+// runs each example and renders that run's report into the directory, since a golden report holds
+// placeholders for the time, the commit, durations and versions.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -18,15 +20,18 @@ const PYTEST_GIVEN_VERSION = '0.7.1';
 const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';
 
 const { values } = parseArgs({ options: { html: { type: 'string' } } });
-const examples = fileURLToPath(new URL('../examples', import.meta.url));
+const repo = fileURLToPath(new URL('..', import.meta.url));
+const examples = join(repo, 'examples');
 const out = mkdtempSync(join(tmpdir(), 'given-render-'));
 const html = values.html === undefined ? out : resolve(values.html);
 mkdirSync(html, { recursive: true });
 const failures: string[] = [];
 try {
   for (const name of readdirSync(examples).sort()) {
-    const report = join(examples, name, 'report.json');
-    if (!existsSync(report)) continue;
+    const golden = join(examples, name, 'report.json');
+    if (!existsSync(golden)) continue;
+    const report = values.html === undefined ? golden : run(name, failures);
+    if (report === null) continue;
     for (const format of ['md', 'html']) {
       const args = ['--quiet', '--exclude-newer', PYTEST_GIVEN_DEPENDENCIES_BEFORE];
       args.push('--exclude-newer-package', 'pytest-given=false');
@@ -43,8 +48,31 @@ try {
   rmSync(out, { recursive: true, force: true });
 }
 if (failures.length > 0) {
-  console.error(
-    `pytest-given ${PYTEST_GIVEN_VERSION} refused these reports:\n\n${failures.join('\n\n')}`,
-  );
+  console.error(`These examples did not render:\n\n${failures.join('\n\n')}`);
   process.exitCode = 1;
 } else console.log(`pytest-given ${PYTEST_GIVEN_VERSION} renders every example's report.`);
+
+/** Runs the example `name` as the e2e test does, and returns its report's path. */
+function run(name: string, failures: string[]): string | null {
+  const dir = join(examples, name);
+  const config = readdirSync(dir).find((f) => /^vitest\.config\.[cm]?[jt]s$/.test(f)) ?? '';
+  const output = join(out, 'runs', name);
+  const args = ['--conditions=@given-js/source', vitestBin(), 'run', '--reporter=dot'];
+  args.push('--config', relative(repo, join(dir, config)), '--configLoader', 'native');
+  const result = spawnSync(process.execPath, args, {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, GIVEN_OUTPUT: output, NO_COLOR: '1' },
+  });
+  const report = join(output, 'report.json');
+  // The examples hold one failing scenario on purpose, so Vitest exits with 1.
+  if (result.status !== null && result.status <= 1 && existsSync(report)) return report;
+  const why = result.error?.message ?? `${result.stdout}${result.stderr}`.trim();
+  failures.push(`${name} (run): ${why}`);
+  return null;
+}
+
+function vitestBin(): string {
+  const require = createRequire(join(repo, 'packages', 'vitest', 'package.json'));
+  return join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
+}

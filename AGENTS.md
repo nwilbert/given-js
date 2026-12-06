@@ -151,8 +151,10 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
 - **Given.js documents what it does** and links to pytest-given's pages for reading reports, delta
   reports and citations, on its `latest` docs. Links into this repository are absolute GitHub URLs
   on `main`.
-- **Example reports.** `node scripts/render-examples.ts --html website/static/examples` renders them
-  for the unversioned examples page; the docs build runs it, and the output is gitignored. Until it
+- **Example reports.** `node scripts/render-examples.ts --html website/static/examples` runs each
+  example and renders its report for the unversioned examples page, since a golden report holds
+  placeholders for the time, the commit, durations and versions. The docs build runs it, and the
+  output is gitignored. Until it
   has run, the report links 404 under `start`. Under `docusaurus serve` they redirect off the base
   URL, a quirk of its local server only: GitHub Pages serves the files.
 - **Versions.** Until the first release the site has one version, labelled Next. At each minor
