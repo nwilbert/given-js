@@ -196,6 +196,27 @@ describe('buildReport', () => {
 describe('toErrorInfo', () => {
   const machine = join(root, 'machine.ts');
 
+  test('keeps a relative frame path as it is, internal under node_modules', () => {
+    const info = toErrorInfo(
+      {
+        name: 'Error',
+        message: 'x',
+        diff: null,
+        frames: [
+          { file: 'src/brew.ts', line: 1, column: 1, func: 'brew' },
+          { file: 'node_modules/lib/index.js', line: 1, column: 1, func: 'run' },
+        ],
+        cause: null,
+      },
+      [],
+      { root, internalPaths: [], sources: new Map() },
+    );
+    expect(info.frames.map((f) => [f.path, f.is_internal])).toEqual([
+      ['node_modules/lib/index.js', true],
+      ['src/brew.ts', false],
+    ]);
+  });
+
   test('builds frames outermost first, relative to the root, with their source line', () => {
     const info = toErrorInfo(
       {

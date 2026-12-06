@@ -71,7 +71,9 @@ function located(
   const path = posix(file);
   if (path.startsWith('node:')) return { path, internal: true, readable: false };
   const dependency = path.lastIndexOf('/node_modules/');
-  if (!isAbsolute(file)) return { path, internal: dependency >= 0, readable: true };
+  if (!isAbsolute(file)) {
+    return { path, internal: `/${path}`.includes('/node_modules/'), readable: true };
+  }
   if (dependency >= 0) return { path: path.slice(dependency + 1), internal: true, readable: true };
   const internal = [CORE_DIR, ...context.internalPaths].some((dir) => inside(dir, file) !== null);
   return { path: inside(context.root, file) ?? path, internal, readable: true };
