@@ -1,6 +1,8 @@
-export * from './schema.ts';
-export * from './capture.ts';
-export { fmt, literal, printValue, type Format, type Formatted, type Literal } from './printer.ts';
+// What the adapters use: a suite reaches Core only through its adapter's re-exports.
+export type * from './schema.ts';
+export type * from './capture.ts';
+export { narrationText } from './capture.ts';
+export { fmt, literal, type Format, type Formatted, type Literal } from './printer.ts';
 export {
   endBlockSetup,
   enterBody,
@@ -19,7 +21,6 @@ export {
   caseRow,
   cases,
   claimScenario,
-  customIdOf,
   forgetFiles,
   named,
   rowsFor,
@@ -39,7 +40,7 @@ export {
 } from './report/render.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
 export { GivenError } from './errors.ts';
-export { readGlossary, readWorkerGlossary, type GlossaryOptions } from './glossary/read.ts';
+export { readWorkerGlossary, type GlossaryOptions } from './glossary/read.ts';
 export {
   codeGlossary,
   glossary,
