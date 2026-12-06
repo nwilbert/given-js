@@ -11,8 +11,11 @@ report, and the step lines `Given`, `When` and `Then`, which describe what it do
 
 `scenario({ tags, groupCases })`
 
-Only tests with `scenario()` appear in the report. It returns Vitest test options, so it takes the
-place of the options argument; spread it to combine it with others:
+Only tests with `scenario()` appear in the report. Mark the tests that state behavior, and leave
+plumbing, such as trivial getters, constructors and round-trips, as plain tests.
+
+`scenario()` returns Vitest test options, so it takes the place of the options argument; spread it
+to combine it with others:
 
 ```ts
 test('Brewing takes a minute', { ...scenario(), timeout: 10_000 }, () => {
@@ -56,7 +59,7 @@ Choose the phase by what the code does:
 - `Then` only checks the outcome.
 
 Given.js has no narration lint yet, so nothing checks these rules for you. The
-[agent skills](./ai-agents.md) teach them to an agent.
+[agent skills](../ai-agents.md) teach them to an agent.
 
 ### Steps outside a scenario
 

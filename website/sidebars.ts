@@ -3,6 +3,7 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 const sidebars: SidebarsConfig = {
   docs: [
     'getting-started',
+    'ai-agents',
     {
       type: 'category',
       label: 'Narration',
@@ -13,7 +14,6 @@ const sidebars: SidebarsConfig = {
         'narration/parameter-tables',
         'narration/attachments',
         'narration/glossary',
-        'narration/ai-agents',
       ],
     },
     {
@@ -24,7 +24,6 @@ const sidebars: SidebarsConfig = {
         'reports/producing-reports',
         'reports/projects-and-shards',
         'reports/reading-reports',
-        { type: 'link', label: 'Example reports', href: '/examples' },
       ],
     },
     {

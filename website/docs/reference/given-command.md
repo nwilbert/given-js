@@ -27,7 +27,7 @@ tests, which regenerate the module first. See [The generated module](../narratio
 given skills install [--dest <dir>] [--check]
 ```
 
-Copies the [agent skills](../narration/ai-agents.md#agent-skills) the package ships into
+Copies the [agent skills](../ai-agents.md#agent-skills) the package ships into
 `.claude/skills`, or into the directory `--dest` names. Reinstalling overwrites them.
 
 `--check` copies nothing and fails when the installed skills differ from the package's, for a CI

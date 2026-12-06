@@ -158,21 +158,22 @@ names, and the docs job needs no root `pnpm install`, since the script needs onl
 ## Pages
 
 The sidebar, adapted from pytest-given's navigation. **Source** names what each page starts from.
+The Example reports page (`src/pages/examples`, unversioned) is outside it, in the navbar: the
+rendered examples, with links to their test files on GitHub.
 
 | Section | Page | Source |
 |---|---|---|
 | | Home (`src/pages/index`) | README's pitch and first example; pytest-given's Home |
 | | Getting started | README: Getting started |
+| | AI agents | README: Agent skills; pytest-given: AI agents. The skills and reviewing what an agent wrote, at the top level as in pytest-given |
 | Narration | Scenarios & steps | README: Writing scenarios; pytest-given: Scenarios & steps |
 | | Step text & placeholders | README: holes, `fmt`, `literal`, helpers, title placeholders; pytest-given: Step text & placeholders |
 | | Parameter tables | README: Parameter tables; pytest-given: Parametrized scenarios |
 | | Attachments | README: `attach`; pytest-given: Attachments |
 | | Glossary | README: Glossaries; pytest-given: Glossary; term kinds, linking pytest-given's Domain Storytelling page |
-| | AI agents | README: Agent skills; pytest-given: AI agents |
 | Reports | Producing reports | README: output, `formats`, `GIVEN_OUTPUT`, `GIVEN_FORMATS`, `GIVEN_REPORT_COMMAND`, the warning about secrets in failures |
 | | Projects & shards | README: Projects and shards |
 | | Reading reports | short: what each report shows, linking pytest-given's HTML report, Markdown report, delta report and citations pages |
-| | Example reports (`src/pages/examples`, unversioned) | the rendered examples, with links to their test files on GitHub |
 | Reference | Authoring API | every export a test uses: `Given`, `When`, `Then` and their `.helper`, `scenario(…)` and its options, `cases`, `named`, `fmt`, `literal`, `attach`, `glossary()` and its term kinds |
 | | Plugin options | every option of `given({ … })` (`GivenOptions` in the adapter's `reporter.ts`), including `reportUrl` and `locale`, which the README leaves out |
 | | `given` command | `given glossary`, `given skills install` and their options |
