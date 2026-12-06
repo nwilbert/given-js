@@ -46,9 +46,13 @@ version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
 gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
 gets a `coverage:<name>` gate, which is how its tests get into `pnpm check`. CI runs it on Linux
 and Windows, on Node.js 24 and the current release, and runs `test:packed` once more against the
-lowest Vitest the peer range allows. A third CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, which
-checks the rules its reader enforces beyond the schema. It needs [uv](https://docs.astral.sh/uv/),
-so it stays out of `pnpm check`.
+lowest Vitest the peer range allows. A third CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report, and the
+self-report of a run of the suite, which checks the rules its reader enforces beyond the schema. It
+needs [uv](https://docs.astral.sh/uv/), so it stays out of `pnpm check`.
+
+- Both coverage gates build first, and run the plugin and the narration from `dist/`
+  (`narrationFromDist()` in `vitest.projects.ts`), so a line counts only when a test reaches it,
+  never when the self-report's runner or steps do.
 
 - `pnpm coverage:core` holds Core at 100% of statements, functions and lines, from Core's own
   tests (`vitest.core.config.ts`), as pytest-given's `--fail-under 100` holds its lines. Branches
@@ -118,8 +122,10 @@ only through `@given-js/core`.
   replaces `exports` on publish, so the condition never ships.
 - **The build.** Each package's `tsconfig.build.json` emits `dist/` with declarations. `pnpm build`
   builds them in reference order with `tsc -b`.
-- **Tests** live in each package's `test/` and run from the root config (`pnpm test`). Fixture
-  suites under `test/fixtures/` run in a Vitest of their own (`test/run-fixtures.ts`).
+- **Tests** live in each package's `test/` and run from the root config (`pnpm test`, or
+  `pnpm test <path>` for some), which Node loads under the `@given-js/source` condition, so the
+  self-report's plugin is the sources too: `pnpm exec vitest` would load the plugin from `dist/`.
+  Fixture suites under `test/fixtures/` run in a Vitest of their own (`test/run-fixtures.ts`).
 - **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI
   and compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
   them; read the diff before committing.
@@ -132,6 +138,23 @@ only through `@given-js/core`.
   tarballs with publint and attw, installs them into a project in the temp directory and runs the
   examples there against the same golden reports. It is the only test that sees `dist/` and
   `publishConfig`. `GIVEN_PACKED_VITEST=minimum` installs the peer range's lower bound instead.
+
+## Self-report
+
+Given.js's own tests are narrated with Given.js, as pytest-given's are
+([spec](docs/specs/2026-12-06-self-report-design.md)). `pnpm self-report` writes the report into
+`self-report/narrated/`; the docs build puts it on the Examples page.
+
+- Steps name the terms of [GLOSSARY.md](GLOSSARY.md) through `Gj`, from `glossary.generated.ts`,
+  which the plugin regenerates on every run: commit it with the glossary. A term's rename updates
+  the steps that name it in the same commit.
+- **New or changed user-facing behavior needs a scenario, not only a test.** Narrate the test that
+  best states the rule, one per rule; the edge cases around it stay plain. A step says what the
+  test checks, in order: a `Then` before the assertions it states.
+- The tests that drive the worker's recorder, rows or settings themselves run without Given.js,
+  in the `worker-state` project (`WORKER_STATE_TESTS` in `vitest.projects.ts`), and are never
+  narrated: Given.js keeps that state on the worker's global object. A new test file of that kind
+  joins the list.
 
 ## Documentation
 

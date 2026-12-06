@@ -1,8 +1,9 @@
-// Renders each example's golden report with pytest-given: `pnpm test:render`, run by CI's render
-// job. pytest-given refuses reports the schema accepts (a slug or case ID repeated, among others),
-// so rendering is the only check of those rules. Needs uv. `--html <dir>` is the docs build's: it
-// runs each example and renders that run's report into the directory, since a golden report holds
-// placeholders for the time, the commit, durations and versions.
+// Renders each example's golden report with pytest-given, and the self-report of a run of Given.js's
+// own tests: `pnpm test:render`, run by CI's render job. pytest-given refuses reports the schema
+// accepts (a slug or case ID repeated, among others), so rendering is the only check of those
+// rules. Needs uv. `--html <dir>` is the docs build's: it runs each example and renders that run's
+// report into the directory, since a golden report holds placeholders for the time, the commit,
+// durations and versions.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -12,6 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { runSelfReport } from './self-report.ts';
 
 // Renovate keeps this pin current (renovate.json's custom manager), with the same one in Core's
 // report/render.ts.
@@ -27,10 +29,17 @@ const html = values.html === undefined ? out : resolve(values.html);
 mkdirSync(html, { recursive: true });
 const failures: string[] = [];
 try {
-  for (const name of readdirSync(examples).sort()) {
-    const golden = join(examples, name, 'report.json');
-    if (!existsSync(golden)) continue;
-    const report = values.html === undefined ? golden : run(name, failures);
+  const reports: [string, string | null][] = readdirSync(examples)
+    .sort()
+    .filter((name) => existsSync(join(examples, name, 'report.json')))
+    .map((name) => {
+      const golden = join(examples, name, 'report.json');
+      return [name, values.html === undefined ? golden : run(name, failures)];
+    });
+  const self = runSelfReport(join(out, 'runs', 'self-report'));
+  if ('why' in self) failures.push(`self-report (run): ${self.why}`);
+  reports.push(['self-report', 'report' in self ? self.report : null]);
+  for (const [name, report] of reports) {
     if (report === null) continue;
     for (const format of ['md', 'html']) {
       const args = ['--quiet', '--exclude-newer', PYTEST_GIVEN_DEPENDENCIES_BEFORE];
@@ -50,7 +59,10 @@ try {
 if (failures.length > 0) {
   console.error(`These examples did not render:\n\n${failures.join('\n\n')}`);
   process.exitCode = 1;
-} else console.log(`pytest-given ${PYTEST_GIVEN_VERSION} renders every example's report.`);
+} else
+  console.log(
+    `pytest-given ${PYTEST_GIVEN_VERSION} renders every example's report and the self-report.`,
+  );
 
 /** Runs the example `name` as the e2e test does, and returns its report's path. */
 function run(name: string, failures: string[]): string | null {

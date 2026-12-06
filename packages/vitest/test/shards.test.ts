@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { validateReport } from '../../core/test/validate.ts';
 import { normalized, readReport, runNode, vitestCli } from './golden.ts';
 
@@ -36,17 +38,24 @@ describe('sharded runs', () => {
     expect(existsSync(join(output, 'report.json'))).toBe(false);
   });
 
-  test('merged shards write the report an unsharded run writes', { timeout: 120_000 }, async () => {
-    const blobs = temp();
-    await shard(1, blobs, temp());
-    await shard(2, blobs, temp());
-    const merged = temp();
-    await run(merged, 'run', '--merge-reports', blobs, '--reporter=dot');
-    const unsharded = temp();
-    await run(unsharded, 'run', '--reporter=dot');
-    const report = readReport(merged);
-    expect(validateReport(report)).toEqual([]);
-    expect(normalized(report)).toEqual(normalized(readReport(unsharded)));
-    expect(report.scenarios.length).toBe(2);
-  });
+  test(
+    'merged shards write the report an unsharded run writes',
+    { timeout: 120_000, ...scenario() },
+    async () => {
+      Given`a suite of two ${Gj.Scenario.l.s} run as two shards, each writing a blob`;
+      const blobs = temp();
+      await shard(1, blobs, temp());
+      await shard(2, blobs, temp());
+      When`vitest --merge-reports merges the blobs`;
+      const merged = temp();
+      await run(merged, 'run', '--merge-reports', blobs, '--reporter=dot');
+      Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
+      const unsharded = temp();
+      await run(unsharded, 'run', '--reporter=dot');
+      const report = readReport(merged);
+      expect(validateReport(report)).toEqual([]);
+      expect(normalized(report)).toEqual(normalized(readReport(unsharded)));
+      expect(report.scenarios.length).toBe(2);
+    },
+  );
 });

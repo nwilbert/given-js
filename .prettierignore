@@ -13,3 +13,5 @@ examples/*/GLOSSARY.md
 examples/*/*.generated.*
 # Read as a Markdown glossary, as pytest-given's is; Prettier would pad every row to the widest.
 GLOSSARY.md
+# Generated from GLOSSARY.md by the self-report's plugin.
+glossary.generated.ts

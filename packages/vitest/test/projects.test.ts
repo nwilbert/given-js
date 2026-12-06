@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { oneProjectError, projectDir, reportDir } from '../src/projects.ts';
 import { runNode, vitestCli } from './golden.ts';
 
@@ -70,12 +72,15 @@ describe('a config with several projects', () => {
 
 test(
   'a project without the plugin runs beside the one with it, which alone records',
-  { timeout: 60_000 },
+  { timeout: 60_000, ...scenario() },
   async () => {
+    Given`a config with two Vitest projects, the ${Gj.Plugin.l} in only one of them`;
     const output = temp();
+    When`vitest runs them both`;
     const { code, stderr } = await runNode(oneRecording, vitestCli('run', '--reporter=dot'), {
       GIVEN_OUTPUT: output,
     });
+    Then`the run passes, and the project with the ${Gj.Plugin.l} alone writes a ${Gj.Report.l}`;
     expect(stderr).not.toContain('Given.js');
     expect(code).toBe(0);
     expect(scenarioIds(join(output, 'narrated', 'report.json'))).toEqual([

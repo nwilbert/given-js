@@ -1,5 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { Scenario } from '../src/schema.ts';
 import { validateReport } from './validate.ts';
@@ -58,8 +60,12 @@ describe('grouping a test.for', () => {
     expect(report.scenarios.map((s) => s.case_identity?.id)).toEqual(['1, false', '1, false']);
   });
 
-  test('merges the cases into one scenario with a parameter table', () => {
-    const scenario = grouped(cases('Paying $euros', [paying('1', false), paying('2', true)]));
+  test('merges the cases into one scenario with a parameter table', scenario(), () => {
+    Given`two ${Gj.Case.l.s} of a ${Gj['Parameterized scenario'].l} that pay 1 and 2 euros`;
+    const results = cases('Paying $euros', [paying('1', false), paying('2', true)]);
+    When`the ${Gj.Report.l} is built from them`;
+    const scenario = grouped(results);
+    Then`they ${Gj.Group.l} into one ${Gj.Scenario.l}, whose ${Gj['Title token'].l} names a column`;
     expect(scenario.id).toBe('coffee.test.ts > Paying $euros');
     expect(scenario.case_identity).toBeNull();
     expect(scenario.narration).toEqual({
@@ -69,6 +75,7 @@ describe('grouping a test.for', () => {
         { name: 'euros', column_id: 'euros', literal: false, phrases: null },
       ],
     });
+    Then`each step's varying ${Gj.Substitution.l} names its column`;
     expect(scenario.steps.map((s) => s.narration.text)).toEqual([
       'I pay {euros} €',
       'the coffee {is served / is refused}',
@@ -79,6 +86,7 @@ describe('grouping a test.for', () => {
       literal: false,
       phrases,
     });
+    Then`its ${Gj['Parameter table'].l} holds each ${Gj.Case.l} by its ${Gj['Case ID'].l} and values`;
     expect(scenario.parameters?.columns).toEqual([
       { id: 'euros', name: 'euros', kind: 'param' },
       { id: 'served', name: 'served', kind: 'param' },

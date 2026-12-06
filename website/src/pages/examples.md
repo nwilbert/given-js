@@ -29,6 +29,11 @@ they are on `main`, whichever version of the docs you are reading.
   [`GLOSSARY.md`](https://github.com/nwilbert/given-js/blob/main/examples/table-glossary/GLOSSARY.md)
   through the handles the plugin generates from it.
 
+The [self-report](pathname:///given-js/examples/self-report.html) is Given.js's own test suite,
+narrated with Given.js in the vocabulary of its
+[`GLOSSARY.md`](https://github.com/nwilbert/given-js/blob/main/GLOSSARY.md), as pytest-given's
+self-report narrates its own. A scenario states one rule Given.js keeps, in the test that checks it.
+
 [Reading reports](/docs/reports/reading-reports) explains what a report shows. pytest-given's own
 [example reports](https://nwilbert.github.io/pytest-given/latest/examples/) show the same
 examples as pytest suites.

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { parseShownTitle, parseTitle } from '../src/grouping/title.ts';
 
 describe('parseTitle', () => {
@@ -53,10 +55,14 @@ describe('parseTitle', () => {
     );
   });
 
-  test('a token naming no row key fails the run', () => {
+  test('a token naming no row key fails the run', scenario(), () => {
+    Given`a ${Gj['Parameterized scenario'].l} whose only ${Gj['Row key'].l} is euros`;
+    When`its ${Gj['Scenario title'].l} holds the ${Gj['Title token'].l} $cents`;
+    Then`the run fails, naming the token and the ${Gj['Row key'].l.s} there are`;
     expect(() => parseTitle('Paying $cents', ['euros'])).toThrow(
       '$cents in the title "Paying $cents" names no row key (euros).',
     );
+    Then`a ${Gj['Boolean phrase']} token naming no ${Gj['Row key'].l} fails the run alike`;
     expect(() => parseTitle('the coffee {hot:hot|iced}', ['served'])).toThrow(
       '{hot:hot|iced} in the title "the coffee {hot:hot|iced}" names no row key (served).',
     );

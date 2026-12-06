@@ -13,17 +13,19 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "coverage:core": "vitest run --config vitest.core.config.ts",
-    "coverage:adapter": "node scripts/coverage-adapter.ts",
+    "test": "node --conditions=@given-js/source node_modules/vitest/vitest.mjs run --configLoader native",
+    "coverage:core": "pnpm build && vitest run --config vitest.core.config.ts",
+    "coverage:adapter": "pnpm build && node scripts/coverage-adapter.ts",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
     "schema:types": "node packages/core/scripts/schema-types.ts",
     "schema:drift": "node packages/core/scripts/schema-drift.ts",
-    "test:render": "node scripts/render-examples.ts"
+    "test:render": "node scripts/render-examples.ts",
+    "self-report": "node scripts/self-report.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@eslint/js": "10.0.1",
+    "@given-js/vitest": "workspace:*",
     "@types/node": "24.19.4",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/istanbul-lib-coverage": "2.1.1",

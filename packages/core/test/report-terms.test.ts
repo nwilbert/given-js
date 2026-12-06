@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import type { CapturedPart } from '../src/capture.ts';
 import { GivenError } from '../src/errors.ts';
 import { readGlossary } from '../src/glossary/read.ts';
@@ -73,13 +75,15 @@ describe('term refs in the report', () => {
     ]);
   });
 
-  test('a term the glossary lacks fails the run', () => {
-    expect(() =>
-      buildReport([plainScenario([termPart('Customer')], 'Plain')], { ...context, glossary }),
-    ).toThrow(GivenError);
-    expect(() =>
-      buildReport([plainScenario([termPart('Customer')], 'Plain')], { ...context, glossary }),
-    ).toThrow("names the term 'Customer', which the glossary does not have");
+  test('a term the glossary lacks fails the run', scenario(), () => {
+    Given`a ${Gj.Glossary.l} without the ${Gj.Term.l} Customer`;
+    Given`a ${Gj.Step.l} whose ${Gj['Term ref'].l} names Customer`;
+    const results = [plainScenario([termPart('Customer')], 'Plain')];
+    When`the ${Gj.Report.l} is built`;
+    const build = () => buildReport(results, { ...context, glossary });
+    Then`the run fails, saying the ${Gj.Glossary.l} does not have Customer`;
+    expect(build).toThrow(GivenError);
+    expect(build).toThrow("names the term 'Customer', which the glossary does not have");
   });
 
   test('a term without a configured glossary fails the run', () => {

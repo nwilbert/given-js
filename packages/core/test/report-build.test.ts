@@ -1,5 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import type { CapturedCase } from '../src/capture.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
 import { type BuildContext, buildReport } from '../src/report/build.ts';
@@ -145,11 +147,13 @@ describe('buildReport', () => {
     });
   });
 
-  test('a title declared twice in one block gets (2), with a warning', () => {
-    const { report, warnings } = buildReport(
-      [result(), result({ meta: { ...result().meta, scenarioId: 's2' } })],
-      context,
-    );
+  test('a title declared twice in one block gets (2), with a warning', scenario(), () => {
+    Given`two ${Gj.Scenario.l.s} declared with the ${Gj['Scenario title'].l} "Buying a coffee" in one ${Gj.Block.l}`;
+    const twice = [result(), result({ meta: { ...result().meta, scenarioId: 's2' } })];
+    When`the ${Gj.Report.l} is built`;
+    const { report, warnings } = buildReport(twice, context);
+    Then`the later one reports as "Buying a coffee (2)"`;
+    Then`the run warns about the repeat`;
     expect(report.scenarios.map((s) => s.id)).toEqual([
       'tests/coffee.test.ts > Coffee machine > Buying a coffee',
       'tests/coffee.test.ts > Coffee machine > Buying a coffee (2)',

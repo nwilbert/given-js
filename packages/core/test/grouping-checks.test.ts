@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { GroupingError } from '../src/grouping/errors.ts';
 import { buildReport } from '../src/report/build.ts';
 import { cases, context, substitution, literal, plain, step } from './grouping-support.ts';
@@ -35,12 +37,16 @@ describe('the rejected forms', () => {
     );
   });
 
-  test('rule 2: a varying substitution whose expression is not a bare name', () => {
-    expect(
-      refusal(
-        pricing((_f, i) => [literal('it costs '), substitution(String(2 + i), 'order.total')]),
-      ),
-    ).toBe(
+  test('rule 2: a varying substitution whose expression is not a bare name', scenario(), () => {
+    Given`a ${Gj.Substitution.l} whose ${Gj['Source text'].l} is order.total`;
+    Given`its value varies across the ${Gj.Case.l.s}`;
+    const results = pricing((_f, i) => [
+      literal('it costs '),
+      substitution(String(2 + i), 'order.total'),
+    ]);
+    When`the ${Gj.Case.l.s} ${Gj.Group.l}`;
+    Then`the run fails, saying to bind it to a local and narrate that, since no column is named order.total`;
+    expect(refusal(results)).toBe(
       `'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,
     );
   });

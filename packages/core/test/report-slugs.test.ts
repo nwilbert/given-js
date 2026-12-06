@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { type SlugParts, uniqueSlugs } from '../src/report/slugs.ts';
 
 function parts(name: string, parents: string[] = [], tail = '', fallback = ''): SlugParts {
@@ -14,7 +16,11 @@ describe('uniqueSlugs', () => {
     );
   });
 
-  test('colliding names take their tails, then their parents', () => {
+  test('colliding names take their tails, then their parents', scenario(), () => {
+    Given`three ${Gj.Scenario.l.s} whose titles fold to the ${Gj.Slug.l} cart/adds`;
+    Given`two of them sit under web with the tails [a] and [b], and the third under api`;
+    When`each gets its ${Gj.Slug.l}`;
+    Then`the two under web take their tails, and the third keeps cart/adds`;
     const slugs = uniqueSlugs(
       new Map([
         [1, parts('cart/adds', ['web'], '[a]', '1')],

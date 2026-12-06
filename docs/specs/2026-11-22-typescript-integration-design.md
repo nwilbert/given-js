@@ -950,7 +950,7 @@ release, against Vitest 5. This spec moved here when the repository was created.
 - **End-to-end tests** run the example suites under Vitest and compare the reports with the
   committed ones. A fixture suite of two files runs in two shards and merged, and its report must
   equal an unsharded run's.
-- **Self-report**, later: the TypeScript packages' own tests narrated with them. No phase holds it.
+- **Self-report**: the TypeScript packages' own tests narrated with them, in [its spec](2026-12-06-self-report-design.md).
 
 **Skills.** pytest-given's skills say `pytest` and Python spellings throughout, so Given.js ships
 its own, `given-js-authoring` and `given-js-reviewing` in `@given-js/vitest`'s `skills/`.

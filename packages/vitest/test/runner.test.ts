@@ -1,5 +1,7 @@
 import { narrationText } from '@given-js/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import type { TestModule } from 'vitest/node';
 import type { GivenResult } from '../src/meta.ts';
 import { given } from '../src/plugin.ts';
@@ -36,7 +38,10 @@ describe('the runner', () => {
     expect(stepTexts(byName.get('passes'))).toEqual(['when I buy a coffee', 'then it is served']);
   });
 
-  test('records nothing for a test without scenario', () => {
+  test('records nothing for a test without scenario', scenario(), () => {
+    Given`a test with ${Gj['Step line'].l.s}, but without scenario() among its options`;
+    When`the test runs`;
+    Then`nothing is recorded for it, so it stays out of the ${Gj.Report.l}`;
     expect(byName.get('not a scenario')?.givenResult).toMatchObject({ recorded: null });
   });
 
@@ -45,14 +50,20 @@ describe('the runner', () => {
     expect(stepTexts(byName.get('never starts'))).toEqual(['given a broken machine']);
   });
 
-  test('a failing afterEach after a passing body counts as a teardown error', () => {
+  test('a failing afterEach after a passing body counts as a teardown error', scenario(), () => {
+    Given`a ${Gj.Scenario.l} whose body passes, and whose afterEach hook throws`;
+    When`the test runs`;
+    Then`the failure is recorded as its teardown's, after a body that started and passed`;
     expect(byName.get('passes, then its teardown fails')?.givenResult).toMatchObject({
       bodyStarted: true,
       errorsBeforeTeardown: 0,
     });
   });
 
-  test('an error in the body drops the then of a When…Then', () => {
+  test('an error in the body drops the then of a When…Then', scenario(), () => {
+    Given`a ${Gj.Scenario.l} whose ${Gj.when_then} wraps a purchase that throws`;
+    When`the test runs`;
+    Then`only its when is recorded, and the error counts as the body's`;
     expect(byName.get('fails in its body')?.givenResult).toMatchObject({ errorsBeforeTeardown: 1 });
     expect(stepTexts(byName.get('fails in its body'))).toEqual(['when a customer tries to buy']);
   });
@@ -126,7 +137,10 @@ describe('hooks and blocks', () => {
   });
 
   describe('shared steps', () => {
-    test('a beforeAll in the file leads its scenarios', () => {
+    test('a beforeAll in the file leads its scenarios', scenario(), () => {
+      Given`a beforeAll at a test file's top level that records "a coffee machine"`;
+      When`a ${Gj.Scenario.l} in that file runs`;
+      Then`its ${Gj.Step.l.s} start with that ${Gj['Shared step'].l}, before its own`;
       expect(of('at the top level').steps).toEqual([
         'given a coffee machine',
         'when I buy a coffee',

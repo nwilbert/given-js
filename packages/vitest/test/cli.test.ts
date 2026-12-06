@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test, vi } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { main } from '../src/cli.ts';
 import { given as plugin } from '../src/plugin.ts';
 import type { GivenOptions } from '../src/reporter.ts';
@@ -68,9 +70,13 @@ const withModule: GivenOptions = {
 const glossaryArgs = ['glossary', '--configLoader', 'native'];
 
 describe('npx given glossary', () => {
-  test('writes the module', async () => {
+  test('writes the module', scenario(), async () => {
+    Given`a Vitest config whose ${Gj.Plugin.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
     const root = project(withModule);
-    expect(await given(root, glossaryArgs)).toEqual({
+    When`the ${Gj['Given command'].l} runs as given glossary`;
+    const result = await given(root, glossaryArgs);
+    Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}`;
+    expect(result).toEqual({
       code: 0,
       stdout: 'Given.js: wrote tests/pg.generated.ts.\n',
       stderr: '',

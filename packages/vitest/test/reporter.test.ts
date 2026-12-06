@@ -12,6 +12,8 @@ import {
   test,
   vi,
 } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import type { Report } from '@given-js/core';
 import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../core/test/validate.ts';
@@ -75,7 +77,11 @@ describe('the reporter', () => {
     expect(validateReport(written)).toEqual([]);
   });
 
-  test('maps each outcome to a status', () => {
+  test('maps each outcome to a status', scenario(), () => {
+    Given`${Gj.Scenario.l.s} that pass, fail, fail in a hook, are skipped, to do, or test.fails`;
+    When`the ${Gj.Reporter.l} has built the ${Gj.Report.l} of their run`;
+    Then`each has the ${Gj.Status.l} pytest-given names: passed, failed, error, skipped or xfailed`;
+    Then`a test.fails that passes is failed, and a todo or a skip with a note keeps its reason`;
     const status = Object.fromEntries(
       written.scenarios.map((s) => [s.case_identity?.node_id ?? s.id, [s.status, s.reason]]),
     );

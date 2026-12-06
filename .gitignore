@@ -13,3 +13,5 @@ website/build/
 website/.docusaurus/
 website/static/examples/
 .playwright-mcp/
+# pnpm self-report
+self-report/
