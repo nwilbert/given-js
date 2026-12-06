@@ -78,9 +78,11 @@ a diff.
   [one scenario per rule](#what-to-mark)). Give the other test a title that names what its own
   layer decides, or remove its `scenario()` and its steps.
 - **Title tokens.** A `test.for` title names row keys with Vitest's own `$name`
-  (`'Brew a $cupSize ml cup'`), so it reads the same with and without Given.js. Given.js's tokens
-  are in braces: `{flag:true phrase|false phrase}` words a Boolean row key, and `{@Term}`,
-  `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs. `{{` and `}}` are braces.
+  (`'Brew a $cupSize ml cup'`), so it reads the same with and without Given.js. A property path
+  such as `$order.total` is refused, and so is a dot right after a key (`$euros.`), which Vitest
+  reads as one. Given.js's tokens are in braces: `{flag:true phrase|false phrase}` words a Boolean
+  row key, and `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs. `{{` and
+  `}}` are braces.
 
 ## Phase structure
 

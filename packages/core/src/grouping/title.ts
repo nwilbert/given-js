@@ -19,15 +19,21 @@ interface SlotPart {
 }
 export type TitlePart = LiteralPart | SlotPart | TermPart;
 
-// `{{` and `}}` are braces, `$name` is Vitest's own placeholder, `{name:a|b}` words a Boolean,
-// and `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs.
+// `{{` and `}}` are braces, `$name` is Vitest's own placeholder, matched as Vitest's formatTitle
+// matches it, `{name:a|b}` words a Boolean, and `{@Term}`, `{@Term.l}`, `{@Term.s}` and
+// `{@Term:other form}` are term refs.
 const TOKEN =
-  /\{\{|\}\}|\$([A-Za-z_]\w*)|\{([A-Za-z_]\w*):([^{}|]*)\|([^{}|]*)\}|\{@([^{}:.]+)((?:\.[ls])*)(?::([^{}]*))?\}/g;
+  /\{\{|\}\}|\$([$\p{ID_Continue}.]+)|\{([$_\p{ID_Start}][$\p{ID_Continue}]*):([^{}|]*)\|([^{}|]*)\}|\{@([^{}:.]+)((?:\.[ls])*)(?::([^{}]*))?\}/gu;
 
 /** A grouped scenario's declared title, each slot naming a row key. */
 export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
   return tokenize(title, (token, match) => {
     const [, dollarName, phraseName, whenTrue, whenFalse] = match;
+    if (dollarName?.includes('.')) {
+      throw new GroupingError(
+        `${token} in the title "${title}" reads a property path, as Vitest reads a dot right after a key, and a column of the parameter table holds one row key. Name the key alone, or give the value a row key of its own.`,
+      );
+    }
     const name = dollarName ?? phraseName ?? '';
     if (!rowKeys.includes(name)) {
       throw new GroupingError(

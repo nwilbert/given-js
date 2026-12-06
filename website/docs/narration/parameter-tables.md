@@ -90,3 +90,4 @@ Given.js refuses them: the run fails and says how to fix it, following pytest-gi
 | A hole naming a row key after the body assigned it a new value        | Give the new value a new name                             |
 | A step whose text varies without naming a row key                     | Put the varying part in a hole that names a row key       |
 | A step whose `attach` labels differ between cases                     | Keep the labels the same, and let only the content differ |
+| A title placeholder with a property path, like `$order.total`         | Give the value a row key of its own                       |

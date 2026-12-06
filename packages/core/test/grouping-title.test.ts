@@ -31,11 +31,26 @@ describe('parseTitle', () => {
     ]);
   });
 
-  test('stops a $name at the first character a key cannot hold', () => {
-    expect(parseTitle('$euros.amount', ['euros'])).toEqual([
-      { kind: 'slot', name: 'euros', phrases: null },
-      { kind: 'literal', value: '.amount' },
+  test('reads a key as Vitest does, with non-ASCII letters and $', () => {
+    expect(parseTitle('Größe $größe, $a$b!', ['größe', 'a$b'])).toEqual([
+      { kind: 'literal', value: 'Größe ' },
+      { kind: 'slot', name: 'größe', phrases: null },
+      { kind: 'literal', value: ', ' },
+      { kind: 'slot', name: 'a$b', phrases: null },
+      { kind: 'literal', value: '!' },
     ]);
+    expect(parseTitle('{heiß:heiß|kalt}', ['heiß'])).toEqual([
+      { kind: 'slot', name: 'heiß', phrases: { true: 'heiß', false: 'kalt' } },
+    ]);
+  });
+
+  test('a property path fails the run, a dot right after a key included', () => {
+    expect(() => parseTitle('$order.total', ['order'])).toThrow(
+      '$order.total in the title "$order.total" reads a property path',
+    );
+    expect(() => parseTitle('Paying $euros.', ['euros'])).toThrow(
+      '$euros. in the title "Paying $euros." reads a property path',
+    );
   });
 
   test('a token naming no row key fails the run', () => {
