@@ -61,6 +61,23 @@ describe('uniqueSlugs', () => {
     },
   );
 
+  test('a fallback ordinal skips a slug another scenario settled on', () => {
+    const slugs = uniqueSlugs(
+      new Map([
+        ['a', parts('x', [], '', 'f')],
+        ['b', parts('x', [], '', 'f')],
+        ['c', parts('f-1')],
+      ]),
+    );
+    expect(slugs).toEqual(
+      new Map([
+        ['a', 'f-2'],
+        ['b', 'f-3'],
+        ['c', 'f-1'],
+      ]),
+    );
+  });
+
   test('keeps letters of every script', () => {
     expect(uniqueSlugs(new Map([['k', parts('kaffee/zahlen-für-kaffee')]]))).toEqual(
       new Map([['k', 'kaffee/zahlen-für-kaffee']]),

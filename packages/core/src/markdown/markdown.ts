@@ -38,7 +38,6 @@ export function locatedSpans(text: string): LocatedSpan[] {
         end,
       });
     }
-    if (pattern.lastIndex > padded.length - 1) break;
   }
   out.push(...locatedPlain(text, end, text.length));
   return out;

@@ -25,24 +25,22 @@ export function uniqueSlugs<K>(parts: Map<K, SlugParts>): Map<K, string> {
   for (const [key, part] of parts) slugs.set(key, slugOf(part, withTail(part), 0));
   let depth = 0;
   for (
-    let colliding = collidingKeys(slugs);
+    let colliding = collidingParts(slugs, parts);
     colliding.length > 0;
-    colliding = collidingKeys(slugs)
+    colliding = collidingParts(slugs, parts)
   ) {
     depth += 1;
     let moved = false;
-    for (const key of colliding) {
-      const part = parts.get(key);
-      if (!part) continue;
+    for (const [key, part] of colliding) {
       const candidate = slugOf(part, withTail(part), depth);
       moved ||= candidate !== slugs.get(key);
       slugs.set(key, candidate);
     }
     if (!moved) {
       // Every parent is already in the slug and the pair still reads the same.
-      const inGroup = new Set(colliding);
+      const inGroup = new Set(colliding.map(([key]) => key));
       const settled = new Set([...slugs].filter(([key]) => !inGroup.has(key)).map(([, s]) => s));
-      for (const [key, slug] of fallbackSlugs(parts, colliding, settled)) slugs.set(key, slug);
+      for (const [key, slug] of fallbackSlugs(colliding, settled)) slugs.set(key, slug);
       break;
     }
   }
@@ -50,11 +48,12 @@ export function uniqueSlugs<K>(parts: Map<K, SlugParts>): Map<K, string> {
 }
 
 /** Fragment-safe, unique slugs for keys no parent separates, by an ordinal over sorted fallbacks. */
-function fallbackSlugs<K>(parts: Map<K, SlugParts>, colliding: K[], reserved: Set<string>) {
-  const fallbackOf = (key: K) => parts.get(key)?.fallback ?? '';
+function fallbackSlugs<K>(colliding: [K, SlugParts][], reserved: Set<string>) {
   const bySafe = new Map<string, K[]>();
-  for (const key of [...colliding].sort((a, b) => compare(fallbackOf(a), fallbackOf(b)))) {
-    const safe = fragmentSafe(fallbackOf(key));
+  for (const [key, part] of [...colliding].sort(([, a], [, b]) =>
+    compare(a.fallback, b.fallback),
+  )) {
+    const safe = fragmentSafe(part.fallback);
     bySafe.set(safe, [...(bySafe.get(safe) ?? []), key]);
   }
   const slugs = new Map<K, string>();
@@ -71,9 +70,9 @@ function fallbackSlugs<K>(parts: Map<K, SlugParts>, colliding: K[], reserved: Se
   return slugs;
 }
 
-function collidingKeys<K>(slugs: Map<K, string>): K[] {
+function collidingParts<K>(slugs: Map<K, string>, parts: Map<K, SlugParts>): [K, SlugParts][] {
   const counts = countBy([...slugs.values()]);
-  return [...slugs].filter(([, slug]) => (counts.get(slug) ?? 0) > 1).map(([key]) => key);
+  return [...parts].filter(([key]) => (counts.get(slugs.get(key) ?? '') ?? 0) > 1);
 }
 
 function slugOf(part: SlugParts, withTail: boolean, depth: number): string {

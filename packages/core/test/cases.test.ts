@@ -8,6 +8,7 @@ import {
   rowsFor,
   takeUnclaimedRows,
 } from '../src/record/cases.ts';
+import { siteOf } from './source-support.ts';
 
 afterEach(() => {
   takeUnclaimedRows();
@@ -49,6 +50,20 @@ describe('cases', () => {
     expect(rowsFor(scenarioId)).toHaveLength(1);
     forgetFiles();
     expect(rowsFor(scenarioId)).toBeUndefined();
+  });
+
+  test('rows pending for a test.each without cases(…) name where cases(…) belongs', () => {
+    cases([{ euros: 1 }]);
+    expect(() => claimScenario(siteOf('scenario(), ({ euros }) => {});\n});'))).toThrow(
+      'write cases(…) inside the parentheses of the test.each(…)',
+    );
+  });
+
+  test('rows written outside a test.for are never taken by the cases(…) inside it', () => {
+    cases([{ euros: 1 }]);
+    expect(() => claimScenario(siteOf('scenario(), ({ euros }) => {});\n  test.each'))).toThrow(
+      'never taken by a scenario(…)',
+    );
   });
 
   test('a second cases(…) before any scenario(…) takes the first rows throws', () => {

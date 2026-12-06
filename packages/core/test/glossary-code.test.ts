@@ -146,6 +146,13 @@ describe('avoided words', () => {
     );
   });
 
+  test('a string instead of a list is refused, showing the list', () => {
+    const avoid = 'Customer' as unknown as string[];
+    expect(() => glossary().actor('Guest', undefined, { avoid })).toThrow(
+      "Given.js: term 'Guest' takes its avoided words as a list, as avoid: ['Customer'].",
+    );
+  });
+
   test('a note alone is refused', () => {
     expect(() => glossary().actor('Guest', undefined, { avoid: ['(in partner APIs)'] })).toThrow(
       "Given.js: avoid entry '(in partner APIs)' has no avoided word.",

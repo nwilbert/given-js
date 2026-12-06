@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,18 +12,7 @@ import {
   readScenarioCall,
   readTemplate,
 } from '../src/source/parse.ts';
-
-const fixture = fileURLToPath(new URL('fixtures/source/steps.ts', import.meta.url));
-const text = readFileSync(fixture, 'utf8');
-
-/** The call site V8 would report for the first occurrence of `needle`. */
-function siteOf(needle: string): CallSite {
-  const offset = text.indexOf(needle);
-  if (offset < 0) throw new Error(`no ${needle} in the fixture`);
-  const before = text.slice(0, offset);
-  const line = before.split('\n').length;
-  return { file: fixture, line, column: offset - before.lastIndexOf('\n') };
-}
+import { fixture, siteOf } from './source-support.ts';
 
 describe('parseCallSiteLine', () => {
   test('parses Windows paths, file URLs and the ?vitest= query', () => {
@@ -44,6 +33,7 @@ describe('parseCallSiteLine', () => {
       column: 1,
     });
     expect(parseCallSiteLine('    at new Promise (<anonymous>)')).toBeNull();
+    expect(parseCallSiteLine('Error')).toBeNull();
   });
 
   test('captures the caller of a function', () => {
@@ -148,12 +138,27 @@ describe('readScenarioCall', () => {
     expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases(['), 'cases'));
   });
 
+  test('reports an unreadable file, and a site without a scenario(…) call', () => {
+    expect(readScenarioCall({ file: fixture + '.missing', line: 1, column: 1 })).toEqual({
+      unread: expect.stringContaining('cannot read') as string,
+    });
+    expect(readScenarioCall(siteOf('When`I pay'))).toEqual({
+      unread: expect.stringContaining('no scenario(…) call at') as string,
+    });
+  });
+
   test('reads a test.each without cases(…)', () => {
     expect(readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n});'))).toMatchObject({
       title: 'Each without cases',
       table: 'each',
       casesArgument: null,
     });
+  });
+});
+
+describe('nodeStartAt', () => {
+  test('is null for an unreadable file', () => {
+    expect(nodeStartAt({ file: fixture + '.missing', line: 1, column: 1 }, 'cases')).toBeNull();
   });
 });
 
@@ -171,6 +176,11 @@ describe('functionParams', () => {
         return Promise.resolve(a + b);
       }),
     ).toEqual(['a', 'b']);
+  });
+
+  test('returns null for text that does not parse', () => {
+    const unparsable = Object.assign((amount: number) => amount, { toString: () => '=> {' });
+    expect(functionParams(unparsable)).toBeNull();
   });
 
   test('returns null for a destructured parameter', () => {

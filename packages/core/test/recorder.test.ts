@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { CapturedNarration } from '../src/capture.ts';
 import {
   currentRecorder,
+  endBlockSetup,
   enterBody,
   enterTeardown,
   finishTest,
@@ -120,6 +121,18 @@ describe('helpers', () => {
     await expect(
       recorder().runHelper('when', text('async'), () => Promise.resolve(2)),
     ).resolves.toBe(2);
+  });
+
+  test('a helper whose promise rejects keeps only the when of a When…Then inside it', async () => {
+    start();
+    await expect(
+      recorder().runHelper('when', text('I try twice'), () => {
+        recorder().openLine('when', text('I try'));
+        recorder().chainThen(text('it refuses'));
+        return Promise.reject(new Error('jammed'));
+      }),
+    ).rejects.toThrow('jammed');
+    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I try twice', '  when I try']);
   });
 
   test('two helpers under Promise.all are siblings', async () => {
@@ -258,6 +271,7 @@ describe("a test's stages", () => {
     expect(() => {
       enterBody();
       enterTeardown();
+      endBlockSetup();
     }).not.toThrow();
   });
 });

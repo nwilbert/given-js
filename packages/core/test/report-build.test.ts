@@ -67,6 +67,22 @@ function caseResult(
 }
 
 describe('buildReport', () => {
+  test("nests a helper's steps under its step", () => {
+    const nested: CapturedCase = {
+      steps: [
+        step('when', [literal('I pay twice')], {
+          children: [step('when', [literal('I pay 1 €')])],
+        }),
+      ],
+      unread: [],
+    };
+    const { report } = buildReport([result({ recorded: nested })], context);
+    expect(report.scenarios[0]?.steps[0]?.children.map((s) => s.narration.text)).toEqual([
+      'I pay 1 €',
+    ]);
+    expect(validateReport(report)).toEqual([]);
+  });
+
   test('builds a plain scenario', () => {
     const { report } = buildReport([result()], context);
     expect(report.scenarios[0]).toEqual({

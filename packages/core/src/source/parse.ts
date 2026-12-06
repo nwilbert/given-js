@@ -237,12 +237,8 @@ function functionNode(code: string): ArrowFunctionExpression | FunctionNode | nu
   if (errors.length > 0) return null;
   let found: ArrowFunctionExpression | FunctionNode | null = null;
   walk(program, [], (node) => {
-    if (found) return false;
-    if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') {
-      found = node;
-      return false;
-    }
-    return true;
+    if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') found = node;
+    return !found;
   });
   return found;
 }

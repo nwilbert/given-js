@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { collectMetadata, findProjectRoot } from '../src/report/metadata.ts';
@@ -9,6 +9,8 @@ import type { Report } from '../src/schema.ts';
 
 const project = fileURLToPath(new URL('fixtures/project/', import.meta.url));
 const unnamed = fileURLToPath(new URL('fixtures/unnamed/', import.meta.url));
+// The file system's root: no package.json, no node_modules and no Git repository.
+const fsRoot = parse(tmpdir()).root;
 const versions = {
   runner: { name: 'vitest', version: '5.1.2' },
   recorder: { name: '@given-js/vitest', version: '0.0.0' },
@@ -33,6 +35,34 @@ describe('collectMetadata', () => {
     expect(tools[3]?.version).toBe('5.1.2');
   });
 
+  test('names the newest ECMAScript edition whose additions the runtime has', () => {
+    const regExp = RegExp as unknown as Record<string, unknown>;
+    const object = Object as unknown as Record<string, unknown>;
+    const g = globalThis as Record<string, unknown>;
+    const saved = { escape: regExp.escape, groupBy: object.groupBy, iterator: g.Iterator };
+    const edition = () => collectMetadata(project, ['a.test.js'], versions).tools[0]?.version;
+    try {
+      regExp.escape = () => '';
+      g.Iterator = { from: () => undefined };
+      expect(edition()).toBe('ES2025');
+      regExp.escape = undefined;
+      expect(edition()).toBe('ES2024');
+      object.groupBy = undefined;
+      expect(edition()).toBe('ES2023');
+    } finally {
+      regExp.escape = saved.escape;
+      object.groupBy = saved.groupBy;
+      g.Iterator = saved.iterator;
+    }
+  });
+
+  test('leaves the TypeScript version and the commit null where neither can be found', () => {
+    for (const name of ['GITHUB_SHA', 'CI_COMMIT_SHA', 'BUILDKITE_COMMIT']) vi.stubEnv(name, '');
+    const { tools, commitSha } = collectMetadata(fsRoot, ['a.test.ts'], versions);
+    expect(tools[0]).toEqual({ role: 'language', name: 'TypeScript', version: null });
+    expect(commitSha).toBeNull();
+  });
+
   test('takes the commit from CI variables first', () => {
     vi.stubEnv('GITHUB_SHA', 'abc123');
     expect(collectMetadata(project, [], versions).commitSha).toBe('abc123');
@@ -47,6 +77,10 @@ describe('collectMetadata', () => {
 describe('findProjectRoot', () => {
   test('is the nearest directory holding a package.json', () => {
     expect(findProjectRoot(join(project, 'sub'))).toBe(resolve(project));
+  });
+
+  test('is the directory it starts from when none above holds one', () => {
+    expect(findProjectRoot(fsRoot)).toBe(resolve(fsRoot));
   });
 });
 

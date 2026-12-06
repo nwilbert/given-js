@@ -241,6 +241,69 @@ describe('grouping a test.for', () => {
     expect(scenario.parameters?.cases.map((c) => c.values)).toEqual([['1.00'], ['2.00']]);
   });
 
+  test('a slot bound to a row key that reads unlike its cell gets a derived column', () => {
+    const scenario = grouped(
+      cases(
+        'Paying $euros',
+        ['1', '2'].map((euros) => ({
+          cells: { euros },
+          steps: [
+            step('when', [
+              literal('I pay '),
+              hole(`${euros}.00`, 'euros', { rowRendered: `${euros}.00` }),
+              literal(' or '),
+              hole(euros, 'euros', { rowRendered: euros }),
+            ]),
+          ],
+        })),
+      ),
+    );
+    expect(scenario.steps[0]?.narration.text).toBe('I pay {euros #2} or {euros}');
+    expect(scenario.parameters?.cases.map((c) => c.values)).toEqual([
+      ['1', '1.00'],
+      ['2', '2.00'],
+    ]);
+  });
+
+  test('phrased slots over one varying local share a derived column', () => {
+    const ready = { true: 'is ready', false: 'is waiting' };
+    const scenario = grouped(
+      cases(
+        'Brewing $flavor',
+        ['vanilla', 'mocha'].map((flavor, i) => {
+          const slot = hole(i ? ready.false : ready.true, 'ready', { phrases: ready });
+          return {
+            cells: { flavor },
+            steps: [
+              step('when', [literal('the cup '), slot]),
+              step('then', [literal('the cup still '), slot]),
+            ],
+          };
+        }),
+      ),
+    );
+    expect(scenario.parameters?.columns.map((c) => c.id)).toEqual(['flavor', 'derived:0']);
+    expect(scenario.steps.map((s) => s.narration.text)).toEqual([
+      'the cup {is ready / is waiting}',
+      'the cup still {is ready / is waiting}',
+    ]);
+  });
+
+  test('a phrased title token over Boolean row values reads both phrases', () => {
+    const scenario = grouped(
+      cases('The coffee {served:is served|is refused}', [
+        { cells: { served: true }, steps: [plain('then', 'done')] },
+        { cells: { served: false }, steps: [plain('then', 'done')] },
+      ]),
+    );
+    expect(scenario.narration.parts[1]).toEqual({
+      name: 'served',
+      column_id: 'served',
+      literal: false,
+      phrases: { true: 'is served', false: 'is refused' },
+    });
+  });
+
   test('no case passed: the first case that recorded steps leads, and no rule fires', () => {
     const scenario = grouped(
       cases('Paying $euros', [

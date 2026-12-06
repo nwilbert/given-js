@@ -124,6 +124,24 @@ describe('the rejected forms', () => {
     ).toContain("narrates a different expression ('flavor' vs 'other') in its when step");
   });
 
+  test('rule 6: a differently shaped narration, or a different formatting', () => {
+    const paid = (flavor: string) => [
+      literal('I pay '),
+      hole(flavor, 'flavor', { rowRendered: flavor }),
+    ];
+    expect(
+      refusal(pricing((flavor, i) => (i ? [...paid(flavor), literal(' now')] : paid(flavor)))),
+    ).toContain('narrates a differently shaped narration in its when step');
+    expect(
+      refusal(
+        pricing((flavor, i) => [
+          literal('I pay '),
+          hole(flavor, 'flavor', { rowRendered: flavor, literal: i === 1 }),
+        ]),
+      ),
+    ).toContain("narrates a different formatting of 'flavor' in its when step");
+  });
+
   test('rule 7: a phrased title token over a row value that is not a Boolean', () => {
     const results = cases('The coffee {served:is served|is refused}', [
       { cells: { served: 'yes' }, steps: [plain('then', 'done')] },

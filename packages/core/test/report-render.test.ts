@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { PYTEST_GIVEN_VERSION, renderCommand, renderFormats } from '../src/report/render.ts';
+import {
+  PYTEST_GIVEN_VERSION,
+  renderCommand,
+  renderFormats,
+  requestedFormats,
+} from '../src/report/render.ts';
 
 const fake = fileURLToPath(new URL('fixtures/render/fake-report.mjs', import.meta.url));
 
@@ -15,6 +20,23 @@ function reportJson(): string {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe('requestedFormats', () => {
+  test('takes the option over GIVEN_FORMATS', () => {
+    vi.stubEnv('GIVEN_FORMATS', 'html');
+    expect(requestedFormats(['md'])).toEqual(['md']);
+  });
+
+  test('reads GIVEN_FORMATS without the option, keeping only known formats', () => {
+    vi.stubEnv('GIVEN_FORMATS', ' html, pdf ,md');
+    expect(requestedFormats(undefined)).toEqual(['html', 'md']);
+  });
+
+  test('is empty without either', () => {
+    vi.stubEnv('GIVEN_FORMATS', undefined);
+    expect(requestedFormats(undefined)).toEqual([]);
+  });
 });
 
 describe('renderFormats', () => {

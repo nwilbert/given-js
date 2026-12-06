@@ -61,6 +61,18 @@ describe('term refs in the report', () => {
     ]);
   });
 
+  test("resolve in a grouped scenario's title", () => {
+    const results = cases('A {@Guest} pays $euros', [
+      { cells: { euros: '1' }, steps: [step('when', [literal('I pay')])] },
+      { cells: { euros: '2' }, steps: [step('when', [literal('I pay')])] },
+    ]);
+    const { report } = buildReport(results, { ...context, glossary });
+    expect(report.scenarios[0]?.narration.parts.slice(0, 2)).toEqual([
+      { value: 'A ' },
+      { term_id: 'guest', display: 'Guest' },
+    ]);
+  });
+
   test('a term the glossary lacks fails the run', () => {
     expect(() =>
       buildReport([plainScenario([termPart('Customer')], 'Plain')], { ...context, glossary }),

@@ -60,6 +60,16 @@ describe('parseTitle', () => {
   });
 });
 
+describe('parseShownTitle', () => {
+  test("reads a phrase token by the case's Boolean, and leaves it as written otherwise", () => {
+    const title = 'The coffee {served:is served|is refused}';
+    expect(parseShownTitle(title, { served: false })).toEqual([
+      { kind: 'literal', value: 'The coffee is refused' },
+    ]);
+    expect(parseShownTitle(title, { served: 'yes' })).toEqual([{ kind: 'literal', value: title }]);
+  });
+});
+
 describe('term tokens', () => {
   test('read {@Term}, its .l and .s forms and another form', () => {
     expect(parseTitle('{@Guest} books {@Room.l.s} under {@Guest:Alice}', [])).toEqual([

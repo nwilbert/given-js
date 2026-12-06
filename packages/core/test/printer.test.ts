@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { fmt, isFormatted, isLiteral, literal, printValue } from '../src/printer.ts';
+import { fmt, formatWith, isFormatted, isLiteral, literal, printValue } from '../src/printer.ts';
 import { configure } from '../src/settings.ts';
 
 describe('printValue', () => {
@@ -48,6 +48,10 @@ describe('fmt', () => {
     expect(fmt(new Date('2026-01-02T00:00:00Z'), { year: 'numeric', timeZone: 'UTC' }).text).toBe(
       '2026',
     );
+  });
+
+  test('prints a row value its Intl options cannot format', () => {
+    expect(formatWith('two', { minimumFractionDigits: 2 })).toBe('two');
   });
 
   test('keeps the value beside the text', () => {

@@ -97,6 +97,34 @@ describe('step lines', () => {
     expect(parts(recorded)[1]).toEqual(hole('4.0', 'euros', { rowRendered: '2.0' }));
   });
 
+  test('a phrase naming a row key renders the row value as its phrase', () => {
+    const recorded = record(
+      () => {
+        const served = false;
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a phrase over a known value
+        Then`the coffee ${served ? 'is served' : 'is refused'}`;
+      },
+      { served: true },
+    );
+    expect(parts(recorded)[1]).toEqual(
+      hole('is refused', 'served', {
+        phrases: { true: 'is served', false: 'is refused' },
+        rowRendered: 'is served',
+      }),
+    );
+  });
+
+  test('a template whose source is not a tagged template records holes without expressions', () => {
+    const strings = Object.assign(['I pay ', ' €'], { raw: ['I pay ', ' €'] });
+    const recorded = record(() => {
+      When(strings, 2);
+      When(strings, 3);
+    });
+    expect(parts(recorded, 1)[1]).toEqual(hole('3', null));
+    expect(recorded.unread).toHaveLength(1);
+    expect(recorded.unread[0]).toContain('no tagged template at');
+  });
+
   test('When…Then records both steps', () => {
     const recorded = record(() => {
       When`a customer tries to buy`.Then`the machine reports it is sold out`;
@@ -140,6 +168,23 @@ describe('helpers', () => {
     ]);
   });
 
+  test('doubled braces in its text are literal braces', () => {
+    const shown = When.helper('I see {{amount}} as {amount}', (amount: number) => amount);
+    const recorded = record(() => {
+      shown(3);
+    });
+    expect(parts(recorded)).toEqual([
+      { kind: 'literal', value: 'I see {amount} as ' },
+      hole('3', 'amount'),
+    ]);
+  });
+
+  test('outside any test it only calls its function', () => {
+    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
+    expect(insertCoins(4)).toBe(8);
+    emit.mockRestore();
+  });
+
   test('a placeholder naming no parameter throws when the helper is defined', () => {
     expect(() => When.helper('I insert {coins}', (amount: number) => amount)).toThrow(
       'When.helper: {coins} names no parameter of the function',
@@ -178,6 +223,26 @@ describe('attach', () => {
       content: '{\n  "n": "10",\n  "self": "[Circular]"\n}',
       contentType: 'json',
     });
+  });
+
+  test('an object attached twice side by side is no cycle', () => {
+    const shared = { cups: 1 };
+    const recorded = record(() => {
+      Then`the state`;
+      attach('State', { a: shared, b: shared });
+    });
+    expect(JSON.parse(recorded.steps[0]?.attachments[0]?.content ?? '')).toEqual({
+      a: { cups: 1 },
+      b: { cups: 1 },
+    });
+  });
+
+  test('outside any test it does nothing', () => {
+    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
+    expect(() => {
+      attach('State', 'x');
+    }).not.toThrow();
+    emit.mockRestore();
   });
 
   test('bytes are refused until image attachments arrive', () => {
@@ -298,6 +363,15 @@ describe('a span around a hole', () => {
         When`I run \`${command}\``;
       }),
     ).toThrow('puts ${command} in a code span');
+  });
+
+  test('is refused around a hole whose source is unread, shown as ${…}', () => {
+    const strings = Object.assign(['*I pay ', '*'], { raw: ['*I pay ', '*'] });
+    expect(() =>
+      record(() => {
+        When(strings, 2);
+      }),
+    ).toThrow('the step "*I pay ${…}*"');
   });
 
   test('is fine within the text beside a hole', () => {
