@@ -10,7 +10,6 @@ import {
   GivenError,
   type Glossary,
   posix,
-  readGlossary,
   readWorkerGlossary,
   relPath,
   renderCommand,
@@ -22,6 +21,7 @@ import {
   type ScenarioMeta,
   type ScenarioResult,
   type Status,
+  type WorkerGlossary,
   writeReport,
 } from '@given-js/core';
 import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
@@ -64,6 +64,9 @@ export class GivenReporter implements Reporter {
   written: string | null = null;
   private readonly options: GivenOptions;
   private vitest: Vitest | undefined;
+  private glossaryOption: GlossaryOption | undefined;
+  /** This run's Markdown glossary, as the workers check against it and the report shows it. */
+  private markdownGlossary: WorkerGlossary | null = null;
 
   constructor(options: GivenOptions = {}) {
     checkGlossary(options.glossary);
@@ -72,6 +75,7 @@ export class GivenReporter implements Reporter {
 
   onInit(vitest: Vitest): void {
     this.vitest = vitest;
+    this.glossaryOption = resolvedGlossary(this.options.glossary, vitest.config.root);
   }
 
   // Before any worker starts, on every run a watch rerun included: one read instead of one in each
@@ -79,18 +83,22 @@ export class GivenReporter implements Reporter {
   onTestRunStart(): void {
     const vitest = this.vitest;
     if (!vitest) return;
-    const options = resolvedGlossary(this.options.glossary, vitest.config.root);
+    const options = this.glossaryOption;
     // A code glossary's handles are its terms; a hand-written term() it lacks fails the run here
     // at the end instead of in the step.
-    const worker =
-      options && !isCodeGlossary(options) ? readWorkerGlossary(options, vitest.config.root) : null;
+    this.markdownGlossary =
+      options && !isCodeGlossary(options)
+        ? readWorkerGlossary(options, projectRoot(vitest.config))
+        : null;
     for (const project of recordingProjects(vitest.projects)) {
-      (project.provide as ProvideGlossary)(GLOSSARY_KEY, worker);
+      (project.provide as ProvideGlossary)(GLOSSARY_KEY, this.markdownGlossary);
     }
   }
 
   async onTestRunEnd(testModules: readonly TestModule[]): Promise<void> {
     this.written = null;
+    const markdownGlossary = this.markdownGlossary;
+    this.markdownGlossary = null;
     const vitest = this.vitest;
     if (!vitest) return;
     const [project] = recordingProjects(vitest.projects);
@@ -99,7 +107,7 @@ export class GivenReporter implements Reporter {
     // another project, never in this one.
     const modules = testModules.filter((module) => module.project === project);
     const config = vitest.config;
-    const root = findProjectRoot(config.config ? dirname(config.config) : config.root);
+    const root = projectRoot(config);
     // Whether or not a report is to be written, so that a test.fails that swallowed one still fails.
     const refusals = refusalsIn(modules, root);
     if (refusals.length > 0) {
@@ -135,7 +143,7 @@ export class GivenReporter implements Reporter {
     );
     let built: ReturnType<typeof buildReport>;
     try {
-      const glossary = await this.glossary(vitest, root);
+      const glossary = await this.glossary(vitest, root, markdownGlossary);
       built = buildReport(results, {
         glossary,
         root,
@@ -166,11 +174,22 @@ export class GivenReporter implements Reporter {
     }
   }
 
-  /** The configured glossary: a Markdown file read, or a code module imported through Vite. */
-  private async glossary(vitest: Vitest, root: string): Promise<Glossary | null> {
-    const options = resolvedGlossary(this.options.glossary, vitest.config.root);
+  /**
+   * The configured glossary: the Markdown file the run started with, read now when the run had no
+   * start (`--merge-reports`), or a code module imported through Vite.
+   */
+  private async glossary(
+    vitest: Vitest,
+    root: string,
+    markdown: WorkerGlossary | null,
+  ): Promise<Glossary | null> {
+    const options = this.glossaryOption;
     if (!options) return null;
-    if (!isCodeGlossary(options)) return readGlossary(options, root);
+    if (!isCodeGlossary(options)) {
+      const read = markdown ?? readWorkerGlossary(options, root);
+      if ('unreadable' in read) throw new GivenError(read.unreadable);
+      return read.glossary;
+    }
     const shown = relPath(root, options.module);
     let exports: Record<string, unknown>;
     try {
@@ -185,6 +204,11 @@ export class GivenReporter implements Reporter {
     }
     return codeGlossary(exports, shown, root);
   }
+}
+
+/** Where the report's paths are relative to: the package the Vitest config belongs to. */
+function projectRoot(config: Vitest['config']): string {
+  return findProjectRoot(config.config ? dirname(config.config) : config.root);
 }
 
 /**

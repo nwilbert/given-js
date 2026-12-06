@@ -153,6 +153,21 @@ describe('the reporter', () => {
     }
   });
 
+  test('fails a run that had no start, as --merge-reports has, on an unreadable glossary', async () => {
+    const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
+    const glossary = { file: 'no-such/GLOSSARY.md', format: 'table' } as const;
+    const reporter = new GivenReporter({ output: outputDir(), glossary });
+    const previous = process.exitCode;
+    try {
+      const { errors } = await endRun(reporter, modules);
+      expect(process.exitCode).toBe(1);
+      expect(errors.join('\n')).toContain('glossary file not found');
+      expect(reporter.written).toBeNull();
+    } finally {
+      process.exitCode = previous;
+    }
+  });
+
   test('renders the requested formats, warning when it cannot', async () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', 'given-js-no-such-command');
     const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
