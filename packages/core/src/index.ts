@@ -1,7 +1,7 @@
 // What the adapters use: a suite reaches Core only through its adapter's re-exports.
 export type * from './schema.ts';
 export type * from './capture.ts';
-export { narrationText, piecesText } from './capture.ts';
+export { narrationText, piecesText, scenarioKey, stepTitle } from './capture.ts';
 export { fmt, literal, type Format, type Formatted, type Literal } from './printer.ts';
 export {
   endBlockSetup,

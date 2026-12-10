@@ -19,18 +19,20 @@ import {
   SEPARATOR,
   stepKey,
 } from './recording.ts';
+import { withWorkerFixtures } from './worker-fixtures.ts';
 
 /** Every scenario's results, by test file and as the files declare them, project after project. */
 export function scenarioResults(suite: Suite, root: string): ScenarioResult[] {
   const tests = suite.allTests();
   const scenarios = tests.filter((test) => annotationOf(test.annotations) !== null);
   const move = movesOf(scenarios);
-  return oncePerTest(scenarios, supportProjects(tests), root)
-    .flatMap((test) => {
-      const given = annotationOf(test.annotations);
-      return given ? [toResult(test, given, move(test))] : [];
-    })
-    .sort(byFile);
+  const reported = oncePerTest(scenarios, supportProjects(tests), root).flatMap((test) => {
+    const given = annotationOf(test.annotations);
+    return given
+      ? [{ scenario: toResult(test, given, move(test)), result: test.results.at(-1) }]
+      : [];
+  });
+  return withWorkerFixtures(reported, tests).sort(byFile);
 }
 
 /**

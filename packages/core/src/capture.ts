@@ -67,6 +67,11 @@ export function tagOf(phase: Phase): string {
   return `${phase.charAt(0).toUpperCase()}${phase.slice(1)}`;
 }
 
+/** A step as the runner's own step tree shows it. */
+export function stepTitle(phase: Phase, narration: CapturedNarration): string {
+  return `${tagOf(phase)} ${narrationText(narration)}`;
+}
+
 export interface CapturedAttachment {
   label: string;
   content: string;

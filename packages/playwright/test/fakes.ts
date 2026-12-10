@@ -65,6 +65,8 @@ export function fakeResult(
   return {
     status: 'passed',
     duration: 5,
+    workerIndex: 0,
+    startTime: new Date(0),
     errors: [],
     steps: [],
     attachments: recording ? [{ name: RESERVED, contentType: 'application/json', body }] : [],

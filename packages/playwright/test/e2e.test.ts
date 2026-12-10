@@ -255,6 +255,29 @@ describe('projects', () => {
     },
   );
 
+  test(
+    "a worker fixture's step is in every case, however the workers share them",
+    NARRATED,
+    async () => {
+      Given`a loop whose tests use a fixture that Playwright sets up once per ${Gj.Worker.l}`;
+      const runs = [['--workers=1'], ['--workers=4', '--fully-parallel']];
+      for (const args of runs) {
+        When`it runs with ${args.join(' ')}`;
+        const { report: written } = await report('worker-fixtures', ...args);
+        Then`the ${Gj.Report.l} narrates the fixture's ${Gj.Step.l} once, for all ${Gj.Case.l.s}`;
+        const paying = titled(written, 'Paying {euros}');
+        expect(paying.steps.map((s) => s.narration.text)).toEqual([
+          'a clean machine',
+          'a full tank',
+          expect.stringContaining('beans in hopper'),
+          'a cup',
+          'I pay {euros}',
+        ]);
+        expect(paying.parameters?.cases).toHaveLength(6);
+      }
+    },
+  );
+
   test('--repeat-each adds no case', TIMEOUT, async () => {
     const { report: written } = await report('projects', '--repeat-each=2');
     expect(titled(written, 'Paying {euros}').parameters?.cases).toHaveLength(4);

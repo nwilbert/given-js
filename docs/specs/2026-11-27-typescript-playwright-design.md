@@ -190,6 +190,15 @@ when a reporter throws, so there the reporter throws once it has printed the ref
 projects that others name in `dependencies` or `teardown` in full. They are one case: the first run
 that failed, or else the first.
 
+**Worker-scoped fixtures.** Such a fixture is set up once per worker, so one case of a scenario can have
+its steps and the next lack them, whatever the distribution: keeping the cases on one worker, as
+`--dist loadfile` does for pytest-given, makes that certain. pytest-given grafts a wider-scoped
+fixture's steps into every test that uses it, and the reporter does so within a scenario. Its cases run
+the same code and so use the same fixtures, and the step tree shows what each set up. A case that lacks
+a fixture another one narrated, and whose worker had set it up before, gets the steps its worker
+recorded, or the other case's when a test without `scenario(…)` set it up. A loop that picks another
+test function for a row could get a step its row does not use.
+
 **The glossary.** Vitest's runner fails the step that names a term the glossary lacks. Here the
 reporter resolves every term as it builds the report, and the run fails then. It writes a Markdown
 glossary's generated module as Playwright constructs it, before any test file loads. The `given`
@@ -287,9 +296,8 @@ sharded and not.
 - **Shared setup.** A `beforeAll` step needs the hook's block, which no public API names.
   Source reading could find the `test.describe` call around the step's call site when the step
   is written in the hook itself, but not in a helper the hook calls.
-- **A worker-scoped fixture's step** lands in the first test that uses the fixture. In a scenario with
-  a parameter table the other cases lack it, and grouping refuses them. Playwright's step tree does not
-  tell a worker-scoped fixture from a test-scoped one, so Given.js can neither leave the step out nor
-  give it to every case.
+- **A worker-scoped fixture's step in a scenario without a table** is in the first test that uses the
+  fixture alone, where pytest-given grafts it into every one. Nothing public says which fixtures a
+  test uses.
 - **A `locale` option**, which `fmt` would need in the workers.
 - **The agent skills** teach Vitest suites only.

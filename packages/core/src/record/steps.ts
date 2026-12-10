@@ -2,8 +2,8 @@ import {
   type CapturedNarration,
   type CapturedPart,
   type CapturedValue,
-  narrationText,
   piecesText,
+  stepTitle,
   type SubstitutionShape,
   tagOf,
 } from '../capture.ts';
@@ -103,10 +103,6 @@ function mirrorLine(
 ): void {
   const mirror = stepMirror();
   if (mirror) mirror.line(phase, stepTitle(phase, narration), captureCallSite(below));
-}
-
-function stepTitle(phase: Phase, narration: CapturedNarration): string {
-  return `${tagOf(phase)} ${narrationText(narration)}`;
 }
 
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {

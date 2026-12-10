@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-11T21:25:49.426Z",
+    "timestamp": "2026-12-11T21:26:29.531Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.0.0"
       }
     ],
-    "commit_sha": "e7cf8006483444c62e298b17539cd1301a657935",
+    "commit_sha": "33af0b8b14bba69fc4a132d9a40370f0b556e8c7",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 8,
       "steps": [
         {
           "phase": "given",
@@ -164,7 +164,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -303,7 +303,7 @@
       "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 7,
+      "duration_ms": 10,
       "steps": [
         {
           "phase": "given",
@@ -478,7 +478,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 6,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -585,7 +585,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -685,7 +685,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -934,7 +934,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 849,
+      "duration_ms": 950,
       "steps": [
         {
           "phase": "given",
@@ -1044,7 +1044,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1129,
+      "duration_ms": 1160,
       "steps": [
         {
           "phase": "given",
@@ -1161,6 +1161,157 @@
       "pins": null
     },
     {
+      "id": "packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is in every case, however the workers share them",
+      "narration": {
+        "text": "a worker fixture's step is in every case, however the workers share them",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "projects"
+      ],
+      "case_identity": null,
+      "slug": "e2e/a-worker-fixture-s-step-is-in-every-case-however-the-workers-share-them",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 3044,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a loop whose tests use a fixture that Playwright sets up once per worker",
+            "parts": [
+              {
+                "value": "a loop whose tests use a fixture that Playwright sets up once per "
+              },
+              {
+                "term_id": "worker",
+                "display": "worker"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "it runs with --workers=1",
+            "parts": [
+              {
+                "value": "it runs with "
+              },
+              {
+                "rendered": "--workers=1"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report narrates the fixture's step once, for all cases",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " narrates the fixture's "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " once, for all "
+              },
+              {
+                "term_id": "case",
+                "display": "cases"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "it runs with --workers=4 --fully-parallel",
+            "parts": [
+              {
+                "value": "it runs with "
+              },
+              {
+                "rendered": "--workers=4 --fully-parallel"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report narrates the fixture's step once, for all cases",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " narrates the fixture's "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " once, for all "
+              },
+              {
+                "term_id": "case",
+                "display": "cases"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 68
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/playwright/test/e2e.test.ts > shards > merged Playwright shards write the report an unsharded run writes",
       "narration": {
         "text": "merged Playwright shards write the report an unsharded run writes",
@@ -1177,7 +1328,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2044,
+      "duration_ms": 2087,
       "steps": [
         {
           "phase": "given",
@@ -1251,7 +1402,7 @@
       "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1314,7 +1465,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/results.test.ts",
-        "line": 209
+        "line": 243
       },
       "story_ids": [],
       "pins": null
@@ -1336,7 +1487,7 @@
       "slug": "results/a-scenario-under-playwright-s-own-test-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1395,7 +1546,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/results.test.ts",
-        "line": 237
+        "line": 271
       },
       "story_ids": [],
       "pins": null
@@ -1417,7 +1568,7 @@
       "slug": "cli/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 383,
+      "duration_ms": 463,
       "steps": [
         {
           "phase": "given",
@@ -1528,7 +1679,7 @@
       "slug": "cli/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 56,
+      "duration_ms": 84,
       "steps": [
         {
           "phase": "given",
@@ -1613,7 +1764,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1198,
+      "duration_ms": 1312,
       "steps": [
         {
           "phase": "given",
@@ -1726,7 +1877,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1081,
+      "duration_ms": 1034,
       "steps": [
         {
           "phase": "given",
@@ -1815,7 +1966,7 @@
       "slug": "reporter/maps-each-outcome-to-a-status",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1926,7 +2077,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 304,
+      "duration_ms": 303,
       "steps": [
         {
           "phase": "given",
@@ -2018,7 +2169,7 @@
       "slug": "runner/records-nothing-for-a-test-without-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2256,7 +2407,7 @@
       "slug": "runner/a-beforeall-in-the-file-leads-its-scenarios",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -2348,7 +2499,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3642,
+      "duration_ms": 3490,
       "steps": [
         {
           "phase": "given",

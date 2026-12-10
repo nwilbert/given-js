@@ -126,12 +126,14 @@ await insert(page, 2);
 ## Setup in hooks and fixtures
 
 A `Given` in a `beforeEach` hook or a fixture records in each test it runs for. A worker-scoped
-fixture is set up once, so its step lands only in the first test that uses it. An automatic one, or
-one a `beforeAll` hook uses, is set up before any test, and its step records nothing.
+fixture is set up once, inside the first test that uses it:
 
-So leave steps out of a worker-scoped fixture once a scenario with a parameter table uses it, for a
-loop or for several projects: the first case has a step the others lack, and cases whose steps differ
-fail the run. Narrate it in a `beforeEach` hook instead.
+- In a scenario with a parameter table, for a loop or for several projects, its step is in every case,
+  whichever of them set it up.
+- A scenario without a table has the step only if it was that first test, which can change with the
+  number of workers. Narrate it in a `beforeEach` hook if each scenario should say it.
+- An automatic fixture, or one a `beforeAll` hook uses, is set up before any test, and its step records
+  nothing.
 
 A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not say
 which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook instead.
