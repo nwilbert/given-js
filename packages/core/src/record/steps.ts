@@ -2,6 +2,7 @@ import {
   type CapturedNarration,
   type CapturedPart,
   type CapturedValue,
+  type SubstitutionShape,
   tagOf,
 } from '../capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from '../printer.ts';
@@ -13,12 +14,7 @@ import type { Phase } from '../schema.ts';
 import { workerGlossary } from '../settings.ts';
 import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
-import {
-  functionParams,
-  type SubstitutionShape,
-  readTemplate,
-  type TemplateRead,
-} from '../source/parse.ts';
+import { functionParams, readTemplate, type TemplateRead } from '../source/parse.ts';
 
 type Narrate = (strings: TemplateStringsArray | string, ...values: unknown[]) => void;
 

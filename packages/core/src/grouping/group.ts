@@ -17,7 +17,7 @@ import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.t
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
 import { paramFormats, templatizeSteps, templatizeTitle } from './templatize.ts';
-import { parseTitle } from './title.ts';
+import { parseTemplateTitle, parseTitle, type TitlePart } from './title.ts';
 
 /** One scenario test as report building sees it, before grouping. */
 export interface CaseInput {
@@ -101,7 +101,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   );
   checkSameTemplate(group);
   checkRowValues(group);
-  const title = parseTitle(anchor.title, rowKeys);
+  const title = declaredTitle(anchor, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
   const steps = templatizeSteps(group.baseline.result.recorded?.steps ?? [], '', builder);
@@ -116,6 +116,14 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
     status: rolledUp(table.cases.map((c) => c.status)),
     durationMs: inputs.reduce((sum, input) => sum + input.result.durationMs, 0),
   };
+}
+
+function declaredTitle({ title, result }: CaseInput, rowKeys: string[]): TitlePart[] {
+  const { titlePieces, title: declared } = result.meta;
+  if (!titlePieces) return parseTitle(title, rowKeys);
+  // What its id got behind the declared title.
+  const number = title.slice(declared?.length);
+  return parseTemplateTitle([...titlePieces, { literal: number }], rowKeys);
 }
 
 const PRECEDENCE: Status[] = ['failed', 'error', 'xfailed', 'passed'];

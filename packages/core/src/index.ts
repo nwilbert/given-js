@@ -28,6 +28,7 @@ export {
   type ClaimedScenario,
 } from './record/cases.ts';
 export { captureCallSite } from './source/call-site.ts';
+export { readTitle, type DeclaredTitle } from './source/parse.ts';
 export { buildReport, type BuildContext } from './report/build.ts';
 export { publishReport, type ReportOptions } from './report/publish.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';

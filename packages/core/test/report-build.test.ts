@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { CapturedCase } from '../src/capture.ts';
+import type { CapturedCase, TitlePiece } from '../src/capture.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
 import { type BuildContext, buildReport } from '../src/report/build.ts';
 import { toErrorInfo } from '../src/report/errors.ts';
@@ -42,6 +42,7 @@ function result(overrides: Partial<ScenarioResult> = {}): ScenarioResult {
       tags: ['checkout'],
       groupCases: true,
       title: 'Buying a coffee',
+      titlePieces: null,
       site: { file, line: 7, column: 40 },
       rowKeys: null,
     },
@@ -378,5 +379,28 @@ describe('toErrorInfo', () => {
     inner.cause = outer;
     const info = toErrorInfo(outer, [], { root, internalPaths: [], sources: new Map() });
     expect(info.causes.map((c) => c.error_tail)).toEqual(['Error: retry']);
+  });
+});
+
+describe("an adapter's names", () => {
+  test('join with its separator, the project leading a case’s node ID alone', () => {
+    const [scenario] = buildReport(
+      [{ ...caseResult(0, { euros: '1' }, null), project: 'chromium' }],
+      { ...context, separator: ' › ' },
+    ).report.scenarios;
+    expect(scenario?.id).toBe('tests/coffee.test.ts › Coffee machine › Paying $euros');
+    expect(scenario?.case_identity?.node_id).toBe(
+      'chromium › tests/coffee.test.ts › Coffee machine › Paying 1 [1]',
+    );
+  });
+
+  test("a title with substitutions keeps Vitest's phrase token as text in a per-case scenario", () => {
+    const one = caseResult(0, { served: true }, null);
+    const title = 'It {served:is served|is refused}';
+    const shown = (titlePieces: TitlePiece[] | null) =>
+      buildReport([{ ...one, title, meta: { ...one.meta, title, titlePieces } }], context).report
+        .scenarios[0]?.narration.text;
+    expect(shown(null)).toBe('It is served');
+    expect(shown([{ literal: title }])).toBe(title);
   });
 });

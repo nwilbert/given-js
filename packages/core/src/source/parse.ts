@@ -13,12 +13,8 @@ import {
   visitorKeys,
 } from 'oxc-parser';
 import { shared } from '../shared.ts';
-import type { CallSite } from '../capture.ts';
+import type { CallSite, SubstitutionShape, TitlePiece } from '../capture.ts';
 import { describeSite as where } from './call-site.ts';
-
-export type SubstitutionShape =
-  | { kind: 'name' | 'expression' | 'fmt' | 'literal'; text: string }
-  | { kind: 'phrase'; name: string; whenTrue: string; whenFalse: string };
 
 export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: string };
 
@@ -50,10 +46,7 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
   if (!file) return { unread: `cannot read ${where(site)}` };
   const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
   if (!found) return { unread: `no scenario(…) call at ${where(site, true)}` };
-  const options = spreadInto(found.node, found.ancestors) ?? found.node;
-  const enclosing = found.ancestors.findLast(
-    (a): a is CallExpression => a.type === 'CallExpression' && a.arguments.includes(options),
-  );
+  const enclosing = callTaking(found);
   const args = enclosing?.arguments ?? [];
   const callee = enclosing?.callee;
   const tableCall = callee?.type === 'CallExpression' ? callee : undefined;
@@ -63,6 +56,37 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
     title: args[0] ? declaredTitle(args[0]) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
+  };
+}
+
+/** A declared title: its text, with each substitution as the source writes it, and its pieces. */
+export interface DeclaredTitle {
+  title: string;
+  pieces: TitlePiece[];
+}
+
+/** The title of the test whose arguments hold the `scenario(…)` at `site`, when it is a literal. */
+export function readTitle(site: CallSite): DeclaredTitle | null {
+  const file = parsed(site.file);
+  if (!file) return null;
+  const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
+  const declared = found && callTaking(found)?.arguments[0];
+  if (!declared) return null;
+  const node = unwrap(declared);
+  const text = stringValue(node);
+  if (text !== null) return { title: text, pieces: [{ literal: text }] };
+  if (node.type !== 'TemplateLiteral') return null;
+  const pieces = node.quasis.flatMap((quasi, i): TitlePiece[] => {
+    const expression = node.expressions[i];
+    const literal = quasi.value.cooked ?? '';
+    return [
+      ...(literal ? [{ literal }] : []),
+      ...(expression ? [titleSubstitution(expression, file.source)] : []),
+    ];
+  });
+  return {
+    title: pieces.map((p) => ('literal' in p ? p.literal : p.substitution)).join(''),
+    pieces,
   };
 }
 
@@ -184,6 +208,23 @@ function substitutionShape(expression: Argument, source: string): SubstitutionSh
     }
   }
   return { kind: 'expression', text };
+}
+
+/** On one line, since a title is one. */
+function titleSubstitution(expression: Argument, source: string): TitlePiece {
+  const written = source.slice(expression.start, expression.end).replace(/\s+/g, ' ');
+  return { substitution: '${' + written + '}', shape: substitutionShape(expression, source) };
+}
+
+/** The call that takes `found`, the `scenario(…)` itself or an object spreading it, as an argument. */
+function callTaking(found: {
+  node: CallExpression;
+  ancestors: Node[];
+}): CallExpression | undefined {
+  const options = spreadInto(found.node, found.ancestors) ?? found.node;
+  return found.ancestors.findLast(
+    (a): a is CallExpression => a.type === 'CallExpression' && a.arguments.includes(options),
+  );
 }
 
 /** The object literal `{ ...call, … }` that spreads `call`, as in `{ ...scenario(), timeout }`. */

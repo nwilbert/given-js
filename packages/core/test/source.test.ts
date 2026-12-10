@@ -10,6 +10,7 @@ import {
   functionParams,
   nodeStartAt,
   readScenarioCall,
+  readTitle,
   readTemplate,
 } from '../src/source/parse.ts';
 import { fixture, siteOf } from './source-support.ts';
@@ -218,5 +219,46 @@ describe('functionParams', () => {
 
   test('returns null for a destructured parameter', () => {
     expect(functionParams(({ a }: { a: number }) => a)).toBeNull();
+  });
+});
+
+describe('readTitle', () => {
+  test("reads a title's substitutions as written, each with its shape", () => {
+    expect(readTitle(siteOf('scenario({ row: { euros } })'))).toEqual({
+      title: 'Paying ${euros} euros',
+      pieces: [
+        { literal: 'Paying ' },
+        { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
+        { literal: ' euros' },
+      ],
+    });
+  });
+
+  test('reads a conditional and a call, on one line', () => {
+    expect(readTitle(siteOf('scenario({ row: { served } })'))).toEqual({
+      title: "Held: ${served ? 'yes' : 'no'}, ${fmt(euros)}",
+      pieces: [
+        { literal: 'Held: ' },
+        {
+          substitution: "${served ? 'yes' : 'no'}",
+          shape: { kind: 'phrase', name: 'served', whenTrue: 'yes', whenFalse: 'no' },
+        },
+        { literal: ', ' },
+        { substitution: '${fmt(euros)}', shape: { kind: 'fmt', text: 'euros' } },
+      ],
+    });
+  });
+
+  test('reads a title without substitutions as one literal', () => {
+    expect(readTitle(siteOf('scenario({ row: {} })'))).toEqual({
+      title: 'A literal',
+      pieces: [{ literal: 'A literal' }],
+    });
+  });
+
+  test('a title that is no literal, a call outside a test and an unreadable file have none', () => {
+    expect(readTitle(siteOf('scenario({ row: rows[0] })'))).toBeNull();
+    expect(readTitle(siteOf('scenario({ row: 1 })'))).toBeNull();
+    expect(readTitle({ file: fixture + '.missing', line: 1, column: 1 })).toBeNull();
   });
 });

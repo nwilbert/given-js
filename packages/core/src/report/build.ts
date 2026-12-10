@@ -30,6 +30,8 @@ export interface BuildContext {
   reportUrl: string | null;
   /** Directories whose frames count as internal, such as the adapter's own. */
   internalPaths: string[];
+  /** What the runner joins a test's full name with; ` > ` by default, as Vitest does. */
+  separator?: string;
   /** The glossary term refs resolve against, and the report carries. */
   glossary?: Glossary | null;
 }
@@ -40,11 +42,12 @@ export function buildReport(
 ): { report: Report; warnings: string[] } {
   forgetPaths();
   const warnings: string[] = [];
-  const ordinals = declaredOrdinals(results, context.root, warnings);
+  const separator = context.separator ?? ' > ';
+  const ordinals = declaredOrdinals(results, context.root, separator, warnings);
   const caseIds = uniqueCaseIds(results);
   const errors: ErrorContext = { ...context, sources: new Map() };
   const inputs = results.map((result, i) =>
-    caseInput(result, ordinals[i] ?? 1, caseIds[i] ?? null, errors),
+    caseInput(result, ordinals[i] ?? 1, caseIds[i] ?? null, separator, errors),
   );
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
@@ -80,11 +83,16 @@ export function buildReport(
 }
 
 /** Each result's ordinal among the scenarios declaring the same `id`: 1 for the first. */
-function declaredOrdinals(results: ScenarioResult[], root: string, warnings: string[]): number[] {
+function declaredOrdinals(
+  results: ScenarioResult[],
+  root: string,
+  separator: string,
+  warnings: string[],
+): number[] {
   const owners = new Map<string, string[]>();
   return results.map((result) => {
     const title = result.meta.title ?? result.title;
-    const id = joinName(relPath(root, result.file), result.describes, title);
+    const id = joinName(relPath(root, result.file), result.describes, title, separator);
     const ids = owners.get(id) ?? [];
     if (!ids.includes(result.meta.scenarioId)) {
       ids.push(result.meta.scenarioId);
@@ -122,22 +130,22 @@ function caseInput(
   result: ScenarioResult,
   ordinal: number,
   caseId: string | null,
+  separator: string,
   context: ErrorContext,
 ): CaseInput {
   const relpath = relPath(context.root, result.file);
   const title = numbered(result.meta.title ?? result.title, ordinal);
   const shown = caseId === null ? title : numbered(result.title, ordinal);
   const source = sourceLocation(context.root, result.meta.site);
+  const name = joinName(relpath, result.describes, shown, separator);
+  const project = result.project ? `${result.project}${separator}` : '';
   return {
     result,
     relpath,
-    id: joinName(relpath, result.describes, title),
+    id: joinName(relpath, result.describes, title, separator),
     title,
     shown,
-    case:
-      caseId === null
-        ? null
-        : { id: caseId, node_id: `${joinName(relpath, result.describes, shown)} [${caseId}]` },
+    case: caseId === null ? null : { id: caseId, node_id: `${project}${name} [${caseId}]` },
     error: result.error ? toErrorInfo(result.error, result.further, context) : null,
     source,
     at: source ? ` (${source.relpath}:${String(source.line)})` : '',
@@ -194,11 +202,10 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
 
 /** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
 function shownTitle(input: CaseInput, resolveTerm: TermResolver): Narration {
-  return templatizeTitle(
-    parseShownTitle(input.shown, input.result.row?.cells ?? null),
-    resolveTerm,
-    input.id,
-  );
+  const { meta, row } = input.result;
+  // A phrase token is Vitest's, and a title that holds substitutions shows one as text.
+  const cells = meta.titlePieces ? null : (row?.cells ?? null);
+  return templatizeTitle(parseShownTitle(input.shown, cells), resolveTerm, input.id);
 }
 
 function toStep(step: CapturedStep, resolveTerm: TermResolver, where: string): Step {

@@ -1,3 +1,4 @@
+import type { SubstitutionShape, TitlePiece } from '../capture.ts';
 import { lForm, sForm } from '../glossary/text.ts';
 import type { Phrases } from '../schema.ts';
 import { spanRefusal } from '../markdown/spans.ts';
@@ -46,6 +47,47 @@ export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
 }
 
 /**
+ * A grouped scenario's declared title where the runner's titles are template literals: a
+ * substitution is a slot, the term tokens and doubled braces read as in any title, and Vitest's own
+ * placeholders are text, as the runner prints them.
+ */
+export function parseTemplateTitle(pieces: TitlePiece[], rowKeys: string[]): TitlePart[] {
+  const title = pieces.map((p) => ('literal' in p ? p.literal : p.substitution)).join('');
+  return partsOf(
+    title,
+    pieces.flatMap((piece): Piece<SlotPart | LiteralPart>[] =>
+      'literal' in piece
+        ? tokensOf(piece.literal, (token): LiteralPart => ({ kind: 'literal', value: token }))
+        : [
+            {
+              piece: { substitution: piece.substitution },
+              part: templateSlot(piece.substitution, piece.shape, title, rowKeys),
+            },
+          ],
+    ),
+  );
+}
+
+function templateSlot(
+  substitution: string,
+  shape: SubstitutionShape,
+  title: string,
+  rowKeys: string[],
+): SlotPart {
+  const name = shape.kind === 'phrase' ? shape.name : shape.kind === 'name' ? shape.text : null;
+  if (name === null || !rowKeys.includes(name)) {
+    throw new GroupingError(
+      `${substitution} in the title "${title}" names no row key (${rowKeys.join(', ')}). A title's substitution is a row key as a bare name, or a conditional on one that words a Boolean; a title writes a term ref as {@Term}.`,
+    );
+  }
+  const phrases =
+    shape.kind === 'phrase'
+      ? differing(substitution, { true: shape.whenTrue, false: shape.whenFalse })
+      : null;
+  return { kind: 'slot', name, phrases };
+}
+
+/**
  * A title one scenario shows: a plain test's, or a case's as the runner formatted it. Term tokens
  * become term refs and a phrase token reads the case's Boolean; anything else stays as written.
  */
@@ -70,6 +112,13 @@ function tokenize<P extends LiteralPart | SlotPart>(
   title: string,
   slot: (token: string, match: RegExpExecArray) => P,
 ): (P | LiteralPart | TermPart)[] {
+  return partsOf(title, tokensOf(title, slot));
+}
+
+function tokensOf<P extends LiteralPart | SlotPart>(
+  title: string,
+  slot: (token: string, match: RegExpExecArray) => P,
+): Piece<P>[] {
   const pieces: Piece<P>[] = [];
   let last = 0;
   for (const match of title.matchAll(TOKEN)) {
@@ -78,6 +127,11 @@ function tokenize<P extends LiteralPart | SlotPart>(
     pieces.push(pieceOf(match, slot));
   }
   pieces.push({ piece: { literal: title.slice(last) } });
+  return pieces;
+}
+
+/** The title's parts, once no Markdown span holds one of its tokens. */
+function partsOf<P>(title: string, pieces: Piece<P>[]): (P | LiteralPart | TermPart)[] {
   const refusal = spanRefusal(
     `the title "${title}"`,
     pieces.map((p) => p.piece),
@@ -129,7 +183,10 @@ function termDisplay(name: string, forms: string, other: string | undefined): st
 }
 
 function phrasesOf(token: string, whenTrue = '', whenFalse = ''): Phrases {
-  const phrases = { true: whenTrue.trim(), false: whenFalse.trim() };
+  return differing(token, { true: whenTrue.trim(), false: whenFalse.trim() });
+}
+
+function differing(token: string, phrases: Phrases): Phrases {
   if (phrases.true === phrases.false) {
     throw new GroupingError(
       `${token} words true and false the same, so the title would say the same thing in every row. Word them differently.`,

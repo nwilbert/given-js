@@ -18,6 +18,16 @@ describe('Coffee machine', () => {
   test.each([{ euros: 2 }])('Each without cases', scenario(), ({ euros }) => {});
 });
 
+for (const { euros, served } of rows) {
+  test(`Paying ${euros} euros`, scenario({ row: { euros } }), () => {});
+  test(`Held: ${served
+    ? 'yes'
+    : 'no'}, ${fmt(euros)}`, { ...scenario({ row: { served } }) }, () => {});
+  test('A literal', scenario({ row: {} }), () => {});
+  test(title, scenario({ row: rows[0] }), () => {});
+  const options = scenario({ row: 1 });
+}
+
 describe('Spread options', () => {
   test('Spread title', { ...scenario(), timeout: 5 }, () => {});
   test.for(cases([{ a: 1 }]))('Spread rows $a', { timeout: 5, ...scenario() }, ({ a }) => {});

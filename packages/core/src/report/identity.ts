@@ -6,8 +6,13 @@ export function suiteOf(relpath: string, describes: string[]): [string, ...strin
   return [first, ...rest, ...describes];
 }
 
-export function joinName(relpath: string, describes: string[], title: string): string {
-  return [relpath, ...describes, title].join(' > ');
+export function joinName(
+  relpath: string,
+  describes: string[],
+  title: string,
+  separator: string,
+): string {
+  return [relpath, ...describes, title].join(separator);
 }
 
 /** The file name without its test suffix and extension, and the folded title. */

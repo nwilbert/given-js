@@ -2,10 +2,20 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
+import type { TitlePiece } from '../src/capture.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { Scenario } from '../src/schema.ts';
 import { validateReport } from './validate.ts';
-import { cases, context, substitution, literal, plain, root, step } from './grouping-support.ts';
+import {
+  cases,
+  type CaseSpec,
+  context,
+  substitution,
+  literal,
+  plain,
+  root,
+  step,
+} from './grouping-support.ts';
 
 const phrases = { true: 'is served', false: 'is refused' };
 
@@ -371,5 +381,45 @@ describe('grouping a test.for', () => {
       meta: { ...r.meta, groupCases: false },
     }));
     expect(buildReport(results, context).report.scenarios).toHaveLength(2);
+  });
+});
+
+describe('grouping cases whose title holds substitutions', () => {
+  const pieces: TitlePiece[] = [
+    { literal: 'Paying ' },
+    { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
+    { literal: ' euros' },
+  ];
+  const titled = (
+    specs: CaseSpec[],
+    scenarioId: string,
+    titlePieces: TitlePiece[],
+    title: string,
+  ) => cases(title, specs, scenarioId).map((c) => ({ ...c, meta: { ...c.meta, titlePieces } }));
+
+  test('the scenario shows its column as a placeholder, a second one of its title a number', () => {
+    const paying = (id: string) =>
+      titled(
+        [{ cells: { euros: '1' } }, { cells: { euros: '2' } }],
+        id,
+        pieces,
+        'Paying ${euros} euros',
+      );
+    const { report } = buildReport([...paying('a'), ...paying('b')], context);
+    expect(report.scenarios.map((s) => s.narration.text)).toEqual([
+      'Paying {euros} euros',
+      'Paying {euros} euros (2)',
+    ]);
+    expect(report.scenarios[0]?.narration.parts[1]).toMatchObject({ column_id: 'euros' });
+  });
+
+  test('a conditional over a value that is no Boolean fails the run as written', () => {
+    const substitution = "${euros ? 'a' : 'b'}";
+    const phrased: TitlePiece[] = [
+      { substitution, shape: { kind: 'phrase', name: 'euros', whenTrue: 'a', whenFalse: 'b' } },
+    ];
+    expect(() =>
+      buildReport(titled([{ cells: { euros: '1' } }], 'a', phrased, substitution), context),
+    ).toThrow(`${substitution} in the title of`);
   });
 });

@@ -34,6 +34,14 @@ export function partText(part: CapturedPart): string {
       : part.display;
 }
 
+/** What a substitution's source says it is, beside its text. */
+export type SubstitutionShape =
+  | { kind: 'name' | 'expression' | 'fmt' | 'literal'; text: string }
+  | { kind: 'phrase'; name: string; whenTrue: string; whenFalse: string };
+
+/** A piece of a title as its template literal declares it, a substitution as written. */
+export type TitlePiece = { literal: string } | { substitution: string; shape: SubstitutionShape };
+
 export interface CapturedNarration {
   /** Only literals for a plain string or a template without substitutions. */
   parts: CapturedPart[];
@@ -78,6 +86,11 @@ export interface ScenarioMeta {
   groupCases: boolean;
   /** The title as declared in the source, when it could be read. */
   title: string | null;
+  /**
+   * The declared title piece by piece, where the runner's titles hold substitutions. Null where they
+   * hold placeholders of the runner's own, as Vitest's do.
+   */
+  titlePieces: TitlePiece[] | null;
   /** The `scenario(…)` call. */
   site: CallSite | null;
   rowKeys: string[] | null;
@@ -101,6 +114,8 @@ export interface ScenarioResult {
   /** The title as the runner formatted it. */
   title: string;
   meta: ScenarioMeta;
+  /** The runner's project the test ran in, which leads its case's node ID. */
+  project?: string;
   row: CaseRow | null;
   status: Status;
   reason: string | null;

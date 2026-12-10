@@ -80,6 +80,7 @@ export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): Sce
       tags: [],
       groupCases: true,
       title,
+      titlePieces: null,
       site: { file, line: 3, column: 1 },
       rowKeys: Object.keys(spec.cells),
     },
