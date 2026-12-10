@@ -29,6 +29,11 @@ they are on `main`, whichever version of the docs you are reading.
   [`GLOSSARY.md`](https://github.com/nwilbert/given-js/blob/main/examples/table-glossary/GLOSSARY.md)
   through the handles the plugin generates from it.
 
+- [`coffee-kiosk/coffee-kiosk.spec.ts`](https://github.com/nwilbert/given-js/blob/main/examples/coffee-kiosk/coffee-kiosk.spec.ts)
+  · [report](pathname:///given-js/examples/coffee-kiosk.html) — a web page under Playwright Test,
+  on a desktop and a phone, which the parameter tables show as projects. One scenario fails on
+  purpose.
+
 The [self-report](pathname:///given-js/examples/self-report.html) is Given.js's own test suite,
 narrated with Given.js in the vocabulary of its
 [`GLOSSARY.md`](https://github.com/nwilbert/given-js/blob/main/GLOSSARY.md), as pytest-given's

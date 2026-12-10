@@ -2,13 +2,15 @@
 
 ## Project overview
 
-Given.js lets TypeScript and JavaScript test suites narrate scenarios the way
+Given.js lets TypeScript and JavaScript test suites, under Vitest and Playwright Test, narrate scenarios the way
 [pytest-given](https://github.com/nwilbert/pytest-given) suites do. It records steps, builds the
 report itself and writes the report JSON that pytest-given's language-neutral schema defines.
 Rendering, delta, citations and coverage stay in pytest-given, which reads that JSON.
 
 The design is [docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md).
-Read it before changing anything. Its phases are done; what comes next is in its Open questions and
+Read it before changing anything, and
+[docs/specs/2026-11-27-typescript-playwright-design.md](docs/specs/2026-11-27-typescript-playwright-design.md)
+before changing the Playwright adapter. Their phases are done; what comes next is in their Open questions and
 in the specs under [docs/specs/proposed/](docs/specs/proposed/).
 
 The design's first goal decides most API questions: **removing Given.js from a test is deleting
@@ -32,7 +34,11 @@ the default.
 
 ```bash
 pnpm install
+pnpm --filter @given-js/playwright exec playwright install --only-shell chromium
 ```
+
+The second command downloads the browser the coffee kiosk example runs in; each Playwright version
+needs its own.
 
 pnpm is pinned through `packageManager` in `package.json`, and any installed pnpm switches to that
 version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
@@ -42,12 +48,12 @@ version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
 ## Quality gates
 
 `pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `coverage:core`,
-`coverage:adapter`, `test:packed`, `audit`. **Run it before every commit.** The two coverage
-gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
+`coverage:adapter`, `coverage:playwright`, `test:packed`, `audit`. **Run it before every commit.** The
+coverage gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
 gets a `coverage:<name>` gate, which is how its tests get into `pnpm check`. CI runs it on Linux
 and Windows, on Node.js 24 and the current release, and adds what it leaves out:
 
-- `test:packed` against the lowest Vitest the peer range allows.
+- `test:packed` against the lowest Vitest and Playwright the peer ranges allow.
 - `pnpm test:render`, which needs [uv](https://docs.astral.sh/uv/): a pinned pytest-given renders
   the golden reports and the committed self-report, which checks the rules its reader enforces
   beyond the schema.
@@ -55,15 +61,18 @@ and Windows, on Node.js 24 and the current release, and adds what it leaves out:
 
 What the gates ask of a change:
 
-- **Coverage.** `pnpm coverage:core` and `pnpm coverage:adapter` hold each package at 100% of
-  statements, functions and lines from its own tests, and write an HTML report,
-  `coverage/core/index.html` and `coverage/adapter/index.html`. Branches are not gated. A guard no
-  input can reach is an `invariant(…)` (Core's `errors.ts`), not an ignore comment. The comments in
-  `vitest.core.config.ts` and `scripts/coverage-adapter.ts` say how each gate measures.
+- **Coverage.** `pnpm coverage:core`, `pnpm coverage:adapter` and `pnpm coverage:playwright` hold
+  each package at 100% of statements, functions and lines from its own tests, and write an HTML
+  report, `coverage/{core,adapter,playwright}/index.html`. Branches are not gated. A guard no input
+  can reach is an `invariant(…)` (Core's `errors.ts`), not an ignore comment. The comments in
+  `vitest.core.config.ts`, `scripts/coverage-adapter.ts` and `vitest.playwright.config.ts` say how
+  each gate measures.
 - **Subprocesses stay unmeasured**, such as the Vitest CLI runs of the e2e, projects and shard
   tests, so a line only they reach gets an in-process test. A Vitest run that a test starts in its
   own process is measured when the test hands it `nestedCoverage()`
   (`packages/vitest/test/nested-coverage.ts`), and the `given` command's tests call its `main()`.
+  The Playwright adapter's tests run its sources over fakes of Playwright's objects
+  (`packages/playwright/test/fakes.ts`); its e2e tests run the real CLI, and prove the fakes right.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.
@@ -83,6 +92,8 @@ packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, th
                    command. Depends on Core, has Vitest as a peer dependency, re-exports
                    Core's authoring API. Its skills/ holds the agent skills it ships, which
                    `pnpm install` links into .claude/skills/: edit them in skills/.
+packages/playwright/ @given-js/playwright: scenario, the test fixture and the reporter. Depends on
+                   Core, has @playwright/test as a peer dependency, re-exports Core's authoring API.
 examples/          Example suites as workspace packages, each with its golden report.json.
 website/           The documentation site: a Docusaurus workspace of its own (Documentation).
 ```
@@ -102,7 +113,7 @@ record/      the steps, the recorder and cases(…), which run in the workers: o
 ```
 
 Every folder may import the root, and `index.ts` re-exports from all of them. Type-only imports
-count too. The test also holds Core to importing no test runner, and the adapter to reaching Core
+count too. The test also holds Core to importing no test runner, and the adapters to reaching Core
 only through `@given-js/core`.
 
 - **Settings across adapters.** A setting a user sets, which means the same in every adapter, is
@@ -121,18 +132,19 @@ only through `@given-js/core`.
   `pnpm test <path>` for some), which Node loads under the `@given-js/source` condition, so the
   self-report's plugin is the sources too: `pnpm exec vitest` would load the plugin from `dist/`.
   Fixture suites under `test/fixtures/` run in a Vitest of their own (`test/run-fixtures.ts`).
-- **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI
-  and compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
+- **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI,
+  `packages/playwright/test/e2e.test.ts` the coffee kiosk through Playwright's, and each compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
   them; read the diff before committing.
 - **The report schema.** `packages/core/schema/report-v1.schema.json` is a copy of the schema
   pytest-given publishes. `pnpm schema:types` generates the report's types from it into
   `src/schema.generated.ts`, and a test fails when that file is stale. The weekly `schema.yml`
   workflow runs `pnpm schema:drift`, which fails once pytest-given publishes a different schema:
   copy it over, regenerate, and fix what the type checker reports.
-- **Packed packages.** `pnpm test:packed` builds, packs both packages with `pnpm pack`, checks the
+- **Packed packages.** `pnpm test:packed` builds, packs the packages with `pnpm pack`, checks the
   tarballs with publint and attw, installs them into a project in the temp directory and runs the
   examples there against the same golden reports. It is the only test that sees `dist/` and
-  `publishConfig`. `GIVEN_PACKED_VITEST=minimum` installs the peer range's lower bound instead.
+  `publishConfig`. `GIVEN_PACKED_VITEST=minimum` and `GIVEN_PACKED_PLAYWRIGHT=minimum` install
+  the peer ranges' lower bounds instead.
 
 ## Self-report
 
@@ -179,8 +191,9 @@ says how to run the site, write its pages and cut a version of the docs.
   under 7 (`erasableSyntaxOnly`, no deprecated options), so the upgrade is a version bump.
 - Every package a package's `src/` imports is declared in its own `package.json`. pnpm's
   strict `node_modules` catches the rest.
-- The Vitest peer range starts at the lowest version CI proves (`GIVEN_PACKED_VITEST=minimum`).
-  Raise its lower bound when the code starts using a newer Vitest API.
+- The Vitest and Playwright peer ranges start at the lowest version CI proves
+  (`GIVEN_PACKED_VITEST=minimum`, `GIVEN_PACKED_PLAYWRIGHT=minimum`). Raise a lower bound when the code
+  starts using a newer API of that runner.
 - `@types/node` stays at the oldest supported Node.js.
 - pytest-given is pinned in `packages/core/pytest-given/pytest-given.py`, a script Core ships with
   its lock, `pytest-given.py.lock`: users and our scripts run that one, every package checked

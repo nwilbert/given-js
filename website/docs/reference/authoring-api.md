@@ -5,7 +5,8 @@ title: Authoring API
 # Authoring API
 
 `@given-js/vitest` exports what a test uses; `@given-js/vitest/plugin` exports the
-[plugin](./plugin-options.md).
+[plugin](./plugin-options.md). `@given-js/playwright` exports the same, less `cases` and with `test`;
+its `scenario()` also takes a `row`. See [Playwright](../playwright.md).
 
 ## `Given`, `When`, `Then`
 

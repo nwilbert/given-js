@@ -49,6 +49,49 @@
 - **when** the «report» is built
 - **then** the run fails, saying the «glossary» does not have Customer
 
+## ✓ a step shows in Playwright's step tree, at its own line
+`packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a step shows in Playwright's step tree, at its own line`
+
+- **given** a «scenario» with «steps» in a hook, a fixture, its body and a «helper»
+- **when** Playwright runs it
+- **then** its «step tree» holds every «step» in order, at its «call site», and nests the ones the «helper» ran
+
+## ✓ the tests a loop declares are one scenario with a parameter table
+`packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table`
+
+- **given** a loop that declares one test per «row», each with scenario({ row })
+- **when** Playwright runs the tests
+- **then** the «report» holds one «scenario», whose «parameter table» has a «case» per «row»
+
+## ✓ a scenario that ran in several projects takes the project as its first parameter
+`packages/playwright/test/e2e.test.ts > projects > a scenario that ran in several projects takes the project as its first parameter`
+
+- **given** two «projects» that run one suite, after a setup «project»
+- **when** Playwright runs them all
+- **then** the setup's «scenario» ran in one «project», so it has no «parameter table»
+- **then** the «parameter table» of every other «scenario» starts with the «project»
+
+## ✓ merged Playwright shards write the report an unsharded run writes
+`packages/playwright/test/e2e.test.ts > shards > merged Playwright shards write the report an unsharded run writes`
+
+- **given** a suite run as two shards, which split the tests of its loops
+- **when** playwright merge-reports merges their blobs
+- **then** it writes the «report» an unsharded run of the suite writes
+
+## ✓ a when or then before the test body, and any step after it, is refused
+`packages/playwright/test/results.test.ts > refusals > a when or then before the test body, and any step after it, is refused`
+
+- **given** a test with a given and a when «step» in a beforeEach hook, and a then in an afterEach hook
+- **when** the run ends
+- **then** the when and the then are refused: setup narrates given «steps» only, and teardown none
+
+## ✓ a scenario under Playwright's own test is refused
+`packages/playwright/test/results.test.ts > refusals > a scenario under Playwright's own test is refused`
+
+- **given** a «scenario» whose test comes from @playwright/test, so no «automatic fixture» recorded it
+- **when** it passes
+- **then** the run is refused, naming the import it needs
+
 ## ✓ writes the module
 `packages/vitest/test/cli.test.ts > npx given glossary > writes the module`
 

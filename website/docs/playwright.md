@@ -1,0 +1,196 @@
+---
+title: Playwright
+---
+
+# Playwright
+
+`@given-js/playwright` narrates [Playwright Test](https://playwright.dev/) suites. Steps, glossaries
+and reports work as the rest of this documentation describes them for Vitest. This page covers what
+differs: setting it up, loops instead of `test.for`, projects, and shards.
+
+## Setup
+
+It needs **Node.js 24** or later and **Playwright Test 1.65** or later. Nothing is published yet;
+once it is:
+
+```bash
+npm install --save-dev @given-js/playwright
+```
+
+Add the reporter to the Playwright config, beside the one that prints the run:
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['list'], ['@given-js/playwright/reporter', { output: 'reports/given' }]],
+});
+```
+
+Then import `test` and the steps from Given.js, and mark the tests that state behavior with
+`scenario()`:
+
+```ts
+import { expect } from '@playwright/test';
+import { Given, scenario, test, Then, When } from '@given-js/playwright';
+
+test.beforeEach(async ({ page }) => {
+  Given`a coffee kiosk that charges 2 €`;
+  await page.goto('/kiosk');
+});
+
+test('Cancelling returns the money', scenario({ tags: ['checkout'] }), async ({ page }) => {
+  When`I insert 1 € and cancel`;
+  await page.getByRole('button', { name: 'Insert 1 €' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  Then`I get 1 € back`;
+  await expect(page.getByRole('status')).toHaveText('Returned 1 €');
+});
+```
+
+This `test` is Playwright's own with one automatic fixture added, so `test.extend`, `test.describe`,
+`test.use` and the rest work as before. A suite that already extends `test` extends this one. A
+scenario that passes under the `test` of `@playwright/test` fails the run, since nothing recorded
+its steps.
+
+Removing Given.js deletes the step lines and the `scenario()` argument, and imports `test` from
+`@playwright/test` again.
+
+## Options
+
+The reporter takes `output`, `title`, `formats`, `glossary` and `reportUrl`, as the Vitest plugin
+does, with the same environment variables; see [Plugin options](./reference/plugin-options.md).
+Paths are relative to the Playwright config. There is no `locale` option: `fmt` uses `en-US`.
+
+The reporter rewrites a Markdown glossary's [generated module](./narration/glossary.md) as a run
+starts. The `given` command belongs to `@given-js/vitest`.
+
+## Tags
+
+A scenario's tags are Playwright tags too, and each scenario also gets `@given`:
+
+```bash
+npx playwright test --grep @given      # only the scenarios
+npx playwright test --grep @checkout   # only those tagged checkout
+```
+
+Write a tag with or without its `@`. The report shows it without.
+
+## Steps in Playwright's own report
+
+Each step also appears in the step tree of Playwright's HTML report, trace viewer and UI mode, at the
+line that wrote it. A step line marks where the step begins; the actions after it follow it in the
+tree. A `.helper` step holds what its function did.
+
+A helper therefore always returns a promise under Playwright, even for a function that is not
+`async`, so `await` its calls:
+
+```ts
+const insert = When.helper('I insert {euros} €', async (page: Page, euros: number) => {
+  for (let coin = 0; coin < euros; coin++) {
+    await page.getByRole('button', { name: 'Insert 1 €' }).click();
+  }
+});
+
+await insert(page, 2);
+```
+
+## Setup in hooks and fixtures
+
+A `Given` in a `beforeEach` hook or a fixture records in each test it runs for. A worker-scoped
+fixture is set up once, so its step lands in the first test that uses it.
+
+A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not say
+which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook instead.
+
+Given.js finds a step in the wrong place when the run ends: a `When` or `Then` before the test
+body, or any step after it, fails the run and names the test.
+
+## Parameter tables
+
+Playwright has no `test.for`; a suite [loops over its
+rows](https://playwright.dev/docs/test-parameterize) and declares one test for each.
+`scenario({ row })` says which row a test runs, and the tests of one loop become one scenario with a
+[parameter table](./narration/parameter-tables.md):
+
+```ts
+for (const { euros, served } of [
+  { euros: 1, served: false },
+  { euros: 2, served: true },
+]) {
+  test(`Paying ${euros} €`, scenario({ row: { euros, served } }), async ({ page }) => {
+    await insert(page, euros);
+    When`I buy a coffee`;
+    await page.getByRole('button', { name: 'Buy a coffee' }).click();
+    Then`the coffee ${served ? 'is served' : 'is refused'}`;
+    await expect(page.getByText('Enjoy your coffee')).toBeVisible({ visible: served });
+  });
+}
+```
+
+The report shows one scenario, _Paying {euros} €_, with a column for `euros` and one for `served`.
+
+- **The row's keys are the columns.** Destructure the row in the loop, so that each key is a bare
+  name in the steps. Every row of a loop needs the same keys.
+- **Without a `row`**, each test of the loop is a scenario of its own.
+- **`named(…)`** gives a row a [case ID](./narration/parameter-tables.md#rows). Pass such a row
+  whole, since the ID is on the object:
+
+  ```ts
+  for (const row of [named('a-euro-short', { euros: 1 }), { euros: 2 }]) {
+    const { euros } = row;
+    test(`Paying ${euros} €`, scenario({ row }), async ({ page }) => {
+      // …
+    });
+  }
+  ```
+
+- **A loop around a `test.describe`** works too. If the describe has a title that names the row,
+  each row is a scenario of its own, under its own describe.
+
+`cases(…)` is Vitest's alone.
+
+### Titles
+
+Playwright refuses two tests of one title, so a loop's title names its row. Given.js reads the
+title from the test file, as it reads a step: `${euros}` becomes a placeholder, and
+`${served ? 'served' : 'refused'}` on a Boolean shows both phrases. Any other substitution in the
+title fails the run: give its value a row key of its own.
+
+The title has to be a string or a template in the `test(…)` call itself. Where it is a variable, as
+in a helper that declares tests, each row reports as a scenario of its own, with a warning.
+
+## Projects
+
+When a scenario ran in more than one Playwright project, the project is the first column of its
+parameter table, and a plain scenario gets a table with a row for each. A scenario that ran in one
+project, such as one of a setup project, has no such column. A row can then have no key named
+`project`.
+
+## Shards
+
+A shard writes no report of its own. Merging the shards' blobs writes the one an unsharded run
+would:
+
+```bash
+npx playwright test --shard=1/2 --reporter=blob   # on one machine
+npx playwright test --shard=2/2 --reporter=blob   # on another
+npx playwright merge-reports --config playwright.config.ts all-blob-reports
+```
+
+`--config` names the config with the Given.js reporter in it. Blobs of several full runs, one per
+operating system say, can't be merged into one report, and the run says so. Write a report for each.
+
+## What a report shows
+
+- **Retries:** the last attempt. A refused step fails the run in whichever attempt it was.
+- **`--repeat-each`:** the first repeat that failed, or else the first.
+- **`test.fail`:** an expected failure, or a failed scenario once the test passes.
+- **`test.skip` and `test.fixme`:** a skipped scenario, with the reason the test gives.
+- **A test that never started,** because a serial test before it failed or `--max-failures` was
+  reached, is skipped as `did not run`.
+- **A failure in a hook or a fixture** alone gives the status `error`, as under
+  [Vitest](./narration/scenarios.md#errors). An interrupted test has it too.
+
+Screenshots, videos and traces stay in Playwright's own report.

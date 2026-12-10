@@ -4,7 +4,7 @@
 
 Bring Given.js to Playwright Test, so browser tests narrate their scenarios. This adds
 `@given-js/playwright` beside `@given-js/vitest`, on the Core the
-[TypeScript integration](../2026-11-22-typescript-integration-design.md) builds: steps, tagged
+[TypeScript integration](2026-11-22-typescript-integration-design.md) builds: steps, tagged
 templates, source reading, grouping, the glossary, slugs and the report writer stay as that spec
 describes them. This spec says only what Playwright changes.
 
@@ -13,7 +13,7 @@ It needs nothing new from pytest-given: its reports are report schema v1.
 ## Non-goals
 
 - Screenshots in the report. They wait for
-  [image attachments](2026-12-10-typescript-image-attachments-design.md), which come to every
+  [image attachments](proposed/2026-12-10-typescript-image-attachments-design.md), which come to every
   adapter at once. Playwright's own HTML report keeps showing the screenshots a test takes.
 - Playwright's videos and traces in the report.
 - Playwright's component testing.
@@ -51,10 +51,11 @@ A `.helper` step runs inside `test.step(text, fn, { location })`, with the helpe
 the location, read from the stack text as source reading reads it. Without it every step would
 point at Given.js's wrapper. Playwright's step tree then follows the recorder's: helpers in
 helpers, a helper inside a step line, a helper of another phase as a sibling, and helpers under
-`Promise.all`, since the recorder's helper frames follow the async call tree as Playwright's
-steps do (see the TypeScript integration's [Recorders](../2026-11-22-typescript-integration-design.md#recorders)).
-Such a helper returns a promise, even for a synchronous `fn`, since Playwright's steps are
-asynchronous. `box` stays off, so a helper's error points at the line that threw, as under Vitest.
+`Promise.all`, since the recorder's helper frames follow the async call tree as Playwright's steps
+do (see the TypeScript integration's
+[Recorders](2026-11-22-typescript-integration-design.md#recorders)). Such a helper returns a
+promise, even for a synchronous `fn`, since Playwright's steps are asynchronous. `box` stays off,
+so a helper's error points at the line that threw, as under Vitest.
 
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture is set up inside the first test that
@@ -90,7 +91,8 @@ Given.js deletes the argument, and the loop, its rows and the title are the suit
 
 - **The row** is an object whose keys are the columns, as a `cases(…)` row is under Vitest. The
   substitutions name its keys, so the loop destructures it. A loop variable the row leaves out is
-  narrated as any other `const` is: where it varies, it becomes a `derived` column.
+  narrated as any other `const` is: where it varies, it becomes a `derived` column. A row given in
+  another key order takes the first one's.
 - **Which tests are one scenario.** Those whose `scenario({ row })` is the same call, by its file,
   line and column, under the same `test.describe` titles. So a loop around an untitled
   `test.describe(() => { … })`, which gives each row its own `beforeEach` or `test.use`, still
@@ -99,28 +101,25 @@ Given.js deletes the argument, and the loop, its rows and the title are the suit
 - **Case IDs** are Vitest's: the values joined with `, `, or the ID `named(…)` gave the row. The
   symbol `named` sets is on the row itself, so such a row is passed whole:
 
-  ```ts
-  for (const row of [named('a-euro-short', { euros: 1, served: false }), { euros: 2, served: true }]) {
-    const { euros, served } = row;
-    test(`Paying ${euros} euros`, scenario({ row }), async ({ page }) => { … });
-  }
-  ```
+```ts for (const row of [named('a-euro-short', { euros: 1, served: false }), { euros: 2, served:
+true }]) { const { euros, served } = row; test(`Paying ${euros} euros`, scenario({ row }), async
+({ page }) => { … }); } ```
 
 - **The order of the cases** is the order the loop declared them, not the one they ran in, which
   `--shuffle` and workers change.
 - **`cases(…)` is not exported.** The row is on the test itself, so nothing needs handing over.
 - **`groupCases: false`** gives one per-case scenario per row, as under Vitest.
 
-**Titles.** The title's substitutions are read from the source, as a step's are, and follow the same
-rules: `${euros}` naming a row key becomes that column's placeholder, and
-`${served ? 'served' : 'refused'}` on a Boolean row key becomes a phrase pair. Any other substitution
-fails the run, as a `$name` naming no row key does under Vitest. The brace tokens for term refs
-work as they do there. `$name` and `{name:a|b}` are Vitest's forms: Playwright would print them as
+**Titles.** The title's substitutions are read from the source, as a step's are, and follow the
+same rules: `${euros}` naming a row key becomes that column's placeholder, and `${served ?
+'served' : 'refused'}` on a Boolean row key becomes a phrase pair. Any other substitution fails
+the run, as a `$name` naming no row key does under Vitest. The brace tokens for term refs work as
+they do there. `$name` and `{name:a|b}` are Vitest's forms: Playwright would print them as
 written, and Given.js leaves them as text. When the title is not a literal in the `test` call that
 takes the `scenario(…)`, as in a helper that declares tests, each row reports its own per-case
 scenario, with a warning.
 
-**Refusals.** The [rejected authoring forms](../2026-11-22-typescript-integration-design.md#grouping)
+**Refusals.** The [rejected authoring forms](2026-11-22-typescript-integration-design.md#grouping)
 fail the run as they do under Vitest, and so do rows of one scenario with different keys. A loop
 whose `scenario()` has no `row` is not refused: its tests have titles of their own and report as
 separate scenarios, which is what such a suite shows without Given.js.
@@ -138,10 +137,11 @@ separate scenarios, which is what such a suite shows without Given.js.
 
 Playwright runs each test once per configured project (`chromium`, `firefox`, `webkit`), as
 pytest-playwright parametrizes a test by browser. When a scenario's tests ran in more than one
-project, `project` is its first parameter: a plain scenario gets a table with one row per project, and
-a parameterized one a row per project and row. Case IDs start with it, as pytest's do:
+project, `project` is its first parameter: a plain scenario gets a table with one row per project,
+and a parameterized one a row per project and row. Case IDs start with it, as pytest's do:
 `chromium`, `chromium, 2, true`, `chromium, a-euro-short`. A scenario that ran in one project has
-no such column, so a `setup` project adds none to the others.
+no such column, so a `setup` project adds none to the others. A case's node ID starts with its
+project, where the project has a name.
 
 A row key named `project` fails the run when the column is there.
 
@@ -151,31 +151,51 @@ A row key named `project` fails the run when the column is there.
 automatic fixture that takes `testInfo` and sets the current test. The reporter does not match
 cases by ID: it reads each case from the result it arrives with (see [Shards](#shards)).
 
-**The row.** `scenario(…)` runs in every process that loads the test file. Its annotation holds the
-call site, the test's position among that call's tests, and the row's printed cells and custom ID,
-all JSON. A test that is skipped before it starts reaches no worker, and its annotation still
-tells the reporter its row. The fixture needs the row's values themselves, to compare a
-substitution with its row key, and finds them by that annotation in the worker, which loaded the file
-too ([spike 4](#spikes)).
+**The row.** `scenario(…)` runs in every process that loads the test file. Its annotation holds
+the call site, a key that counts the process's `scenario(…)` calls, the title read from the
+source, and the row's printed cells and custom ID, all JSON. A test that is skipped before it
+starts reaches no worker, and its annotation still tells the reporter its row. The fixture needs
+the row's values themselves, to compare a substitution with its row key, and finds them by the key
+of the annotation the worker made itself, as it loaded the file too ([spike 4](#spikes)).
 
 **From worker to reporter.** The automatic fixture attaches the recorded case to the test result
-as a JSON attachment under a reserved name starting with `_`. It reaches the reporter with the
+as a JSON attachment named `_given`. It reaches the reporter with the
 result. Playwright's HTML report, and its terminal output for a failure, leave out attachments
 whose name starts with `_`, and the HTML report annotations whose type does, which is where the
 scenario's metadata goes. Each attempt carries its own attachment, so the reporter reads the last
 attempt's.
 
-**Shards.** `npx playwright merge-reports` replays every shard's blob report into the configured
-reporters, attachments included, so the reporter builds one report from a sharded run as it does
-for Vitest. [Spike 3](#spikes) found a merged run identical to an unsharded one. With
-`fullyParallel`, Playwright splits a file's tests across shards, so one shard's own report can hold
-some of a scenario's rows. The merged report holds them all.
+**Refusals.** A `GivenError` fails its test, and the reporter also finds it in every attempt's
+errors, so a retry that passes or a `test.fail` that swallows it still fails the run. Nothing
+public tells a fixture where the hooks end and the body begins, so the reporter checks the steps
+of hooks: the attachment names the mirrored steps, and one of them under Playwright's `Before
+Hooks` that is no `given`, or any under `After Hooks`, fails the run. An `attach` in an
+`afterEach` hook opens no step and goes unnoticed. A scenario that passed without an attachment
+ran under Playwright's own `test`, and fails the run, naming the import. A refused run writes no
+report.
+
+The reporter returns the status `failed` for it. `merge-reports` ignores that status and fails only
+when a reporter throws, so there the reporter throws once it has printed the refusals.
+
+**Repeats.** `--repeat-each` runs each test again under a repeat index. They are one case: the first
+repeat that failed, or else the first.
+
+**The glossary.** Vitest's runner fails the step that names a term the glossary lacks. Here the
+reporter resolves every term as it builds the report, and the run fails then. It writes a Markdown
+glossary's generated module as Playwright constructs it, before any test file loads. The `given`
+command, which checks that module in CI, stays the Vitest adapter's.
+
+**Shards.** A shard writes no report of its own, as under Vitest. `npx playwright merge-reports`
+replays every shard's blob report into the configured reporters, attachments included, so the
+reporter builds one report from a sharded run as it does for Vitest. [Spike 3](#spikes) found a
+merged run identical to an unsharded one. With `fullyParallel`, Playwright splits a file's tests
+across shards, so a shard can run some of a scenario's rows. The merged report holds them all.
 
 Merging blobs of separate full runs, one per operating system say, is not sharding: the reporter
 receives every test twice, and `merge-reports` appends a suffix to the second copy's test ID, so
 an ID written in the worker no longer matches. Hence the reporter takes each case from the result
-its attachment arrived with. Two cases with the same node ID fail the run with a message naming
-both blobs' tests, and a report per environment is the way to keep both.
+its attachment arrived with. The same test at one repeat index twice fails the run with a message
+naming it, and a report per environment is the way to keep both.
 
 **Outcomes.** Playwright's add these rows to the TypeScript integration's table:
 
@@ -184,6 +204,7 @@ both blobs' tests, and a report per environment is the way to keep both.
 | `timedOut` | `failed`, or `error` by the same hook and fixture rules |
 | `fixme` | `skipped`, with Playwright's note as `reason` |
 | `interrupted` | `error` |
+| never started: a failed `beforeAll` or serial test, `--max-failures` | `skipped`, with `did not run` as `reason` |
 
 Playwright reports a `test.fail()` that failed with `expectedStatus` `failed`, so `xfailed` is never
 guessed. It reports hooks as steps of the category `hook`, which tells `error` from `failed`.
@@ -192,9 +213,9 @@ guessed. It reports hooks as steps of the category `hook`, which tells `error` f
 (`at fn (file:line:column)`), as a recorder may parse its own runner's output.
 
 **Identities.** Playwright joins a full name with ` › `, so `id` and `case_identity.node_id` do
-too, and a case's node ID puts its project first.
-A parameterized scenario's `id` takes the title as the source declares it, `Paying ${euros} euros`, so
-it stays the same when a row changes, and its cases' node IDs take the title Playwright formatted.
+too, and a case's node ID puts its project first. A parameterized scenario's `id` takes the title
+as the source declares it, `Paying ${euros} euros`, so it stays the same when a row changes, and
+its cases' node IDs take the title Playwright formatted.
 
 ## The report
 
@@ -208,29 +229,22 @@ it stays the same when a row changes, and its cases' node IDs take the title Pla
 reporter: [['list'], ['@given-js/playwright/reporter', { output: 'reports/given' }]],
 ```
 
-The options are the Vitest plugin's: `output`, `formats` and the glossary.
+The options are the Vitest plugin's: `output`, `title`, `formats`, `reportUrl` and the glossary,
+with paths relative to the Playwright config. There is no `locale` yet: `fmt` uses it in the
+workers, so the reporter would have to hand it over (see [Open questions](#open-questions)).
 
-**Shared options move to Core.** Today `GivenOptions` lives in the Vitest adapter's reporter. Once a
-second adapter takes the same options, their type moves to Core, as AGENTS.md's settings rule asks
-of whatever means the same in every adapter: `output`, `formats`, `title`, `reportUrl` and the
-glossary option with its code-glossary variant, which `checkGlossary` and `resolvedGlossary`
-follow. Each adapter's options extend it with what is its own, such as Vitest's `locale`. The
-fallbacks to `GIVEN_OUTPUT`, `GIVEN_FORMATS` and `PYTEST_GIVEN_COMMAND` are Core's already
-(`requestedOutput`, `requestedFormats`, `renderCommand`), so this reporter reads them as the Vitest
-one does.
+**Shared options live in Core**, as AGENTS.md's settings rule asks of whatever means the same in
+every adapter: `output`, `formats`, `title`, `reportUrl` and the glossary option with its
+code-glossary variant, which `checkGlossary` and `resolvedGlossary` follow. Each adapter's options
+extend `ReportOptions` with what is its own, such as Vitest's `locale`. The fallbacks to
+`GIVEN_OUTPUT`, `GIVEN_FORMATS` and `PYTEST_GIVEN_COMMAND` are Core's already (`requestedOutput`,
+`requestedFormats`, `pytestGivenCommand`), so this reporter reads them as the Vitest one does.
 
 ## Testing
 
-A small Playwright suite against a static page writes a golden report beside the Vitest ones, with
-a parameterized scenario, two projects and a retried test, and runs sharded and not.
-
-## Phases
-
-1. **Spikes** (below).
-2. **The adapter.** Scenarios, the fixture, the reporter, `test.step`, tags. First, the shared
-   options move to Core (above).
-3. **Parameterized scenarios.** Rows, titles with substitutions, then projects as a parameter.
-4. **Shards.**
+A small Playwright suite against a static page (`examples/coffee-kiosk/`) writes a golden report
+beside the Vitest ones, with a parameterized scenario, two projects and a retried test, and runs
+sharded and not.
 
 ## Spikes
 
@@ -258,7 +272,5 @@ a parameterized scenario, two projects and a retried test, and runs sharded and 
 - **Shared setup.** A `beforeAll` step needs the hook's block, which no public API names.
   Source reading could find the `test.describe` call around the step's call site when the step
   is written in the hook itself, but not in a helper the hook calls.
-
-## Left to the builder
-
-- The reserved attachment's name and the scenario annotation's type, both starting with `_`.
+- **A `locale` option**, which `fmt` would need in the workers.
+- **The agent skills** teach Vitest suites only.

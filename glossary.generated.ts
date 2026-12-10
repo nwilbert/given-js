@@ -2,13 +2,13 @@
 import { term } from '@given-js/vitest';
 
 export const Gj = {
-  /** A test that narrates the rule it demonstrates, marked by `scenario()` among its Vitest test options. Tests without it stay out of the **report**. */
+  /** A test that narrates the rule it demonstrates, marked by `scenario()` among its test options. Tests without it stay out of the **report**. */
   Scenario: term('Scenario'),
-  /** The statement of the rule a **scenario** demonstrates: Vitest's own test name, which may hold **title tokens**. */
+  /** The statement of the rule a **scenario** demonstrates: the test's own name, which may hold **title tokens** under Vitest and **substitutions** under Playwright. */
   'Scenario title': term('Scenario title'),
-  /** A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. A title holds no **substitutions**. */
+  /** A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. */
   'Title token': term('Title token'),
-  /** How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails` is the expected failure, `xfailed` once it fails. */
+  /** How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails`, or Playwright's `test.fail`, is the expected failure, `xfailed` once it fails. */
   Status: term('Status'),
   /** A unit of narration in one **phase**, recorded by a **step line**. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. */
   Step: term('Step'),
@@ -18,7 +18,7 @@ export const Gj = {
   Phase: term('Phase'),
   /** The human-readable text of a **step** or a **scenario title**, which may mix plain text with values and **term refs**. */
   Narration: term('Narration'),
-  /** A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too. */
+  /** A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. The **scenario title** of a Playwright loop's test holds them too. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too. */
   Substitution: term('Substitution'),
   /** Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **substitution**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean. */
   'Boolean phrase': term('Boolean phrase'),
@@ -26,23 +26,27 @@ export const Gj = {
   when_then: term('when_then'),
   /** A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. */
   Helper: term('Helper'),
-  /** A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**. */
+  /** A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**. Playwright names no block, so there such a step records nothing. */
   'Shared step': term('Shared step'),
+  /** What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**. */
+  'Step tree': term('Step tree'),
   /** A `describe` block, or a test file at its top level, as the **recorder** sees it: the scope of its `beforeAll` hooks' **shared steps**. */
   Block: term('Block'),
   /** A free-form label on a **scenario**, from `scenario({ tags })`. A `/` nests it: `ticket/ABC-123` sits under `ticket`. */
   Tag: term('Tag'),
   /** A labeled piece of text or JSON bound to the **step** being recorded, from `attach(label, content)`. */
   Attachment: term('Attachment'),
-  /** A **scenario** written with `test.for`, so it runs once per **case**. Given.js **groups** the results. */
+  /** A **scenario** that runs once per **case**: a `test.for` under Vitest, and under Playwright a loop that declares one test per **row**, or a test that ran in several **projects**. Given.js **groups** the results. */
   'Parameterized scenario': term('Parameterized scenario'),
   /** One row of a **parameterized scenario**: its **case ID**, its row, its **status**, any error and a skip reason. */
   Case: term('Case'),
-  /** The object a `test.for` case receives, handed over through `cases(…)`. An array row has no names, so it makes no columns. */
+  /** The object a **case** runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. */
   Row: term('Row'),
   /** A key of a **row**. A **substitution** that is a bare row key, or a **title token**, becomes a `param` column. */
   'Row key': term('Row key'),
-  /** A **case**'s ID, unique within its **parameter table**: Vitest's own, or a custom one from `named('case-id', row)`. */
+  /** One of the configurations Playwright runs each test under, such as a browser. It is the first column of a **scenario** that ran in more than one. */
+  Project: term('Project'),
+  /** A **case**'s ID, unique within its **parameter table**: the runner's own, or a custom one from `named('case-id', row)`. */
   'Case ID': term('Case ID'),
   /** The per-scenario table of **cases** and columns. A column is a `param` (a **row key**), a `derived` (a **substitution** that varies across cases without being a row key) or an `attachment` (an **attachment** whose content varies). */
   'Parameter table': term('Parameter table'),
@@ -54,25 +58,27 @@ export const Gj = {
   Templatize: term('Templatize'),
   /** Reading a test file's source at a **call site**, which gives a **substitution** its **source text**: what a template tag receives holds only the substitution's value. */
   'Source reading': term('Source reading'),
-  /** The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. */
+  /** The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. The tests a Playwright loop declares share their `scenario()` call's. */
   'Call site': term('Call site'),
   /** A **substitution**'s expression as the test file writes it, such as `euros` or `order.total`. */
   'Source text': term('Source text'),
-  /** The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook. Scenarios cannot run concurrently, since each **worker** records one test at a time. */
+  /** The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook, and the **automatic fixture** around a Playwright test. Scenarios cannot run concurrently, since each **worker** records one test at a time. */
   'Current test': term('Current test'),
   /** What gathers one test's **steps** and **attachments**, or one **block**'s **shared steps**, in the **worker** it runs in. */
   Recorder: term('Recorder'),
-  /** The process or thread Vitest runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata. */
+  /** The process or thread the test runner runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata or an attachment to Playwright's test result. */
   Worker: term('Worker'),
   /** `@given-js/core`: the **step lines**, **source reading**, the **recorder**, grouping, the **glossary** and the **report** writer. It imports no test runner. */
   Core: term('Core'),
-  /** A package that brings Given.js to one test runner, built on **Core**. `@given-js/vitest` is the first. */
+  /** A package that brings Given.js to one test runner, built on **Core**. `@given-js/vitest` and `@given-js/playwright` are the two. */
   Adapter: term('Adapter'),
   /** The Vite plugin `given(…)` from `@given-js/vitest/plugin`, which installs the **runner** and the **reporter** and takes the options. */
   Plugin: term('Plugin'),
   /** Given.js's Vitest runner: Vitest's own, or one the project configured, with hooks that set the **current test**. */
   Runner: term('Runner'),
-  /** The Vitest reporter that builds the **report** from what the **workers** recorded, and writes it. */
+  /** What `test` from `@given-js/playwright` adds to Playwright's own: a fixture every test gets, which sets the **current test** and records its **steps**. */
+  'Automatic fixture': term('Automatic fixture'),
+  /** The reporter, of Vitest or Playwright, that builds the **report** from what the **workers** recorded, and writes it. */
   Reporter: term('Reporter'),
   /** A runner the project configured itself, which the **runner** extends instead of replacing. */
   'Base runner': term('Base runner'),

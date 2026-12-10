@@ -36,13 +36,13 @@ argument, unwraps `cases(…)`, and nothing else changes.
   <em>The report generated from the Hotel booking example's tests.</em>
 </p>
 
-**Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables,
-shared `Given` steps from `beforeAll` hooks, term refs resolved against a Markdown glossary, with
-a typed module of term handles generated from it, or against a glossary declared in code, merged
-shards, and the agent skills work. The design is
+**Status:** in development. Nothing is published yet. Under Vitest and Playwright Test, recording,
+parameter tables, merged shards, and term refs resolved against a Markdown glossary, with a typed
+module of term handles generated from it, or against a glossary declared in code, work. Under Vitest
+alone, so do shared `Given` steps from `beforeAll` hooks and the agent skills. The design is
 [docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md),
-and Vitest is the first runner. Stories come later, with
-[a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).
+and [Playwright's](docs/specs/2026-11-27-typescript-playwright-design.md) builds on it. Stories come
+later, with [a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).
 
 **Documentation:** [nwilbert.github.io/given-js](https://nwilbert.github.io/given-js/)
 
@@ -75,6 +75,9 @@ npx given report reports/given/report.json -o reports/given/report.html
 npx given report reports/given/report.json -o reports/given/report.md
 ```
 
+For Playwright, install `@given-js/playwright` and add its reporter to the Playwright config, as
+[the Playwright page](https://nwilbert.github.io/given-js/docs/playwright) describes.
+
 The [documentation](https://nwilbert.github.io/given-js/) covers writing scenarios, parameter
 tables, glossaries, producing reports and the agent skills, with
 [example reports](https://nwilbert.github.io/given-js/examples) and a page for readers
@@ -82,10 +85,11 @@ tables, glossaries, producing reports and the agent skills, with
 
 ## Packages
 
-| Package            | Contents                                                                        |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `@given-js/core`   | Steps, recorder, grouping, glossary and the report writer. No runner.           |
-| `@given-js/vitest` | The Vitest adapter: `scenario`, runner, reporter, Vite plugin, `given` command. |
+| Package                | Contents                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `@given-js/core`       | Steps, recorder, grouping, glossary and the report writer. No runner.           |
+| `@given-js/vitest`     | The Vitest adapter: `scenario`, runner, reporter, Vite plugin, `given` command. |
+| `@given-js/playwright` | The Playwright Test adapter: `scenario`, `test` and the reporter.               |
 
 ## Contributing
 

@@ -4,7 +4,7 @@
 
 `attach` takes an image, so a step shows the screenshot it was about. It works in every adapter,
 since `attach` is Core's, and matters most under
-[Playwright Test](2026-11-27-typescript-playwright-design.md).
+[Playwright Test](../2026-11-27-typescript-playwright-design.md).
 
 This waits for pytest-given's
 [image attachments spec](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/proposed/2026-11-27-image-attachments-design.md),

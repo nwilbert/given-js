@@ -4,6 +4,8 @@ title: Plugin options
 
 # Plugin options
 
+The [Playwright reporter](../playwright.md#options) takes these options too, except `locale`.
+
 ```ts
 // vitest.config.ts
 import { given } from '@given-js/vitest/plugin';

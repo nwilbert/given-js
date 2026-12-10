@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-11T16:16:19.062Z",
+    "timestamp": "2026-12-11T21:24:20.072Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.0.0"
       }
     ],
-    "commit_sha": "895e559c6e02b0d08a510fb5ebf9cc9d7804db40",
+    "commit_sha": "6f4d00c4daf69615f2fc5ea23562cd0775ad554d",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -164,7 +164,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -281,7 +281,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/grouping-title.test.ts",
-        "line": 58
+        "line": 59
       },
       "story_ids": [],
       "pins": null
@@ -303,7 +303,7 @@
       "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -456,7 +456,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/grouping.test.ts",
-        "line": 63
+        "line": 73
       },
       "story_ids": [],
       "pins": null
@@ -478,7 +478,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -563,7 +563,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-build.test.ts",
-        "line": 150
+        "line": 151
       },
       "story_ids": [],
       "pins": null
@@ -585,7 +585,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -685,7 +685,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 6,
       "steps": [
         {
           "phase": "given",
@@ -801,6 +801,606 @@
       "pins": null
     },
     {
+      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a step shows in Playwright's step tree, at its own line",
+      "narration": {
+        "text": "a step shows in Playwright's step tree, at its own line",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "a run of the outcomes suite"
+      ],
+      "case_identity": null,
+      "slug": "e2e/a-step-shows-in-playwright-s-step-tree-at-its-own-line",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 3790,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario with steps in a hook, a fixture, its body and a helper",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " with "
+              },
+              {
+                "term_id": "step",
+                "display": "steps"
+              },
+              {
+                "value": " in a hook, a fixture, its body and a "
+              },
+              {
+                "term_id": "helper",
+                "display": "helper"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Playwright runs it",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "its step tree holds every step in order, at its call site, and nests the ones the helper ran",
+            "parts": [
+              {
+                "value": "its "
+              },
+              {
+                "term_id": "step-tree",
+                "display": "step tree"
+              },
+              {
+                "value": " holds every "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " in order, at its "
+              },
+              {
+                "term_id": "call-site",
+                "display": "call site"
+              },
+              {
+                "value": ", and nests the ones the "
+              },
+              {
+                "term_id": "helper",
+                "display": "helper"
+              },
+              {
+                "value": " ran"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 58
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table",
+      "narration": {
+        "text": "the tests a loop declares are one scenario with a parameter table",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "loops"
+      ],
+      "case_identity": null,
+      "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 951,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a loop that declares one test per row, each with scenario({ row })",
+            "parts": [
+              {
+                "value": "a loop that declares one test per "
+              },
+              {
+                "term_id": "row",
+                "display": "row"
+              },
+              {
+                "value": ", each with scenario({ row })"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Playwright runs the tests",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report holds one scenario, whose parameter table has a case per row",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " holds one "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": ", whose "
+              },
+              {
+                "term_id": "parameter-table",
+                "display": "parameter table"
+              },
+              {
+                "value": " has a "
+              },
+              {
+                "term_id": "case",
+                "display": "case"
+              },
+              {
+                "value": " per "
+              },
+              {
+                "term_id": "row",
+                "display": "row"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 58
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/e2e.test.ts > projects > a scenario that ran in several projects takes the project as its first parameter",
+      "narration": {
+        "text": "a scenario that ran in several projects takes the project as its first parameter",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "projects"
+      ],
+      "case_identity": null,
+      "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 1153,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two projects that run one suite, after a setup project",
+            "parts": [
+              {
+                "value": "two "
+              },
+              {
+                "term_id": "project",
+                "display": "projects"
+              },
+              {
+                "value": " that run one suite, after a setup "
+              },
+              {
+                "term_id": "project",
+                "display": "project"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Playwright runs them all",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the setup's scenario ran in one project, so it has no parameter table",
+            "parts": [
+              {
+                "value": "the setup's "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " ran in one "
+              },
+              {
+                "term_id": "project",
+                "display": "project"
+              },
+              {
+                "value": ", so it has no "
+              },
+              {
+                "term_id": "parameter-table",
+                "display": "parameter table"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the parameter table of every other scenario starts with the project",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "parameter-table",
+                "display": "parameter table"
+              },
+              {
+                "value": " of every other "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " starts with the "
+              },
+              {
+                "term_id": "project",
+                "display": "project"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 58
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/e2e.test.ts > shards > merged Playwright shards write the report an unsharded run writes",
+      "narration": {
+        "text": "merged Playwright shards write the report an unsharded run writes",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "shards"
+      ],
+      "case_identity": null,
+      "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2985,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a suite run as two shards, which split the tests of its loops",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "playwright merge-reports merges their blobs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the report an unsharded run of the suite writes",
+            "parts": [
+              {
+                "value": "it writes the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " an unsharded run of the suite writes"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 58
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/results.test.ts > refusals > a when or then before the test body, and any step after it, is refused",
+      "narration": {
+        "text": "a when or then before the test body, and any step after it, is refused",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "results.test.ts",
+        "refusals"
+      ],
+      "case_identity": null,
+      "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 3,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a test with a given and a when step in a beforeEach hook, and a then in an afterEach hook",
+            "parts": [
+              {
+                "value": "a test with a given and a when "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " in a beforeEach hook, and a then in an afterEach hook"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the run ends",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the when and the then are refused: setup narrates given steps only, and teardown none",
+            "parts": [
+              {
+                "value": "the when and the then are refused: setup narrates given "
+              },
+              {
+                "term_id": "step",
+                "display": "steps"
+              },
+              {
+                "value": " only, and teardown none"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/results.test.ts",
+        "line": 197
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/results.test.ts > refusals > a scenario under Playwright's own test is refused",
+      "narration": {
+        "text": "a scenario under Playwright's own test is refused",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "results.test.ts",
+        "refusals"
+      ],
+      "case_identity": null,
+      "slug": "results/a-scenario-under-playwright-s-own-test-is-refused",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 1,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario whose test comes from @playwright/test, so no automatic fixture recorded it",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " whose test comes from @playwright/test, so no "
+              },
+              {
+                "term_id": "automatic-fixture",
+                "display": "automatic fixture"
+              },
+              {
+                "value": " recorded it"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "it passes",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run is refused, naming the import it needs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/results.test.ts",
+        "line": 220
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/vitest/test/cli.test.ts > npx given glossary > writes the module",
       "narration": {
         "text": "writes the module",
@@ -817,7 +1417,7 @@
       "slug": "cli/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 146,
+      "duration_ms": 347,
       "steps": [
         {
           "phase": "given",
@@ -906,7 +1506,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/cli.test.ts",
-        "line": 81
+        "line": 82
       },
       "story_ids": [],
       "pins": null
@@ -928,7 +1528,7 @@
       "slug": "cli/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 84,
+      "duration_ms": 59,
       "steps": [
         {
           "phase": "given",
@@ -991,7 +1591,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/cli.test.ts",
-        "line": 256
+        "line": 257
       },
       "story_ids": [],
       "pins": null
@@ -1013,7 +1613,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 791,
+      "duration_ms": 1070,
       "steps": [
         {
           "phase": "given",
@@ -1105,7 +1705,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/markdown-glossary.test.ts",
-        "line": 74
+        "line": 78
       },
       "story_ids": [],
       "pins": null
@@ -1126,7 +1726,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 507,
+      "duration_ms": 1029,
       "steps": [
         {
           "phase": "given",
@@ -1215,7 +1815,7 @@
       "slug": "reporter/maps-each-outcome-to-a-status",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -1304,7 +1904,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/reporter.test.ts",
-        "line": 80
+        "line": 84
       },
       "story_ids": [],
       "pins": null
@@ -1326,7 +1926,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 169,
+      "duration_ms": 328,
       "steps": [
         {
           "phase": "given",
@@ -1396,7 +1996,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/reporter.test.ts",
-        "line": 255
+        "line": 259
       },
       "story_ids": [],
       "pins": null
@@ -1418,7 +2018,7 @@
       "slug": "runner/records-nothing-for-a-test-without-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1478,7 +2078,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 41
+        "line": 45
       },
       "story_ids": [],
       "pins": null
@@ -1552,7 +2152,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 53
+        "line": 57
       },
       "story_ids": [],
       "pins": null
@@ -1633,7 +2233,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 63
+        "line": 67
       },
       "story_ids": [],
       "pins": null
@@ -1726,7 +2326,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 140
+        "line": 144
       },
       "story_ids": [],
       "pins": null
@@ -1748,7 +2348,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1807,
+      "duration_ms": 3300,
       "steps": [
         {
           "phase": "given",
@@ -1824,10 +2424,10 @@
         "kind": null,
         "canonical": "Scenario",
         "definition": {
-          "text": "A test that narrates the rule it demonstrates, marked by `scenario()` among its Vitest test options. Tests without it stay out of the **report**.",
+          "text": "A test that narrates the rule it demonstrates, marked by `scenario()` among its test options. Tests without it stay out of the **report**.",
           "parts": [
             {
-              "value": "A test that narrates the rule it demonstrates, marked by `scenario()` among its Vitest test options. Tests without it stay out of the "
+              "value": "A test that narrates the rule it demonstrates, marked by `scenario()` among its test options. Tests without it stay out of the "
             },
             {
               "term_id": "report",
@@ -1850,7 +2450,7 @@
         "kind": null,
         "canonical": "Scenario title",
         "definition": {
-          "text": "The statement of the rule a **scenario** demonstrates: Vitest's own test name, which may hold **title tokens**.",
+          "text": "The statement of the rule a **scenario** demonstrates: the test's own name, which may hold **title tokens** under Vitest and **substitutions** under Playwright.",
           "parts": [
             {
               "value": "The statement of the rule a "
@@ -1860,14 +2460,21 @@
               "display": "scenario"
             },
             {
-              "value": " demonstrates: Vitest's own test name, which may hold "
+              "value": " demonstrates: the test's own name, which may hold "
             },
             {
               "term_id": "title-token",
               "display": "title tokens"
             },
             {
-              "value": "."
+              "value": " under Vitest and "
+            },
+            {
+              "term_id": "substitution",
+              "display": "substitutions"
+            },
+            {
+              "value": " under Playwright."
             }
           ]
         },
@@ -1883,7 +2490,7 @@
         "kind": null,
         "canonical": "Title token",
         "definition": {
-          "text": "A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. A title holds no **substitutions**.",
+          "text": "A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder.",
           "parts": [
             {
               "value": "A `$name` in a "
@@ -1907,14 +2514,7 @@
               "display": "parameter table"
             },
             {
-              "value": " shows it as a placeholder. A title holds no "
-            },
-            {
-              "term_id": "substitution",
-              "display": "substitutions"
-            },
-            {
-              "value": "."
+              "value": " shows it as a placeholder."
             }
           ]
         },
@@ -1930,7 +2530,7 @@
         "kind": null,
         "canonical": "Status",
         "definition": {
-          "text": "How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails` is the expected failure, `xfailed` once it fails.",
+          "text": "How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails`, or Playwright's `test.fail`, is the expected failure, `xfailed` once it fails.",
           "parts": [
             {
               "value": "How a "
@@ -1947,7 +2547,7 @@
               "display": "case"
             },
             {
-              "value": " came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails` is the expected failure, `xfailed` once it fails."
+              "value": " came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails`, or Playwright's `test.fail`, is the expected failure, `xfailed` once it fails."
             }
           ]
         },
@@ -2116,7 +2716,7 @@
         "kind": null,
         "canonical": "Substitution",
         "definition": {
-          "text": "A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too.",
+          "text": "A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. The **scenario title** of a Playwright loop's test holds them too. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too.",
           "parts": [
             {
               "value": "A `${…}` in a "
@@ -2133,7 +2733,14 @@
               "display": "report"
             },
             {
-              "value": " highlights. Its "
+              "value": " highlights. The "
+            },
+            {
+              "term_id": "scenario-title",
+              "display": "scenario title"
+            },
+            {
+              "value": " of a Playwright loop's test holds them too. Its "
             },
             {
               "term_id": "source-text",
@@ -2276,7 +2883,7 @@
         "kind": null,
         "canonical": "Shared step",
         "definition": {
-          "text": "A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**.",
+          "text": "A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**. Playwright names no block, so there such a step records nothing.",
           "parts": [
             {
               "value": "A `given` "
@@ -2300,13 +2907,46 @@
               "display": "block"
             },
             {
-              "value": "."
+              "value": ". Playwright names no block, so there such a step records nothing."
             }
           ]
         },
         "source": {
           "relpath": "GLOSSARY.md",
           "line": 33
+        },
+        "section": "Test model",
+        "avoid": []
+      },
+      {
+        "id": "step-tree",
+        "kind": null,
+        "canonical": "Step tree",
+        "definition": {
+          "text": "What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**.",
+          "parts": [
+            {
+              "value": "What Playwright shows of a test's steps in its own report. Each "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": " of Given.js's appears in it, at its "
+            },
+            {
+              "term_id": "call-site",
+              "display": "call site"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 34
         },
         "section": "Test model",
         "avoid": []
@@ -2339,7 +2979,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 34
+          "line": 35
         },
         "section": "Test model",
         "avoid": []
@@ -2365,7 +3005,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 35
+          "line": 36
         },
         "section": "Test model",
         "avoid": []
@@ -2391,7 +3031,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 36
+          "line": 37
         },
         "section": "Test model",
         "avoid": []
@@ -2401,7 +3041,7 @@
         "kind": null,
         "canonical": "Parameterized scenario",
         "definition": {
-          "text": "A **scenario** written with `test.for`, so it runs once per **case**. Given.js **groups** the results.",
+          "text": "A **scenario** that runs once per **case**: a `test.for` under Vitest, and under Playwright a loop that declares one test per **row**, or a test that ran in several **projects**. Given.js **groups** the results.",
           "parts": [
             {
               "value": "A "
@@ -2411,11 +3051,25 @@
               "display": "scenario"
             },
             {
-              "value": " written with `test.for`, so it runs once per "
+              "value": " that runs once per "
             },
             {
               "term_id": "case",
               "display": "case"
+            },
+            {
+              "value": ": a `test.for` under Vitest, and under Playwright a loop that declares one test per "
+            },
+            {
+              "term_id": "row",
+              "display": "row"
+            },
+            {
+              "value": ", or a test that ran in several "
+            },
+            {
+              "term_id": "project",
+              "display": "projects"
             },
             {
               "value": ". Given.js "
@@ -2431,7 +3085,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 42
+          "line": 43
         },
         "section": "Parameterization",
         "avoid": []
@@ -2471,7 +3125,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 43
+          "line": 44
         },
         "section": "Parameterization",
         "avoid": []
@@ -2481,16 +3135,23 @@
         "kind": null,
         "canonical": "Row",
         "definition": {
-          "text": "The object a `test.for` case receives, handed over through `cases(…)`. An array row has no names, so it makes no columns.",
+          "text": "The object a **case** runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns.",
           "parts": [
             {
-              "value": "The object a `test.for` case receives, handed over through `cases(…)`. An array row has no names, so it makes no columns."
+              "value": "The object a "
+            },
+            {
+              "term_id": "case",
+              "display": "case"
+            },
+            {
+              "value": " runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns."
             }
           ]
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 44
+          "line": 45
         },
         "section": "Parameterization",
         "avoid": []
@@ -2530,7 +3191,33 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 45
+          "line": 46
+        },
+        "section": "Parameterization",
+        "avoid": []
+      },
+      {
+        "id": "project",
+        "kind": null,
+        "canonical": "Project",
+        "definition": {
+          "text": "One of the configurations Playwright runs each test under, such as a browser. It is the first column of a **scenario** that ran in more than one.",
+          "parts": [
+            {
+              "value": "One of the configurations Playwright runs each test under, such as a browser. It is the first column of a "
+            },
+            {
+              "term_id": "scenario",
+              "display": "scenario"
+            },
+            {
+              "value": " that ran in more than one."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 47
         },
         "section": "Parameterization",
         "avoid": []
@@ -2540,7 +3227,7 @@
         "kind": null,
         "canonical": "Case ID",
         "definition": {
-          "text": "A **case**'s ID, unique within its **parameter table**: Vitest's own, or a custom one from `named('case-id', row)`.",
+          "text": "A **case**'s ID, unique within its **parameter table**: the runner's own, or a custom one from `named('case-id', row)`.",
           "parts": [
             {
               "value": "A "
@@ -2557,13 +3244,13 @@
               "display": "parameter table"
             },
             {
-              "value": ": Vitest's own, or a custom one from `named('case-id', row)`."
+              "value": ": the runner's own, or a custom one from `named('case-id', row)`."
             }
           ]
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 46
+          "line": 48
         },
         "section": "Parameterization",
         "avoid": []
@@ -2610,7 +3297,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 47
+          "line": 49
         },
         "section": "Parameterization",
         "avoid": []
@@ -2657,7 +3344,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 48
+          "line": 50
         },
         "section": "Parameterization",
         "avoid": []
@@ -2704,7 +3391,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 49
+          "line": 51
         },
         "section": "Parameterization",
         "avoid": []
@@ -2744,7 +3431,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 50
+          "line": 52
         },
         "section": "Parameterization",
         "avoid": []
@@ -2784,7 +3471,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 56
+          "line": 58
         },
         "section": "Recording",
         "avoid": []
@@ -2794,7 +3481,7 @@
         "kind": null,
         "canonical": "Call site",
         "definition": {
-          "text": "The file, line and column a **step line**, `scenario()` or `cases(…)` was called from.",
+          "text": "The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. The tests a Playwright loop declares share their `scenario()` call's.",
           "parts": [
             {
               "value": "The file, line and column a "
@@ -2804,13 +3491,13 @@
               "display": "step line"
             },
             {
-              "value": ", `scenario()` or `cases(…)` was called from."
+              "value": ", `scenario()` or `cases(…)` was called from. The tests a Playwright loop declares share their `scenario()` call's."
             }
           ]
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 57
+          "line": 59
         },
         "section": "Recording",
         "avoid": []
@@ -2836,7 +3523,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 58
+          "line": 60
         },
         "section": "Recording",
         "avoid": []
@@ -2846,7 +3533,7 @@
         "kind": null,
         "canonical": "Current test",
         "definition": {
-          "text": "The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook. Scenarios cannot run concurrently, since each **worker** records one test at a time.",
+          "text": "The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook, and the **automatic fixture** around a Playwright test. Scenarios cannot run concurrently, since each **worker** records one test at a time.",
           "parts": [
             {
               "value": "The test whose "
@@ -2870,7 +3557,14 @@
               "display": "runner"
             },
             {
-              "value": " sets around each test and hook. Scenarios cannot run concurrently, since each "
+              "value": " sets around each test and hook, and the "
+            },
+            {
+              "term_id": "automatic-fixture",
+              "display": "automatic fixture"
+            },
+            {
+              "value": " around a Playwright test. Scenarios cannot run concurrently, since each "
             },
             {
               "term_id": "worker",
@@ -2883,7 +3577,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 59
+          "line": 61
         },
         "section": "Recording",
         "avoid": []
@@ -2937,7 +3631,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 60
+          "line": 62
         },
         "section": "Recording",
         "avoid": []
@@ -2947,10 +3641,10 @@
         "kind": null,
         "canonical": "Worker",
         "definition": {
-          "text": "The process or thread Vitest runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata.",
+          "text": "The process or thread the test runner runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata or an attachment to Playwright's test result.",
           "parts": [
             {
-              "value": "The process or thread Vitest runs test files in. Its "
+              "value": "The process or thread the test runner runs test files in. Its "
             },
             {
               "term_id": "recorder",
@@ -2964,13 +3658,13 @@
               "display": "reporter"
             },
             {
-              "value": " through Vitest's task metadata."
+              "value": " through Vitest's task metadata or an attachment to Playwright's test result."
             }
           ]
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 61
+          "line": 63
         },
         "section": "Recording",
         "avoid": []
@@ -3024,7 +3718,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 67
+          "line": 69
         },
         "section": "Packages",
         "avoid": []
@@ -3034,7 +3728,7 @@
         "kind": null,
         "canonical": "Adapter",
         "definition": {
-          "text": "A package that brings Given.js to one test runner, built on **Core**. `@given-js/vitest` is the first.",
+          "text": "A package that brings Given.js to one test runner, built on **Core**. `@given-js/vitest` and `@given-js/playwright` are the two.",
           "parts": [
             {
               "value": "A package that brings Given.js to one test runner, built on "
@@ -3044,13 +3738,13 @@
               "display": "Core"
             },
             {
-              "value": ". `@given-js/vitest` is the first."
+              "value": ". `@given-js/vitest` and `@given-js/playwright` are the two."
             }
           ]
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 68
+          "line": 70
         },
         "section": "Packages",
         "avoid": []
@@ -3083,7 +3777,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 69
+          "line": 71
         },
         "section": "Packages",
         "avoid": []
@@ -3109,7 +3803,40 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 70
+          "line": 72
+        },
+        "section": "Packages",
+        "avoid": []
+      },
+      {
+        "id": "automatic-fixture",
+        "kind": null,
+        "canonical": "Automatic fixture",
+        "definition": {
+          "text": "What `test` from `@given-js/playwright` adds to Playwright's own: a fixture every test gets, which sets the **current test** and records its **steps**.",
+          "parts": [
+            {
+              "value": "What `test` from `@given-js/playwright` adds to Playwright's own: a fixture every test gets, which sets the "
+            },
+            {
+              "term_id": "current-test",
+              "display": "current test"
+            },
+            {
+              "value": " and records its "
+            },
+            {
+              "term_id": "step",
+              "display": "steps"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 73
         },
         "section": "Packages",
         "avoid": []
@@ -3119,10 +3846,10 @@
         "kind": null,
         "canonical": "Reporter",
         "definition": {
-          "text": "The Vitest reporter that builds the **report** from what the **workers** recorded, and writes it.",
+          "text": "The reporter, of Vitest or Playwright, that builds the **report** from what the **workers** recorded, and writes it.",
           "parts": [
             {
-              "value": "The Vitest reporter that builds the "
+              "value": "The reporter, of Vitest or Playwright, that builds the "
             },
             {
               "term_id": "report",
@@ -3142,7 +3869,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 71
+          "line": 74
         },
         "section": "Packages",
         "avoid": []
@@ -3168,7 +3895,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 72
+          "line": 75
         },
         "section": "Packages",
         "avoid": []
@@ -3201,7 +3928,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 73
+          "line": 76
         },
         "section": "Packages",
         "avoid": []
@@ -3220,7 +3947,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 79
+          "line": 82
         },
         "section": "Report",
         "avoid": []
@@ -3246,7 +3973,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 80
+          "line": 83
         },
         "section": "Report",
         "avoid": []
@@ -3279,7 +4006,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 81
+          "line": 84
         },
         "section": "Report",
         "avoid": []
@@ -3298,7 +4025,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 82
+          "line": 85
         },
         "section": "Report",
         "avoid": []
@@ -3324,7 +4051,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 88
+          "line": 91
         },
         "section": "Glossary",
         "avoid": []
@@ -3357,7 +4084,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 89
+          "line": 92
         },
         "section": "Glossary",
         "avoid": []
@@ -3390,7 +4117,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 90
+          "line": 93
         },
         "section": "Glossary",
         "avoid": []
@@ -3416,7 +4143,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 91
+          "line": 94
         },
         "section": "Glossary",
         "avoid": []
@@ -3456,7 +4183,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 92
+          "line": 95
         },
         "section": "Glossary",
         "avoid": []
@@ -3496,7 +4223,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 93
+          "line": 96
         },
         "section": "Glossary",
         "avoid": []
@@ -3522,7 +4249,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 94
+          "line": 97
         },
         "section": "Glossary",
         "avoid": []
@@ -3583,7 +4310,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 95
+          "line": 98
         },
         "section": "Glossary",
         "avoid": []
@@ -3616,7 +4343,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 96
+          "line": 99
         },
         "section": "Glossary",
         "avoid": []
@@ -3649,7 +4376,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 97
+          "line": 100
         },
         "section": "Glossary",
         "avoid": []
@@ -3696,7 +4423,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 98
+          "line": 101
         },
         "section": "Glossary",
         "avoid": []

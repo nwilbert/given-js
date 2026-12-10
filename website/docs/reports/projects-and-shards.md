@@ -5,7 +5,8 @@ title: Projects & shards
 # Projects & shards
 
 Given.js writes one report per Vitest project, and a sharded run's report once its shards are
-merged.
+merged. Playwright's projects and shards work differently: see
+[Playwright](../playwright.md#projects).
 
 ## Projects
 

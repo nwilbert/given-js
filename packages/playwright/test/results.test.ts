@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { named } from '@given-js/core';
+import { Given, scenario as narrated, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import type { TestError } from '@playwright/test/reporter';
 import { scenario } from '../src/scenario.ts';
 import { stepKey } from '../src/recording.ts';
@@ -180,7 +182,7 @@ describe('refusals', () => {
   const refusals = (...tests: FakeTest[]) =>
     refusalsIn(fakeSuite(...tests.map(fakeTest)), 'C:/suite');
 
-  test('are the GivenErrors of every attempt, each once, with where', () => {
+  test('every attempt names its GivenErrors, each once, with where', () => {
     const errors = [{ message: 'GivenError: no step is open.' }];
     const attempts = [
       fakeResult({ status: 'failed', errors }),
@@ -192,7 +194,8 @@ describe('refusals', () => {
     ]);
   });
 
-  test("are steps of Given.js's in hooks where they do not belong", () => {
+  test('a when or then before the test body, and any step after it, is refused', narrated(), () => {
+    Given`a test with a given and a when ${Gj.Step.l} in a beforeEach hook, and a then in an afterEach hook`;
     const titles = ['Given a cup', 'When I pay', 'Then I leave'];
     const mirrored = titles.map((title) => stepKey(title, { line: 3, column: 1 }));
     const steps = [
@@ -202,18 +205,22 @@ describe('refusals', () => {
       step('When I pay'),
       fakeStep('hook', 'After Hooks', { steps: [step('Then I leave'), fakeStep('hook', 'x')] }),
     ];
+    When`the run ends`;
     const found = refusals({
       title: 'Paying',
       results: [fakeResult({ steps }, { recorded: null, mirrored })],
     });
+    Then`the when and the then are refused: setup narrates given ${Gj.Step.l.s} only, and teardown none`;
     expect(found).toEqual([
       expect.stringContaining('a step ("When I pay") before the test body'),
       expect.stringContaining('a step ("Then I leave") after the test body'),
     ]);
   });
 
-  test("are scenarios that passed under Playwright's own test", () => {
+  test("a scenario under Playwright's own test is refused", narrated(), () => {
+    Given`a ${Gj.Scenario.l} whose test comes from @playwright/test, so no ${Gj['Automatic fixture'].l} recorded it`;
     const unrecorded = (status: 'passed' | 'failed') => [fakeResult({ status }, null)];
+    When`it passes`.Then`the run is refused, naming the import it needs`;
     expect(refusals({ title: 'Paying', results: unrecorded('passed') })).toEqual([
       expect.stringContaining('Import test from @given-js/playwright.'),
     ]);

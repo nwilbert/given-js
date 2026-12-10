@@ -10,7 +10,7 @@ and people review that narration in the report before the test code behind it.
 ## Agent skills
 
 Five [Agent Skills](https://agentskills.io) ship in `@given-js/vitest`. They teach an agent to work
-with Given.js as this documentation describes:
+with Given.js as this documentation describes, so far for Vitest suites:
 
 - **`given-js-authoring`:** writing scenarios and glossary terms, and converting plain Vitest tests
   into scenarios.

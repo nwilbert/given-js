@@ -30,6 +30,7 @@ const examples = [
     'a glossary declared in code, with sections and avoided words.',
   ],
   ['table-glossary', 'Table glossary', 'a Markdown glossary and its generated term handles.'],
+  ['coffee-kiosk', 'Coffee kiosk', 'a web page under Playwright Test, on a desktop and a phone.'],
 ] as const;
 
 export default function Home(): ReactNode {
@@ -43,7 +44,7 @@ export default function Home(): ReactNode {
           <Heading as="h1">Given.js</Heading>
           <p className={styles.gwt}>
             <span>
-              <b>Given</b> your Vitest tests,
+              <b>Given</b> your Vitest or Playwright tests,
             </span>
             <span>
               <b>when</b> you narrate them with <code>Given</code> / <code>When</code> /{' '}
@@ -72,8 +73,9 @@ export default function Home(): ReactNode {
       <main className="container margin-bottom--lg">
         <CodeBlock language="ts">{example}</CodeBlock>
         <p>
-          The tests stay plain Vitest tests: removing Given.js deletes the step lines and the{' '}
-          <code>scenario()</code> argument, unwraps <code>cases(…)</code>, and nothing else changes.
+          The tests stay plain Vitest or Playwright tests: removing Given.js deletes the step lines
+          and the <code>scenario()</code> argument, unwraps <code>cases(…)</code>, and nothing else
+          changes.
         </p>
         <figure className={styles.shot}>
           <a href={hotelReport} target="_blank" rel="noopener">
@@ -157,7 +159,8 @@ export default function Home(): ReactNode {
 
         <Heading as="h2">Status and license</Heading>
         <p>
-          Given.js is in development, and nothing is published yet. Vitest is the first runner. See{' '}
+          Given.js is in development, and nothing is published yet. It supports Vitest and
+          Playwright Test. See{' '}
           <a href="https://github.com/nwilbert/given-js/blob/main/AGENTS.md">AGENTS.md</a> for
           development. Given.js is{' '}
           <a href="https://github.com/nwilbert/given-js/blob/main/LICENSE">MIT</a> licensed.

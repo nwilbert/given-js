@@ -6,7 +6,7 @@ title: Parameter tables
 
 A `test.for` scenario's cases merge into one scenario with a parameter table. The report shows the
 steps once, and a reader uses the table as a decision table: one row per input combination, with
-its outcomes.
+its outcomes. Under Playwright, a [loop](../playwright.md#parameter-tables) takes the place of `test.for`.
 
 ## Rows
 

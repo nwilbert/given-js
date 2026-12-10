@@ -53,7 +53,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 **Non-goals**
 
 - Playwright Test. Its projects, parameterized loops, `test.step` and blob reports need design of
-  their own, which [Playwright Test](proposed/2026-11-27-typescript-playwright-design.md) holds.
+  their own, which [Playwright Test](2026-11-27-typescript-playwright-design.md) holds.
 - Jest. It needs staging files to carry results from its workers to its reporter, cannot merge
   sharded runs, and loads TypeScript through ts-jest or SWC, two more pipelines for source reading.
   A later adapter.
@@ -724,7 +724,7 @@ carries through the call, so it follows the async call tree, not the order calls
 helper calls under `Promise.all` are then siblings, each holding its own steps, where one slot per
 test would nest the second inside the first. Playwright's `test.step` follows the same tree, so a
 helper's step sits where Playwright's own step tree puts it, as the
-[Playwright spec's spike 2](proposed/2026-11-27-typescript-playwright-design.md#spikes) found. Step lines
+[Playwright spec's spike 2](2026-11-27-typescript-playwright-design.md#spikes) found. Step lines
 of one frame still share its open step (see [Steps](#steps)).
 
 A step outside any test (an unawaited promise from a finished test, a module's top level) records
