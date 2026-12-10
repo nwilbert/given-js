@@ -1,6 +1,6 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
-import type { ScenarioResult } from '../capture.ts';
+import type { ScenarioResult, TitlePiece } from '../capture.ts';
 import { invariant } from '../errors.ts';
 import { isGrouped, scenarioKey } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
@@ -17,7 +17,7 @@ import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.t
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
 import { paramFormats, templatizeSteps, templatizeTitle } from './templatize.ts';
-import { parseTemplateTitle, parseTitle, type TitlePart } from './title.ts';
+import { parseTitle } from './title.ts';
 
 /** One scenario test as report building sees it, before grouping. */
 export interface CaseInput {
@@ -27,7 +27,7 @@ export interface CaseInput {
   /** The scenario `id`. */
   id: string;
   /** The declared title, with any ` (n)` its id got. */
-  title: string;
+  title: TitlePiece[];
   /** The title a per-case scenario shows: the runner's formatted one. */
   shown: string;
   case: CaseIdentity | null;
@@ -53,6 +53,7 @@ export function groupScenarios(
   inputs: CaseInput[],
   warnings: string[],
   resolveTerm: TermResolver,
+  placeholders: boolean,
 ): (CaseInput | GroupedScenario)[] {
   const groups = new Map<string, CaseInput[]>();
   const out: (CaseInput | GroupedScenario | string)[] = [];
@@ -78,11 +79,15 @@ export function groupScenarios(
     }
   }
   return out.map((entry) =>
-    typeof entry === 'string' ? grouped(groups.get(entry) ?? [], resolveTerm) : entry,
+    typeof entry === 'string' ? grouped(groups.get(entry) ?? [], resolveTerm, placeholders) : entry,
   );
 }
 
-function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenario {
+function grouped(
+  inputs: CaseInput[],
+  resolveTerm: TermResolver,
+  placeholders: boolean,
+): GroupedScenario {
   const anchor = inputs[0];
   invariant(anchor, 'a group without cases');
   const rowKeys = Object.keys(anchor.result.row?.cells ?? {});
@@ -97,7 +102,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   );
   checkSameTemplate(group);
   checkRowValues(group);
-  const title = declaredTitle(anchor, rowKeys);
+  const title = parseTitle(anchor.title, rowKeys, placeholders);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
   const steps = templatizeSteps(group.baseline.result.recorded?.steps ?? [], '', builder);
@@ -112,14 +117,6 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
     status: rolledUp(table.cases.map((c) => c.status)),
     durationMs: inputs.reduce((sum, input) => sum + input.result.durationMs, 0),
   };
-}
-
-function declaredTitle({ title, result }: CaseInput, rowKeys: string[]): TitlePart[] {
-  const { titlePieces, title: declared } = result.meta;
-  if (!titlePieces) return parseTitle(title, rowKeys);
-  // What its id got behind the declared title.
-  const number = title.slice(declared?.length);
-  return parseTemplateTitle([...titlePieces, { literal: number }], rowKeys);
 }
 
 const PRECEDENCE: Status[] = ['failed', 'error', 'xfailed', 'passed'];

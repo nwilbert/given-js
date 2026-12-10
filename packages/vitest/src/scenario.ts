@@ -17,7 +17,6 @@ export function scenario(options: ScenarioOptions = {}): TestOptions {
     tags: options.tags ?? [],
     groupCases: options.groupCases ?? true,
     title: claimed.title,
-    titlePieces: null,
     site,
     rowKeys: claimed.rowKeys,
   };

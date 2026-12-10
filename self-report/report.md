@@ -9,7 +9,7 @@
 - **then** the run fails, saying to bind it to a local and narrate that, since no column is named order.total
 
 ## ✓ a token naming no row key fails the run
-`packages/core/test/grouping-title.test.ts > parseTitle > a token naming no row key fails the run`
+`packages/core/test/grouping-title.test.ts > a title with placeholders > a token naming no row key fails the run`
 
 - **given** a «parameterized scenario» whose only «row key» is euros
 - **when** its «scenario title» holds the «title token» \$cents

@@ -28,49 +28,59 @@ export type TitlePart = LiteralPart | SlotPart | TermPart;
 const TOKEN =
   /\{\{|\}\}|\$([$\p{ID_Continue}.]+)|\{([$_\p{ID_Start}][$\p{ID_Continue}]*):([^{}|]*)\|([^{}|]*)\}|\{@([^{}:.]+)((?:\.[ls])*)(?::([^{}]*))?\}/gu;
 
-/** A grouped scenario's declared title, each slot naming a row key. */
-export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
-  return tokenize(title, (token, match) => {
-    const [, dollarName, phraseName, whenTrue, whenFalse] = match;
-    if (dollarName?.includes('.')) {
-      throw new GroupingError(
-        `${token} in the title "${title}" reads a property path, as Vitest reads a dot right after a key, and a column of the parameter table holds one row key. Name the key alone, or give the value a row key of its own.`,
-      );
-    }
-    const name = dollarName ?? phraseName ?? '';
-    if (!rowKeys.includes(name)) {
-      throw new GroupingError(
-        `${token} in the title "${title}" names no row key (${rowKeys.join(', ')}).`,
-      );
-    }
-    const phrases = phraseName === undefined ? null : phrasesOf(token, whenTrue, whenFalse);
-    return { kind: 'slot', token, name, phrases };
-  });
-}
-
 /**
- * A grouped scenario's declared title where the runner's titles are template literals: a
- * substitution is a slot, the term tokens and doubled braces read as in any title, and Vitest's own
- * placeholders are text, as the runner prints them.
+ * A grouped scenario's declared title, each slot naming a row key. A substitution is a slot, and so
+ * is a placeholder of the runner's own where its titles hold them (`placeholders`); where they do
+ * not, the runner prints one as text.
  */
-export function parseTemplateTitle(pieces: TitlePiece[], rowKeys: string[]): TitlePart[] {
+export function parseTitle(
+  pieces: TitlePiece[],
+  rowKeys: string[],
+  placeholders: boolean,
+): TitlePart[] {
   const title = piecesText(pieces);
+  const slot = (token: string, match: RegExpExecArray): SlotPart | LiteralPart =>
+    placeholders
+      ? placeholderSlot(token, match, title, rowKeys)
+      : { kind: 'literal', value: token };
   return partsOf(
     title,
     pieces.flatMap((piece): Piece<SlotPart | LiteralPart>[] =>
       'literal' in piece
-        ? tokensOf(piece.literal, (token): LiteralPart => ({ kind: 'literal', value: token }))
+        ? tokensOf(piece.literal, slot)
         : [
             {
               piece: { substitution: piece.substitution },
-              part: templateSlot(piece.substitution, piece.shape, title, rowKeys),
+              part: substitutionSlot(piece.substitution, piece.shape, title, rowKeys),
             },
           ],
     ),
   );
 }
 
-function templateSlot(
+function placeholderSlot(
+  token: string,
+  match: RegExpExecArray,
+  title: string,
+  rowKeys: string[],
+): SlotPart {
+  const [, dollarName, phraseName, whenTrue, whenFalse] = match;
+  if (dollarName?.includes('.')) {
+    throw new GroupingError(
+      `${token} in the title "${title}" reads a property path, as Vitest reads a dot right after a key, and a column of the parameter table holds one row key. Name the key alone, or give the value a row key of its own.`,
+    );
+  }
+  const name = dollarName ?? phraseName ?? '';
+  if (!rowKeys.includes(name)) {
+    throw new GroupingError(
+      `${token} in the title "${title}" names no row key (${rowKeys.join(', ')}).`,
+    );
+  }
+  const phrases = phraseName === undefined ? null : phrasesOf(token, whenTrue, whenFalse);
+  return { kind: 'slot', token, name, phrases };
+}
+
+function substitutionSlot(
   substitution: string,
   shape: SubstitutionShape,
   title: string,

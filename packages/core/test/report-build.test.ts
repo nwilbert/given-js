@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { CapturedCase, TitlePiece } from '../src/capture.ts';
+import type { CapturedCase } from '../src/capture.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
 import { type BuildContext, buildReport } from '../src/report/build.ts';
 import { toErrorInfo } from '../src/report/errors.ts';
@@ -41,8 +41,7 @@ function result(overrides: Partial<ScenarioResult> = {}): ScenarioResult {
       scenarioId: 's1',
       tags: ['checkout'],
       groupCases: true,
-      title: 'Buying a coffee',
-      titlePieces: null,
+      title: [{ literal: 'Buying a coffee' }],
       site: { file, line: 7, column: 40 },
     },
     row: null,
@@ -62,7 +61,7 @@ function caseResult(cells: Record<string, string | boolean>, customId: string | 
       ...result().meta,
       scenarioId: 'pay',
       groupCases: false,
-      title: 'Paying $euros',
+      title: [{ literal: 'Paying $euros' }],
     },
     row: { cells, customId },
   });
@@ -198,9 +197,9 @@ describe('buildReport', () => {
   test('folds titles to slugs keeping letters of every script', () => {
     const { report } = buildReport(
       [
-        result({ meta: { ...result().meta, title: 'Zahlen für Kaffee' } }),
+        result({ meta: { ...result().meta, title: [{ literal: 'Zahlen für Kaffee' }] } }),
         result({
-          meta: { ...result().meta, scenarioId: 's2', title: 'コーヒーを 買う' },
+          meta: { ...result().meta, scenarioId: 's2', title: [{ literal: 'コーヒーを 買う' }] },
         }),
       ],
       context,
@@ -387,13 +386,13 @@ describe("an adapter's names", () => {
     );
   });
 
-  test("a title with substitutions keeps Vitest's phrase token as text in a per-case scenario", () => {
+  test("a per-case scenario reads a phrase token only where the runner's titles hold placeholders", () => {
     const one = caseResult({ served: true }, null);
     const title = 'It {served:is served|is refused}';
-    const shown = (titlePieces: TitlePiece[] | null) =>
-      buildReport([{ ...one, title, meta: { ...one.meta, title, titlePieces } }], context).report
-        .scenarios[0]?.narration.text;
-    expect(shown(null)).toBe('It is served');
-    expect(shown([{ literal: title }])).toBe(title);
+    const declared = { ...one, title, meta: { ...one.meta, title: [{ literal: title }] } };
+    const shown = (placeholders: boolean) =>
+      buildReport([declared], { ...context, placeholders }).report.scenarios[0]?.narration.text;
+    expect(shown(true)).toBe('It is served');
+    expect(shown(false)).toBe(title);
   });
 });

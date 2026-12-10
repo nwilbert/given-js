@@ -19,6 +19,7 @@ export const context: BuildContext = {
   reportUrl: null,
   internalPaths: [],
   separator: ' > ',
+  placeholders: true,
 };
 
 export function literal(value: string): CapturedPart {
@@ -80,8 +81,7 @@ export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): Sce
       scenarioId,
       tags: [],
       groupCases: true,
-      title,
-      titlePieces: null,
+      title: [{ literal: title }],
       site: { file, line: 3, column: 1 },
     },
     row: { cells: spec.cells, customId: spec.customId ?? null },

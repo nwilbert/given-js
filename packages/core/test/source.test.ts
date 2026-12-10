@@ -140,7 +140,7 @@ describe('readTemplate', () => {
 describe('readScenarioCall', () => {
   test('reads a plain test title', () => {
     expect(readScenarioCall(siteOf('scenario({ tags'))).toMatchObject({
-      title: 'Buying a coffee',
+      title: [{ literal: 'Buying a coffee' }],
       table: null,
       casesArgument: null,
     });
@@ -148,7 +148,7 @@ describe('readScenarioCall', () => {
 
   test('reads a template title without substitutions, and none with substitutions', () => {
     expect(readScenarioCall(siteOf('scenario(), () => {});\n  test(`Held'))).toMatchObject({
-      title: 'Template title',
+      title: [{ literal: 'Template title' }],
     });
     expect(readScenarioCall(siteOf('scenario(), () => {});\n  test.for'))).toMatchObject({
       title: null,
@@ -157,7 +157,7 @@ describe('readScenarioCall', () => {
 
   test('reads a test.for with cases(…)', () => {
     const read = readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n  test.each'));
-    expect(read).toMatchObject({ title: 'Paying for a coffee', table: 'for' });
+    expect(read).toMatchObject({ title: [{ literal: 'Paying for a coffee' }], table: 'for' });
     expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases(['), 'cases'));
   });
 
@@ -172,18 +172,18 @@ describe('readScenarioCall', () => {
 
   test('reads a scenario(…) spread into the test options', () => {
     expect(readScenarioCall(siteOf('scenario(), timeout'))).toMatchObject({
-      title: 'Spread title',
+      title: [{ literal: 'Spread title' }],
       table: null,
       casesArgument: null,
     });
     const read = readScenarioCall(siteOf('scenario() }, ({ a })'));
-    expect(read).toMatchObject({ title: 'Spread rows $a', table: 'for' });
+    expect(read).toMatchObject({ title: [{ literal: 'Spread rows $a' }], table: 'for' });
     expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases([{ a'), 'cases'));
   });
 
   test('reads a test.each without cases(…)', () => {
     expect(readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n});'))).toMatchObject({
-      title: 'Each without cases',
+      title: [{ literal: 'Each without cases' }],
       table: 'each',
       casesArgument: null,
     });

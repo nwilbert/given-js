@@ -1,4 +1,10 @@
-import { type CapturedStep, scenarioKey, type ScenarioResult } from '../capture.ts';
+import {
+  type CapturedStep,
+  declaredTitle,
+  piecesText,
+  scenarioKey,
+  type ScenarioResult,
+} from '../capture.ts';
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
@@ -34,6 +40,11 @@ export interface BuildContext {
   internalPaths: string[];
   /** What the runner joins a test's full name with. */
   separator: string;
+  /**
+   * Whether the runner's titles hold placeholders for a row's values, as Vitest's `$name`, and
+   * Given.js's `{name:a|b}` beside them. Titles without them hold substitutions.
+   */
+  placeholders: boolean;
   /** The glossary term refs resolve against, and the report carries. */
   glossary?: Glossary | null;
 }
@@ -55,7 +66,7 @@ export function buildReport(
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
   const parts = new Map<Scenario, SlugParts>();
-  for (const entry of groupScenarios(inputs, warnings, resolveTerm)) {
+  for (const entry of groupScenarios(inputs, warnings, resolveTerm, context.placeholders)) {
     const grouped = 'kind' in entry;
     const scenario = grouped
       ? fromGroup(entry, context, resolveTerm)
@@ -94,7 +105,7 @@ function declaredOrdinals(
 ): number[] {
   const owners = new Map<string, string[]>();
   return results.map((result) => {
-    const title = result.meta.title ?? result.title;
+    const title = piecesText(declaredTitle(result));
     const id = joinName(relPath(root, result.file), result.describes, title, separator);
     const ids = owners.get(id) ?? [];
     if (!ids.includes(result.meta.scenarioId)) {
@@ -137,8 +148,9 @@ function caseInput(
   context: ErrorContext,
 ): CaseInput {
   const relpath = relPath(context.root, result.file);
-  const title = numbered(result.meta.title ?? result.title, ordinal);
-  const shown = caseId === null ? title : numbered(result.title, ordinal);
+  const title = [...declaredTitle(result), { literal: numbered('', ordinal) }];
+  const declared = piecesText(title);
+  const shown = caseId === null ? declared : numbered(result.title, ordinal);
   const source = sourceLocation(context.root, result.meta.site);
   const name = joinName(relpath, result.describes, shown, separator);
   const [error, ...further] = FAILURES.includes(result.status) ? result.errors : [];
@@ -146,7 +158,7 @@ function caseInput(
   return {
     result,
     relpath,
-    id: joinName(relpath, result.describes, title, separator),
+    id: joinName(relpath, result.describes, declared, separator),
     title,
     shown,
     case: caseId === null ? null : { id: caseId, node_id: `${project}${name} [${caseId}]` },
@@ -180,7 +192,7 @@ function toScenario(input: CaseInput, context: BuildContext, resolveTerm: TermRe
   const { result } = input;
   return {
     id: input.id,
-    narration: shownTitle(input, resolveTerm),
+    narration: shownTitle(input, context, resolveTerm),
     suite: suiteOf(input.relpath, result.describes),
     case_identity: input.case,
     slug: '',
@@ -199,7 +211,7 @@ function toScenario(input: CaseInput, context: BuildContext, resolveTerm: TermRe
 
 function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
   return {
-    name: slugName(input.relpath, input.title),
+    name: slugName(input.relpath, piecesText(input.title)),
     tail: scenario.case_identity ? `[${scenario.case_identity.id}]` : '',
     parents: slugParents(input.relpath),
     fallback: scenario.case_identity?.node_id ?? scenario.id,
@@ -207,10 +219,8 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
 }
 
 /** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
-function shownTitle(input: CaseInput, resolveTerm: TermResolver): Narration {
-  const { meta, row } = input.result;
-  // A phrase token is Vitest's, and a title that holds substitutions shows one as text.
-  const cells = meta.titlePieces ? null : (row?.cells ?? null);
+function shownTitle(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Narration {
+  const cells = context.placeholders ? (input.result.row?.cells ?? null) : null;
   return templatizeTitle(parseShownTitle(input.shown, cells), resolveTerm, input.id);
 }
 

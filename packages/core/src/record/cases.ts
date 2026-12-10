@@ -1,4 +1,4 @@
-import type { CallSite, CaseRow } from '../capture.ts';
+import type { CallSite, CaseRow, TitlePiece } from '../capture.ts';
 import { captureCallSite, describeSite } from '../source/call-site.ts';
 import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts';
 import { GivenError } from '../errors.ts';
@@ -49,7 +49,7 @@ export function caseRow(row: object, keys: string[]): CaseRow {
 
 export interface ClaimedScenario {
   scenarioId: string;
-  title: string | null;
+  title: TitlePiece[] | null;
   rowKeys: string[] | null;
 }
 

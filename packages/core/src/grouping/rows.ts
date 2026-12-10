@@ -1,6 +1,13 @@
 // What a scenario's cases share before they are grouped: one set of columns, the runner's project
 // among them.
-import { type CaseRow, isGrouped, scenarioKey, type ScenarioResult } from '../capture.ts';
+import {
+  type CaseRow,
+  declaredTitle,
+  isGrouped,
+  piecesText,
+  scenarioKey,
+  type ScenarioResult,
+} from '../capture.ts';
 import { GroupingError } from './errors.ts';
 
 /**
@@ -22,22 +29,23 @@ export function withSharedColumns(results: ScenarioResult[]): ScenarioResult[] {
 
 /** The rows of one `cases(…)` have the same keys already; those of a loop are each their own. */
 function alignedRow(result: ScenarioResult, first: CaseRow | null): CaseRow | null {
-  const { row, meta } = result;
+  const { row } = result;
   if (!row || !first || row === first || !isGrouped(result)) return row;
   const { cells } = row;
   const keys = Object.keys(first.cells);
   if (Object.keys(cells).length !== keys.length || !keys.every((key) => key in cells)) {
     throw new GroupingError(
-      `the rows of "${meta.title ?? ''}" have different keys (${keys.join(', ')}, then ${Object.keys(cells).join(', ')}). Give every row the same keys, which become the parameter table’s columns.`,
+      `the rows of "${piecesText(declaredTitle(result))}" have different keys (${keys.join(', ')}, then ${Object.keys(cells).join(', ')}). Give every row the same keys, which become the parameter table’s columns.`,
     );
   }
   return { ...row, cells: Object.fromEntries(keys.map((key) => [key, cells[key] ?? ''])) };
 }
 
-function rowInProject({ project = '', title, meta }: ScenarioResult, row: CaseRow | null): CaseRow {
+function rowInProject(result: ScenarioResult, row: CaseRow | null): CaseRow {
+  const { project = '' } = result;
   if (row && 'project' in row.cells) {
     throw new GroupingError(
-      `a row of "${meta.title ?? title}" has the key project, which is the column of the project its tests ran in. Rename the row key.`,
+      `a row of "${piecesText(declaredTitle(result))}" has the key project, which is the column of the project its tests ran in. Rename the row key.`,
     );
   }
   const customId = row?.customId ?? null;

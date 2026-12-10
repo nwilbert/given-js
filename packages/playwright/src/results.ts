@@ -4,7 +4,6 @@ import { stripVTControlCharacters } from 'node:util';
 import {
   GivenError,
   isRefusal,
-  piecesText,
   relPath,
   type RunnerError,
   type ScenarioResult,
@@ -162,7 +161,6 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
   const status = statusOf(test, result);
   const errors = (result?.errors ?? []).map((error) => toRunnerError(error, move));
   const { row } = given;
-  const title = row ? given.title : [{ literal: test.title }];
   const site = given.site && { ...given.site, file: move(given.site.file) };
   // The tests of one loop share their scenario(…) call; a test without a row is its own scenario.
   const shared = row && site ? [site.file, site.line, site.column] : [test.title];
@@ -174,8 +172,7 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
       scenarioId: JSON.stringify([...describes, ...shared]),
       tags: given.tags,
       groupCases: given.groupCases,
-      title: title && piecesText(title),
-      titlePieces: title ?? [],
+      title: row ? given.title : [{ literal: test.title }],
       site,
     },
     project,

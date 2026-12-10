@@ -92,12 +92,7 @@ export interface ScenarioMeta {
   tags: string[];
   groupCases: boolean;
   /** The title as declared in the source, when it could be read. */
-  title: string | null;
-  /**
-   * The declared title piece by piece, where the runner's titles hold substitutions. Null where they
-   * hold placeholders of the runner's own, as Vitest's do.
-   */
-  titlePieces: TitlePiece[] | null;
+  title: TitlePiece[] | null;
   /** The `scenario(…)` call. */
   site: CallSite | null;
 }
@@ -151,6 +146,11 @@ export interface CallSite {
 /** Whether the result is a case of a grouped scenario: a declined merge, or a title not read, keeps it apart. */
 export function isGrouped({ row, meta }: ScenarioResult): boolean {
   return row !== null && meta.groupCases && meta.title !== null;
+}
+
+/** The title as declared, or as the runner formatted it where the source could not be read. */
+export function declaredTitle({ title, meta }: ScenarioResult): TitlePiece[] {
+  return meta.title ?? [{ literal: title }];
 }
 
 /** What tells one scenario(…) from another across the run: a scenarioId is unique per file only. */

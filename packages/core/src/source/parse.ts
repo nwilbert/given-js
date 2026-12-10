@@ -13,14 +13,15 @@ import {
   visitorKeys,
 } from 'oxc-parser';
 import { shared } from '../shared.ts';
-import { type CallSite, piecesText, type SubstitutionShape, type TitlePiece } from '../capture.ts';
+import type { CallSite, SubstitutionShape, TitlePiece } from '../capture.ts';
 import { describeSite as where } from './call-site.ts';
 
 export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: string };
 
 export type ScenarioCallRead =
   | {
-      title: string | null;
+      /** Null unless it is text alone: Vitest's titles hold placeholders, no substitutions. */
+      title: TitlePiece[] | null;
       table: 'for' | 'each' | null;
       casesArgument: { start: number } | null;
     }
@@ -54,7 +55,7 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
   const table = tableCall ? tableOf(tableCall) : null;
   const rows = table ? tableCall?.arguments[0] : undefined;
   return {
-    title: pieces?.every((piece) => 'literal' in piece) ? piecesText(pieces) : null,
+    title: pieces?.every((piece) => 'literal' in piece) ? pieces : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
   };

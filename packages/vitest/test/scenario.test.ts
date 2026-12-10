@@ -11,7 +11,7 @@ describe('scenario', () => {
     expect(task.meta.given).toMatchObject({
       tags: ['checkout'],
       groupCases: true,
-      title: 'Buying a coffee',
+      title: [{ literal: 'Buying a coffee' }],
       rowKeys: null,
     });
     expect(task.meta.given?.site?.file.replaceAll('\\', '/')).toMatch(/scenario\.test\.ts$/);
@@ -23,7 +23,7 @@ describe('scenario', () => {
     (_row, { task }) => {
       expect(task.meta.given).toMatchObject({
         groupCases: false,
-        title: 'Paying $euros',
+        title: [{ literal: 'Paying $euros' }],
         rowKeys: ['euros', 'served'],
       });
     },
