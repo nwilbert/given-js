@@ -194,6 +194,11 @@ describe('loops', () => {
       ['1', '1'],
       ['3', '3'],
     ]);
+    // With an annotation of the test's own beside the scenario's.
+    expect(table(titled(written, 'Stirring {sugars} sugars')).cases).toEqual([
+      ['1', '1'],
+      ['2', '2'],
+    ]);
     // Skipped before they started, so no worker recorded them.
     const weighing = titled(written, 'Weighing {grams} g');
     expect([weighing.status, table(weighing).cases]).toEqual([
@@ -257,35 +262,55 @@ describe('projects', () => {
 });
 
 describe('shards', () => {
-  /** Runs one shard, or the whole suite, into a blob in `blobs`. */
-  async function blob(blobs: string, name: string, ...args: string[]): Promise<void> {
+  /** Runs one shard of a suite, or all of it, into a blob in `blobs`. */
+  async function blob(
+    suite: string,
+    blobs: string,
+    name: string,
+    ...args: string[]
+  ): Promise<void> {
     // Playwright empties the directory of each run's blob.
     const dir = temp('blob');
     const run = ['test', '--output', temp('results'), '--reporter=blob', ...args];
-    await playwright(fixture('loops'), run, {
+    await playwright(fixture(suite), run, {
       PLAYWRIGHT_BLOB_OUTPUT_DIR: dir,
       PLAYWRIGHT_BLOB_OUTPUT_NAME: name,
     });
     copyFileSync(join(dir, name), join(blobs, name));
   }
 
-  async function merge(blobs: string, output: string) {
+  async function merge(suite: string, blobs: string, output: string) {
     const args = ['merge-reports', '--config', 'playwright.config.ts', blobs];
-    return playwright(fixture('loops'), args, { GIVEN_OUTPUT: output });
+    return playwright(fixture(suite), args, { GIVEN_OUTPUT: output });
   }
 
   test('merged Playwright shards write the report an unsharded run writes', NARRATED, async () => {
     Given`a suite run as two shards, which split the tests of its loops`;
     const blobs = temp('blobs');
-    await blob(blobs, 'one.zip', '--shard=1/2');
-    await blob(blobs, 'two.zip', '--shard=2/2');
+    await blob('loops', blobs, 'one.zip', '--shard=1/2');
+    await blob('loops', blobs, 'two.zip', '--shard=2/2');
     When`playwright merge-reports merges their blobs`;
     const output = temp('merged');
-    await merge(blobs, output);
+    await merge('loops', blobs, output);
     Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
     const { report: unsharded } = await report('loops');
     expect(normalized(readReport(output))).toEqual(normalized(unsharded));
   });
+
+  test(
+    'a setup project, which every shard runs, is in the merged report once',
+    TIMEOUT,
+    async () => {
+      const blobs = temp('blobs');
+      await blob('projects', blobs, 'one.zip', '--shard=1/2');
+      await blob('projects', blobs, 'two.zip', '--shard=2/2');
+      const output = temp('merged');
+      const { code, stderr } = await merge('projects', blobs, output);
+      expect([code, stderr]).toEqual([0, '']);
+      const { report: unsharded } = await report('projects');
+      expect(normalized(readReport(output))).toEqual(normalized(unsharded));
+    },
+  );
 
   test('a shard writes no report of its own', TIMEOUT, async () => {
     const output = temp('shard');
@@ -295,10 +320,10 @@ describe('shards', () => {
 
   test('merging two full runs is refused', TIMEOUT, async () => {
     const blobs = temp('blobs');
-    await blob(blobs, 'one.zip');
-    await blob(blobs, 'two.zip');
+    await blob('loops', blobs, 'one.zip');
+    await blob('loops', blobs, 'two.zip');
     const output = temp('merged');
-    const { code, stderr } = await merge(blobs, output);
+    const { code, stderr } = await merge('loops', blobs, output);
     expect([code, existsSync(join(output, 'report.json'))]).toEqual([1, false]);
     expect(stderr).toContain('merge the shards of one run only');
   });

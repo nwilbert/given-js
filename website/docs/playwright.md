@@ -81,6 +81,9 @@ test(
 A test that loses the scenario's annotation to its own fails the run. Give extra tags to
 `scenario({ tags })`, since a `tag` option would replace them.
 
+`scenario()` on a `test.describe` makes each test in it a scenario. A test there with a `scenario()`
+of its own adds its tags to the block's, and its other options stand.
+
 ## Options
 
 The reporter takes `output`, `title`, `formats`, `glossary` and `reportUrl`, as the Vitest plugin
@@ -123,8 +126,12 @@ await insert(page, 2);
 ## Setup in hooks and fixtures
 
 A `Given` in a `beforeEach` hook or a fixture records in each test it runs for. A worker-scoped
-fixture is set up once, so its step lands in the first test that uses it. An automatic one, or one a
-`beforeAll` hook uses, is set up before any test, and its step records nothing.
+fixture is set up once, so its step lands only in the first test that uses it. An automatic one, or
+one a `beforeAll` hook uses, is set up before any test, and its step records nothing.
+
+So leave steps out of a worker-scoped fixture once a scenario with a parameter table uses it, for a
+loop or for several projects: the first case has a step the others lack, and cases whose steps differ
+fail the run. Narrate it in a `beforeEach` hook instead.
 
 A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not say
 which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook instead.
@@ -192,12 +199,13 @@ in a helper that declares tests, each row reports as a scenario of its own, with
 When a scenario ran in more than one Playwright project, the project is the first column of its
 parameter table, and a plain scenario gets a table with a row for each. A scenario that ran in one
 project, such as one of a setup project, has no such column. Each project needs a name of its own, and
-a row can then have no key named `project`.
+a row can then have no key named `project`. One project may go without a name, which the column shows
+as `(unnamed)`.
 
 ## Shards
 
 A shard writes no report of its own. Merging the shards' blobs writes the one an unsharded run
-would:
+would, with a setup project's tests, which every shard runs, in it once:
 
 ```bash
 npx playwright test --shard=1/2 --reporter=blob   # on one machine

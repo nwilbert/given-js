@@ -48,6 +48,19 @@ function narrated(title: string, beans: string) {
   });
 }
 
+for (const { sugars } of [{ sugars: 1 }, { sugars: 2 }]) {
+  test(
+    `Stirring ${sugars} sugars`,
+    {
+      ...scenario({ row: { sugars } }),
+      annotation: [scenario({ row: { sugars } }).annotation, { type: 'issue', description: '7' }],
+    },
+    () => {
+      When`I stir in ${sugars}`;
+    },
+  );
+}
+
 for (const { grams } of [{ grams: 7 }, { grams: 9 }]) {
   test.skip(`Weighing ${grams} g`, scenario({ row: { grams } }), () => {});
 }

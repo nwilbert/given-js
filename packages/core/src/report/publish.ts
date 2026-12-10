@@ -33,9 +33,8 @@ export interface ReportedRun extends Pick<
 }
 
 /**
- * Builds the report and writes it into `dir`, with its renderings; returns its path, null without a
- * `dir`. It is built either way, as pytest-given builds it, so a refusal, which this throws, fails a
- * run that writes nothing. A report known to be false is never written.
+ * Writes the report and its renderings into `dir` and returns its path. Without a `dir` it is built
+ * all the same, so that a refusal, which this throws, fails a run that writes nothing.
  */
 export async function publishReport(
   results: ScenarioResult[],

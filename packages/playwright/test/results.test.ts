@@ -180,6 +180,40 @@ describe('scenarios', () => {
       'ran twice in the project "desktop"',
     );
   });
+
+  test('a setup or teardown project that every shard ran counts once, a failure first', () => {
+    const desktop = {
+      title: 'Buying',
+      // A plain test, which says as well as a scenario what its project depends on.
+      details: null,
+      project: 'desktop',
+      dependencies: ['setup'],
+      teardown: 'down',
+    };
+    const ran = (project: string, duration: number, fake: Partial<FakeTest> = {}) => ({
+      title: 'Power',
+      project,
+      results: [fakeResult({ duration })],
+      ...fake,
+    });
+    const unexpected = { outcome: 'unexpected' } as const;
+    const found = results(
+      ran('setup', 1),
+      ran('setup', 2, unexpected),
+      desktop,
+      ran('down', 3),
+      ran('down', 4),
+    );
+    expect(found.map((r) => [r.project, r.durationMs])).toEqual([
+      ['setup', 2],
+      ['down', 3],
+    ]);
+  });
+
+  test('a test without scenario(…) may run in two full runs', () => {
+    const plain = { title: 'plain', details: null };
+    expect(results(plain, plain)).toEqual([]);
+  });
 });
 
 describe('refusals', () => {

@@ -5,7 +5,6 @@ import {
   type CallExpression,
   type Function as FunctionNode,
   type Node,
-  type ObjectExpression,
   type ParamPattern,
   parseSync,
   type Program,
@@ -196,26 +195,29 @@ function titleSubstitution(expression: Argument, source: string): TitlePiece {
   return { substitution: '${' + written + '}', shape: substitutionShape(expression, source) };
 }
 
-/** The call that takes `found`, the `scenario(…)` itself or an object spreading it, as an argument. */
+/** The call that takes `found` as an argument, or an object holding it: `{ ...scenario(), timeout }`. */
 function callTaking(found: {
   node: CallExpression;
   ancestors: Node[];
 }): CallExpression | undefined {
-  const options = spreadInto(found.node, found.ancestors) ?? found.node;
-  return found.ancestors.findLast(
-    (a): a is CallExpression => a.type === 'CallExpression' && a.arguments.includes(options),
-  );
-}
-
-/** The object literal `{ ...call, … }` that spreads `call`, as in `{ ...scenario(), timeout }`. */
-function spreadInto(call: CallExpression, ancestors: Node[]): ObjectExpression | undefined {
-  const [object, spread] = ancestors.slice(-2);
-  return spread?.type === 'SpreadElement' &&
-    spread.argument === call &&
-    object?.type === 'ObjectExpression'
-    ? object
+  const { node, ancestors } = found;
+  const at = ancestors.findLastIndex((ancestor) => !DETAILS.has(ancestor.type));
+  const call = ancestors[at];
+  const argument = ancestors[at + 1] ?? node;
+  return call?.type === 'CallExpression' && call.arguments.some((each) => each === argument)
+    ? call
     : undefined;
 }
+
+// What stands between a `scenario(…)` and the call whose options hold it.
+const DETAILS = new Set<Node['type']>([
+  'ArrayExpression',
+  'MemberExpression',
+  'ObjectExpression',
+  'ParenthesizedExpression',
+  'Property',
+  'SpreadElement',
+]);
 
 /** A title's text and substitutions; null when it is neither a string nor a template. */
 function titlePieces(declared: Argument, source: string): TitlePiece[] | null {

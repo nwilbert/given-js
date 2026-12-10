@@ -30,11 +30,16 @@ export interface GivenAnnotation {
   filledTitle: string | null;
 }
 
+/** The test's own scenario(…), with the tags of those on the describes around it. */
 export function annotationOf(
   annotations: readonly { type: string; description?: string }[],
 ): GivenAnnotation | null {
-  const description = annotations.find((a) => a.type === RESERVED)?.description;
-  return description === undefined ? null : (JSON.parse(description) as GivenAnnotation);
+  // Playwright lists a describe's annotations before its tests'.
+  const given = annotations.flatMap(({ type, description }) =>
+    type === RESERVED && description ? [JSON.parse(description) as GivenAnnotation] : [],
+  );
+  const own = given.at(-1);
+  return own ? { ...own, tags: [...new Set(given.flatMap((each) => each.tags))] } : null;
 }
 
 export interface Recording {

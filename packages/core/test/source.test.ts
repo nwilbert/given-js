@@ -247,6 +247,15 @@ describe('readTitle', () => {
     expect(readTitle(siteOf('scenario({ row: {} })'))).toEqual([{ literal: 'A literal' }]);
   });
 
+  test('reads the title where the call is anywhere in the details the test takes', () => {
+    expect(readTitle(siteOf('scenario({ row: { noted'))).toEqual([
+      { literal: 'Noted ' },
+      { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
+    ]);
+    // The body is no detail: the call belongs to what takes it there.
+    expect(readTitle(siteOf('scenario({ row: { inner'))).toBeNull();
+  });
+
   test('a title that is no literal, a call outside a test and an unreadable file have none', () => {
     expect(readTitle(siteOf('scenario({ row: rows[0] })'))).toBeNull();
     expect(readTitle(siteOf('scenario({ row: 1 })'))).toBeNull();

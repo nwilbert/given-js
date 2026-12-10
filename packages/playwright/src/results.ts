@@ -23,8 +23,9 @@ import {
 /** Every scenario's results, by test file and as the files declare them, project after project. */
 export function scenarioResults(suite: Suite, root: string): ScenarioResult[] {
   const tests = suite.allTests();
-  const move = movesOf(tests);
-  return oncePerTest(tests, root)
+  const scenarios = tests.filter((test) => annotationOf(test.annotations) !== null);
+  const move = movesOf(scenarios);
+  return oncePerTest(scenarios, supportProjects(tests), root)
     .flatMap((test) => {
       const given = annotationOf(test.annotations);
       return given ? [toResult(test, given, move(test))] : [];
@@ -63,8 +64,11 @@ export function refusalOf(error: TestError): string | null {
   return isRefusal({ name }) ? message : null;
 }
 
-/** A test that `--repeat-each` ran again is one test: its first repeat that failed, else its first. */
-function oncePerTest(tests: TestCase[], root: string): TestCase[] {
+/**
+ * A test that `--repeat-each` ran again, or every shard as part of a setup project, is one test: its
+ * first run that failed, else its first.
+ */
+function oncePerTest(tests: TestCase[], inEveryShard: Set<string>, root: string): TestCase[] {
   const runs = Map.groupBy(tests, (test) => {
     const { file, describes, project } = placeOf(test);
     return JSON.stringify([project, file, ...describes, test.title]);
@@ -72,8 +76,8 @@ function oncePerTest(tests: TestCase[], root: string): TestCase[] {
   return [...runs.values()].flatMap((repeats) => {
     const indexes = new Set(repeats.map((test) => test.repeatEachIndex));
     const [first] = repeats;
-    if (first && indexes.size < repeats.length) {
-      const { project } = placeOf(first);
+    const { project } = first ? placeOf(first) : { project: '' };
+    if (first && indexes.size < repeats.length && !inEveryShard.has(project)) {
       const where = project ? `the project "${project}"` : 'a project without a name';
       throw new GivenError(
         `"${nameOf(first, root)}" ran twice in ${where}. Give each project of the config a name of its own, and merge the shards of one run only: each of several full runs writes a report of its own.`,
@@ -81,6 +85,16 @@ function oncePerTest(tests: TestCase[], root: string): TestCase[] {
     }
     return repeats.find((test) => test.outcome() === 'unexpected') ?? first ?? [];
   });
+}
+
+/** The projects others depend on or clean up with, which Playwright runs in full in every shard. */
+function supportProjects(tests: TestCase[]): Set<string> {
+  const projects = new Set(tests.map((test) => test.parent.project()));
+  return new Set(
+    [...projects].flatMap((project) =>
+      [project?.dependencies ?? [], project?.teardown ?? []].flat(),
+    ),
+  );
 }
 
 interface Place {
@@ -111,9 +125,8 @@ function nameOf(test: TestCase, root: string): string {
 type Move = (path: string) => string;
 
 /**
- * Merging shards that ran in another checkout, Playwright moves the paths of its own tests, and
- * leaves ours and those of a stack. A test's recording says where its file was. A test that never
- * started has none, and takes another's move.
+ * Playwright moves its own paths when it merges shards of another checkout, not ours or a stack's. A
+ * test that never started has no recording to say where it was, and takes another's move.
  */
 function movesOf(tests: TestCase[]): (test: TestCase) => Move {
   const own = new Map<TestCase, Move>();

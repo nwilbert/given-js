@@ -1,6 +1,7 @@
 // Playwright's reporter objects, as far as the adapter reads them.
 import type {
   FullConfig,
+  FullProject,
   Suite,
   TestCase,
   TestError,
@@ -18,6 +19,9 @@ export interface FakeTest {
   describes?: string[];
   file?: string;
   project?: string;
+  /** The projects this one needs, and the one that cleans up after it. */
+  dependencies?: string[];
+  teardown?: string;
   repeatEachIndex?: number;
   expectedStatus?: TestCase['expectedStatus'];
   annotations?: TestCase['annotations'];
@@ -29,11 +33,14 @@ export interface FakeTest {
 export function fakeTest(fake: FakeTest): TestCase {
   const { title, project = '', file = 'C:/suite/coffee.spec.ts' } = fake;
   const root = { type: 'root', title: '' } as Suite;
-  let parent = { type: 'project', title: project, parent: root } as Suite;
+  const { dependencies = [], teardown } = fake;
+  const configured = { name: project, dependencies, teardown } as FullProject;
+  const inProject = { project: () => configured };
+  let parent = { ...inProject, type: 'project', title: project, parent: root } as Suite;
   const location = { file, line: 1, column: 1 };
-  parent = { type: 'file', title: 'coffee.spec.ts', location, parent } as Suite;
+  parent = { ...inProject, type: 'file', title: 'coffee.spec.ts', location, parent } as Suite;
   for (const describe of fake.describes ?? []) {
-    parent = { type: 'describe', title: describe, location, parent } as Suite;
+    parent = { ...inProject, type: 'describe', title: describe, location, parent } as Suite;
   }
   const details = fake.details === undefined ? scenario(fake.options) : fake.details;
   const annotations = [...(details ? [details.annotation] : []), ...(fake.annotations ?? [])];

@@ -28,11 +28,7 @@ export type TitlePart = LiteralPart | SlotPart | TermPart;
 const TOKEN =
   /\{\{|\}\}|\$([$\p{ID_Continue}.]+)|\{([$_\p{ID_Start}][$\p{ID_Continue}]*):([^{}|]*)\|([^{}|]*)\}|\{@([^{}:.]+)((?:\.[ls])*)(?::([^{}]*))?\}/gu;
 
-/**
- * A grouped scenario's declared title, each slot naming a row key. A substitution is a slot, and so
- * is a placeholder of the runner's own where its titles hold them (`placeholders`); where they do
- * not, the runner prints one as text.
- */
+/** A grouped scenario's declared title. Without `placeholders`, the runner prints `$name` as text. */
 export function parseTitle(
   pieces: TitlePiece[],
   rowKeys: string[],

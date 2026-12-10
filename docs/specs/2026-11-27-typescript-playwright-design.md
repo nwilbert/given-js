@@ -186,8 +186,9 @@ report.
 The reporter returns the status `failed` for it. `merge-reports` ignores that status and fails only
 when a reporter throws, so there the reporter throws once it has printed the refusals.
 
-**Repeats.** `--repeat-each` runs each test again under a repeat index. They are one case: the first
-repeat that failed, or else the first.
+**Repeats.** `--repeat-each` runs each test again under a repeat index, and every shard runs the
+projects that others name in `dependencies` or `teardown` in full. They are one case: the first run
+that failed, or else the first.
 
 **The glossary.** Vitest's runner fails the step that names a term the glossary lacks. Here the
 reporter resolves every term as it builds the report, and the run fails then. It writes a Markdown
@@ -286,5 +287,9 @@ sharded and not.
 - **Shared setup.** A `beforeAll` step needs the hook's block, which no public API names.
   Source reading could find the `test.describe` call around the step's call site when the step
   is written in the hook itself, but not in a helper the hook calls.
+- **A worker-scoped fixture's step** lands in the first test that uses the fixture. In a scenario with
+  a parameter table the other cases lack it, and grouping refuses them. Playwright's step tree does not
+  tell a worker-scoped fixture from a test-scoped one, so Given.js can neither leave the step out nor
+  give it to every case.
 - **A `locale` option**, which `fmt` would need in the workers.
 - **The agent skills** teach Vitest suites only.

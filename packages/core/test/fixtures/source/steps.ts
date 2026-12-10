@@ -32,3 +32,9 @@ describe('Spread options', () => {
   test('Spread title', { ...scenario(), timeout: 5 }, () => {});
   test.for(cases([{ a: 1 }]))('Spread rows $a', { timeout: 5, ...scenario() }, ({ a }) => {});
 });
+
+for (const { euros } of rows) {
+  const own = { type: 'issue' };
+  test(`Noted ${euros}`, { annotation: [scenario({ row: { noted: 1 } }).annotation, own] }, () => {});
+  test('Not its title', () => wrapped(scenario({ row: { inner: 1 } })));
+}

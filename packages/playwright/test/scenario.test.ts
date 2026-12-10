@@ -46,3 +46,11 @@ describe('scenario(…)', () => {
 test('a test without scenario(…) has no annotation of ours', () => {
   expect(annotationOf([{ type: 'skip', description: 'later' }])).toBeNull();
 });
+
+test("a describe's scenario(…) adds its tags to the test's own, which says the rest", () => {
+  const block = scenario({ tags: ['slow'], groupCases: false });
+  const own = scenario({ tags: ['fast', 'slow'], row: { cups: 1 } });
+  const given = annotationOf([block.annotation, own.annotation]);
+  expect(given).toMatchObject({ tags: ['slow', 'fast'], groupCases: true });
+  expect(given?.row?.cells).toEqual({ cups: '1' });
+});

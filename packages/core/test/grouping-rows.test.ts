@@ -70,6 +70,17 @@ describe('a project', () => {
     ]);
   });
 
+  test('without a name is shown as such', () => {
+    const results = [...inProject('', specs), ...inProject('phone', specs)];
+    expect(rowsOf(results)[0]).toEqual([
+      [
+        ['project', '(unnamed)'],
+        ['euros', '1'],
+      ],
+      '(unnamed), a-euro-short',
+    ]);
+  });
+
   test('takes the place of no row key', () => {
     const own = [{ cells: { project: 'x' } }];
     expect(() => withSharedColumns([...inProject('a', own), ...inProject('b', own)])).toThrow(
