@@ -54,8 +54,8 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The coffee kiosk example runs in a browser.
-      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
+      # The packed suite installs the browser of the Playwright it tests, but not the system's packages.
+      - run: pnpm --filter @given-js/playwright exec playwright install-deps chromium
       # Installs the lower bound of each adapter's peer range into the packed project.
       - run: pnpm test:packed
         env:

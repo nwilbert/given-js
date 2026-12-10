@@ -2,7 +2,7 @@
 // shares: the narrated tests run under Given.js, and the tests of its worker state without it.
 import { fileURLToPath } from 'node:url';
 import type { GivenOptions } from '@given-js/vitest/reporter';
-import type { Plugin, TestProjectInlineConfiguration } from 'vitest/config';
+import type { Plugin, TestProjectInlineConfiguration, ViteUserConfig } from 'vitest/config';
 
 // The tests that drive the worker's recorder, rows or settings themselves, as Core's do and
 // scenario()'s own. Given.js's runner keeps that state on the worker's global object, so under it
@@ -53,6 +53,36 @@ export function projects(
       ? [{ extends: true, test: { name: 'worker-state', include: plain, exclude } }]
       : []),
   ];
+}
+
+/**
+ * A package's coverage gate, over its own tests alone. The plugin and the narration run from the
+ * build, outside what is measured.
+ */
+export function coverageGate(name: string, plugins: Plugin[]): ViteUserConfig {
+  return {
+    plugins: [narrationFromDist()],
+    resolve: { conditions: ['@given-js/source'] },
+    ssr: { resolve: { conditions: ['@given-js/source'] } },
+    test: {
+      projects: projects(
+        [`packages/${name}/test/**/*.test.ts`],
+        ['**/node_modules/**', `packages/${name}/test/fixtures/**`],
+        plugins,
+      ),
+      coverage: {
+        enabled: true,
+        provider: 'v8',
+        include: [`packages/${name}/src/**/*.ts`],
+        reporter: ['text-summary', 'html'],
+        reportsDirectory: `coverage/${name}`,
+        // pytest-given's --fail-under 100 counts lines. Branches are not gated, as it gates none:
+        // many a missed one is the `?? ''` that noUncheckedIndexedAccess demands where no index
+        // can miss, and some arms run only from dist/.
+        thresholds: { statements: 100, functions: 100, lines: 100 },
+      },
+    },
+  };
 }
 
 /**
