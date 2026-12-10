@@ -1,0 +1,115 @@
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import type { Report } from '@given-js/core';
+import GivenReporter, { type GivenOptions } from '../src/reporter.ts';
+import { type FakeTest, fakeConfig, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
+
+let dir = '';
+let printed: string[] = [];
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'given-playwright-reporter-'));
+  writeFileSync(join(dir, 'package.json'), '{}');
+  writeFileSync(join(dir, 'coffee.spec.ts'), '');
+  printed = [];
+  vi.stubEnv('GIVEN_OUTPUT', undefined);
+  vi.spyOn(process.stderr, 'write').mockImplementation((text) => {
+    printed.push(String(text));
+    return true;
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+const reporterOf = (options: GivenOptions & { _mode?: 'merge' } = {}) =>
+  new GivenReporter({ output: 'report', configDir: dir, ...options });
+
+function run(reporter: GivenReporter, fake: Partial<FakeTest> = {}, config = fakeConfig()) {
+  const file = join(dir, 'coffee.spec.ts');
+  reporter.onBegin(config, fakeSuite(fakeTest({ title: 'Paying', file, ...fake })));
+  return reporter.onEnd();
+}
+
+const written = () => existsSync(join(dir, 'report', 'report.json'));
+const report = () => JSON.parse(readFileSync(join(dir, 'report', 'report.json'), 'utf8')) as Report;
+const refusing = {
+  results: [fakeResult({ errors: [{ message: 'GivenError: no step is open.' }] })],
+};
+
+describe('the reporter', () => {
+  test("writes the report beside the config, and leaves printing to Playwright's own", async () => {
+    const reporter = reporterOf({ title: 'Coffee', reportUrl: 'https://example.com/report.html' });
+    expect(reporter.printsToStdio()).toBe(false);
+    expect(await run(reporter)).toBeUndefined();
+    expect(report()).toMatchObject({
+      metadata: { title: 'Coffee', report_url: 'https://example.com/report.html' },
+      scenarios: [{ id: 'coffee.spec.ts › Paying' }],
+    });
+    expect(printed).toEqual([]);
+  });
+
+  test('writes nothing for a listing, a shard, an unset output or a run that never began', async () => {
+    await run(reporterOf(), { results: [] });
+    await run(reporterOf(), {}, fakeConfig({ shard: { current: 1, total: 2 } }));
+    const output = { output: undefined } as unknown as GivenOptions;
+    expect(await run(reporterOf(output))).toBeUndefined();
+    expect(await reporterOf().onEnd()).toBeUndefined();
+    expect(written()).toBe(false);
+  });
+
+  test('a refusal fails the run and writes no report, in a shard too', async () => {
+    const shard = fakeConfig({ shard: { current: 1, total: 2 } });
+    expect(await run(reporterOf(), refusing)).toEqual({ status: 'failed' });
+    expect(await run(reporterOf(), refusing, shard)).toEqual({ status: 'failed' });
+    expect(printed[0]).toBe('Given.js: no step is open. (coffee.spec.ts › Paying)\n');
+    expect(written()).toBe(false);
+  });
+
+  test('a test file that Given.js refused to load fails the run', async () => {
+    const reporter = reporterOf();
+    reporter.onError({ message: 'Error: not ours' });
+    reporter.onError({ message: 'GivenError: scenario({ row }): a row is an object.' });
+    expect(await reporter.onEnd()).toEqual({ status: 'failed' });
+    expect(printed).toEqual(['Given.js: scenario({ row }): a row is an object.\n']);
+  });
+
+  test('a refused merge throws, which alone fails merge-reports', async () => {
+    await expect(run(reporterOf({ _mode: 'merge' }), refusing)).rejects.toThrow(
+      'no report was written',
+    );
+  });
+
+  test('a report that cannot be built is refused, and another error is thrown', async () => {
+    writeFileSync(join(dir, 'language.ts'), "throw new Error('broken');");
+    const glossary = { module: 'language.ts' };
+    expect(await run(reporterOf({ glossary }))).toEqual({ status: 'failed' });
+    expect(printed[0]).toContain('cannot load the glossary module language.ts');
+    // A file where the report's directory belongs.
+    await expect(run(reporterOf({ output: 'package.json' }))).rejects.toThrow();
+  });
+});
+
+describe('a Markdown glossary', () => {
+  test('is in the report, and its module is generated before a test file loads', async () => {
+    writeFileSync(
+      join(dir, 'GLOSSARY.md'),
+      '| Term | Meaning |\n|---|---|\n| Guest | A person who pays. |\n',
+    );
+    const glossary = { file: 'GLOSSARY.md', format: 'table', generate: 'pg.ts' } as const;
+    const reporter = reporterOf({ glossary });
+    const module = readFileSync(join(dir, 'pg.ts'), 'utf8');
+    expect(module).toContain("import { term } from '@given-js/playwright';");
+    expect(module).toContain('Do not edit: the reporter rewrites it as a run starts.');
+    await run(reporter);
+    expect(report().glossary?.terms.map((t) => t.canonical)).toEqual(['Guest']);
+  });
+
+  test('without a Playwright config, paths start at the working directory', () => {
+    expect(() => new GivenReporter()).not.toThrow();
+  });
+});

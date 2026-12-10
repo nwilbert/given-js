@@ -7,7 +7,6 @@ import { describe, expect, test } from 'vitest';
 
 const PACKAGES = fileURLToPath(new URL('../../', import.meta.url));
 const CORE = join(PACKAGES, 'core', 'src');
-const ADAPTER = join(PACKAGES, 'vitest', 'src');
 
 // Each folder of Core's sources, and the folders it may import; '' is Core's root.
 const ALLOWED: Record<string, readonly string[]> = {
@@ -65,15 +64,17 @@ describe('Core', () => {
   });
 });
 
-describe('the Vitest adapter', () => {
+describe.each(['vitest', 'playwright'])('the %s adapter', (name) => {
+  const adapter = join(PACKAGES, name, 'src');
+
   test('reaches Core only through @given-js/core', () => {
-    const violations = importsIn(ADAPTER)
+    const violations = importsIn(adapter)
       .filter((found) =>
         found.request.startsWith('.')
-          ? relative(ADAPTER, resolve(dirname(found.file), found.request)).startsWith('..')
+          ? relative(adapter, resolve(dirname(found.file), found.request)).startsWith('..')
           : found.request.startsWith('@given-js/core/'),
       )
-      .map((found) => shown(found, ADAPTER));
+      .map((found) => shown(found, adapter));
     expect(violations).toEqual([]);
   });
 });

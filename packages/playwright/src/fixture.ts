@@ -1,0 +1,96 @@
+import {
+  type CallSite,
+  configure,
+  enterBody,
+  finishTest,
+  startTest,
+  type StepMirror,
+} from '@given-js/core';
+import {
+  type PlaywrightTestArgs,
+  type PlaywrightTestOptions,
+  type PlaywrightWorkerArgs,
+  type PlaywrightWorkerOptions,
+  test as base,
+  type TestInfo,
+  type TestType,
+} from '@playwright/test';
+import { annotationOf, type Recording, RESERVED, stepKey } from './recording.ts';
+import { rowOf } from './scenario.ts';
+
+/** The parts of a TestInfo the recording takes. */
+export type RecordedTest = Pick<
+  TestInfo,
+  'annotations' | 'attachments' | 'errors' | 'testId' | 'titlePath'
+>;
+
+let mirrored: string[] = [];
+
+/** Shows each step in Playwright's own step tree, at the line that wrote it. */
+export const stepMirror: StepMirror = {
+  // Unawaited and empty: a step line takes no callback, so it can only mark where its step began.
+  line(title, site) {
+    void base.step(title, () => undefined, located(title, site));
+  },
+  helper<T>(title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>> {
+    const step = base.step(title, async () => await fn(), located(title, site));
+    return step as Promise<Awaited<T>>;
+  },
+};
+
+function located(title: string, site: CallSite | null): { location?: CallSite } {
+  if (!site) return {};
+  mirrored.push(stepKey(title, site));
+  return { location: site };
+}
+
+/** Records the test while `use` runs it, and attaches the recording to its result. */
+export async function recordTest(testInfo: RecordedTest, use: () => Promise<void>): Promise<void> {
+  const given = annotationOf(testInfo.annotations);
+  const row = given ? rowOf(given.key) : undefined;
+  mirrored = [];
+  startTest({
+    testId: testInfo.testId,
+    name: testInfo.titlePath.slice(1).join(' › '),
+    scenario: given !== null,
+    // A copy, so that a body which changes its row is still compared with the cells as declared.
+    row: row ? { ...row } : null,
+  });
+  // Nothing public tells a fixture when the hooks end and the body begins. The reporter finds the
+  // steps of hooks in Playwright's step tree, and refuses those that do not belong there.
+  enterBody();
+  await use();
+  const recorded = finishTest(testInfo.testId, testInfo.errors.length > 0);
+  if (!given) return;
+  const recording: Recording = { recorded, mirrored };
+  // Not testInfo.attach(), which adds a step of its own to the tree.
+  testInfo.attachments.push({
+    name: RESERVED,
+    contentType: 'application/json',
+    body: Buffer.from(JSON.stringify(recording)),
+  });
+}
+
+/** Playwright's `test`, which records the steps of its scenarios. */
+export const test: TestType<
+  PlaywrightTestArgs & PlaywrightTestOptions,
+  PlaywrightWorkerArgs & PlaywrightWorkerOptions
+> = base.extend<{ _given: undefined }, { _givenWorker: undefined }>({
+  // Automatic worker fixtures are set up before any hook, so a helper a beforeAll calls returns a
+  // promise as in a test.
+  _givenWorker: [
+    // eslint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from its first parameter
+    async ({}, use) => {
+      configure({ mirror: stepMirror });
+      await use(undefined);
+    },
+    { scope: 'worker', auto: true, box: true },
+  ],
+  _given: [
+    // eslint-disable-next-line no-empty-pattern -- as above
+    async ({}, use, testInfo) => {
+      await recordTest(testInfo, () => use(undefined));
+    },
+    { auto: true, box: true },
+  ],
+});

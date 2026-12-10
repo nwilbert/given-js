@@ -150,7 +150,7 @@ describe('npx given glossary', () => {
   test('fails without generate', async () => {
     const root = project({ glossary: { file: 'GLOSSARY.md', format: 'table' } });
     expect((await given(root, glossaryArgs)).stderr).toBe(
-      'Given.js: given({ glossary }) names no module to generate.\n',
+      'Given.js: the glossary option names no module to generate.\n',
     );
   });
 
@@ -164,7 +164,7 @@ describe('npx given glossary', () => {
 
   test('fails without a glossary', async () => {
     expect((await given(project({}), glossaryArgs)).stderr).toBe(
-      'Given.js: given({ glossary }) names no module to generate.\n',
+      'Given.js: the glossary option names no module to generate.\n',
     );
   });
 

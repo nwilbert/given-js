@@ -7,8 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm coverage:core && pnpm coverage:adapter && pnpm test:packed && pnpm audit",
-    "build": "tsc -b packages/core/tsconfig.build.json packages/vitest/tsconfig.build.json",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm coverage:core && pnpm coverage:adapter && pnpm coverage:playwright && pnpm test:packed && pnpm audit",
+    "build": "tsc -b packages/core/tsconfig.build.json packages/vitest/tsconfig.build.json packages/playwright/tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -16,6 +16,7 @@
     "test": "node --conditions=@given-js/source node_modules/vitest/vitest.mjs run --configLoader native",
     "coverage:core": "pnpm build && vitest run --config vitest.core.config.ts",
     "coverage:adapter": "pnpm build && node scripts/coverage-adapter.ts",
+    "coverage:playwright": "pnpm build && vitest run --config vitest.playwright.config.ts",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
     "deps:outdated": "node scripts/outdated.ts",
     "schema:types": "node packages/core/scripts/schema-types.ts",

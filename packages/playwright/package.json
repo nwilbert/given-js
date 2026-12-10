@@ -1,0 +1,52 @@
+{
+  "name": "@given-js/playwright",
+  "version": "0.0.0",
+  "description": "Given.js for Playwright Test: scenario, test and reporter.",
+  "license": "MIT",
+  "homepage": "https://nwilbert.github.io/given-js/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nwilbert/given-js.git",
+    "directory": "packages/playwright"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "@given-js/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./reporter": {
+      "@given-js/source": "./src/reporter.ts",
+      "types": "./dist/reporter.d.ts",
+      "default": "./dist/reporter.js"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./reporter": {
+        "types": "./dist/reporter.d.ts",
+        "default": "./dist/reporter.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@given-js/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.65.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:"
+  }
+}

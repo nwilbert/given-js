@@ -1,7 +1,7 @@
 // What the adapters use: a suite reaches Core only through its adapter's re-exports.
 export type * from './schema.ts';
 export type * from './capture.ts';
-export { narrationText } from './capture.ts';
+export { narrationText, scenarioKey } from './capture.ts';
 export { fmt, literal, type Format, type Formatted, type Literal } from './printer.ts';
 export {
   endBlockSetup,
@@ -42,7 +42,7 @@ export { requestedOutput, writeReport } from './report/write.ts';
 export { pytestGivenCommand, runPytestGiven } from './report/pytest-given.ts';
 export { renderFormats, requestedFormats, type ReportFormat } from './report/render.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
-export { GivenError, isRefusal, messageOf, prefixed } from './errors.ts';
+export { GivenError, invariant, isRefusal, messageOf, prefixed } from './errors.ts';
 export { readWorkerGlossary, type GlossaryOptions } from './glossary/read.ts';
 export {
   checkGlossary,

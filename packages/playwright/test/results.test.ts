@@ -1,0 +1,224 @@
+import { describe, expect, test } from 'vitest';
+import { named } from '@given-js/core';
+import type { TestError } from '@playwright/test/reporter';
+import { scenario } from '../src/scenario.ts';
+import { stepKey } from '../src/recording.ts';
+import { refusalOf, refusalsIn, scenarioResults } from '../src/results.ts';
+import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
+
+const results = (...tests: FakeTest[]) => scenarioResults(fakeSuite(...tests.map(fakeTest)));
+
+function only(fake: Omit<FakeTest, 'title'>) {
+  const [result] = results({ title: 'Paying', ...fake });
+  if (!result) throw new Error('no result');
+  return result;
+}
+
+const refused: TestError = { message: 'Error: refused', stack: 'Error: refused\n at x (a.ts:1:2)' };
+const skip = { type: 'skip', description: 'out of beans' };
+
+describe('a status', () => {
+  const beforeHooks = (error: TestError) =>
+    fakeStep('hook', 'Before Hooks', { steps: [fakeStep('hook', 'beforeEach hook', { error })] });
+  const failing = fakeResult({ status: 'failed', errors: [refused] });
+
+  test.for<[string, Omit<FakeTest, 'title'>, string]>([
+    ['a passed test', {}, 'passed'],
+    ['a failed test', { results: [failing] }, 'failed'],
+    ['a test.fail that failed', { results: [failing], expectedStatus: 'failed' }, 'xfailed'],
+    ['a test.fail that passed', { expectedStatus: 'failed' }, 'failed'],
+    [
+      'a failed hook',
+      {
+        results: [
+          fakeResult({ status: 'failed', errors: [refused], steps: [beforeHooks(refused)] }),
+        ],
+      },
+      'error',
+    ],
+    [
+      'a failed hook beside a failed body',
+      {
+        results: [
+          fakeResult({
+            status: 'failed',
+            errors: [refused, { value: '42' }],
+            steps: [beforeHooks(refused)],
+          }),
+        ],
+      },
+      'failed',
+    ],
+    ['an interrupted test', { results: [fakeResult({ status: 'interrupted' })] }, 'error'],
+    ['a test without a result', { results: [] }, 'skipped'],
+  ])('%s is %s', ([, fake, status]) => {
+    expect(only(fake).status).toBe(status);
+  });
+
+  test('the last attempt decides', () => {
+    expect(only({ results: [failing, fakeResult()] })).toMatchObject({
+      status: 'passed',
+      error: null,
+    });
+  });
+
+  test('a failure without an error of its own says what went wrong', () => {
+    expect(only({ expectedStatus: 'failed' }).error?.message).toBe('Expected to fail, but passed.');
+    const interrupted = only({ results: [fakeResult({ status: 'interrupted' })] });
+    expect(interrupted.error?.message).toBe('Interrupted.');
+  });
+
+  test("a skipped test's reason is its last described skip, or that it did not run", () => {
+    const skipped = [fakeResult({ status: 'skipped' })];
+    const given = { results: skipped, expectedStatus: 'skipped' } as const;
+    expect(only(given).reason).toBeNull();
+    expect(only({ ...given, annotations: [skip, { type: 'fixme' }] }).reason).toBe('out of beans');
+    expect(only({ results: skipped }).reason).toBe('did not run');
+  });
+});
+
+describe('an error', () => {
+  test('loses its colors, and its name leaves the message', () => {
+    const cause = { value: "'worn out'" };
+    const message = '\u001b[31mTypeError: no\nwater\u001b[39m';
+    const stack = `${message}\n    at brew (C:\\suite\\coffee.ts:3:5)`;
+    const { error, further } = only({
+      results: [fakeResult({ status: 'failed', errors: [{ message, stack, cause }, refused] })],
+    });
+    expect(error).toMatchObject({ name: 'TypeError', message: 'no\nwater' });
+    expect(error?.frames).toHaveLength(1);
+    expect(error?.cause).toMatchObject({ name: 'Error', message: "'worn out'" });
+    expect(further.map((e) => e.message)).toEqual(['refused']);
+  });
+
+  test('is a refusal when a GivenError', () => {
+    expect(refusalOf({ message: 'GivenError: no step is open.' })).toBe('no step is open.');
+    expect(refusalOf({ message: 'Error: GivenError: x' })).toBeNull();
+    expect(refusalOf({})).toBeNull();
+  });
+});
+
+describe('scenarios', () => {
+  test('come by file; a test without scenario(…) is none', () => {
+    const found = results(
+      { title: 'c', file: 'C:/suite/b.spec.ts' },
+      { title: 'a', file: 'C:/suite/a.spec.ts' },
+      { title: 'plain', details: null },
+      { title: 'b', file: 'C:/suite/a.spec.ts' },
+    );
+    expect(found.map((r) => r.title)).toEqual(['a', 'b', 'c']);
+  });
+
+  /** One test per row, as a loop around a `test` declares them. */
+  const loop = (rows: object[], fake: Partial<FakeTest> = {}) =>
+    rows.map((row, i) => ({
+      title: `Paying ${String(i)}`,
+      details: declared(`Paying ${String(i)}`, scenario({ row })),
+      ...fake,
+    }));
+  const declared = (_title: string, details: ReturnType<typeof scenario>) => details;
+
+  test("rows take the first one's key order, and rows with other keys are refused", () => {
+    const [, second] = results(
+      ...loop([
+        { euros: 1, served: false },
+        { served: true, euros: 2 },
+      ]),
+    );
+    expect(Object.keys(second?.row?.cells ?? {})).toEqual(['euros', 'served']);
+    expect(() => results(...loop([{ euros: 1 }, { cents: 100 }]))).toThrow(
+      'the rows of "Paying ${String(i)}" have different keys (euros, then cents)',
+    );
+    expect(() => results(...loop([{ euros: 1 }, { euros: 2, served: true }]))).toThrow(
+      'different keys',
+    );
+  });
+
+  test('a project is the first parameter once a scenario ran in two', () => {
+    const rows = [named('a-euro-short', { euros: 1 }), { euros: 2 }];
+    const [one] = results(...loop(rows, { project: 'desktop' }));
+    expect(one?.meta.rowKeys).toEqual(['euros']);
+    const both = results(
+      ...loop(rows, { project: 'desktop' }),
+      ...loop(rows, { project: 'phone' }),
+    );
+    expect(both.map((r) => [r.meta.rowKeys, r.row?.customId])).toEqual([
+      [['project', 'euros'], 'desktop, a-euro-short'],
+      [['project', 'euros'], null],
+      [['project', 'euros'], 'phone, a-euro-short'],
+      [['project', 'euros'], null],
+    ]);
+  });
+
+  test('a row key project is refused only beside the column', () => {
+    const rows = [{ project: 'x' }];
+    expect(results(...loop(rows))).toHaveLength(1);
+    expect(() =>
+      results(...loop(rows, { project: 'desktop' }), ...loop(rows, { project: 'phone' })),
+    ).toThrow('has the key project');
+  });
+
+  test('a repeated test is its first repeat that failed, else its first', () => {
+    const repeat = (repeatEachIndex: number, duration: number, fake: Partial<FakeTest> = {}) => ({
+      title: 'Paying',
+      repeatEachIndex,
+      results: [fakeResult({ duration })],
+      ...fake,
+    });
+    expect(results(repeat(0, 1), repeat(1, 2)).map((r) => r.durationMs)).toEqual([1]);
+    const unexpected = { outcome: 'unexpected' } as const;
+    const failed = results(repeat(0, 1), repeat(1, 2, unexpected), repeat(2, 3, unexpected));
+    expect(failed.map((r) => r.durationMs)).toEqual([2]);
+    expect(() => results(repeat(0, 1), repeat(0, 2))).toThrow(
+      /Paying" ran in two of the merged runs/,
+    );
+  });
+});
+
+describe('refusals', () => {
+  const step = (title: string) => fakeStep('test.step', title, { line: 3 });
+  const refusals = (...tests: FakeTest[]) =>
+    refusalsIn(fakeSuite(...tests.map(fakeTest)), 'C:/suite');
+
+  test('are the GivenErrors of every attempt, each once, with where', () => {
+    const errors = [{ message: 'GivenError: no step is open.' }];
+    const attempts = [
+      fakeResult({ status: 'failed', errors }),
+      fakeResult({ errors }),
+      fakeResult(),
+    ];
+    expect(refusals({ title: 'Paying', describes: ['', 'Kiosk'], results: attempts })).toEqual([
+      'no step is open. (coffee.spec.ts › Kiosk › Paying)',
+    ]);
+  });
+
+  test("are steps of Given.js's in hooks where they do not belong", () => {
+    const titles = ['Given a cup', 'When I pay', 'Then I leave'];
+    const mirrored = titles.map((title) => stepKey(title, { line: 3, column: 1 }));
+    const steps = [
+      fakeStep('hook', 'Before Hooks', {
+        steps: [step('Given a cup'), step('When I pay'), step("When the suite's own step")],
+      }),
+      step('When I pay'),
+      fakeStep('hook', 'After Hooks', { steps: [step('Then I leave'), fakeStep('hook', 'x')] }),
+    ];
+    const found = refusals({
+      title: 'Paying',
+      results: [fakeResult({ steps }, { recorded: null, mirrored })],
+    });
+    expect(found).toEqual([
+      expect.stringContaining('a step ("When I pay") before the test body'),
+      expect.stringContaining('a step ("Then I leave") after the test body'),
+    ]);
+  });
+
+  test("are scenarios that passed under Playwright's own test", () => {
+    const unrecorded = (status: 'passed' | 'failed') => [fakeResult({ status }, null)];
+    expect(refusals({ title: 'Paying', results: unrecorded('passed') })).toEqual([
+      expect.stringContaining('Import test from @given-js/playwright.'),
+    ]);
+    // A failed beforeAll keeps the fixture from running, too.
+    expect(refusals({ title: 'Paying', results: unrecorded('failed') })).toEqual([]);
+    expect(refusals({ title: 'Paying', details: null, results: unrecorded('passed') })).toEqual([]);
+  });
+});

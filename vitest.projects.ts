@@ -15,6 +15,7 @@ export const WORKER_STATE_TESTS = [
   'packages/core/test/shared-steps.test.ts',
   'packages/core/test/source.test.ts',
   'packages/core/test/steps.test.ts',
+  'packages/playwright/test/fixture.test.ts',
   'packages/vitest/test/scenario.test.ts',
 ];
 
