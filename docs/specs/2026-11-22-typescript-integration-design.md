@@ -52,18 +52,17 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 
 **Non-goals**
 
-- Playwright Test. Its main draw is screenshots, which wait for image attachments on the Python
-  side, and its projects, `test.step` and blob reports need design of their own:
-  [Playwright Test](proposed/2026-11-27-typescript-playwright-design.md) holds it for later.
+- Playwright Test. Its projects, parameterized loops, `test.step` and blob reports need design of
+  their own, which [Playwright Test](proposed/2026-11-27-typescript-playwright-design.md) holds.
 - Jest. It needs staging files to carry results from its workers to its reporter, cannot merge
   sharded runs, and loads TypeScript through ts-jest or SWC, two more pipelines for source reading.
   A later adapter.
 - Vitest's browser mode, Bun's and Deno's test runners, `node:test` and Mocha. Browser mode runs
   tests in a browser, where source reading cannot read the test file. The others are later
   adapters.
-- Image attachments. A report holds them once the
-  [image attachments spec](2026-11-27-image-attachments-design.md) lands, and the Playwright spec
-  brings them to TypeScript.
+- Image attachments. They wait for pytest-given's, and
+  [Image Attachments](proposed/2026-12-10-typescript-image-attachments-design.md) holds them for
+  later.
 - Concurrent scenarios within one worker (`test.concurrent`, `describe.concurrent`), and step
   lines in concurrent branches of one test. See
   [Finding the current test](#finding-the-current-test).
@@ -345,7 +344,7 @@ expect(() => machine.buy()).toThrow('sold out');
 
 **`attach(label, content)`** attaches to the open step. A `string` is stored as text,
 and anything else as `json` through `JSON.stringify`, except a `Uint8Array` or a `Buffer`, which
-raises until image attachments arrive with the Playwright spec. Called with no step open, `attach`
+raises until [image attachments](proposed/2026-12-10-typescript-image-attachments-design.md) land. Called with no step open, `attach`
 raises.
 
 **Plain strings.** `When('I buy a coffee');` takes a string, exactly Python's plain string. A

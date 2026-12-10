@@ -42,7 +42,7 @@ export function attach(label: string, content: unknown): void {
     throw new GivenError('attachment labels are plain text; a template literal is fine.');
   }
   if (content instanceof Uint8Array) {
-    throw new GivenError('images arrive with the Playwright spec; attach text or JSON.');
+    throw new GivenError('images are not supported yet; attach text or JSON.');
   }
   const recorder = stepTarget();
   if (!recorder) return;

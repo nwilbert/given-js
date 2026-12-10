@@ -2,26 +2,26 @@
 
 ## Goal
 
-Bring Given.js to Playwright Test, so browser tests narrate their scenarios and attach screenshots.
-This adds `@given-js/playwright` beside `@given-js/vitest`, on the Core the
+Bring Given.js to Playwright Test, so browser tests narrate their scenarios. This adds
+`@given-js/playwright` beside `@given-js/vitest`, on the Core the
 [TypeScript integration](../2026-11-22-typescript-integration-design.md) builds: steps, tagged
 templates, source reading, grouping, the glossary, slugs and the report writer stay as that spec
 describes them. This spec says only what Playwright changes.
 
-It lands after two others: the TypeScript integration, and the
-[image attachments spec](2026-11-27-image-attachments-design.md), since a screenshot is the
-attachment a browser test most wants and the report holds images only from then on.
+It needs nothing new from pytest-given: its reports are report schema v1.
 
 ## Non-goals
 
-- Playwright's videos and traces in the report. The report holds images only, by the image
-  attachments spec's [non-goal](2026-11-27-image-attachments-design.md#non-goals).
+- Screenshots in the report. They wait for
+  [image attachments](2026-12-10-typescript-image-attachments-design.md), which come to every
+  adapter at once. Playwright's own HTML report keeps showing the screenshots a test takes.
+- Playwright's videos and traces in the report.
 - Playwright's component testing.
 
 ## Architecture
 
 ```
- @given-js/core        unchanged
+ @given-js/core        plus the shared options, a title's substitutions, a row per test
  @given-js/playwright  scenario, test (with an automatic fixture), reporter
 ```
 
@@ -34,9 +34,8 @@ re-exports Core's authoring API. A suite imports `scenario`, `test` and the step
 Playwright's test details, with the scenario's metadata in an annotation of a reserved type, so a
 scenario is `test('…', scenario({ … }), async ({ page }) => …)`. The body, its fixtures,
 `testInfo`, `test.fail` and `test.skip(condition, reason)` are Playwright's own. Removing Given.js
-deletes the argument and points the `test` import back at `@playwright/test`. Playwright has no
-`test.for`, so how a parameterized scenario names its rows is an
-[open question](#open-questions).
+deletes the argument and points the `test` import back at `@playwright/test`. Options are `tags`,
+`groupCases` and `row` (see [Parameterized scenarios](#parameterized-scenarios)).
 
 **Tags.** `scenario(…)` puts its tags in the details' `tag`, with the leading `@` Playwright
 requires, plus `@given`, and the report shows each tag without the `@`. `--grep @given` selects the
@@ -57,17 +56,6 @@ steps do (see the TypeScript integration's [Recorders](../2026-11-22-typescript-
 Such a helper returns a promise, even for a synchronous `fn`, since Playwright's steps are
 asynchronous. `box` stays off, so a helper's error points at the line that threw, as under Vitest.
 
-**Screenshots.** `attach` takes a `Uint8Array` or a `Buffer` as an image, by the rules of the
-[image attachments spec](2026-11-27-image-attachments-design.md#writing):
-`attach('Cart', await page.screenshot())`. The files go beside the report, by the
-[image attachments spec](2026-11-27-image-attachments-design.md#the-schema), in any layout, since a
-reader only follows `path`. The same `attach` then takes images under Vitest too.
-
-**A project is a parameter.** Playwright runs each test once per configured project (`chromium`,
-`firefox`, `webkit`), as pytest-playwright parametrizes a test by browser. With more than one
-project, each case carries a `project` parameter, so a plain scenario becomes a grouped one whose
-table has one row per project. A row key named `project` then fails the run.
-
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture is set up inside the first test that
 uses it, after the automatic fixture, so its step lands in that test, as a Vitest file fixture's
@@ -76,11 +64,99 @@ first test of the hook's block, and nothing public names the block itself. Its s
 nothing and warns once, as does an `afterAll` step, so shared setup goes unnarrated under
 Playwright (see [Open questions](#open-questions)).
 
+## Parameterized scenarios
+
+Playwright has no `test.for`. A suite loops over its rows and declares one test per row, and
+Playwright refuses two tests of one title, so the title names the row. `scenario({ row })` says
+which row a test is:
+
+```ts
+for (const { euros, served } of [
+  { euros: 1, served: false },
+  { euros: 2, served: true },
+]) {
+  test(`Paying ${euros} euros`, scenario({ row: { euros, served } }), async ({ page }) => {
+    When`I insert ${euros} euros`;
+    await page.getByRole('button', { name: `${euros} €` }).click();
+    Then`the coffee ${served ? 'is served' : 'is refused'}`;
+    await expect(page.getByText('Enjoy!')).toBeVisible({ visible: served });
+  });
+}
+```
+
+This reports as one scenario, `Paying {euros} euros`, with a parameter table of two rows. Removing
+Given.js deletes the argument, and the loop, its rows and the title are the suite's own.
+`rows.forEach(…)`, which Playwright's documentation uses, works the same.
+
+- **The row** is an object whose keys are the columns, as a `cases(…)` row is under Vitest. The
+  substitutions name its keys, so the loop destructures it. A loop variable the row leaves out is
+  narrated as any other `const` is: where it varies, it becomes a `derived` column.
+- **Which tests are one scenario.** Those whose `scenario({ row })` is the same call, by its file,
+  line and column, under the same `test.describe` titles. So a loop around an untitled
+  `test.describe(() => { … })`, which gives each row its own `beforeEach` or `test.use`, still
+  makes one scenario, and a loop around a titled `test.describe` whose title names the row makes one
+  scenario per row.
+- **Case IDs** are Vitest's: the values joined with `, `, or the ID `named(…)` gave the row. The
+  symbol `named` sets is on the row itself, so such a row is passed whole:
+
+  ```ts
+  for (const row of [named('a-euro-short', { euros: 1, served: false }), { euros: 2, served: true }]) {
+    const { euros, served } = row;
+    test(`Paying ${euros} euros`, scenario({ row }), async ({ page }) => { … });
+  }
+  ```
+
+- **The order of the cases** is the order the loop declared them, not the one they ran in, which
+  `--shuffle` and workers change.
+- **`cases(…)` is not exported.** The row is on the test itself, so nothing needs handing over.
+- **`groupCases: false`** gives one per-case scenario per row, as under Vitest.
+
+**Titles.** The title's substitutions are read from the source, as a step's are, and follow the same
+rules: `${euros}` naming a row key becomes that column's placeholder, and
+`${served ? 'served' : 'refused'}` on a Boolean row key becomes a phrase pair. Any other substitution
+fails the run, as a `$name` naming no row key does under Vitest. The brace tokens for term refs
+work as they do there. `$name` and `{name:a|b}` are Vitest's forms: Playwright would print them as
+written, and Given.js leaves them as text. When the title is not a literal in the `test` call that
+takes the `scenario(…)`, as in a helper that declares tests, each row reports its own per-case
+scenario, with a warning.
+
+**Refusals.** The [rejected authoring forms](../2026-11-22-typescript-integration-design.md#grouping)
+fail the run as they do under Vitest, and so do rows of one scenario with different keys. A loop
+whose `scenario()` has no `row` is not refused: its tests have titles of their own and report as
+separate scenarios, which is what such a suite shows without Given.js.
+
+**Alternatives.**
+
+- `cases(rows)` as the loop's iterable, remembering the row it last handed out for the next
+  `scenario()`. It reads like Vitest and repeats no keys. But the row would travel in hidden state,
+  which `forEach`, `map` and an index loop each reach another way, and a missed one silently gives a
+  wrong row.
+- A `test.for` of our own on the exported `test`. It is a runner function that Playwright lacks, so
+  removing Given.js would rewrite the test.
+
+### Projects
+
+Playwright runs each test once per configured project (`chromium`, `firefox`, `webkit`), as
+pytest-playwright parametrizes a test by browser. When a scenario's tests ran in more than one
+project, `project` is its first parameter: a plain scenario gets a table with one row per project, and
+a parameterized one a row per project and row. Case IDs start with it, as pytest's do:
+`chromium`, `chromium, 2, true`, `chromium, a-euro-short`. A scenario that ran in one project has
+no such column, so a `setup` project adds none to the others.
+
+A row key named `project` fails the run when the column is there.
+
 ## Runtime capture
 
 **The current test.** `@given-js/playwright` exports `test`, Playwright's `test` extended with an
 automatic fixture that takes `testInfo` and sets the current test. The reporter does not match
 cases by ID: it reads each case from the result it arrives with (see [Shards](#shards)).
+
+**The row.** `scenario(…)` runs in every process that loads the test file. Its annotation holds the
+call site, the test's position among that call's tests, and the row's printed cells and custom ID,
+all JSON. A test that is skipped before it starts reaches no worker, and its annotation still
+tells the reporter its row. The fixture needs the row's values themselves, to compare a
+substitution with its row key, and finds them by that annotation in the worker, which loaded the file
+too ([spike 4](#spikes)).
 
 **From worker to reporter.** The automatic fixture attaches the recorded case to the test result
 as a JSON attachment under a reserved name starting with `_`. It reaches the reporter with the
@@ -91,7 +167,9 @@ attempt's.
 
 **Shards.** `npx playwright merge-reports` replays every shard's blob report into the configured
 reporters, attachments included, so the reporter builds one report from a sharded run as it does
-for Vitest. [Spike 3](#spikes) found a merged run identical to an unsharded one.
+for Vitest. [Spike 3](#spikes) found a merged run identical to an unsharded one. With
+`fullyParallel`, Playwright splits a file's tests across shards, so one shard's own report can hold
+some of a scenario's rows. The merged report holds them all.
 
 Merging blobs of separate full runs, one per operating system say, is not sharding: the reporter
 receives every test twice, and `merge-reports` appends a suffix to the second copy's test ID, so
@@ -115,6 +193,8 @@ guessed. It reports hooks as steps of the category `hook`, which tells `error` f
 
 **Identities.** Playwright joins a full name with ` › `, so `id` and `case_identity.node_id` do
 too, and a case's node ID puts its project first.
+A parameterized scenario's `id` takes the title as the source declares it, `Paying ${euros} euros`, so
+it stays the same when a row changes, and its cases' node IDs take the title Playwright formatted.
 
 ## The report
 
@@ -142,14 +222,14 @@ one does.
 ## Testing
 
 A small Playwright suite against a static page writes a golden report beside the Vitest ones, with
-a screenshot, two projects and a retried test, and runs sharded and not.
+a parameterized scenario, two projects and a retried test, and runs sharded and not.
 
 ## Phases
 
 1. **Spikes** (below).
 2. **The adapter.** Scenarios, the fixture, the reporter, `test.step`, tags. First, the shared
    options move to Core (above).
-3. **Images and projects.** Screenshots, projects as a parameter.
+3. **Parameterized scenarios.** Rows, titles with substitutions, then projects as a parameter.
 4. **Shards.**
 
 ## Spikes
@@ -168,15 +248,16 @@ a screenshot, two projects and a retried test, and runs sharded and not.
 3. **Merged shards.** *Done.* `merge-reports` hands the reporter the same test IDs, attachments,
    step trees, statuses and retries as an unsharded run. Merging separate full runs salts the
    second copy's test IDs.
+4. **Rows from a loop.** *Done*, under Playwright Test 1.65. Every iteration's `scenario(…)` has the
+   same call site, in `for…of`, `forEach` and a `test.describe` in the loop. The annotation reaches
+   the fixture and the reporter, for a `test.skip` too, and finds the row object in the worker. Two
+   tests of one title fail to load.
 
 ## Open questions
 
 - **Shared setup.** A `beforeAll` step needs the hook's block, which no public API names.
   Source reading could find the `test.describe` call around the step's call site when the step
   is written in the hook itself, but not in a helper the hook calls.
-- **Parameterized scenarios.** A Playwright suite loops over its rows and declares one test per
-  row. `scenario({ row })` in the loop could name each case's row, and removing Given.js deletes it
-  with the argument.
 
 ## Left to the builder
 
