@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Coffee kiosk</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      /* A phone has room for one column. */
+      @media (max-width: 600px) {
+        body {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section aria-label="Order">
+      <p>A coffee costs 2 €.</p>
+      <button id="coin">Insert 1 €</button>
+      <button id="buy">Buy a coffee</button>
+      <button id="cancel">Cancel</button>
+    </section>
+    <section aria-label="Display">
+      <p id="credit">Credit: 0 €</p>
+      <p role="status"></p>
+    </section>
+    <script>
+      const PRICE = 2;
+      let credit = 0;
+      const on = (id, action) => {
+        document.getElementById(id).addEventListener('click', () => {
+          const message = action();
+          document.getElementById('credit').textContent = `Credit: ${credit} €`;
+          document.querySelector('[role=status]').textContent = message ?? '';
+        });
+      };
+      on('coin', () => {
+        credit += 1;
+      });
+      on('buy', () => {
+        if (credit < PRICE) return `Insert ${PRICE - credit} € more`;
+        credit -= PRICE;
+        return 'Enjoy your coffee';
+      });
+      on('cancel', () => {
+        const returned = credit;
+        credit = 0;
+        return `Returned ${returned} €`;
+      });
+    </script>
+  </body>
+</html>

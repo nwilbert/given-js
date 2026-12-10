@@ -61,24 +61,34 @@ if (failures.length > 0) {
 /** Runs the example `name` as the e2e test does, and returns its report's path. */
 function run(name: string, failures: string[]): string | null {
   const dir = join(examples, name);
-  const config = readdirSync(dir).find((f) => /^vitest\.config\.[cm]?[jt]s$/.test(f)) ?? '';
+  const config = readdirSync(dir).find((f) => /^(vitest|playwright)\.config\.[cm]?[jt]s$/.test(f));
+  const path = relative(repo, join(dir, config ?? ''));
   const output = join(out, 'runs', name);
-  const args = ['--conditions=@given-js/source', vitestBin(), 'run', '--reporter=dot'];
-  args.push('--config', relative(repo, join(dir, config)), '--configLoader', 'native');
+  const args = config?.startsWith('playwright.')
+    ? [bin('playwright', '@playwright/test', 'cli.js'), 'test', '--output', join(out, 'results')]
+    : [bin('vitest', 'vitest', 'vitest.mjs'), 'run', '--reporter=dot', '--configLoader', 'native'];
+  args.push('--config', path);
   const result = spawnSync(process.execPath, args, {
     cwd: repo,
     encoding: 'utf8',
-    env: { ...process.env, GIVEN_OUTPUT: output, NO_COLOR: '1' },
+    env: {
+      ...process.env,
+      GIVEN_OUTPUT: output,
+      NO_COLOR: '1',
+      // The runner's workers inherit it, too.
+      NODE_OPTIONS: '--conditions=@given-js/source',
+    },
   });
   const report = join(output, 'report.json');
-  // The examples hold one failing scenario on purpose, so Vitest exits with 1.
+  // The examples hold one failing scenario on purpose, so the runner exits with 1.
   if (result.status !== null && result.status <= 1 && existsSync(report)) return report;
   const why = result.error?.message ?? `${result.stdout}${result.stderr}`.trim();
   failures.push(`${name} (run): ${why}`);
   return null;
 }
 
-function vitestBin(): string {
-  const require = createRequire(join(repo, 'packages', 'vitest', 'package.json'));
-  return join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
+/** A runner's CLI, as the adapter's package resolves it. */
+function bin(adapter: string, runner: string, file: string): string {
+  const require = createRequire(join(repo, 'packages', adapter, 'package.json'));
+  return join(dirname(require.resolve(`${runner}/package.json`)), file);
 }

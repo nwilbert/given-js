@@ -1,0 +1,724 @@
+{
+  "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
+  "metadata": {
+    "project": "coffee-kiosk-example",
+    "timestamp": "<timestamp>",
+    "tools": [
+      {
+        "role": "language",
+        "name": "TypeScript",
+        "version": "<version>"
+      },
+      {
+        "role": "runtime",
+        "name": "Node.js",
+        "version": "<version>"
+      },
+      {
+        "role": "runner",
+        "name": "@playwright/test",
+        "version": "<version>"
+      },
+      {
+        "role": "recorder",
+        "name": "@given-js/playwright",
+        "version": "<version>"
+      }
+    ],
+    "commit_sha": "<sha>",
+    "title": "Coffee Kiosk Example",
+    "report_url": null,
+    "kind": "report",
+    "schema_version": 1
+  },
+  "scenarios": [
+    {
+      "id": "coffee-kiosk.spec.ts › Paying ${euros} €, and the coffee is ${served ? 'served' : 'refused'}",
+      "narration": {
+        "text": "Paying {euros} €, and the coffee is {served / refused}",
+        "parts": [
+          {
+            "value": "Paying "
+          },
+          {
+            "name": "euros",
+            "column_id": "euros",
+            "literal": false,
+            "phrases": null
+          },
+          {
+            "value": " €, and the coffee is "
+          },
+          {
+            "name": "served",
+            "column_id": "served",
+            "literal": false,
+            "phrases": {
+              "true": "served",
+              "false": "refused"
+            }
+          }
+        ]
+      },
+      "suite": [
+        "coffee-kiosk.spec.ts"
+      ],
+      "case_identity": null,
+      "slug": "coffee-kiosk/paying-euros-and-the-coffee-is-served-served-refused",
+      "tags": [
+        "checkout"
+      ],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee kiosk that charges 2 €",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "I insert {euros} €",
+            "parts": [
+              {
+                "value": "I insert "
+              },
+              {
+                "name": "euros",
+                "column_id": "euros",
+                "literal": false,
+                "phrases": null
+              },
+              {
+                "value": " €"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "I buy a coffee",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the kiosk {serves it / asks for the rest}",
+            "parts": [
+              {
+                "value": "the kiosk "
+              },
+              {
+                "name": "served",
+                "column_id": "served",
+                "literal": false,
+                "phrases": {
+                  "true": "serves it",
+                  "false": "asks for the rest"
+                }
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "project",
+            "name": "project",
+            "kind": "param"
+          },
+          {
+            "id": "euros",
+            "name": "euros",
+            "kind": "param"
+          },
+          {
+            "id": "served",
+            "name": "served",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "desktop, a-euro-short",
+            "node_id": "desktop › coffee-kiosk.spec.ts › Paying 1 €, and the coffee is refused [desktop, a-euro-short]",
+            "values": [
+              "desktop",
+              "1",
+              false
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": true,
+            "reason": null
+          },
+          {
+            "id": "desktop, 2, true",
+            "node_id": "desktop › coffee-kiosk.spec.ts › Paying 2 €, and the coffee is served [desktop, 2, true]",
+            "values": [
+              "desktop",
+              "2",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "desktop, 3, true",
+            "node_id": "desktop › coffee-kiosk.spec.ts › Paying 3 €, and the coffee is served [desktop, 3, true]",
+            "values": [
+              "desktop",
+              "3",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "phone, a-euro-short",
+            "node_id": "phone › coffee-kiosk.spec.ts › Paying 1 €, and the coffee is refused [phone, a-euro-short]",
+            "values": [
+              "phone",
+              "1",
+              false
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": true,
+            "reason": null
+          },
+          {
+            "id": "phone, 2, true",
+            "node_id": "phone › coffee-kiosk.spec.ts › Paying 2 €, and the coffee is served [phone, 2, true]",
+            "values": [
+              "phone",
+              "2",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "phone, 3, true",
+            "node_id": "phone › coffee-kiosk.spec.ts › Paying 3 €, and the coffee is served [phone, 3, true]",
+            "values": [
+              "phone",
+              "3",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffee-kiosk.spec.ts",
+        "line": 27
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "coffee-kiosk.spec.ts › Cancelling an order returns the money",
+      "narration": {
+        "text": "Cancelling an order returns the money",
+        "parts": []
+      },
+      "suite": [
+        "coffee-kiosk.spec.ts"
+      ],
+      "case_identity": null,
+      "slug": "coffee-kiosk/cancelling-an-order-returns-the-money",
+      "tags": [
+        "checkout"
+      ],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee kiosk that charges 2 €",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "I insert 2 €",
+            "parts": [
+              {
+                "value": "I insert "
+              },
+              {
+                "rendered": "2"
+              },
+              {
+                "value": " €"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "I cancel the order",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "I get 2 € back",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the kiosk holds no credit of mine",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [
+            {
+              "label": "Display",
+              "content": "Credit: 0 €",
+              "content_type": "text"
+            }
+          ],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "project",
+            "name": "project",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "desktop",
+            "node_id": "desktop › coffee-kiosk.spec.ts › Cancelling an order returns the money [desktop]",
+            "values": [
+              "desktop"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "phone",
+            "node_id": "phone › coffee-kiosk.spec.ts › Cancelling an order returns the money [phone]",
+            "values": [
+              "phone"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffee-kiosk.spec.ts",
+        "line": 42
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "coffee-kiosk.spec.ts › The display fits the screen",
+      "narration": {
+        "text": "The display fits the screen",
+        "parts": []
+      },
+      "suite": [
+        "coffee-kiosk.spec.ts"
+      ],
+      "case_identity": null,
+      "slug": "coffee-kiosk/the-display-fits-the-screen",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee kiosk that charges 2 €",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "I look at the kiosk on a {phone / desktop}",
+            "parts": [
+              {
+                "value": "I look at the kiosk on a "
+              },
+              {
+                "name": "isMobile",
+                "column_id": "derived:0",
+                "literal": false,
+                "phrases": {
+                  "true": "phone",
+                  "false": "desktop"
+                }
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the display is {below / beside} the buttons",
+            "parts": [
+              {
+                "value": "the display is "
+              },
+              {
+                "name": "isMobile",
+                "column_id": "derived:0",
+                "literal": false,
+                "phrases": {
+                  "true": "below",
+                  "false": "beside"
+                }
+              },
+              {
+                "value": " the buttons"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "project",
+            "name": "project",
+            "kind": "param"
+          },
+          {
+            "id": "derived:0",
+            "name": "isMobile",
+            "kind": "derived"
+          }
+        ],
+        "cases": [
+          {
+            "id": "desktop",
+            "node_id": "desktop › coffee-kiosk.spec.ts › The display fits the screen [desktop]",
+            "values": [
+              "desktop",
+              false
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "phone",
+            "node_id": "phone › coffee-kiosk.spec.ts › The display fits the screen [phone]",
+            "values": [
+              "phone",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffee-kiosk.spec.ts",
+        "line": 56
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "coffee-kiosk.spec.ts › Retry rendering (passes on its second attempt)",
+      "narration": {
+        "text": "Retry rendering (passes on its second attempt)",
+        "parts": []
+      },
+      "suite": [
+        "coffee-kiosk.spec.ts"
+      ],
+      "case_identity": null,
+      "slug": "coffee-kiosk/retry-rendering-passes-on-its-second-attempt",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee kiosk that charges 2 €",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the kiosk is slow to start",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report shows the attempt that passed",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "project",
+            "name": "project",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "desktop",
+            "node_id": "desktop › coffee-kiosk.spec.ts › Retry rendering (passes on its second attempt) [desktop]",
+            "values": [
+              "desktop"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "phone",
+            "node_id": "phone › coffee-kiosk.spec.ts › Retry rendering (passes on its second attempt) [phone]",
+            "values": [
+              "phone"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffee-kiosk.spec.ts",
+        "line": 64
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "coffee-kiosk.spec.ts › Failure rendering (intentionally failing)",
+      "narration": {
+        "text": "Failure rendering (intentionally failing)",
+        "parts": []
+      },
+      "suite": [
+        "coffee-kiosk.spec.ts"
+      ],
+      "case_identity": null,
+      "slug": "coffee-kiosk/failure-rendering-intentionally-failing",
+      "tags": [],
+      "status": "failed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a coffee kiosk that charges 2 €",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "I buy a coffee without paying",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the kiosk serves it",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "project",
+            "name": "project",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "desktop",
+            "node_id": "desktop › coffee-kiosk.spec.ts › Failure rendering (intentionally failing) [desktop]",
+            "values": [
+              "desktop"
+            ],
+            "status": "failed",
+            "error": {
+              "message": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Enjoy your coffee\"\nReceived: \"Insert 2 € more\"",
+              "frames": [
+                {
+                  "path": "coffee-kiosk.spec.ts",
+                  "line": 75,
+                  "func": "",
+                  "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
+                  "is_internal": false
+                }
+              ],
+              "error_tail": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Enjoy your coffee\"\nReceived: \"Insert 2 € more\"",
+              "causes": [],
+              "further": []
+            },
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "phone",
+            "node_id": "phone › coffee-kiosk.spec.ts › Failure rendering (intentionally failing) [phone]",
+            "values": [
+              "phone"
+            ],
+            "status": "failed",
+            "error": {
+              "message": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Enjoy your coffee\"\nReceived: \"Insert 2 € more\"",
+              "frames": [
+                {
+                  "path": "coffee-kiosk.spec.ts",
+                  "line": 75,
+                  "func": "",
+                  "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
+                  "is_internal": false
+                }
+              ],
+              "error_tail": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Enjoy your coffee\"\nReceived: \"Insert 2 € more\"",
+              "causes": [],
+              "further": []
+            },
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "coffee-kiosk.spec.ts",
+        "line": 71
+      },
+      "story_ids": [],
+      "pins": null
+    }
+  ],
+  "glossary": null,
+  "stories": []
+}

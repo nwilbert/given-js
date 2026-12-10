@@ -247,6 +247,15 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@24.19.4))
 
+  examples/coffee-kiosk:
+    devDependencies:
+      '@given-js/playwright':
+        specifier: workspace:*
+        version: link:../../packages/playwright
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.2
+
   examples/coffeeshop:
     devDependencies:
       '@given-js/vitest':

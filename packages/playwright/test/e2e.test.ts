@@ -3,8 +3,17 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import type { Report, Scenario } from '@given-js/core';
 import { validateReport } from '../../core/test/validate.ts';
-import { normalized, readReport } from '../../vitest/test/golden.ts';
-import { fixture, playwright, runTests, temp } from './run-playwright.ts';
+import {
+  goldenPath,
+  normalized,
+  playwrightExamples,
+  readGolden,
+  readReport,
+  repo,
+  runForReport,
+  writeJson,
+} from '../../vitest/test/golden.ts';
+import { cli, fixture, fromSource, playwright, runTests, temp } from './run-playwright.ts';
 
 const TIMEOUT = { timeout: 120_000 };
 
@@ -34,6 +43,18 @@ function table(scenario: Scenario) {
   const cases = scenario.parameters?.cases.map((c) => [c.id, ...c.values]);
   return { columns, cases };
 }
+
+describe.for(playwrightExamples)('the %s example', ([name, config]) => {
+  test('writes the committed report', TIMEOUT, async () => {
+    const args = ['test', '--output', temp('results'), '--config', join('examples', name, config)];
+    const written = await runForReport(repo, [cli, ...args], fromSource);
+    expect(validateReport(written)).toEqual([]);
+    if (process.env.UPDATE_GOLDEN) {
+      writeJson(goldenPath(name), normalized(written));
+    }
+    expect(normalized(written)).toEqual(readGolden(name));
+  });
+});
 
 describe('a run of the outcomes suite', () => {
   test("reports each of Playwright's outcomes as a status", TIMEOUT, async () => {

@@ -29,6 +29,8 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       # The root install is for the examples, which the script runs to render fresh reports.
       - run: pnpm install --frozen-lockfile
+      # The coffee kiosk example runs in a browser.
+      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
       - run: node scripts/render-examples.ts --html website/static/examples
       - run: pnpm install --frozen-lockfile
         working-directory: website

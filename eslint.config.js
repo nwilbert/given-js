@@ -32,5 +32,12 @@ export default defineConfig(
       '@typescript-eslint/no-unused-expressions': ['error', { allowTaggedTemplates: true }],
     },
   },
+  {
+    // A loop's title names the row's values as they are: `Paying ${euros} €`.
+    files: ['examples/**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+    },
+  },
   prettier,
 );

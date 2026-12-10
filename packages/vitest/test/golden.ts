@@ -51,7 +51,7 @@ export async function runNode(
   }
 }
 
-/** Each example under examples/ and its Vitest config. */
+/** Each example under examples/ that runs under Vitest, and its config. */
 export const examples = [
   ['coffeeshop', 'vitest.config.ts'],
   ['coffeeshop-js', 'vitest.config.js'],
@@ -59,12 +59,19 @@ export const examples = [
   ['hotel-booking', 'vitest.config.ts'],
 ] as const;
 
-/** Runs Node with `args` (the Vitest CLI and its arguments) and reads the report Given.js writes. */
-export async function runForReport(cwd: string, args: string[]): Promise<Report> {
+/** Each example that runs under Playwright Test, and its config. */
+export const playwrightExamples = [['coffee-kiosk', 'playwright.config.ts']] as const;
+
+/** Runs Node with `args` (a runner's CLI and its arguments) and reads the report Given.js writes. */
+export async function runForReport(
+  cwd: string,
+  args: string[],
+  env: Record<string, string> = {},
+): Promise<Report> {
   const output = mkdtempSync(join(tmpdir(), 'given-e2e-'));
-  const { code, stderr } = await runNode(cwd, args, { GIVEN_OUTPUT: output });
-  // The examples hold one failing scenario on purpose, so Vitest exits with 1.
-  if (code > 1) throw new Error(`Vitest exited with ${String(code)}:\n${stderr}`);
+  const { code, stderr } = await runNode(cwd, args, { ...env, GIVEN_OUTPUT: output });
+  // The examples hold one failing scenario on purpose, so the runner exits with 1.
+  if (code > 1) throw new Error(`The runner exited with ${String(code)}:\n${stderr}`);
   return readReport(output);
 }
 

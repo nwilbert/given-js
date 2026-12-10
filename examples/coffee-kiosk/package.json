@@ -1,0 +1,9 @@
+{
+  "name": "coffee-kiosk-example",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@given-js/playwright": "workspace:*",
+    "@playwright/test": "catalog:"
+  }
+}

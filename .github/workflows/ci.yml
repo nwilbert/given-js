@@ -36,10 +36,12 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The coffee kiosk example runs in a browser.
+      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
       - run: pnpm check
 
-  vitest-minimum:
-    name: Lowest supported Vitest
+  runners-minimum:
+    name: Lowest supported Vitest and Playwright
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -52,10 +54,13 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Installs the lower bound of @given-js/vitest's peer range into the packed project.
+      # The coffee kiosk example runs in a browser.
+      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
+      # Installs the lower bound of each adapter's peer range into the packed project.
       - run: pnpm test:packed
         env:
           GIVEN_PACKED_VITEST: minimum
+          GIVEN_PACKED_PLAYWRIGHT: minimum
 
   render:
     name: pytest-given renders the examples' reports and the self-report on ${{ matrix.os }}
@@ -99,6 +104,8 @@ jobs:
           cache: pnpm
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: pnpm install --frozen-lockfile
+      # The coffee kiosk example runs in a browser.
+      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
       - run: pnpm self-report
       # What merging the pull request changes about the self-report: the base's committed report
       # against the one just regenerated. It never fails the job: a base without a self-report, or

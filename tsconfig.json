@@ -11,6 +11,7 @@
     "packages/*/test",
     "packages/*/scripts",
     "scripts",
+    "examples/coffee-kiosk",
     "examples/coffeeshop",
     "examples/table-glossary",
     "examples/hotel-booking",

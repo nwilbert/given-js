@@ -22,7 +22,15 @@ import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { validateReport } from '../../core/test/validate.ts';
-import { examples, normalized, readGolden, repo, runForReport, writeJson } from './golden.ts';
+import {
+  examples,
+  normalized,
+  playwrightExamples,
+  readGolden,
+  repo,
+  runForReport,
+  writeJson,
+} from './golden.ts';
 
 interface Manifest {
   name: string;
@@ -31,8 +39,10 @@ interface Manifest {
   peerDependencies?: Record<string, string>;
 }
 
-const packages = ['core', 'vitest'] as const;
-const vitestVersion = packedVitestVersion(process.env.GIVEN_PACKED_VITEST);
+const packages = ['core', 'vitest', 'playwright'] as const;
+const vitestVersion = peerVersion('vitest', 'vitest', process.env.GIVEN_PACKED_VITEST);
+const playwrightRequested = process.env.GIVEN_PACKED_PLAYWRIGHT;
+const playwrightVersion = peerVersion('playwright', '@playwright/test', playwrightRequested);
 
 const root = mkdtempSync(join(tmpdir(), 'given-packed-'));
 const project = join(root, 'project');
@@ -55,17 +65,23 @@ beforeAll(async () => {
     type: 'module',
     packageManager: readManifest(repo).packageManager,
     devDependencies: {
+      '@given-js/playwright': `file:../${tarballs.playwright}`,
       '@given-js/vitest': `file:../${tarballs.vitest}`,
+      '@playwright/test': playwrightVersion,
       vitest: vitestVersion,
     },
   });
-  // The packed @given-js/vitest depends on @given-js/core at a version npm need not have.
+  // The packed adapters depend on @given-js/core at a version npm need not have.
   writeFileSync(
     join(project, 'pnpm-workspace.yaml'),
     `overrides:\n  '@given-js/core': 'file:../${tarballs.core}'\n`,
   );
   // pnpm defaults to a frozen lockfile in CI, and this project has none.
   await pnpm(['install', '--no-frozen-lockfile'], project);
+  if (playwrightRequested !== undefined) {
+    // Each Playwright version runs a browser build of its own.
+    await pnpm(['exec', 'playwright', 'install', '--only-shell', 'chromium'], project);
+  }
 }, 300_000);
 
 afterAll(() => {
@@ -87,8 +103,7 @@ describe.for(packages)('the packed %s package', (name) => {
 });
 
 test.for(packages)('the packed %s package ships the sources its source maps name', (name) => {
-  const adapter = realpathSync(join(project, 'node_modules', '@given-js', 'vitest'));
-  const dist = join(adapter, '..', name, 'dist');
+  const dist = join(installed(name), 'dist');
   const maps = readdirSync(dist, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.map'))
     .map((file) => join(dist, file));
@@ -102,22 +117,26 @@ test.for(packages)('the packed %s package ships the sources its source maps name
 
 describe.for(examples)('the %s example against the packed packages', ([name, config]) => {
   test('writes the committed report', { timeout: 120_000 }, async () => {
-    const example = join(project, name);
-    cpSync(join(repo, 'examples', name), example, {
-      recursive: true,
-      filter: (source) => !/[\\/](node_modules|report\.json)$/.test(source),
-    });
-    // The project's own package.json installs the dependencies; the example keeps its name.
-    writeJson(join(example, 'package.json'), {
-      name: readManifest(example).name,
-      private: true,
-      type: 'module',
-    });
+    copyExample(name);
     const report = await runForReport(project, [
       join(project, 'node_modules', 'vitest', 'vitest.mjs'),
       'run',
       // A --reporter flag replaces the configured reporters; Given.js's must stay.
       '--reporter=dot',
+      '--config',
+      join(name, config),
+    ]);
+    expect(validateReport(report)).toEqual([]);
+    expect(normalized(report)).toEqual(readGolden(name));
+  });
+});
+
+describe.for(playwrightExamples)('the %s example against the packed packages', ([name, config]) => {
+  test('writes the committed report', { timeout: 120_000 }, async () => {
+    copyExample(name);
+    const report = await runForReport(project, [
+      join(project, 'node_modules', '@playwright', 'test', 'cli.js'),
+      'test',
       '--config',
       join(name, config),
     ]);
@@ -148,8 +167,7 @@ test('the packed given bin installs the bundled skills', { timeout: 120_000 }, a
 });
 
 test('the packed core ships the script and the lock it runs pytest-given with', async () => {
-  const adapter = realpathSync(join(project, 'node_modules', '@given-js', 'vitest'));
-  const module = join(adapter, '..', 'core', 'dist', 'report', 'pytest-given.js');
+  const module = join(installed('core'), 'dist', 'report', 'pytest-given.js');
   const { LOCKED_PYTEST_GIVEN } = (await import(pathToFileURL(module).href)) as {
     LOCKED_PYTEST_GIVEN: string[];
   };
@@ -158,18 +176,42 @@ test('the packed core ships the script and the lock it runs pytest-given with', 
   expect(existsSync(`${script}.lock`)).toBe(true);
 });
 
+/** Where the project installed a packed package: Core beside the adapters that depend on it. */
+function installed(name: (typeof packages)[number]): string {
+  const dir = realpathSync(
+    join(project, 'node_modules', '@given-js', name === 'core' ? 'vitest' : name),
+  );
+  return name === 'core' ? join(dir, '..', 'core') : dir;
+}
+
+/** Copies an example into the project, whose own package.json installs the dependencies. */
+function copyExample(name: string): void {
+  const example = join(project, name);
+  cpSync(join(repo, 'examples', name), example, {
+    recursive: true,
+    filter: (source) => !/[\\/](node_modules|test-results|report\.json)$/.test(source),
+  });
+  writeJson(join(example, 'package.json'), {
+    name: readManifest(example).name,
+    private: true,
+    type: 'module',
+  });
+}
+
 /**
- * The Vitest the project installs: the workspace's own by default, `minimum` for the lower bound
- * of @given-js/vitest's peer range, or any version.
+ * The runner the project installs: the workspace's own by default, `minimum` for the lower bound
+ * of the adapter's peer range, or any version.
  */
-function packedVitestVersion(requested: string | undefined): string {
+function peerVersion(adapter: string, runner: string, requested: string | undefined): string {
+  const dir = join(repo, 'packages', adapter);
   if (requested === undefined) {
-    return (createRequire(import.meta.url)('vitest/package.json') as Manifest).version;
+    const require = createRequire(join(dir, 'package.json'));
+    return (require(`${runner}/package.json`) as Manifest).version;
   }
   if (requested !== 'minimum') return requested;
-  const range = readManifest(join(repo, 'packages', 'vitest')).peerDependencies?.vitest ?? '';
+  const range = readManifest(dir).peerDependencies?.[runner] ?? '';
   const minimum = /^\^(\d+\.\d+\.\d+)$/.exec(range)?.[1];
-  if (!minimum) throw new Error(`Cannot read a lower bound from the Vitest peer range '${range}'`);
+  if (!minimum) throw new Error(`Cannot read a lower bound from the ${runner} range '${range}'`);
   return minimum;
 }
 
