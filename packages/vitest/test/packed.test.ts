@@ -145,6 +145,33 @@ describe.for(playwrightExamples)('the %s example against the packed packages', (
   });
 });
 
+// Playwright compiles a suite without "type": "module" to CommonJS, which requires our ES modules.
+test('a CommonJS Playwright suite reports a loop', { timeout: 120_000 }, async () => {
+  const suite = join(project, 'commonjs');
+  mkdirSync(suite);
+  writeJson(join(suite, 'package.json'), { name: 'commonjs', private: true });
+  writeFileSync(
+    join(suite, 'playwright.config.ts'),
+    "export default { reporter: [['@given-js/playwright/reporter']] };\n",
+  );
+  writeFileSync(
+    join(suite, 'coffee.spec.ts'),
+    [
+      "import { scenario, test, When } from '@given-js/playwright';",
+      'for (const { euros } of [{ euros: 1 }, { euros: 2 }]) {',
+      '  test(`Paying ${euros}`, scenario({ row: { euros } }), () => {',
+      '    When`I pay ${euros}`;',
+      '  });',
+      '}',
+    ].join('\n'),
+  );
+  const cli = join(project, 'node_modules', '@playwright', 'test', 'cli.js');
+  const report = await runForReport(suite, [cli, 'test']);
+  expect(report.scenarios.map((s) => [s.narration.text, s.parameters?.cases.length])).toEqual([
+    ['Paying {euros}', 2],
+  ]);
+});
+
 test('the packed given bin checks the table glossary example', { timeout: 120_000 }, async () => {
   const example = join(project, 'glossary-cli');
   cpSync(join(repo, 'examples', 'table-glossary'), example, {
