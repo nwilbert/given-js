@@ -6,7 +6,7 @@ import type { CapturedPart } from '../src/capture.ts';
 import { GivenError } from '../src/errors.ts';
 import { readGlossary } from '../src/glossary/read.ts';
 import { buildReport } from '../src/report/build.ts';
-import { validateReport } from './validate.ts';
+import { validateReport } from '../../../test/validate.ts';
 import { cases, context, literal, step } from './grouping-support.ts';
 
 const glossaryRoot = fileURLToPath(new URL('fixtures/glossary/table/', import.meta.url));

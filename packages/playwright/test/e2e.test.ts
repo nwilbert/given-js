@@ -4,15 +4,15 @@ import { describe, expect, test } from 'vitest';
 import type { Report, Scenario } from '@given-js/core';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import { validateReport } from '../../core/test/validate.ts';
+import { validateReport } from '../../../test/validate.ts';
 import {
+  examples,
   expectGolden,
   normalized,
-  playwrightExamples,
   readReport,
   repo,
   runForReport,
-} from '../../vitest/test/golden.ts';
+} from '../../../test/golden.ts';
 import { cli, fixture, fromSource, playwright, runTests, temp } from './run-playwright.ts';
 
 const TIMEOUT = { timeout: 120_000 };
@@ -67,7 +67,7 @@ function table(scenario: Scenario) {
 
 const NARRATED = { ...scenario(), ...TIMEOUT };
 
-describe.for(playwrightExamples)('the %s example', ([name, config]) => {
+describe.for(examples.playwright)('the %s example', ([name, config]) => {
   test('writes the committed report', TIMEOUT, async () => {
     const args = ['test', '--output', temp('results'), '--config', join('examples', name, config)];
     const written = await runForReport(repo, [cli, ...args], fromSource);

@@ -12,11 +12,7 @@ export default defineConfig({
   test: {
     projects: projects(
       ['packages/vitest/test/**/*.test.ts'],
-      [
-        '**/node_modules/**',
-        'packages/vitest/test/fixtures/**',
-        'packages/vitest/test/packed.test.ts',
-      ],
+      ['**/node_modules/**', 'packages/vitest/test/fixtures/**'],
       [given(SELF_REPORT)],
     ),
     coverage: {

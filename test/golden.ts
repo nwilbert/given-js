@@ -1,32 +1,16 @@
+// Runs the examples under any runner, and holds their reports to the committed ones. Like the rest
+// of this folder, it is for the tests of several packages.
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect } from 'vitest';
-import type { ErrorInfo, Report } from '@given-js/core';
-import { validateReport } from '../../core/test/validate.ts';
+import type { ErrorInfo, Report } from '../packages/core/src/schema.ts';
+import { validateReport } from './validate.ts';
 
-export const repo = fileURLToPath(new URL('../../../', import.meta.url));
-
-const vitestBin = join(
-  dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
-  'vitest.mjs',
-);
-/** Node's arguments for running `script` with `args`, resolving Given.js to its sources. */
-export function fromSource(script: string, ...args: string[]): string[] {
-  return ['--conditions=@given-js/source', script, ...args];
-}
-
-/**
- * Node's arguments for the Vitest CLI with `args`. Node's own loader reads the config, so it
- * imports the plugin from source, not a stale dist/.
- */
-export function vitestCli(...args: string[]): string[] {
-  return fromSource(vitestBin, ...args, '--configLoader', 'native');
-}
+export const repo = fileURLToPath(new URL('../', import.meta.url));
 
 export interface Exit {
   code: number;
@@ -53,16 +37,16 @@ export async function runNode(
   }
 }
 
-/** Each example under examples/ that runs under Vitest, and its config. */
-export const examples = [
-  ['coffeeshop', 'vitest.config.ts'],
-  ['coffeeshop-js', 'vitest.config.js'],
-  ['table-glossary', 'vitest.config.ts'],
-  ['hotel-booking', 'vitest.config.ts'],
-] as const;
-
-/** Each example that runs under Playwright Test, and its config. */
-export const playwrightExamples = [['coffee-kiosk', 'playwright.config.ts']] as const;
+/** Each example under examples/ and its config, by the runner it runs under. */
+export const examples = {
+  vitest: [
+    ['coffeeshop', 'vitest.config.ts'],
+    ['coffeeshop-js', 'vitest.config.js'],
+    ['table-glossary', 'vitest.config.ts'],
+    ['hotel-booking', 'vitest.config.ts'],
+  ],
+  playwright: [['coffee-kiosk', 'playwright.config.ts']],
+} as const;
 
 /** Runs Node with `args` (a runner's CLI and its arguments) and reads the report Given.js writes. */
 export async function runForReport(

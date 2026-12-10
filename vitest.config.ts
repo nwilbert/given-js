@@ -9,10 +9,9 @@ export default defineConfig({
   resolve: { conditions: ['@given-js/source'] },
   ssr: { resolve: { conditions: ['@given-js/source'] } },
   test: {
-    // packed.test.ts needs dist/ and runs on its own (pnpm test:packed).
     projects: projects(
       ['packages/*/test/**/*.test.ts'],
-      ['**/node_modules/**', 'packages/*/test/fixtures/**', 'packages/*/test/packed.test.ts'],
+      ['**/node_modules/**', 'packages/*/test/fixtures/**'],
       [given(SELF_REPORT)],
     ),
     passWithNoTests: true,

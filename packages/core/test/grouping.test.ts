@@ -5,7 +5,7 @@ import { Gj } from '../../../glossary.generated.ts';
 import type { TitlePiece } from '../src/capture.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { Scenario } from '../src/schema.ts';
-import { validateReport } from './validate.ts';
+import { validateReport } from '../../../test/validate.ts';
 import {
   cases,
   type CaseSpec,

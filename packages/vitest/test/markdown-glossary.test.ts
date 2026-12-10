@@ -8,7 +8,7 @@ import { Gj } from '../../../glossary.generated.ts';
 import { startVitest, type Vitest } from 'vitest/node';
 import { nestedCoverage } from './nested-coverage.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
-import { readReport } from './golden.ts';
+import { readReport } from '../../../test/golden.ts';
 import { runner } from './run-fixtures.ts';
 
 // This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:

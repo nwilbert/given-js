@@ -6,7 +6,8 @@ import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { oneProjectError, projectDir, reportDir } from '../src/projects.ts';
-import { runNode, vitestCli } from './golden.ts';
+import { runNode } from '../../../test/golden.ts';
+import { vitestCli } from './run-vitest.ts';
 
 const fixture = fileURLToPath(new URL('fixtures/projects/', import.meta.url));
 const benchFixture = fileURLToPath(new URL('fixtures/bench/', import.meta.url));

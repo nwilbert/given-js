@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import { validateReport } from '../../core/test/validate.ts';
-import { normalized, readReport, runNode, vitestCli } from './golden.ts';
+import { validateReport } from '../../../test/validate.ts';
+import { normalized, readReport, runNode } from '../../../test/golden.ts';
+import { vitestCli } from './run-vitest.ts';
 
 const fixture = fileURLToPath(new URL('fixtures/shards/', import.meta.url));
 

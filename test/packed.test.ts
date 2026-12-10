@@ -21,15 +21,7 @@ import { promisify } from 'node:util';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import {
-  examples,
-  expectGolden,
-  playwrightExamples,
-  repo,
-  runForReport,
-  runNode,
-  writeJson,
-} from './golden.ts';
+import { examples, expectGolden, repo, runForReport, runNode, writeJson } from './golden.ts';
 
 interface Manifest {
   name: string;
@@ -115,7 +107,7 @@ test.for(packages)('the packed %s package ships the sources its source maps name
   expect(missing).toEqual([]);
 });
 
-describe.for(examples)('the %s example against the packed packages', ([name, config]) => {
+describe.for(examples.vitest)('the %s example against the packed packages', ([name, config]) => {
   test('writes the committed report', { timeout: 120_000 }, async () => {
     copyExample(name);
     const report = await runForReport(project, [
@@ -130,18 +122,21 @@ describe.for(examples)('the %s example against the packed packages', ([name, con
   });
 });
 
-describe.for(playwrightExamples)('the %s example against the packed packages', ([name, config]) => {
-  test('writes the committed report', { timeout: 120_000 }, async () => {
-    copyExample(name);
-    const report = await runForReport(project, [
-      playwrightCli,
-      'test',
-      '--config',
-      join(name, config),
-    ]);
-    expectGolden(name, report);
-  });
-});
+describe.for(examples.playwright)(
+  'the %s example against the packed packages',
+  ([name, config]) => {
+    test('writes the committed report', { timeout: 120_000 }, async () => {
+      copyExample(name);
+      const report = await runForReport(project, [
+        playwrightCli,
+        'test',
+        '--config',
+        join(name, config),
+      ]);
+      expectGolden(name, report);
+    });
+  },
+);
 
 // Playwright compiles a suite without "type": "module" to CommonJS, which requires our ES modules.
 test('a CommonJS Playwright suite reports a loop', { timeout: 120_000 }, async () => {

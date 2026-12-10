@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { REPORT_SCHEMA_URL, type Report } from '../src/schema.ts';
-import { validateReport } from './validate.ts';
+import { validateReport } from '../../../test/validate.ts';
 
 function minimalReport(slug: string): Report {
   return {

@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 import { describe, test } from 'vitest';
-import { examples, expectGolden, repo, runForReport, vitestCli } from './golden.ts';
+import { examples, expectGolden, repo, runForReport } from '../../../test/golden.ts';
+import { vitestCli } from './run-vitest.ts';
 
-describe.for(examples)('the %s example', ([name, config]) => {
+describe.for(examples.vitest)('the %s example', ([name, config]) => {
   test('writes the committed report', { timeout: 120_000 }, async () => {
     const report = await runForReport(
       repo,

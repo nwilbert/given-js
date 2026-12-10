@@ -16,11 +16,11 @@ import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { Report } from '@given-js/core';
 import type { TestModule } from 'vitest/node';
-import { validateReport } from '../../core/test/validate.ts';
+import { validateReport } from '../../../test/validate.ts';
 import { given } from '../src/plugin.ts';
 import { RUNNER } from '../src/projects.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
-import { readReport } from './golden.ts';
+import { readReport } from '../../../test/golden.ts';
 import { runFixtures, runner } from './run-fixtures.ts';
 
 // This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:

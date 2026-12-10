@@ -94,6 +94,8 @@ packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, th
                    `pnpm install` links into .claude/skills/: edit them in skills/.
 packages/playwright/ @given-js/playwright: scenario, the test fixture and the reporter. Depends on
                    Core, has @playwright/test as a peer dependency, re-exports Core's authoring API.
+test/              What the tests of several packages share: running the examples, the report
+                   validator, and the test of the packed packages.
 examples/          Example suites as workspace packages, each with its golden report.json.
 website/           The documentation site: a Docusaurus workspace of its own (Documentation).
 ```
@@ -128,23 +130,25 @@ only through `@given-js/core`.
 - **The build.** Each package's `tsconfig.build.json` emits `dist/` with declarations. `pnpm build`
   builds them in reference order with `tsc -b`. The packages ship `src/` too, for `dist/`'s source
   maps to point at: without it, Vitest warns about each one.
-- **Tests** live in each package's `test/` and run from the root config (`pnpm test`, or
-  `pnpm test <path>` for some), which Node loads under the `@given-js/source` condition, so the
-  self-report's plugin is the sources too: `pnpm exec vitest` would load the plugin from `dist/`.
-  Fixture suites under `test/fixtures/` run in a Vitest of their own (`test/run-fixtures.ts`).
+- **Tests** live in each package's `test/`, what the tests of several packages share in the root's
+  `test/`, and run from the root config (`pnpm test`, or `pnpm test <path>` for some), which Node
+  loads under the `@given-js/source` condition, so the self-report's plugin is the sources too:
+  `pnpm exec vitest` would load the plugin from `dist/`. Fixture suites under `test/fixtures/` run
+  in a Vitest of their own (`test/run-fixtures.ts`).
 - **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI,
-  `packages/playwright/test/e2e.test.ts` the coffee kiosk through Playwright's, and each compares its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites
-  them; read the diff before committing.
+  `packages/playwright/test/e2e.test.ts` the coffee kiosk through Playwright's, and each compares
+  its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites them; read the
+  diff before committing.
 - **The report schema.** `packages/core/schema/report-v1.schema.json` is a copy of the schema
   pytest-given publishes. `pnpm schema:types` generates the report's types from it into
   `src/schema.generated.ts`, and a test fails when that file is stale. The weekly `schema.yml`
   workflow runs `pnpm schema:drift`, which fails once pytest-given publishes a different schema:
   copy it over, regenerate, and fix what the type checker reports.
-- **Packed packages.** `pnpm test:packed` builds, packs the packages with `pnpm pack`, checks the
-  tarballs with publint and attw, installs them into a project in the temp directory and runs the
-  examples there against the same golden reports. It is the only test that sees `dist/` and
-  `publishConfig`. `GIVEN_PACKED_VITEST=minimum` and `GIVEN_PACKED_PLAYWRIGHT=minimum` install
-  the peer ranges' lower bounds instead.
+- **Packed packages.** `pnpm test:packed` (`test/packed.test.ts`) builds, packs the packages with
+  `pnpm pack`, checks the tarballs with publint and attw, installs them into a project in the temp
+  directory and runs the examples there against the same golden reports. It is the only test that
+  sees `dist/` and `publishConfig`. `GIVEN_PACKED_VITEST=minimum` and
+  `GIVEN_PACKED_PLAYWRIGHT=minimum` install the peer ranges' lower bounds instead.
 
 ## Self-report
 

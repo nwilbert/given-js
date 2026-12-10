@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type Exit, runNode } from '../../vitest/test/golden.ts';
+import { type Exit, runNode } from '../../../test/golden.ts';
 
 export const cli = join(
   dirname(createRequire(import.meta.url).resolve('@playwright/test/package.json')),

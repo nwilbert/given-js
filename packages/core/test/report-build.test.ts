@@ -13,7 +13,7 @@ import {
   root,
   step,
 } from './grouping-support.ts';
-import { validateReport } from './validate.ts';
+import { validateReport } from '../../../test/validate.ts';
 
 const file = join(root, 'tests', 'coffee.test.ts');
 
