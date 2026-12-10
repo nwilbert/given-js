@@ -3,50 +3,34 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import {
-  buildReport,
-  codeGlossary,
+  checkGlossary,
   collectMetadata,
   findProjectRoot,
   GivenError,
-  type Glossary,
+  type GlossaryOption,
+  isCodeGlossary,
+  isRefusal,
+  loadGlossary,
   posix,
-  pytestGivenCommand,
+  prefixed,
+  publishReport,
   readWorkerGlossary,
   relPath,
-  renderFormats,
-  type ReportFormat,
+  type ReportOptions,
   requestedFormats,
   requestedOutput,
+  resolvedGlossary,
   type RunnerError,
   type ScenarioMeta,
   type ScenarioResult,
   type Status,
   type WorkerGlossary,
-  writeReport,
 } from '@given-js/core';
 import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
-import { isRefusal, messageOf, prefixed } from './errors.ts';
-import {
-  checkGlossary,
-  type GlossaryOption,
-  isCodeGlossary,
-  resolvedGlossary,
-} from './glossary.ts';
 import { GLOSSARY_KEY, type GivenResult, type ProvideGlossary } from './meta.ts';
 import { recordingProjects, reportDir } from './projects.ts';
 
-export interface GivenOptions {
-  /** The directory to write `report.json` into; `GIVEN_OUTPUT` otherwise. Without one, nothing is written. */
-  output?: string;
-  title?: string;
-  reportUrl?: string;
-  /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
-  formats?: ReportFormat[];
-  /**
-   * The glossary term refs resolve against, relative to Vitest's root: a Markdown `file`, with
-   * the module of term handles to `generate` from it, or a `module` that declares it in code.
-   */
-  glossary?: GlossaryOption;
+export interface GivenOptions extends ReportOptions {
   /** The locale `fmt`'s Intl options use, `en-US` by default. */
   locale?: string;
 }
@@ -145,66 +129,40 @@ export class GivenReporter implements Reporter {
         recorder: { name: '@given-js/vitest', version: VERSION },
       },
     );
-    let built: ReturnType<typeof buildReport>;
+    const warn = (message: string) => {
+      vitest.logger.warn(prefixed(message));
+    };
     try {
-      const glossary = await this.glossary(vitest, root, markdownGlossary);
-      built = buildReport(results, {
-        glossary,
+      const glossary = await loadGlossary(
+        this.glossaryOption,
         root,
-        ...metadata,
-        timestamp: new Date().toISOString(),
-        title: this.options.title ?? null,
-        reportUrl: this.options.reportUrl ?? null,
-        internalPaths: [SOURCE_DIR],
-      });
+        // In the main process, through Vite, as test files load it; watch mode reloads it on change.
+        (path) => vitest.import(posix(path)),
+        markdownGlossary,
+      );
+      this.written = await publishReport(
+        results,
+        {
+          ...metadata,
+          root,
+          glossary,
+          title: this.options.title ?? null,
+          reportUrl: this.options.reportUrl ?? null,
+          internalPaths: [SOURCE_DIR],
+        },
+        {
+          dir:
+            output === null ? null : resolve(config.root, output, reportDir(config, project.name)),
+          formats: requestedFormats(this.options.formats),
+        },
+        warn,
+      );
     } catch (error) {
       if (!(error instanceof GivenError)) throw error;
       // A report the recorder knows to be false is never written, and the run fails.
       vitest.logger.error(prefixed(error.message));
       process.exitCode = 1;
-      return;
     }
-    const { report, warnings } = built;
-    for (const warning of warnings) vitest.logger.warn(prefixed(warning));
-    // Built either way, as pytest-given builds it, so its refusals fail a run that writes nothing.
-    if (output === null) return;
-    this.written = writeReport(
-      report,
-      resolve(config.root, output, reportDir(config, project.name)),
-    );
-    const formats = requestedFormats(this.options.formats);
-    for (const warning of await renderFormats(this.written, formats, pytestGivenCommand())) {
-      vitest.logger.warn(prefixed(warning));
-    }
-  }
-
-  /**
-   * The configured glossary: the Markdown file the run started with, read now when the run had no
-   * start (`--merge-reports`), or a code module imported through Vite.
-   */
-  private async glossary(
-    vitest: Vitest,
-    root: string,
-    markdown: WorkerGlossary | null,
-  ): Promise<Glossary | null> {
-    const options = this.glossaryOption;
-    if (!options) return null;
-    if (!isCodeGlossary(options)) {
-      const read = markdown ?? readWorkerGlossary(options, root);
-      if ('unreadable' in read) throw new GivenError(read.unreadable);
-      return read.glossary;
-    }
-    const shown = relPath(root, options.module);
-    let exports: Record<string, unknown>;
-    try {
-      // In the main process, through Vite, as test files load it; watch mode reloads it on change.
-      exports = await vitest.import(posix(options.module));
-    } catch (error) {
-      // A declaration the module's copy of Core refused speaks for itself.
-      if (error instanceof GivenError) throw error;
-      throw new GivenError(`cannot load the glossary module ${shown}: ${messageOf(error)}`);
-    }
-    return codeGlossary(exports, shown, root);
   }
 }
 

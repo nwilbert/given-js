@@ -29,14 +29,23 @@ export {
 } from './record/cases.ts';
 export { captureCallSite } from './source/call-site.ts';
 export { buildReport, type BuildContext } from './report/build.ts';
+export { publishReport, type ReportOptions } from './report/publish.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';
 export { posix, relPath } from './paths.ts';
 export { requestedOutput, writeReport } from './report/write.ts';
 export { pytestGivenCommand, runPytestGiven } from './report/pytest-given.ts';
 export { renderFormats, requestedFormats, type ReportFormat } from './report/render.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
-export { GivenError } from './errors.ts';
+export { GivenError, isRefusal, messageOf, prefixed } from './errors.ts';
 export { readWorkerGlossary, type GlossaryOptions } from './glossary/read.ts';
+export {
+  checkGlossary,
+  isCodeGlossary,
+  loadGlossary,
+  resolvedGlossary,
+  type CodeGlossaryOptions,
+  type GlossaryOption,
+} from './glossary/option.ts';
 export {
   codeGlossary,
   glossary,

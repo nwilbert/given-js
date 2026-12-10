@@ -11,6 +11,7 @@ import {
   finishBlock,
   finishTest,
   forgetFiles,
+  isRefusal,
   pendTest,
   rowsFor,
   settleTest,
@@ -26,7 +27,6 @@ import {
   type RunnerTestSuite,
   type TestTryOptions,
 } from 'vitest';
-import { isRefusal } from './errors.ts';
 import { GLOSSARY_KEY, type GivenResult, type InjectGlossary } from './meta.ts';
 
 // What the plugin hands this worker through the environment: the locale Core's steps use, and

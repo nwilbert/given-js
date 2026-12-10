@@ -5,9 +5,15 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { GivenError, relPath, runPytestGiven } from '@given-js/core';
-import { messageOf, prefixed } from './errors.ts';
-import { isCodeGlossary, syncModule } from './glossary.ts';
+import {
+  GivenError,
+  isCodeGlossary,
+  messageOf,
+  prefixed,
+  relPath,
+  runPytestGiven,
+} from '@given-js/core';
+import { syncModule } from './glossary.ts';
 import type { GivenOptions } from './reporter.ts';
 import { checkSkills, installSkills } from './skills.ts';
 

@@ -1,7 +1,13 @@
 import { resolve } from 'node:path';
+import {
+  checkGlossary,
+  isCodeGlossary,
+  messageOf,
+  prefixed,
+  resolvedGlossary,
+} from '@given-js/core';
 import type { Plugin } from 'vitest/config';
-import { messageOf, prefixed } from './errors.ts';
-import { checkGlossary, isCodeGlossary, resolvedGlossary, syncModule } from './glossary.ts';
+import { syncModule } from './glossary.ts';
 import { oneProjectError, recordingProjects, RUNNER } from './projects.ts';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
 
