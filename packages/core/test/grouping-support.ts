@@ -18,6 +18,7 @@ export const context: BuildContext = {
   title: null,
   reportUrl: null,
   internalPaths: [],
+  separator: ' > ',
 };
 
 export function literal(value: string): CapturedPart {
@@ -71,7 +72,7 @@ export interface CaseSpec {
 
 /** One test.for's cases, under one scenario ID and declared title. */
 export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): ScenarioResult[] {
-  return specs.map((spec, index) => ({
+  return specs.map((spec) => ({
     file,
     describes: [],
     title: title.replace(/\$(\w+)/g, (_, key: string) => String(spec.cells[key] ?? `$${key}`)),
@@ -82,16 +83,14 @@ export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): Sce
       title,
       titlePieces: null,
       site: { file, line: 3, column: 1 },
-      rowKeys: Object.keys(spec.cells),
     },
-    row: { cells: spec.cells, customId: spec.customId ?? null, index },
+    row: { cells: spec.cells, customId: spec.customId ?? null },
     status: spec.status ?? 'passed',
     reason: spec.reason ?? null,
-    error:
+    errors:
       spec.status === 'failed'
-        ? { name: 'Error', message: 'boom', frames: [], diff: null, cause: null }
-        : null,
-    further: [],
+        ? [{ name: 'Error', message: 'boom', frames: [], diff: null, cause: null }]
+        : [],
     durationMs: 10,
     recorded:
       spec.status === 'skipped' ? null : { steps: spec.steps ?? [], unread: spec.unread ?? [] },

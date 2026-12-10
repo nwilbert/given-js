@@ -2,7 +2,7 @@ import { type GlossaryOptions, type ModuleSync, syncGlossaryModule } from '@give
 
 // What the generated module imports its handles from: the package a suite installs, since pnpm's
 // strict node_modules does not let it resolve @given-js/core.
-const IMPORT_FROM = '@given-js/vitest';
+const ADAPTER = { importFrom: '@given-js/vitest', refresh: 'run `npx given glossary`' };
 
 /** Writes or checks the module `options.generate` names, relative to `root`. */
 export function syncModule(
@@ -10,5 +10,5 @@ export function syncModule(
   root: string,
   mode: 'write' | 'check',
 ): ModuleSync {
-  return syncGlossaryModule(options, root, IMPORT_FROM, mode);
+  return syncGlossaryModule(options, root, ADAPTER, mode);
 }

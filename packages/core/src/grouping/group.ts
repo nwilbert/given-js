@@ -2,7 +2,7 @@
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult } from '../capture.ts';
 import { invariant } from '../errors.ts';
-import { scenarioKey } from '../capture.ts';
+import { isGrouped, scenarioKey } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
   CaseIdentity,
@@ -59,13 +59,9 @@ export function groupScenarios(
   const warned = new Set<string>();
   for (const input of inputs) {
     const { meta, row } = input.result;
-    if (!row || !meta.groupCases) {
-      out.push(input);
-      continue;
-    }
     const key = scenarioKey(input.result);
-    if (meta.title === null) {
-      if (!warned.has(key)) {
+    if (!isGrouped(input.result)) {
+      if (row && meta.groupCases && !warned.has(key)) {
         warned.add(key);
         warnings.push(
           `the title of ${input.id} could not be read, so its cases report one scenario each.`,
@@ -89,7 +85,7 @@ export function groupScenarios(
 function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenario {
   const anchor = inputs[0];
   invariant(anchor, 'a group without cases');
-  const rowKeys = anchor.result.meta.rowKeys ?? Object.keys(anchor.result.row?.cells ?? {});
+  const rowKeys = Object.keys(anchor.result.row?.cells ?? {});
   const group = buildGroup(
     { id: anchor.id, rowKeys, at: anchor.at, resolveTerm },
     inputs.map((input): Omit<GroupCase, 'indexed' | 'steps'> => ({

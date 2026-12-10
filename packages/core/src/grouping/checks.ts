@@ -10,7 +10,6 @@ import {
   tagOf,
 } from '../capture.ts';
 import { isIdentifier } from '../identifier.ts';
-import type { Phrases } from '../schema.ts';
 import { byLabel } from './attachments.ts';
 import { type Group, type GroupCase, type PartSite, partsAt } from './context.ts';
 import { GroupingError } from './errors.ts';
@@ -126,23 +125,12 @@ export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
     for (const c of group.comparable) {
       const value = c.result.row?.cells[part.name];
       if (typeof value === 'boolean') continue;
-      const token = phraseToken(part.name, part.phrases, c);
       throw error(
         group,
-        `${token} in the title of '${group.id}' words a Boolean, but case [${c.caseId}] binds it to '${String(value)}'. Make the row value a Boolean, or drop the phrase and let the column hold the value.`,
+        `${part.token} in the title of '${group.id}' words a Boolean, but case [${c.caseId}] binds it to '${String(value)}'. Make the row value a Boolean, or drop the phrase and let the column hold the value.`,
       );
     }
   }
-}
-
-/** The phrase as the title writes it: its substitution, or Vitest's placeholder. */
-function phraseToken(name: string, phrases: Phrases, c: GroupCase): string {
-  for (const piece of c.result.meta.titlePieces ?? []) {
-    if ('shape' in piece && piece.shape.kind === 'phrase' && piece.shape.name === name) {
-      return piece.substitution;
-    }
-  }
-  return `{${name}:${phrases.true}|${phrases.false}}`;
 }
 
 /** Each step's path and phase: the tree's structure without its narration. */

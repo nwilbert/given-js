@@ -3,6 +3,8 @@ import {
   configure,
   enterBody,
   finishTest,
+  forgetFiles,
+  type Phase,
   startTest,
   type StepMirror,
 } from '@given-js/core';
@@ -15,7 +17,7 @@ import {
   type TestInfo,
   type TestType,
 } from '@playwright/test';
-import { annotationOf, type Recording, RESERVED, stepKey } from './recording.ts';
+import { annotationOf, type Recording, RESERVED, SEPARATOR, stepKey } from './recording.ts';
 import { rowOf } from './scenario.ts';
 
 /** The parts of a TestInfo the recording takes. */
@@ -24,23 +26,24 @@ export type RecordedTest = Pick<
   'annotations' | 'attachments' | 'errors' | 'file' | 'testId' | 'titlePath'
 >;
 
-let mirrored: string[] = [];
+let mirrored: Recording['mirrored'] = {};
+let lastFile: string | null = null;
 
 /** Shows each step in Playwright's own step tree, at the line that wrote it. */
 export const stepMirror: StepMirror = {
   // Unawaited and empty: a step line takes no callback, so it can only mark where its step began.
-  line(title, site) {
-    void base.step(title, () => undefined, located(title, site));
+  line(phase, title, site) {
+    void base.step(title, () => undefined, located(phase, title, site));
   },
-  helper<T>(title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>> {
-    const step = base.step(title, async () => await fn(), located(title, site));
+  helper<T>(phase: Phase, title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>> {
+    const step = base.step(title, async () => await fn(), located(phase, title, site));
     return step as Promise<Awaited<T>>;
   },
 };
 
-function located(title: string, site: CallSite | null): { location?: CallSite } {
+function located(phase: Phase, title: string, site: CallSite | null): { location?: CallSite } {
   if (!site) return {};
-  mirrored.push(stepKey(title, site));
+  mirrored[stepKey(title, site)] = phase;
   return { location: site };
 }
 
@@ -48,10 +51,13 @@ function located(title: string, site: CallSite | null): { location?: CallSite } 
 export async function recordTest(testInfo: RecordedTest, use: () => Promise<void>): Promise<void> {
   const given = annotationOf(testInfo.annotations);
   const row = given ? rowOf(given.key) : undefined;
-  mirrored = [];
+  mirrored = {};
+  // A worker runs file after file, and would keep the sources of them all.
+  if (testInfo.file !== lastFile) forgetFiles();
+  lastFile = testInfo.file;
   startTest({
     testId: testInfo.testId,
-    name: testInfo.titlePath.slice(1).join(' › '),
+    name: testInfo.titlePath.slice(1).join(SEPARATOR),
     scenario: given !== null,
     // A copy, so that a body which changes its row is still compared with the cells as declared.
     row: row ? { ...row } : null,

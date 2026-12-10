@@ -133,7 +133,7 @@ export default class GivenRunner extends Base {
     await super.onBeforeRunTask(test);
     const row = rowOf(test);
     const keys = test.meta.given?.rowKeys ?? [];
-    test.meta.givenResult = emptyResult(row ? caseRow(row, keys, caseIndex(test)) : null);
+    test.meta.givenResult = emptyResult(row ? caseRow(row, keys) : null);
   }
 
   // Before the beforeEach hooks of each attempt.

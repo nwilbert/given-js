@@ -21,12 +21,10 @@ import { promisify } from 'node:util';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { validateReport } from '../../core/test/validate.ts';
 import {
   examples,
-  normalized,
+  expectGolden,
   playwrightExamples,
-  readGolden,
   repo,
   runForReport,
   runNode,
@@ -47,6 +45,7 @@ const playwrightVersion = peerVersion('playwright', '@playwright/test', playwrig
 
 const root = mkdtempSync(join(tmpdir(), 'given-packed-'));
 const project = join(root, 'project');
+const playwrightCli = join(project, 'node_modules', '@playwright', 'test', 'cli.js');
 // The file names pnpm pack gives the tarballs in root.
 const tarballs = Object.fromEntries(
   packages.map((name) => {
@@ -127,8 +126,7 @@ describe.for(examples)('the %s example against the packed packages', ([name, con
       '--config',
       join(name, config),
     ]);
-    expect(validateReport(report)).toEqual([]);
-    expect(normalized(report)).toEqual(readGolden(name));
+    expectGolden(name, report);
   });
 });
 
@@ -136,13 +134,12 @@ describe.for(playwrightExamples)('the %s example against the packed packages', (
   test('writes the committed report', { timeout: 120_000 }, async () => {
     copyExample(name);
     const report = await runForReport(project, [
-      join(project, 'node_modules', '@playwright', 'test', 'cli.js'),
+      playwrightCli,
       'test',
       '--config',
       join(name, config),
     ]);
-    expect(validateReport(report)).toEqual([]);
-    expect(normalized(report)).toEqual(readGolden(name));
+    expectGolden(name, report);
   });
 });
 
@@ -166,8 +163,7 @@ test('a CommonJS Playwright suite reports a loop', { timeout: 120_000 }, async (
       '}',
     ].join('\n'),
   );
-  const cli = join(project, 'node_modules', '@playwright', 'test', 'cli.js');
-  const report = await runForReport(suite, [cli, 'test']);
+  const report = await runForReport(suite, [playwrightCli, 'test']);
   expect(report.scenarios.map((s) => [s.narration.text, s.parameters?.cases.length])).toEqual([
     ['Paying {euros}', 2],
   ]);
@@ -179,10 +175,11 @@ test("shards merge in another checkout's path", { timeout: 120_000 }, async () =
   );
   if (!ran || !merging) throw new Error('no paths');
   for (const dir of [ran, merging]) cpSync(join(project, 'commonjs'), dir, { recursive: true });
-  const cli = join(project, 'node_modules', '@playwright', 'test', 'cli.js');
   const blobs = join(project, 'checkouts', 'blobs');
-  await runNode(ran, [cli, 'test', '--reporter=blob'], { PLAYWRIGHT_BLOB_OUTPUT_DIR: blobs });
-  const merge = [cli, 'merge-reports', '--config', 'playwright.config.ts', blobs];
+  await runNode(ran, [playwrightCli, 'test', '--reporter=blob'], {
+    PLAYWRIGHT_BLOB_OUTPUT_DIR: blobs,
+  });
+  const merge = [playwrightCli, 'merge-reports', '--config', 'playwright.config.ts', blobs];
   const report = await runForReport(merging, merge);
   expect(report.scenarios.map((s) => s.source?.relpath)).toEqual(['coffee.spec.ts']);
 });

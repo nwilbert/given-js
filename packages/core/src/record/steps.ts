@@ -3,6 +3,7 @@ import {
   type CapturedPart,
   type CapturedValue,
   narrationText,
+  piecesText,
   type SubstitutionShape,
   tagOf,
 } from '../capture.ts';
@@ -101,7 +102,7 @@ function mirrorLine(
   below: (...args: never[]) => unknown,
 ): void {
   const mirror = stepMirror();
-  if (mirror) mirror.line(stepTitle(phase, narration), captureCallSite(below));
+  if (mirror) mirror.line(phase, stepTitle(phase, narration), captureCallSite(below));
 }
 
 function stepTitle(phase: Phase, narration: CapturedNarration): string {
@@ -110,7 +111,7 @@ function stepTitle(phase: Phase, narration: CapturedNarration): string {
 
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
   const template = helperTemplate(phase, text, fn);
-  const run = (args: A, within: (title: string, call: () => T) => T): T => {
+  const run = (args: A, within?: (title: string, body: () => T) => T): T => {
     const recorder = stepTarget();
     if (!recorder) return fn(...args);
     const parts: CapturedPart[] = template.map((piece) => {
@@ -120,17 +121,18 @@ function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args
       return valuePart(printValue(arg), piece.name, recorder, printValue);
     });
     const called = { parts };
+    const body = () => fn(...args);
     return recorder.runHelper(phase, called, () =>
-      within(stepTitle(phase, called), () => fn(...args)),
+      within ? within(stepTitle(phase, called), body) : body(),
     );
   };
   const call = (...args: A): T => {
     const mirror = stepMirror();
-    if (!mirror) return run(args, (_title, fnCall) => fnCall());
+    if (!mirror) return run(args);
     const site = captureCallSite(call);
     // Async, so that a refusal and what `fn` throws reject as the runner's own step does.
     const mirrored = async () =>
-      await run(args, (title, fnCall) => mirror.helper(title, site, fnCall) as T);
+      await run(args, (title, body) => mirror.helper(phase, title, site, body) as T);
     return mirrored() as T;
   };
   return call;
@@ -221,10 +223,7 @@ function stepSpanRefusal(
     pieces.push({ literal });
     if (i < strings.length - 1) pieces.push({ substitution: substitutionAsWritten(shapes[i]) });
   });
-  const shown = pieces
-    .map((piece) => ('literal' in piece ? piece.literal : piece.substitution))
-    .join('');
-  return spanRefusal(`the step "${shown}"`, pieces);
+  return spanRefusal(`the step "${piecesText(pieces)}"`, pieces);
 }
 
 function substitutionAsWritten(shape: SubstitutionShape | undefined): string {

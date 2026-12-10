@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { term } from '../src/glossary/term.ts';
 import type { CallSite, CapturedCase, CapturedPart } from '../src/capture.ts';
+import type { Phase } from '../src/schema.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { enterBody, startTest } from '../src/record/recorder.ts';
 import { finishCurrent } from './recorder-support.ts';
@@ -408,11 +409,16 @@ describe('a step mirror', () => {
   const titles: string[] = [];
   const lines: (number | undefined)[] = [];
   const mirror: StepMirror = {
-    line(title, site) {
+    line(_phase, title, site) {
       titles.push(title);
       lines.push(site?.line);
     },
-    async helper<T>(title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>> {
+    async helper<T>(
+      _phase: Phase,
+      title: string,
+      site: CallSite | null,
+      fn: () => T,
+    ): Promise<Awaited<T>> {
       titles.push(`[${title}`);
       lines.push(site?.line);
       const result = await fn();

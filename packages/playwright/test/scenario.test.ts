@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { piecesText } from '@given-js/core';
 import { annotationOf, type GivenAnnotation } from '../src/recording.ts';
 import { rowOf, scenario, type ScenarioDetails } from '../src/scenario.ts';
 
@@ -25,7 +26,7 @@ describe('scenario(…)', () => {
     const row = { euros: 2, served: true };
     const given = declared(`Paying ${String(row.euros)} euros`, scenario({ row }));
     expect(given.row?.cells).toEqual({ euros: '2', served: true });
-    expect(given.title?.title).toBe('Paying ${String(row.euros)} euros');
+    expect(piecesText(given.title ?? [])).toBe('Paying ${String(row.euros)} euros');
     expect(rowOf(given.key)).toBe(row);
   });
 

@@ -8,7 +8,7 @@ describe('parseTitle', () => {
   test('reads $name as a slot', () => {
     expect(parseTitle('Paying $euros €', ['euros'])).toEqual([
       { kind: 'literal', value: 'Paying ' },
-      { kind: 'slot', name: 'euros', phrases: null },
+      { kind: 'slot', token: '$euros', name: 'euros', phrases: null },
       { kind: 'literal', value: ' €' },
     ]);
   });
@@ -16,7 +16,7 @@ describe('parseTitle', () => {
   test('reads a camelCase key', () => {
     expect(parseTitle('Brew $cupSize ml', ['cupSize'])).toEqual([
       { kind: 'literal', value: 'Brew ' },
-      { kind: 'slot', name: 'cupSize', phrases: null },
+      { kind: 'slot', token: '$cupSize', name: 'cupSize', phrases: null },
       { kind: 'literal', value: ' ml' },
     ]);
   });
@@ -24,7 +24,12 @@ describe('parseTitle', () => {
   test('reads {name:a|b} as a phrased slot', () => {
     expect(parseTitle('the coffee {served:is served|is refused}', ['served'])).toEqual([
       { kind: 'literal', value: 'the coffee ' },
-      { kind: 'slot', name: 'served', phrases: { true: 'is served', false: 'is refused' } },
+      {
+        kind: 'slot',
+        token: '{served:is served|is refused}',
+        name: 'served',
+        phrases: { true: 'is served', false: 'is refused' },
+      },
     ]);
   });
 
@@ -37,13 +42,18 @@ describe('parseTitle', () => {
   test('reads a key as Vitest does, with non-ASCII letters and $', () => {
     expect(parseTitle('Größe $größe, $a$b!', ['größe', 'a$b'])).toEqual([
       { kind: 'literal', value: 'Größe ' },
-      { kind: 'slot', name: 'größe', phrases: null },
+      { kind: 'slot', token: '$größe', name: 'größe', phrases: null },
       { kind: 'literal', value: ', ' },
-      { kind: 'slot', name: 'a$b', phrases: null },
+      { kind: 'slot', token: '$a$b', name: 'a$b', phrases: null },
       { kind: 'literal', value: '!' },
     ]);
     expect(parseTitle('{heiß:heiß|kalt}', ['heiß'])).toEqual([
-      { kind: 'slot', name: 'heiß', phrases: { true: 'heiß', false: 'kalt' } },
+      {
+        kind: 'slot',
+        token: '{heiß:heiß|kalt}',
+        name: 'heiß',
+        phrases: { true: 'heiß', false: 'kalt' },
+      },
     ]);
   });
 
@@ -145,7 +155,7 @@ describe('parseTemplateTitle', () => {
       parseTemplateTitle([{ literal: 'Paying ' }, euros, { literal: ' €' }], ['euros']),
     ).toEqual([
       { kind: 'literal', value: 'Paying ' },
-      { kind: 'slot', name: 'euros', phrases: null },
+      { kind: 'slot', token: '${euros}', name: 'euros', phrases: null },
       { kind: 'literal', value: ' €' },
     ]);
   });
@@ -155,7 +165,12 @@ describe('parseTemplateTitle', () => {
       parseTemplateTitle([{ literal: 'It ' }, served('is served', 'is refused')], ['served']),
     ).toEqual([
       { kind: 'literal', value: 'It ' },
-      { kind: 'slot', name: 'served', phrases: { true: 'is served', false: 'is refused' } },
+      {
+        kind: 'slot',
+        token: "${served ? 'is served' : 'is refused'}",
+        name: 'served',
+        phrases: { true: 'is served', false: 'is refused' },
+      },
     ]);
     expect(() => parseTemplateTitle([served('pays', 'pays')], ['served'])).toThrow(
       'words true and false the same',

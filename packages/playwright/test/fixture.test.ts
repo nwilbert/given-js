@@ -77,12 +77,12 @@ describe('the test fixture', () => {
       'Then I paid 4 €',
     ]);
     expect(steps.every((s) => s.location?.file.endsWith('fixture.test.ts'))).toBe(true);
-    expect(recording.mirrored).toHaveLength(3);
-    expect(recording.mirrored[0]).toMatch(/^Given a machine\0\d+:\d+$/);
+    expect(Object.values(recording.mirrored)).toEqual(['given', 'when', 'then']);
+    expect(Object.keys(recording.mirrored)[0]).toMatch(/^Given a machine\0\d+:\d+$/);
   });
 
   test('a step whose call site is unknown is mirrored without one', () => {
-    stepMirror.line('Given a machine', null);
+    stepMirror.line('given', 'Given a machine', null);
     expect(steps).toEqual([{ title: 'Given a machine' }]);
   });
 
@@ -99,7 +99,7 @@ describe('the test fixture', () => {
     });
     const next = testInfo(scenario());
     await recordTest(next, () => Promise.resolve());
-    expect(recordingOf(next)).toMatchObject({ recorded: { steps: [] }, mirrored: [] });
+    expect(recordingOf(next)).toMatchObject({ recorded: { steps: [] }, mirrored: {} });
   });
 
   test('a step is compared with the row as the loop declared it', async () => {

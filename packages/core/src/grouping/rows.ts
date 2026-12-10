@@ -1,0 +1,48 @@
+// What a scenario's cases share before they are grouped: one set of columns, the runner's project
+// among them.
+import { type CaseRow, isGrouped, scenarioKey, type ScenarioResult } from '../capture.ts';
+import { GroupingError } from './errors.ts';
+
+/**
+ * The results with every grouped scenario's rows in the first one's key order, and the project as the
+ * first parameter of a scenario that ran in several.
+ */
+export function withSharedColumns(results: ScenarioResult[]): ScenarioResult[] {
+  const scenarios = Map.groupBy(results, scenarioKey);
+  const projects = new Map(
+    [...scenarios].map(([key, cases]) => [key, new Set(cases.map((c) => c.project)).size]),
+  );
+  return results.map((result) => {
+    const key = scenarioKey(result);
+    const aligned = alignedRow(result, scenarios.get(key)?.[0]?.row ?? null);
+    const row = (projects.get(key) ?? 0) > 1 ? rowInProject(result, aligned) : aligned;
+    return row === result.row ? result : { ...result, row };
+  });
+}
+
+/** The rows of one `cases(…)` have the same keys already; those of a loop are each their own. */
+function alignedRow(result: ScenarioResult, first: CaseRow | null): CaseRow | null {
+  const { row, meta } = result;
+  if (!row || !first || row === first || !isGrouped(result)) return row;
+  const { cells } = row;
+  const keys = Object.keys(first.cells);
+  if (Object.keys(cells).length !== keys.length || !keys.every((key) => key in cells)) {
+    throw new GroupingError(
+      `the rows of "${meta.title ?? ''}" have different keys (${keys.join(', ')}, then ${Object.keys(cells).join(', ')}). Give every row the same keys, which become the parameter table’s columns.`,
+    );
+  }
+  return { ...row, cells: Object.fromEntries(keys.map((key) => [key, cells[key] ?? ''])) };
+}
+
+function rowInProject({ project = '', title, meta }: ScenarioResult, row: CaseRow | null): CaseRow {
+  if (row && 'project' in row.cells) {
+    throw new GroupingError(
+      `a row of "${meta.title ?? title}" has the key project, which is the column of the project its tests ran in. Rename the row key.`,
+    );
+  }
+  const customId = row?.customId ?? null;
+  return {
+    cells: { project, ...row?.cells },
+    customId: customId === null ? null : `${project}, ${customId}`,
+  };
+}

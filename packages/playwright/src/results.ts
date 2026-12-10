@@ -2,13 +2,12 @@
 // parameter, and what Given.js refused.
 import { stripVTControlCharacters } from 'node:util';
 import {
-  type CaseRow,
   GivenError,
-  invariant,
+  isRefusal,
+  piecesText,
   relPath,
   type RunnerError,
   type ScenarioResult,
-  scenarioKey,
   stackFrames,
   type Status,
 } from '@given-js/core';
@@ -17,8 +16,8 @@ import {
   annotationOf,
   GIVEN_TAG,
   type GivenAnnotation,
-  type Recording,
-  RESERVED,
+  recordingOf,
+  SEPARATOR,
   stepKey,
 } from './recording.ts';
 
@@ -26,16 +25,12 @@ import {
 export function scenarioResults(suite: Suite, root: string): ScenarioResult[] {
   const tests = suite.allTests();
   const move = movesOf(tests);
-  const results = oncePerTest(tests, root).flatMap((test) => {
-    const given = annotationOf(test.annotations);
-    return given ? [toResult(test, given, move(test))] : [];
-  });
-  const scenarios = Map.groupBy(results.sort(byFile), scenarioKey);
-  for (const cases of scenarios.values()) {
-    alignRows(cases);
-    addProjects(cases);
-  }
-  return results;
+  return oncePerTest(tests, root)
+    .flatMap((test) => {
+      const given = annotationOf(test.annotations);
+      return given ? [toResult(test, given, move(test))] : [];
+    })
+    .sort(byFile);
 }
 
 /**
@@ -66,7 +61,7 @@ export function refusalsIn(suite: Suite, root: string): string[] {
 /** The message of a GivenError, which a worker hands over as text. */
 export function refusalOf(error: TestError): string | null {
   const { name, message } = named(error);
-  return name === 'GivenError' ? message : null;
+  return isRefusal({ name }) ? message : null;
 }
 
 /** A test that `--repeat-each` ran again is one test: its first repeat that failed, else its first. */
@@ -110,7 +105,7 @@ function placeOf(test: TestCase): Place {
 /** The test as a message names it. */
 function nameOf(test: TestCase, root: string): string {
   const { file, describes } = placeOf(test);
-  return [relPath(root, file), ...describes, test.title].join(' › ');
+  return [relPath(root, file), ...describes, test.title].join(SEPARATOR);
 }
 
 /** Moves a path from the checkout a test ran in to this one. */
@@ -123,42 +118,51 @@ type Move = (path: string) => string;
  */
 function movesOf(tests: TestCase[]): (test: TestCase) => Move {
   const own = new Map<TestCase, Move>();
+  // One for each checkout, however many tests ran there.
+  const moves = new Map<string, Move>();
   for (const test of tests) {
     const recording = test.results.map(recordingOf).find((found) => found !== null);
-    if (recording) own.set(test, moveOf(recording.file, placeOf(test).file));
+    if (!recording) continue;
+    const [from, to] = checkoutsOf(recording.file, placeOf(test).file);
+    const key = JSON.stringify([from, to]);
+    const move = moves.get(key) ?? moveBetween(from, to);
+    moves.set(key, move);
+    own.set(test, move);
   }
-  const moves = [...own.values()];
   const others: Move = (path) =>
-    moves.map((move) => move(path)).find((moved) => moved !== path) ?? path;
+    [...moves.values()].map((move) => move(path)).find((moved) => moved !== path) ?? path;
   return (test) => own.get(test) ?? others;
 }
 
-function moveOf(from: string, to: string): Move {
+/** What the paths of one file start with in two checkouts, up to where they read alike. */
+function checkoutsOf(from: string, to: string): [string, string] {
+  const [old, now] = [from.split(SLASH), to.split(SLASH)];
+  let alike = 0;
+  while (alike < old.length && old.at(-1 - alike) === now.at(-1 - alike)) alike++;
+  const end = (parts: string[]) => parts.slice(0, parts.length - alike).join('/').length;
+  return [from.slice(0, end(old)), to.slice(0, end(now))];
+}
+
+function moveBetween(from: string, to: string): Move {
   if (from === to) return (path) => path;
-  const old = from.split(SEPARATOR);
-  const now = to.split(SEPARATOR);
-  while (old.length > 0 && old.at(-1) === now.at(-1)) {
-    old.pop();
-    now.pop();
-  }
-  const separator = to.includes('\\') ? '\\' : '/';
+  const slash = to.includes('\\') ? '\\' : '/';
   return (path) => {
-    const parts = path.split(SEPARATOR);
-    if (!old.every((part, i) => part === parts[i])) return path;
-    return [...now, ...parts.slice(old.length)].join(separator);
+    const rest = path.slice(from.length);
+    const inside = path.startsWith(from) && (rest === '' || SLASH.test(rest.charAt(0)));
+    return inside ? to + rest.replaceAll(/[\\/]/g, slash) : path;
   };
 }
 
-const SEPARATOR = /[\\/]/;
+const SLASH = /[\\/]/;
 
 function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioResult {
   checkTitle(test, given);
   const { file, describes, project } = placeOf(test);
   const result = test.results.at(-1);
   const status = statusOf(test, result);
-  const [first, ...further] = (result?.errors ?? []).map((error) => toRunnerError(error, move));
-  const clean = status === 'passed' || status === 'skipped' || status === 'xfailed';
+  const errors = (result?.errors ?? []).map((error) => toRunnerError(error, move));
   const { row } = given;
+  const title = row ? given.title : [{ literal: test.title }];
   const site = given.site && { ...given.site, file: move(given.site.file) };
   // The tests of one loop share their scenario(…) call; a test without a row is its own scenario.
   const shared = row && site ? [site.file, site.line, site.column] : [test.title];
@@ -170,17 +174,15 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
       scenarioId: JSON.stringify([...describes, ...shared]),
       tags: given.tags,
       groupCases: given.groupCases,
-      title: row ? (given.title?.title ?? null) : test.title,
-      titlePieces: row ? (given.title?.pieces ?? []) : [{ literal: test.title }],
+      title: title && piecesText(title),
+      titlePieces: title ?? [],
       site,
-      rowKeys: row ? Object.keys(row.cells) : null,
     },
     project,
     row,
     status,
     reason: status === 'skipped' ? reasonOf(test) : null,
-    error: clean ? null : (first ?? unexplained(status)),
-    further: clean ? [] : further,
+    errors: errors.length > 0 ? errors : [unexplained(status)],
     durationMs: result?.duration ?? 0,
     recorded: (result && recordingOf(result)?.recorded) ?? null,
   };
@@ -233,11 +235,6 @@ function reasonOf(test: TestCase): string | null {
   return notes.findLast((note) => note.description)?.description ?? null;
 }
 
-function recordingOf(result: TestResult): Recording | null {
-  const body = result.attachments.find((attachment) => attachment.name === RESERVED)?.body;
-  return body ? (JSON.parse(body.toString()) as Recording) : null;
-}
-
 /** What no step could refuse as it ran, since no fixture knows whether a hook runs. */
 function recordingRefusals(test: TestCase, result: TestResult): string[] {
   const recording = recordingOf(result);
@@ -251,15 +248,15 @@ function recordingRefusals(test: TestCase, result: TestResult): string[] {
         ]
       : [];
   }
-  const ours = new Set(recording.mirrored);
   return hookSteps(result).flatMap(({ step, after }) => {
-    if (!step.location || !ours.has(stepKey(step.title, step.location))) return [];
+    const phase = step.location && recording.mirrored[stepKey(step.title, step.location)];
+    if (!phase) return [];
     if (after) {
       return [
         `a step ("${step.title}") after the test body, in an afterEach hook or a fixture's teardown. Narrate setup in a before hook and the rest in the test body.`,
       ];
     }
-    if (step.title.startsWith('Given ')) return [];
+    if (phase === 'given') return [];
     return [
       `a step ("${step.title}") before the test body, in a beforeEach hook or a fixture. Setup narrates given steps only: Given\`…\`.`,
     ];
@@ -303,48 +300,6 @@ function named(error: TestError): { name: string; message: string } {
   const text = stripVTControlCharacters(error.message ?? error.value ?? '');
   const [, name, message] = /^([A-Z]\w*): ([\s\S]*)$/.exec(text) ?? [];
   return { name: name ?? NO_ERROR.name, message: message ?? text };
-}
-
-/** Holds the rows of one loop to the first one's keys, in its order, as `cases(…)` does. */
-function alignRows(cases: ScenarioResult[]): void {
-  const keys = cases[0]?.meta.rowKeys;
-  if (!keys || !grouped(cases)) return;
-  for (const { row, meta } of cases) {
-    invariant(row, 'a row of a loop without its cells');
-    const { cells } = row;
-    if (Object.keys(cells).length !== keys.length || !keys.every((key) => key in cells)) {
-      throw new GivenError(
-        `the rows of "${meta.title ?? ''}" have different keys (${keys.join(', ')}, then ${Object.keys(cells).join(', ')}). Give every row the same keys, which become the parameter table’s columns.`,
-      );
-    }
-    row.cells = Object.fromEntries(keys.map((key) => [key, cells[key] ?? '']));
-    meta.rowKeys = keys;
-  }
-}
-
-/** A scenario that ran in several projects takes the project as its first parameter. */
-function addProjects(cases: ScenarioResult[]): void {
-  if (new Set(cases.map((c) => c.project)).size < 2) return;
-  for (const c of cases) {
-    const project = c.project ?? '';
-    if (c.row && 'project' in c.row.cells) {
-      throw new GivenError(
-        `a row of "${c.meta.title ?? c.title}" has the key project, which is the column of the project its tests ran in. Rename the row key.`,
-      );
-    }
-    const own: CaseRow = c.row ?? { cells: {}, customId: null, index: 0 };
-    c.row = {
-      ...own,
-      cells: { project, ...own.cells },
-      customId: own.customId === null ? null : `${project}, ${own.customId}`,
-    };
-    c.meta.rowKeys = Object.keys(c.row.cells);
-  }
-}
-
-/** Whether the cases share one parameter table, as grouping decides it. */
-function grouped(cases: ScenarioResult[]): boolean {
-  return cases.every(({ meta }) => meta.groupCases && meta.title !== null);
 }
 
 function byFile(a: ScenarioResult, b: ScenarioResult): number {

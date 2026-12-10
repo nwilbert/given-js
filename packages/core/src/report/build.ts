@@ -2,6 +2,7 @@ import { type CapturedStep, scenarioKey, type ScenarioResult } from '../capture.
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
+import { withSharedColumns } from '../grouping/rows.ts';
 import { parseShownTitle } from '../grouping/title.ts';
 import { forgetPaths, relPath } from '../paths.ts';
 import {
@@ -11,6 +12,7 @@ import {
   type NarrationPart,
   type Report,
   type Scenario,
+  type Status,
   type Step,
   type Tool,
 } from '../schema.ts';
@@ -30,19 +32,20 @@ export interface BuildContext {
   reportUrl: string | null;
   /** Directories whose frames count as internal, such as the adapter's own. */
   internalPaths: string[];
-  /** What the runner joins a test's full name with; ` > ` by default, as Vitest does. */
-  separator?: string;
+  /** What the runner joins a test's full name with. */
+  separator: string;
   /** The glossary term refs resolve against, and the report carries. */
   glossary?: Glossary | null;
 }
 
 export function buildReport(
-  results: ScenarioResult[],
+  reported: ScenarioResult[],
   context: BuildContext,
 ): { report: Report; warnings: string[] } {
   forgetPaths();
   const warnings: string[] = [];
-  const separator = context.separator ?? ' > ';
+  const results = withSharedColumns(reported);
+  const { separator } = context;
   const ordinals = declaredOrdinals(results, context.root, separator, warnings);
   const caseIds = uniqueCaseIds(results);
   const errors: ErrorContext = { ...context, sources: new Map() };
@@ -138,6 +141,7 @@ function caseInput(
   const shown = caseId === null ? title : numbered(result.title, ordinal);
   const source = sourceLocation(context.root, result.meta.site);
   const name = joinName(relpath, result.describes, shown, separator);
+  const [error, ...further] = FAILURES.includes(result.status) ? result.errors : [];
   const project = result.project ? `${result.project}${separator}` : '';
   return {
     result,
@@ -146,11 +150,13 @@ function caseInput(
     title,
     shown,
     case: caseId === null ? null : { id: caseId, node_id: `${project}${name} [${caseId}]` },
-    error: result.error ? toErrorInfo(result.error, result.further, context) : null,
+    error: error ? toErrorInfo(error, further, context) : null,
     source,
     at: source ? ` (${source.relpath}:${String(source.line)})` : '',
   };
 }
+
+const FAILURES: Status[] = ['failed', 'error'];
 
 function fromGroup(
   group: GroupedScenario,

@@ -4,12 +4,12 @@ import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import type { Tool } from '../schema.ts';
 
-interface NamedVersion {
+export interface NamedVersion {
   name: string;
   version: string | null;
 }
 
-export interface CollectedMetadata {
+interface CollectedMetadata {
   tools: Tool[];
   commitSha: string | null;
   project: string;

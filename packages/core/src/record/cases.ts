@@ -37,14 +37,14 @@ export function customIdOf(row: object): string | null {
 }
 
 /** A case's row as the report takes it: its cells in the order of `keys`, the first row's. */
-export function caseRow(row: object, keys: string[], index: number): CaseRow {
+export function caseRow(row: object, keys: string[]): CaseRow {
   const values = row as Record<string, unknown>;
   const cells: Record<string, string | boolean> = {};
   for (const key of keys) {
     const value = values[key];
     cells[key] = typeof value === 'boolean' ? value : printValue(value);
   }
-  return { cells, customId: customIdOf(row), index };
+  return { cells, customId: customIdOf(row) };
 }
 
 export interface ClaimedScenario {
@@ -142,6 +142,7 @@ function sameKeys(keys: string[], first: Set<string>): boolean {
   return keys.length === first.size && keys.every((key) => first.has(key));
 }
 
-function isObjectRow(row: unknown): row is object {
+/** Types hold a row to an object, which an array is too, and JavaScript to nothing. */
+export function isObjectRow(row: unknown): row is object {
   return typeof row === 'object' && row !== null && !Array.isArray(row);
 }

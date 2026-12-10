@@ -42,6 +42,13 @@ export type SubstitutionShape =
 /** A piece of a title as its template literal declares it, a substitution as written. */
 export type TitlePiece = { literal: string } | { substitution: string; shape: SubstitutionShape };
 
+/** The pieces as the source writes them: a title, or a step's text. */
+export function piecesText(
+  pieces: readonly ({ literal: string } | { substitution: string })[],
+): string {
+  return pieces.map((p) => ('literal' in p ? p.literal : p.substitution)).join('');
+}
+
 export interface CapturedNarration {
   /** Only literals for a plain string or a template without substitutions. */
   parts: CapturedPart[];
@@ -93,16 +100,13 @@ export interface ScenarioMeta {
   titlePieces: TitlePiece[] | null;
   /** The `scenario(…)` call. */
   site: CallSite | null;
-  rowKeys: string[] | null;
 }
 
-/** A test.for case's row, as the runner hands it to the reporter. */
+/** A case's row, as the runner hands it to the reporter. */
 export interface CaseRow {
   /** Each row value printed, a Boolean kept as one: the parameter table's cells. */
   cells: Record<string, string | boolean>;
   customId: string | null;
-  /** The case's position among its test.for's cases. */
-  index: number;
 }
 
 /** What an adapter hands Core for each scenario test, after the run. */
@@ -114,13 +118,16 @@ export interface ScenarioResult {
   /** The title as the runner formatted it. */
   title: string;
   meta: ScenarioMeta;
-  /** The runner's project the test ran in, which leads its case's node ID. */
+  /**
+   * The runner's project the test ran in, where it runs a test in several: it leads the case's node
+   * ID, and is the first parameter of a scenario that ran in more than one.
+   */
   project?: string;
   row: CaseRow | null;
   status: Status;
   reason: string | null;
-  error: RunnerError | null;
-  further: RunnerError[];
+  /** What the runner reports, the first error first; the report shows them for a failure alone. */
+  errors: RunnerError[];
   durationMs: number;
   recorded: CapturedCase | null;
 }
@@ -139,6 +146,11 @@ export interface CallSite {
   file: string;
   line: number;
   column: number;
+}
+
+/** Whether the result is a case of a grouped scenario: a declined merge, or a title not read, keeps it apart. */
+export function isGrouped({ row, meta }: ScenarioResult): boolean {
+  return row !== null && meta.groupCases && meta.title !== null;
 }
 
 /** What tells one scenario(…) from another across the run: a scenarioId is unique per file only. */

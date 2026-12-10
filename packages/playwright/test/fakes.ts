@@ -52,7 +52,7 @@ export function fakeTest(fake: FakeTest): TestCase {
 
 export function fakeResult(
   result: Partial<TestResult> = {},
-  recording: Recording | null = { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored: [] },
+  recording: Recording | null = { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored: {} },
 ): TestResult {
   const body = Buffer.from(JSON.stringify(recording));
   return {

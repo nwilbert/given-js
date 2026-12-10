@@ -224,36 +224,27 @@ describe('functionParams', () => {
 
 describe('readTitle', () => {
   test("reads a title's substitutions as written, each with its shape", () => {
-    expect(readTitle(siteOf('scenario({ row: { euros } })'))).toEqual({
-      title: 'Paying ${euros} euros',
-      pieces: [
-        { literal: 'Paying ' },
-        { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
-        { literal: ' euros' },
-      ],
-    });
+    expect(readTitle(siteOf('scenario({ row: { euros } })'))).toEqual([
+      { literal: 'Paying ' },
+      { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
+      { literal: ' euros' },
+    ]);
   });
 
   test('reads a conditional and a call, on one line', () => {
-    expect(readTitle(siteOf('scenario({ row: { served } })'))).toEqual({
-      title: "Held: ${served ? 'yes' : 'no'}, ${fmt(euros)}",
-      pieces: [
-        { literal: 'Held: ' },
-        {
-          substitution: "${served ? 'yes' : 'no'}",
-          shape: { kind: 'phrase', name: 'served', whenTrue: 'yes', whenFalse: 'no' },
-        },
-        { literal: ', ' },
-        { substitution: '${fmt(euros)}', shape: { kind: 'fmt', text: 'euros' } },
-      ],
-    });
+    expect(readTitle(siteOf('scenario({ row: { served } })'))).toEqual([
+      { literal: 'Held: ' },
+      {
+        substitution: "${served ? 'yes' : 'no'}",
+        shape: { kind: 'phrase', name: 'served', whenTrue: 'yes', whenFalse: 'no' },
+      },
+      { literal: ', ' },
+      { substitution: '${fmt(euros)}', shape: { kind: 'fmt', text: 'euros' } },
+    ]);
   });
 
   test('reads a title without substitutions as one literal', () => {
-    expect(readTitle(siteOf('scenario({ row: {} })'))).toEqual({
-      title: 'A literal',
-      pieces: [{ literal: 'A literal' }],
-    });
+    expect(readTitle(siteOf('scenario({ row: {} })'))).toEqual([{ literal: 'A literal' }]);
   });
 
   test('a title that is no literal, a call outside a test and an unreadable file have none', () => {

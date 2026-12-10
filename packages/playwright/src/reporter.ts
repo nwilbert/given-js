@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   checkGlossary,
-  collectMetadata,
   findProjectRoot,
   forgetFiles,
   GivenError,
@@ -13,12 +12,12 @@ import {
   prefixed,
   publishReport,
   type ReportOptions,
-  requestedFormats,
   requestedOutput,
   resolvedGlossary,
   syncGlossaryModule,
 } from '@given-js/core';
 import type { FullConfig, Reporter, Suite, TestError } from '@playwright/test/reporter';
+import { SEPARATOR } from './recording.ts';
 import { refusalOf, refusalsIn, scenarioResults } from './results.ts';
 
 /** The reporter's options; paths are relative to the Playwright config. */
@@ -59,9 +58,11 @@ export default class GivenReporter implements Reporter {
       syncGlossaryModule(
         glossary,
         this.configDir,
-        '@given-js/playwright',
+        {
+          importFrom: '@given-js/playwright',
+          refresh: 'the reporter rewrites it as a run starts',
+        },
         'write',
-        'the reporter rewrites it as a run starts',
       );
     }
   }
@@ -73,6 +74,8 @@ export default class GivenReporter implements Reporter {
 
   onBegin(config: FullConfig, suite: Suite): void {
     this.run = { config, suite };
+    // The test files are loaded, and their titles read.
+    forgetFiles();
   }
 
   onError(error: TestError): void {
@@ -81,7 +84,7 @@ export default class GivenReporter implements Reporter {
   }
 
   async onEnd(): Promise<{ status: 'failed' } | undefined> {
-    // UI mode loads edited test files again in this process.
+    // UI mode loads a test file again in this process, also after one that failed to load.
     forgetFiles();
     const root = findProjectRoot(this.configDir);
     const suite = this.run?.suite;
@@ -113,30 +116,21 @@ export default class GivenReporter implements Reporter {
     await publishReport(
       results,
       {
-        ...collectMetadata(
-          root,
-          results.map((result) => result.file),
-          {
-            runner: { name: '@playwright/test', version },
-            recorder: { name: '@given-js/playwright', version: VERSION },
-          },
-        ),
         root,
-        separator: ' › ',
+        testFiles: results.map((result) => result.file),
+        runner: { name: '@playwright/test', version },
+        recorder: { name: '@given-js/playwright', version: VERSION },
+        separator: SEPARATOR,
+        internalPaths: [SOURCE_DIR],
         // Node.js loads the module as TypeScript or JavaScript alike.
         glossary: await loadGlossary(
           this.glossary,
           root,
           (path) => import(pathToFileURL(path).href) as Promise<Record<string, unknown>>,
         ),
-        title: this.options.title ?? null,
-        reportUrl: this.options.reportUrl ?? null,
-        internalPaths: [SOURCE_DIR],
       },
-      {
-        dir: output === null ? null : resolve(this.configDir, output),
-        formats: requestedFormats(this.options.formats),
-      },
+      this.options,
+      output === null ? null : resolve(this.configDir, output),
       print,
     );
   }

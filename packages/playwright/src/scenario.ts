@@ -1,9 +1,10 @@
 import {
   captureCallSite,
   caseRow,
-  type DeclaredTitle,
   GivenError,
+  isObjectRow,
   readTitle,
+  type TitlePiece,
 } from '@given-js/core';
 import { GIVEN_TAG, type GivenAnnotation, RESERVED } from './recording.ts';
 
@@ -32,7 +33,7 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
   const { row } = options;
   const key = calls++;
   if (row !== undefined) {
-    if (!isRow(row)) {
+    if (!isObjectRow(row)) {
       throw new GivenError(
         'scenario({ row }): a row is an object, whose keys become the parameter table’s columns.',
       );
@@ -47,7 +48,7 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
     groupCases: options.groupCases ?? true,
     site,
     title,
-    row: row ? caseRow(row, Object.keys(row), 0) : null,
+    row: row ? caseRow(row, Object.keys(row)) : null,
     filledTitle: row && title ? filled(title, row as Record<string, unknown>) : null,
   };
   return {
@@ -60,9 +61,9 @@ export function rowOf(key: number): object | undefined {
   return rows.get(key);
 }
 
-function filled(title: DeclaredTitle, row: Record<string, unknown>): string | null {
+function filled(title: TitlePiece[], row: Record<string, unknown>): string | null {
   let text = '';
-  for (const piece of title.pieces) {
+  for (const piece of title) {
     if ('literal' in piece) {
       text += piece.literal;
       continue;
@@ -74,9 +75,4 @@ function filled(title: DeclaredTitle, row: Record<string, unknown>): string | nu
     } else return null;
   }
   return text;
-}
-
-/** Types hold a row to an object, which an array is too, and JavaScript to nothing. */
-function isRow(row: unknown): boolean {
-  return typeof row === 'object' && row !== null && !Array.isArray(row);
 }

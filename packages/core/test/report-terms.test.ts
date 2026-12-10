@@ -22,7 +22,7 @@ function termPart(name: string, display = name): CapturedPart {
 function plainScenario(parts: CapturedPart[], title = 'A {@Guest} books') {
   const [result] = cases(title, [{ cells: {}, steps: [step('when', parts)] }]);
   if (!result) throw new Error('no case');
-  return { ...result, row: null, meta: { ...result.meta, rowKeys: null } };
+  return { ...result, row: null };
 }
 
 describe('term refs in the report', () => {

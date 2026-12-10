@@ -6,24 +6,34 @@ import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { validateReport } from '../../core/test/validate.ts';
 import {
-  goldenPath,
+  expectGolden,
   normalized,
   playwrightExamples,
-  readGolden,
   readReport,
   repo,
   runForReport,
-  writeJson,
 } from '../../vitest/test/golden.ts';
 import { cli, fixture, fromSource, playwright, runTests, temp } from './run-playwright.ts';
 
 const TIMEOUT = { timeout: 120_000 };
 
+interface Run {
+  report: Report;
+  stdout: string;
+}
+
+const runs = new Map<string, Promise<Run>>();
+
+/** A fixture suite's report, from one run however many tests read it. */
+function report(name: string, ...args: string[]): Promise<Run> {
+  const key = [name, ...args].join(' ');
+  const run = runs.get(key) ?? runFixture(name, args);
+  runs.set(key, run);
+  return run;
+}
+
 /** Runs a fixture suite and returns its report, which the schema accepts. */
-async function report(
-  name: string,
-  ...args: string[]
-): Promise<{ report: Report; stdout: string }> {
+async function runFixture(name: string, args: string[]): Promise<Run> {
   const output = temp(name);
   const { code, stdout, stderr } = await runTests(fixture(name), output, ...args);
   if (!existsSync(join(output, 'report.json'))) {
@@ -61,11 +71,7 @@ describe.for(playwrightExamples)('the %s example', ([name, config]) => {
   test('writes the committed report', TIMEOUT, async () => {
     const args = ['test', '--output', temp('results'), '--config', join('examples', name, config)];
     const written = await runForReport(repo, [cli, ...args], fromSource);
-    expect(validateReport(written)).toEqual([]);
-    if (process.env.UPDATE_GOLDEN) {
-      writeJson(goldenPath(name), normalized(written));
-    }
-    expect(normalized(written)).toEqual(readGolden(name));
+    expectGolden(name, written, process.env.UPDATE_GOLDEN !== undefined);
   });
 });
 

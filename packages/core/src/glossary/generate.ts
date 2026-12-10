@@ -52,9 +52,8 @@ export function generateGlossaryModule(
 export function syncGlossaryModule(
   options: GlossaryOptions,
   root: string,
-  importFrom: string,
+  adapter: Pick<ModuleOptions, 'importFrom' | 'refresh'>,
   mode: 'write' | 'check',
-  refresh = 'run `npx given glossary`',
 ): ModuleSync {
   if (!options.generate) {
     throw new GivenError('the glossary option names no module to generate.');
@@ -74,8 +73,7 @@ export function syncGlossaryModule(
   const path = resolve(root, options.generate);
   const { module, declarations } = generateGlossaryModule(glossary, {
     handle,
-    importFrom,
-    refresh,
+    ...adapter,
     language: declarationExtension ? 'js' : 'ts',
     source: relPath(root, resolve(root, options.file)),
   });

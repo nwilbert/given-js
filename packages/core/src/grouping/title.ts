@@ -1,4 +1,4 @@
-import type { SubstitutionShape, TitlePiece } from '../capture.ts';
+import { piecesText, type SubstitutionShape, type TitlePiece } from '../capture.ts';
 import { lForm, sForm } from '../glossary/text.ts';
 import type { Phrases } from '../schema.ts';
 import { spanRefusal } from '../markdown/spans.ts';
@@ -15,6 +15,8 @@ interface TermPart {
 }
 interface SlotPart {
   kind: 'slot';
+  /** The slot as the title writes it. */
+  token: string;
   name: string;
   phrases: Phrases | null;
 }
@@ -42,7 +44,7 @@ export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
       );
     }
     const phrases = phraseName === undefined ? null : phrasesOf(token, whenTrue, whenFalse);
-    return { kind: 'slot', name, phrases };
+    return { kind: 'slot', token, name, phrases };
   });
 }
 
@@ -52,7 +54,7 @@ export function parseTitle(title: string, rowKeys: string[]): TitlePart[] {
  * placeholders are text, as the runner prints them.
  */
 export function parseTemplateTitle(pieces: TitlePiece[], rowKeys: string[]): TitlePart[] {
-  const title = pieces.map((p) => ('literal' in p ? p.literal : p.substitution)).join('');
+  const title = piecesText(pieces);
   return partsOf(
     title,
     pieces.flatMap((piece): Piece<SlotPart | LiteralPart>[] =>
@@ -84,7 +86,7 @@ function templateSlot(
     shape.kind === 'phrase'
       ? differing(substitution, { true: shape.whenTrue, false: shape.whenFalse })
       : null;
-  return { kind: 'slot', name, phrases };
+  return { kind: 'slot', token: substitution, name, phrases };
 }
 
 /**

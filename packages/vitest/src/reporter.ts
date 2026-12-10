@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import {
   checkGlossary,
-  collectMetadata,
   findProjectRoot,
   GivenError,
   type GlossaryOption,
@@ -17,7 +16,6 @@ import {
   readWorkerGlossary,
   relPath,
   type ReportOptions,
-  requestedFormats,
   requestedOutput,
   resolvedGlossary,
   type RunnerError,
@@ -121,14 +119,6 @@ export class GivenReporter implements Reporter {
         if (meta.given) results.push(toResult(testCase, meta.given, meta.givenResult));
       }
     }
-    const metadata = collectMetadata(
-      root,
-      modules.map((m) => m.moduleId),
-      {
-        runner: { name: 'vitest', version: vitest.version },
-        recorder: { name: '@given-js/vitest', version: VERSION },
-      },
-    );
     const warn = (message: string) => {
       vitest.logger.warn(prefixed(message));
     };
@@ -143,18 +133,16 @@ export class GivenReporter implements Reporter {
       this.written = await publishReport(
         results,
         {
-          ...metadata,
           root,
-          glossary,
-          title: this.options.title ?? null,
-          reportUrl: this.options.reportUrl ?? null,
+          testFiles: modules.map((m) => m.moduleId),
+          runner: { name: 'vitest', version: vitest.version },
+          recorder: { name: '@given-js/vitest', version: VERSION },
+          separator: ' > ',
           internalPaths: [SOURCE_DIR],
+          glossary,
         },
-        {
-          dir:
-            output === null ? null : resolve(config.root, output, reportDir(config, project.name)),
-          formats: requestedFormats(this.options.formats),
-        },
+        this.options,
+        output === null ? null : resolve(config.root, output, reportDir(config, project.name)),
         warn,
       );
     } catch (error) {
@@ -212,9 +200,6 @@ function toResult(
   const errors = (result.errors ?? []).map((error) => toRunnerError(error));
   const hookError = keptFromRunning(testCase, given) ? suiteError(testCase) : null;
   const status = statusOf(testCase, given, hookError !== null);
-  const [first, ...further] =
-    hookError && status === 'error' && errors.length === 0 ? [hookError] : errors;
-  const clean = status === 'passed' || status === 'skipped' || status === 'xfailed';
   return {
     file: testCase.module.moduleId,
     describes: describesOf(testCase),
@@ -223,8 +208,7 @@ function toResult(
     row: given?.row ?? null,
     status,
     reason: status === 'skipped' ? reasonOf(testCase) : null,
-    error: clean ? null : (first ?? null),
-    further: clean ? [] : further,
+    errors: hookError && errors.length === 0 ? [hookError] : errors,
     durationMs: testCase.diagnostic()?.duration ?? 0,
     recorded: given?.recorded ?? null,
   };

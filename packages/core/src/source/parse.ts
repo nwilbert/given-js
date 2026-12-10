@@ -13,7 +13,7 @@ import {
   visitorKeys,
 } from 'oxc-parser';
 import { shared } from '../shared.ts';
-import type { CallSite, SubstitutionShape, TitlePiece } from '../capture.ts';
+import { type CallSite, piecesText, type SubstitutionShape, type TitlePiece } from '../capture.ts';
 import { describeSite as where } from './call-site.ts';
 
 export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: string };
@@ -48,46 +48,25 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
   if (!found) return { unread: `no scenario(…) call at ${where(site, true)}` };
   const enclosing = callTaking(found);
   const args = enclosing?.arguments ?? [];
+  const pieces = args[0] ? titlePieces(args[0], file.source) : null;
   const callee = enclosing?.callee;
   const tableCall = callee?.type === 'CallExpression' ? callee : undefined;
   const table = tableCall ? tableOf(tableCall) : null;
   const rows = table ? tableCall?.arguments[0] : undefined;
   return {
-    title: args[0] ? declaredTitle(args[0]) : null,
+    title: pieces?.every((piece) => 'literal' in piece) ? piecesText(pieces) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
   };
 }
 
-/** A declared title: its text, with each substitution as the source writes it, and its pieces. */
-export interface DeclaredTitle {
-  title: string;
-  pieces: TitlePiece[];
-}
-
 /** The title of the test whose arguments hold the `scenario(…)` at `site`, when it is a literal. */
-export function readTitle(site: CallSite): DeclaredTitle | null {
+export function readTitle(site: CallSite): TitlePiece[] | null {
   const file = parsed(site.file);
   if (!file) return null;
   const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
   const declared = found && callTaking(found)?.arguments[0];
-  if (!declared) return null;
-  const node = unwrap(declared);
-  const text = stringValue(node);
-  if (text !== null) return { title: text, pieces: [{ literal: text }] };
-  if (node.type !== 'TemplateLiteral') return null;
-  const pieces = node.quasis.flatMap((quasi, i): TitlePiece[] => {
-    const expression = node.expressions[i];
-    const literal = quasi.value.cooked ?? '';
-    return [
-      ...(literal ? [{ literal }] : []),
-      ...(expression ? [titleSubstitution(expression, file.source)] : []),
-    ];
-  });
-  return {
-    title: pieces.map((p) => ('literal' in p ? p.literal : p.substitution)).join(''),
-    pieces,
-  };
+  return declared ? titlePieces(declared, file.source) : null;
 }
 
 /** Where the innermost call of `callee` at `site` starts, to tell two calls apart. */
@@ -237,13 +216,20 @@ function spreadInto(call: CallExpression, ancestors: Node[]): ObjectExpression |
     : undefined;
 }
 
-function declaredTitle(node: Argument): string | null {
-  const title = stringValue(node);
-  if (title !== null) return title;
-  if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
-    return node.quasis[0]?.value.cooked ?? null;
-  }
-  return null;
+/** A title's text and substitutions; null when it is neither a string nor a template. */
+function titlePieces(declared: Argument, source: string): TitlePiece[] | null {
+  const node = unwrap(declared);
+  const text = stringValue(node);
+  if (text !== null) return [{ literal: text }];
+  if (node.type !== 'TemplateLiteral') return null;
+  return node.quasis.flatMap((quasi, i): TitlePiece[] => {
+    const expression = node.expressions[i];
+    const literal = quasi.value.cooked ?? '';
+    return [
+      ...(literal ? [{ literal }] : []),
+      ...(expression ? [titleSubstitution(expression, source)] : []),
+    ];
+  });
 }
 
 function stringValue(node: Argument): string | null {

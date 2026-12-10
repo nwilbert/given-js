@@ -76,12 +76,12 @@ describe('the runner', () => {
     expect(stepTexts(byName.get('passes on its retry'))).toEqual(['when attempt 2']);
   });
 
-  test('a test.for case carries its row, custom ID and position', () => {
+  test('a test.for case carries its row and custom ID', () => {
     expect(byName.get('Paying 1')?.givenResult).toMatchObject({
-      row: { cells: { euros: '1', served: false }, customId: 'a-euro-short', index: 0 },
+      row: { cells: { euros: '1', served: false }, customId: 'a-euro-short' },
     });
     expect(byName.get('Paying 2')?.givenResult).toMatchObject({
-      row: { cells: { euros: '2', served: true }, customId: null, index: 1 },
+      row: { cells: { euros: '2', served: true }, customId: null },
     });
     const row = (byName.get('Paying 2')?.givenResult as GivenResult).row;
     expect(Object.keys(row?.cells ?? {})).toEqual(['euros', 'served']);

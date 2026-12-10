@@ -2,7 +2,7 @@
 // its tests run, however it carries them there, so Core reads no adapter's transport.
 import { GivenError } from './errors.ts';
 import type { CallSite } from './capture.ts';
-import type { Glossary } from './schema.ts';
+import type { Glossary, Phase } from './schema.ts';
 import { shared } from './shared.ts';
 
 /** The glossary term refs are checked against, read once per run by the adapter, or why it could not be. */
@@ -11,9 +11,9 @@ export type WorkerGlossary = { file: string } & ({ glossary: Glossary } | { unre
 /** Shows each step among the runner's own, where it has steps, as it is recorded. */
 export interface StepMirror {
   /** A step line opened, `title` being its phase and text. */
-  line(title: string, site: CallSite | null): void;
+  line(phase: Phase, title: string, site: CallSite | null): void;
   /** A helper was called: runs `fn` inside the runner's step. */
-  helper<T>(title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>>;
+  helper<T>(phase: Phase, title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>>;
 }
 
 export interface WorkerSettings {

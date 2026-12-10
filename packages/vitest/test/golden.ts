@@ -5,7 +5,9 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { expect } from 'vitest';
 import type { ErrorInfo, Report } from '@given-js/core';
+import { validateReport } from '../../core/test/validate.ts';
 
 export const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -83,12 +85,11 @@ export function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-export function goldenPath(name: string): string {
-  return join(repo, 'examples', name, 'report.json');
-}
-
-export function readGolden(name: string): Report {
-  return readReport(dirname(goldenPath(name)));
+/** The example's report against its committed one, which `update` rewrites first. */
+export function expectGolden(name: string, report: Report, update = false): void {
+  expect(validateReport(report)).toEqual([]);
+  if (update) writeJson(join(repo, 'examples', name, 'report.json'), normalized(report));
+  expect(normalized(report)).toEqual(readReport(join(repo, 'examples', name)));
 }
 
 /** Drops what every run rewrites: the time, the commit, durations, versions and internal frames. */

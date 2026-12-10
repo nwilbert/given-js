@@ -44,24 +44,18 @@ function result(overrides: Partial<ScenarioResult> = {}): ScenarioResult {
       title: 'Buying a coffee',
       titlePieces: null,
       site: { file, line: 7, column: 40 },
-      rowKeys: null,
     },
     row: null,
     status: 'passed',
     reason: null,
-    error: null,
-    further: [],
+    errors: [],
     durationMs: 12.4,
     recorded,
     ...overrides,
   };
 }
 
-function caseResult(
-  index: number,
-  cells: Record<string, string | boolean>,
-  customId: string | null,
-) {
+function caseResult(cells: Record<string, string | boolean>, customId: string | null) {
   return result({
     title: `Paying ${String(cells.euros)}`,
     meta: {
@@ -69,9 +63,8 @@ function caseResult(
       scenarioId: 'pay',
       groupCases: false,
       title: 'Paying $euros',
-      rowKeys: Object.keys(cells),
     },
-    row: { cells, customId, index },
+    row: { cells, customId },
   });
 }
 
@@ -167,9 +160,9 @@ describe('buildReport', () => {
   test('reports each test.for case as a per-case scenario', () => {
     const { report } = buildReport(
       [
-        caseResult(0, { euros: '1', served: false }, 'a-euro-short'),
-        caseResult(1, { euros: '2', served: true }, null),
-        caseResult(2, { euros: '2', served: true }, null),
+        caseResult({ euros: '1', served: false }, 'a-euro-short'),
+        caseResult({ euros: '2', served: true }, null),
+        caseResult({ euros: '2', served: true }, null),
       ],
       context,
     );
@@ -384,10 +377,10 @@ describe('toErrorInfo', () => {
 
 describe("an adapter's names", () => {
   test('join with its separator, the project leading a case’s node ID alone', () => {
-    const [scenario] = buildReport(
-      [{ ...caseResult(0, { euros: '1' }, null), project: 'chromium' }],
-      { ...context, separator: ' › ' },
-    ).report.scenarios;
+    const [scenario] = buildReport([{ ...caseResult({ euros: '1' }, null), project: 'chromium' }], {
+      ...context,
+      separator: ' › ',
+    }).report.scenarios;
     expect(scenario?.id).toBe('tests/coffee.test.ts › Coffee machine › Paying $euros');
     expect(scenario?.case_identity?.node_id).toBe(
       'chromium › tests/coffee.test.ts › Coffee machine › Paying 1 [1]',
@@ -395,7 +388,7 @@ describe("an adapter's names", () => {
   });
 
   test("a title with substitutions keeps Vitest's phrase token as text in a per-case scenario", () => {
-    const one = caseResult(0, { served: true }, null);
+    const one = caseResult({ served: true }, null);
     const title = 'It {served:is served|is refused}';
     const shown = (titlePieces: TitlePiece[] | null) =>
       buildReport([{ ...one, title, meta: { ...one.meta, title, titlePieces } }], context).report
