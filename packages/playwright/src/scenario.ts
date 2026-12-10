@@ -1,5 +1,11 @@
-import { captureCallSite, caseRow, GivenError, readTitle } from '@given-js/core';
-import { type GivenAnnotation, RESERVED } from './recording.ts';
+import {
+  captureCallSite,
+  caseRow,
+  type DeclaredTitle,
+  GivenError,
+  readTitle,
+} from '@given-js/core';
+import { GIVEN_TAG, type GivenAnnotation, RESERVED } from './recording.ts';
 
 export interface ScenarioOptions {
   tags?: string[];
@@ -34,22 +40,40 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
     rows.set(key, row);
   }
   const tags = (options.tags ?? []).map((tag) => tag.replace(/^@/, ''));
+  const title = row && site ? readTitle(site) : null;
   const given: GivenAnnotation = {
     key,
     tags,
     groupCases: options.groupCases ?? true,
     site,
-    title: row && site ? readTitle(site) : null,
+    title,
     row: row ? caseRow(row, Object.keys(row), 0) : null,
+    filledTitle: row && title ? filled(title, row as Record<string, unknown>) : null,
   };
   return {
-    tag: [...tags.map((tag) => `@${tag}`), '@given'],
+    tag: [...tags.map((tag) => `@${tag}`), GIVEN_TAG],
     annotation: { type: RESERVED, description: JSON.stringify(given) },
   };
 }
 
 export function rowOf(key: number): object | undefined {
   return rows.get(key);
+}
+
+function filled(title: DeclaredTitle, row: Record<string, unknown>): string | null {
+  let text = '';
+  for (const piece of title.pieces) {
+    if ('literal' in piece) {
+      text += piece.literal;
+      continue;
+    }
+    const { shape } = piece;
+    if (shape.kind === 'name' && Object.hasOwn(row, shape.text)) text += String(row[shape.text]);
+    else if (shape.kind === 'phrase' && Object.hasOwn(row, shape.name)) {
+      text += row[shape.name] ? shape.whenTrue : shape.whenFalse;
+    } else return null;
+  }
+  return text;
 }
 
 /** Types hold a row to an object, which an array is too, and JavaScript to nothing. */

@@ -60,7 +60,8 @@ so a helper's error points at the line that threw, as under Vitest.
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture is set up inside the first test that
 uses it, after the automatic fixture, so its step lands in that test, as a Vitest file fixture's
-does. A `beforeAll` hook runs before the test's fixtures, while `test.info()` already names the
+does. An automatic worker fixture, or one a `beforeAll` hook uses, is set up before any test is current,
+and its step records nothing. A `beforeAll` hook runs before the test's fixtures, while `test.info()` already names the
 first test of the hook's block, and nothing public names the block itself. Its step records
 nothing and warns once, as does an `afterAll` step, so shared setup goes unnarrated under
 Playwright (see [Open questions](#open-questions)).
@@ -101,9 +102,12 @@ Given.js deletes the argument, and the loop, its rows and the title are the suit
 - **Case IDs** are Vitest's: the values joined with `, `, or the ID `named(…)` gave the row. The
   symbol `named` sets is on the row itself, so such a row is passed whole:
 
-```ts for (const row of [named('a-euro-short', { euros: 1, served: false }), { euros: 2, served:
-true }]) { const { euros, served } = row; test(`Paying ${euros} euros`, scenario({ row }), async
-({ page }) => { … }); } ```
+  ```ts
+  for (const row of [named('a-euro-short', { euros: 1, served: false }), { euros: 2, served: true }]) {
+    const { euros, served } = row;
+    test(`Paying ${euros} euros`, scenario({ row }), async ({ page }) => { … });
+  }
+  ```
 
 - **The order of the cases** is the order the loop declared them, not the one they ran in, which
   `--shuffle` and workers change.
@@ -165,13 +169,18 @@ whose name starts with `_`, and the HTML report annotations whose type does, whi
 scenario's metadata goes. Each attempt carries its own attachment, so the reporter reads the last
 attempt's.
 
+**Titles and rows.** `scenario({ row })` fills the declared title from the row. Where Playwright's title
+reads otherwise, the row holds other values than the loop variables the title names, and the run fails:
+the report would show the row's.
+
 **Refusals.** A `GivenError` fails its test, and the reporter also finds it in every attempt's
 errors, so a retry that passes or a `test.fail` that swallows it still fails the run. Nothing
 public tells a fixture where the hooks end and the body begins, so the reporter checks the steps
 of hooks: the attachment names the mirrored steps, and one of them under Playwright's `Before
 Hooks` that is no `given`, or any under `After Hooks`, fails the run. An `attach` in an
 `afterEach` hook opens no step and goes unnoticed. A scenario that passed without an attachment
-ran under Playwright's own `test`, and fails the run, naming the import. A refused run writes no
+ran under Playwright's own `test`, and fails the run, naming the import; so does a `test.fail` there. A test with the `@given` tag but no
+annotation lost it to an `annotation` of its own, and fails the run too. A refused run writes no
 report.
 
 The reporter returns the status `failed` for it. `merge-reports` ignores that status and fails only
@@ -195,7 +204,12 @@ Merging blobs of separate full runs, one per operating system say, is not shardi
 receives every test twice, and `merge-reports` appends a suffix to the second copy's test ID, so
 an ID written in the worker no longer matches. Hence the reporter takes each case from the result
 its attachment arrived with. The same test at one repeat index twice fails the run with a message
-naming it, and a report per environment is the way to keep both.
+naming it, and a report per environment is the way to keep both. Two projects of one name look the same to the
+reporter, and fail with the same message.
+
+Shards may run in another checkout than the one that merges them, a container's say. Playwright moves
+its own paths, and not the call sites in our annotation or a stack's. So each recording holds its
+test file's path, and the reporter moves the paths that start as that one did.
 
 **Outcomes.** Playwright's add these rows to the TypeScript integration's table:
 
@@ -203,7 +217,7 @@ naming it, and a report per environment is the way to keep both.
 |---|---|
 | `timedOut` | `failed`, or `error` by the same hook and fixture rules |
 | `fixme` | `skipped`, with Playwright's note as `reason` |
-| `interrupted` | `error` |
+| `interrupted`, or cut off by `globalTimeout` | `error` |
 | never started: a failed `beforeAll` or serial test, `--max-failures` | `skipped`, with `did not run` as `reason` |
 
 Playwright reports a `test.fail()` that failed with `expectedStatus` `failed`, so `xfailed` is never

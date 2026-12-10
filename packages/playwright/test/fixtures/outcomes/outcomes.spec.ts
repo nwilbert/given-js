@@ -62,6 +62,13 @@ test.describe('after', () => {
   });
 });
 
+test.describe('hung', () => {
+  test.afterEach(() => new Promise(() => {}));
+  test('a hung afterEach', scenario(), () => {
+    When`I leave`;
+  });
+});
+
 test.describe('beforeAll', () => {
   test.beforeAll(() => {
     throw new Error('no power');

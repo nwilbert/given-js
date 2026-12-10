@@ -21,7 +21,7 @@ import { rowOf } from './scenario.ts';
 /** The parts of a TestInfo the recording takes. */
 export type RecordedTest = Pick<
   TestInfo,
-  'annotations' | 'attachments' | 'errors' | 'testId' | 'titlePath'
+  'annotations' | 'attachments' | 'errors' | 'file' | 'testId' | 'titlePath'
 >;
 
 let mirrored: string[] = [];
@@ -62,7 +62,7 @@ export async function recordTest(testInfo: RecordedTest, use: () => Promise<void
   await use();
   const recorded = finishTest(testInfo.testId, testInfo.errors.length > 0);
   if (!given) return;
-  const recording: Recording = { recorded, mirrored };
+  const recording: Recording = { file: testInfo.file, recorded, mirrored };
   // Not testInfo.attach(), which adds a step of its own to the tree.
   testInfo.attachments.push({
     name: RESERVED,
@@ -91,6 +91,8 @@ export const test: TestType<
     async ({}, use, testInfo) => {
       await recordTest(testInfo, () => use(undefined));
     },
-    { auto: true, box: true },
+    // A timeout of its own, since Playwright skips a teardown once a hook or another fixture has used
+    // up the time they share, and the steps would be lost with it.
+    { auto: true, box: true, timeout: 30_000 },
   ],
 });

@@ -57,6 +57,30 @@ its steps.
 Removing Given.js deletes the step lines and the `scenario()` argument, and imports `test` from
 `@playwright/test` again.
 
+### With details of your own
+
+`scenario()` returns Playwright's test details: a `tag` and an `annotation`. Spread them to add your
+own, and keep both values of an option you set yourself:
+
+```ts
+test(
+  'Cancelling returns the money',
+  {
+    ...scenario({ tags: ['checkout'] }),
+    annotation: [
+      scenario({ tags: ['checkout'] }).annotation,
+      { type: 'issue', description: '…/7' },
+    ],
+  },
+  async ({ page }) => {
+    // …
+  },
+);
+```
+
+A test that loses the scenario's annotation to its own fails the run. Give extra tags to
+`scenario({ tags })`, since a `tag` option would replace them.
+
 ## Options
 
 The reporter takes `output`, `title`, `formats`, `glossary` and `reportUrl`, as the Vitest plugin
@@ -99,7 +123,8 @@ await insert(page, 2);
 ## Setup in hooks and fixtures
 
 A `Given` in a `beforeEach` hook or a fixture records in each test it runs for. A worker-scoped
-fixture is set up once, so its step lands in the first test that uses it.
+fixture is set up once, so its step lands in the first test that uses it. An automatic one, or one a
+`beforeAll` hook uses, is set up before any test, and its step records nothing.
 
 A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not say
 which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook instead.
@@ -156,7 +181,8 @@ The report shows one scenario, _Paying {euros} €_, with a column for `euros` a
 Playwright refuses two tests of one title, so a loop's title names its row. Given.js reads the
 title from the test file, as it reads a step: `${euros}` becomes a placeholder, and
 `${served ? 'served' : 'refused'}` on a Boolean shows both phrases. Any other substitution in the
-title fails the run: give its value a row key of its own.
+title fails the run: give its value a row key of its own. So does a title that shows other values than
+its row holds.
 
 The title has to be a string or a template in the `test(…)` call itself. Where it is a variable, as
 in a helper that declares tests, each row reports as a scenario of its own, with a warning.
@@ -165,8 +191,8 @@ in a helper that declares tests, each row reports as a scenario of its own, with
 
 When a scenario ran in more than one Playwright project, the project is the first column of its
 parameter table, and a plain scenario gets a table with a row for each. A scenario that ran in one
-project, such as one of a setup project, has no such column. A row can then have no key named
-`project`.
+project, such as one of a setup project, has no such column. Each project needs a name of its own, and
+a row can then have no key named `project`.
 
 ## Shards
 
@@ -179,7 +205,8 @@ npx playwright test --shard=2/2 --reporter=blob   # on another
 npx playwright merge-reports --config playwright.config.ts all-blob-reports
 ```
 
-`--config` names the config with the Given.js reporter in it. Blobs of several full runs, one per
+`--config` names the config with the Given.js reporter in it. The shards may have run in a checkout at
+another path. Blobs of several full runs, one per
 operating system say, can't be merged into one report, and the run says so. Write a report for each.
 
 ## What a report shows
@@ -191,6 +218,7 @@ operating system say, can't be merged into one report, and the run says so. Writ
 - **A test that never started,** because a serial test before it failed or `--max-failures` was
   reached, is skipped as `did not run`.
 - **A failure in a hook or a fixture** alone gives the status `error`, as under
-  [Vitest](./narration/scenarios.md#errors). An interrupted test has it too.
+  [Vitest](./narration/scenarios.md#errors). An interrupted test, or one that
+  `globalTimeout` cuts off, has it too.
 
 Screenshots, videos and traces stay in Playwright's own report.

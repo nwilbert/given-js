@@ -27,3 +27,15 @@ playwrightTest("on Playwright's own test", scenario(), () => {});
 test('unnarrated', () => {
   Given`nothing`;
 });
+
+playwrightTest.fail("expected to fail on Playwright's own test", scenario(), () => {
+  throw new Error('known');
+});
+
+test('lost', { ...scenario(), annotation: { type: 'issue', description: '7' } }, () => {});
+
+test(
+  'combined',
+  { ...scenario(), annotation: [scenario().annotation, { type: 'issue', description: '7' }] },
+  () => {},
+);

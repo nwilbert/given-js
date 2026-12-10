@@ -21,6 +21,7 @@ export interface FakeTest {
   repeatEachIndex?: number;
   expectedStatus?: TestCase['expectedStatus'];
   annotations?: TestCase['annotations'];
+  tags?: string[];
   outcome?: ReturnType<TestCase['outcome']>;
   results?: TestResult[];
 }
@@ -41,6 +42,7 @@ export function fakeTest(fake: FakeTest): TestCase {
     parent,
     location,
     annotations,
+    tags: fake.tags ?? details?.tag ?? [],
     expectedStatus: fake.expectedStatus ?? 'passed',
     repeatEachIndex: fake.repeatEachIndex ?? 0,
     results: fake.results ?? [fakeResult()],
@@ -50,7 +52,7 @@ export function fakeTest(fake: FakeTest): TestCase {
 
 export function fakeResult(
   result: Partial<TestResult> = {},
-  recording: Recording | null = { recorded: null, mirrored: [] },
+  recording: Recording | null = { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored: [] },
 ): TestResult {
   const body = Buffer.from(JSON.stringify(recording));
   return {

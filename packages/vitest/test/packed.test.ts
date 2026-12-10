@@ -29,6 +29,7 @@ import {
   readGolden,
   repo,
   runForReport,
+  runNode,
   writeJson,
 } from './golden.ts';
 
@@ -170,6 +171,20 @@ test('a CommonJS Playwright suite reports a loop', { timeout: 120_000 }, async (
   expect(report.scenarios.map((s) => [s.narration.text, s.parameters?.cases.length])).toEqual([
     ['Paying {euros}', 2],
   ]);
+});
+
+test("shards merge in another checkout's path", { timeout: 120_000 }, async () => {
+  const [ran, merging] = ['ran', 'merging'].map((name) =>
+    join(project, 'checkouts', name, 'suite'),
+  );
+  if (!ran || !merging) throw new Error('no paths');
+  for (const dir of [ran, merging]) cpSync(join(project, 'commonjs'), dir, { recursive: true });
+  const cli = join(project, 'node_modules', '@playwright', 'test', 'cli.js');
+  const blobs = join(project, 'checkouts', 'blobs');
+  await runNode(ran, [cli, 'test', '--reporter=blob'], { PLAYWRIGHT_BLOB_OUTPUT_DIR: blobs });
+  const merge = [cli, 'merge-reports', '--config', 'playwright.config.ts', blobs];
+  const report = await runForReport(merging, merge);
+  expect(report.scenarios.map((s) => s.source?.relpath)).toEqual(['coffee.spec.ts']);
 });
 
 test('the packed given bin checks the table glossary example', { timeout: 120_000 }, async () => {

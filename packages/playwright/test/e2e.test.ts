@@ -85,6 +85,11 @@ describe('a run of the outcomes suite', () => {
       ['a broken fixture', 'error', 'no water'],
       ['a broken afterEach', 'error', 'left dirty'],
       ['a broken body and afterEach', 'failed', 'body'],
+      [
+        'a hung afterEach',
+        'error',
+        'Test timeout of 3000ms exceeded while running "afterEach" hook.',
+      ],
       ['a broken beforeAll', 'error', 'no power'],
       ['never reached', 'skipped', 'did not run'],
       ['fails as expected', 'xfailed', null],
@@ -93,6 +98,8 @@ describe('a run of the outcomes suite', () => {
       ['skipped in its body', 'skipped', 'out of beans'],
       ['fixme', 'skipped', null],
     ]);
+    // The teardown that hung used up the time Playwright gives the others.
+    expect(titled(written, 'a hung afterEach').steps).toHaveLength(1);
     const passes = titled(written, 'passes');
     expect(passes.tags).toEqual(['checkout', 'slow']);
     expect(passes.steps.map((s) => [s.phase, s.narration.text, s.children.length])).toEqual([
@@ -157,7 +164,9 @@ test('a refused run fails, names each refusal once and writes no report', TIMEOU
     expect.stringContaining('a step ("Then it is late") after the test body'),
     expect.stringMatching(/attach\(\) needs an open step.*› swallows a refusal\)/),
     expect.stringMatching(/attach\(\) needs an open step.*› refused once\)/),
-    expect.stringContaining('Import test from @given-js/playwright.'),
+    expect.stringContaining("› on Playwright's own test)"),
+    expect.stringContaining("› expected to fail on Playwright's own test)"),
+    expect.stringMatching(/lost its annotation.*› lost\)/),
   ]);
 });
 
@@ -285,6 +294,6 @@ describe('shards', () => {
     const output = temp('merged');
     const { code, stderr } = await merge(blobs, output);
     expect([code, existsSync(join(output, 'report.json'))]).toEqual([1, false]);
-    expect(stderr).toContain('ran in two of the merged runs');
+    expect(stderr).toContain('merge the shards of one run only');
   });
 });

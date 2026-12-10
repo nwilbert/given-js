@@ -15,6 +15,7 @@ import {
 import type { Suite, TestCase, TestError, TestResult, TestStep } from '@playwright/test/reporter';
 import {
   annotationOf,
+  GIVEN_TAG,
   type GivenAnnotation,
   type Recording,
   RESERVED,
@@ -22,10 +23,12 @@ import {
 } from './recording.ts';
 
 /** Every scenario's results, by test file and as the files declare them, project after project. */
-export function scenarioResults(suite: Suite): ScenarioResult[] {
-  const results = oncePerTest(suite.allTests()).flatMap((test) => {
+export function scenarioResults(suite: Suite, root: string): ScenarioResult[] {
+  const tests = suite.allTests();
+  const move = movesOf(tests);
+  const results = oncePerTest(tests, root).flatMap((test) => {
     const given = annotationOf(test.annotations);
-    return given ? [toResult(test, given)] : [];
+    return given ? [toResult(test, given, move(test))] : [];
   });
   const scenarios = Map.groupBy(results.sort(byFile), scenarioKey);
   for (const cases of scenarios.values()) {
@@ -42,13 +45,17 @@ export function scenarioResults(suite: Suite): ScenarioResult[] {
 export function refusalsIn(suite: Suite, root: string): string[] {
   const refusals = new Set<string>();
   for (const test of suite.allTests()) {
-    const { file, describes } = placeOf(test);
-    const where = [relPath(root, file), ...describes, test.title].join(' › ');
+    const where = nameOf(test, root);
     const scenario = annotationOf(test.annotations) !== null;
+    if (!scenario && test.tags.includes(GIVEN_TAG)) {
+      refusals.add(
+        `a test with scenario(…) lost its annotation, which its own annotation option replaced. Keep both: annotation: [scenario().annotation, { … }]. (${where})`,
+      );
+    }
     for (const result of test.results) {
       const found = [
         ...result.errors.map(refusalOf).filter((refusal) => refusal !== null),
-        ...(scenario ? recordingRefusals(result) : []),
+        ...(scenario ? recordingRefusals(test, result) : []),
       ];
       for (const refusal of found) refusals.add(`${refusal} (${where})`);
     }
@@ -63,7 +70,7 @@ export function refusalOf(error: TestError): string | null {
 }
 
 /** A test that `--repeat-each` ran again is one test: its first repeat that failed, else its first. */
-function oncePerTest(tests: TestCase[]): TestCase[] {
+function oncePerTest(tests: TestCase[], root: string): TestCase[] {
   const runs = Map.groupBy(tests, (test) => {
     const { file, describes, project } = placeOf(test);
     return JSON.stringify([project, file, ...describes, test.title]);
@@ -72,9 +79,10 @@ function oncePerTest(tests: TestCase[]): TestCase[] {
     const indexes = new Set(repeats.map((test) => test.repeatEachIndex));
     const [first] = repeats;
     if (first && indexes.size < repeats.length) {
-      const { file, describes } = placeOf(first);
+      const { project } = placeOf(first);
+      const where = project ? `the project "${project}"` : 'a project without a name';
       throw new GivenError(
-        `"${[file, ...describes, first.title].join(' › ')}" ran in two of the merged runs. merge-reports joins the shards of one run; write a report for each of several full runs.`,
+        `"${nameOf(first, root)}" ran twice in ${where}. Give each project of the config a name of its own, and merge the shards of one run only: each of several full runs writes a report of its own.`,
       );
     }
     return repeats.find((test) => test.outcome() === 'unexpected') ?? first ?? [];
@@ -99,13 +107,59 @@ function placeOf(test: TestCase): Place {
   return place;
 }
 
-function toResult(test: TestCase, given: GivenAnnotation): ScenarioResult {
+/** The test as a message names it. */
+function nameOf(test: TestCase, root: string): string {
+  const { file, describes } = placeOf(test);
+  return [relPath(root, file), ...describes, test.title].join(' › ');
+}
+
+/** Moves a path from the checkout a test ran in to this one. */
+type Move = (path: string) => string;
+
+/**
+ * Merging shards that ran in another checkout, Playwright moves the paths of its own tests, and
+ * leaves ours and those of a stack. A test's recording says where its file was. A test that never
+ * started has none, and takes another's move.
+ */
+function movesOf(tests: TestCase[]): (test: TestCase) => Move {
+  const own = new Map<TestCase, Move>();
+  for (const test of tests) {
+    const recording = test.results.map(recordingOf).find((found) => found !== null);
+    if (recording) own.set(test, moveOf(recording.file, placeOf(test).file));
+  }
+  const moves = [...own.values()];
+  const others: Move = (path) =>
+    moves.map((move) => move(path)).find((moved) => moved !== path) ?? path;
+  return (test) => own.get(test) ?? others;
+}
+
+function moveOf(from: string, to: string): Move {
+  if (from === to) return (path) => path;
+  const old = from.split(SEPARATOR);
+  const now = to.split(SEPARATOR);
+  while (old.length > 0 && old.at(-1) === now.at(-1)) {
+    old.pop();
+    now.pop();
+  }
+  const separator = to.includes('\\') ? '\\' : '/';
+  return (path) => {
+    const parts = path.split(SEPARATOR);
+    if (!old.every((part, i) => part === parts[i])) return path;
+    return [...now, ...parts.slice(old.length)].join(separator);
+  };
+}
+
+const SEPARATOR = /[\\/]/;
+
+function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioResult {
+  checkTitle(test, given);
   const { file, describes, project } = placeOf(test);
   const result = test.results.at(-1);
   const status = statusOf(test, result);
-  const [first, ...further] = (result?.errors ?? []).map(toRunnerError);
+  const [first, ...further] = (result?.errors ?? []).map((error) => toRunnerError(error, move));
   const clean = status === 'passed' || status === 'skipped' || status === 'xfailed';
-  const { site, row } = given;
+  const { row } = given;
+  const site = given.site && { ...given.site, file: move(given.site.file) };
   // The tests of one loop share their scenario(…) call; a test without a row is its own scenario.
   const shared = row && site ? [site.file, site.line, site.column] : [test.title];
   return {
@@ -132,6 +186,15 @@ function toResult(test: TestCase, given: GivenAnnotation): ScenarioResult {
   };
 }
 
+/** A title that shows other values than its row would have the report show the row's. */
+function checkTitle(test: TestCase, given: GivenAnnotation): void {
+  const { filledTitle, groupCases } = given;
+  if (!groupCases || filledTitle === null || filledTitle === test.title) return;
+  throw new GivenError(
+    `the title "${test.title}" shows other values than its row, which reads "${filledTitle}". Give the row the values the title shows, under the same names.`,
+  );
+}
+
 function statusOf(test: TestCase, result: TestResult | undefined): Status {
   switch (result?.status) {
     case 'passed':
@@ -143,8 +206,13 @@ function statusOf(test: TestCase, result: TestResult | undefined): Status {
       if (failedInHooks(result)) return 'error';
       return result.status === test.expectedStatus ? 'xfailed' : 'failed';
     default:
-      return 'skipped';
+      // A test the global timeout cut off is skipped too, but it had begun.
+      return began(result) && test.expectedStatus !== 'skipped' ? 'error' : 'skipped';
   }
+}
+
+function began(result: TestResult | undefined): boolean {
+  return result !== undefined && result.steps.length > 0;
 }
 
 /** Whether only hooks and fixtures failed, so the body reached no verdict of its own. */
@@ -171,10 +239,13 @@ function recordingOf(result: TestResult): Recording | null {
 }
 
 /** What no step could refuse as it ran, since no fixture knows whether a hook runs. */
-function recordingRefusals(result: TestResult): string[] {
+function recordingRefusals(test: TestCase, result: TestResult): string[] {
   const recording = recordingOf(result);
   if (!recording) {
-    return result.status === 'passed'
+    const { status } = result;
+    // Not another failure: a broken beforeAll keeps the fixture from running, and so does a crash.
+    const known = status === 'failed' && status === test.expectedStatus && !failedInHooks(result);
+    return status === 'passed' || known
       ? [
           "a test with scenario(…) ran without Given.js's fixture, so its steps went unrecorded. Import test from @given-js/playwright.",
         ]
@@ -217,12 +288,13 @@ function unexplained(status: Status): RunnerError {
 
 const NO_ERROR: RunnerError = { name: 'Error', message: '', frames: [], diff: null, cause: null };
 
-function toRunnerError(error: TestError): RunnerError {
+function toRunnerError(error: TestError, move: Move): RunnerError {
+  const frames = stackFrames(stripVTControlCharacters(error.stack ?? ''));
   return {
     ...NO_ERROR,
     ...named(error),
-    frames: stackFrames(stripVTControlCharacters(error.stack ?? '')),
-    cause: error.cause ? toRunnerError(error.cause) : null,
+    frames: frames.map((frame) => ({ ...frame, file: move(frame.file) })),
+    cause: error.cause ? toRunnerError(error.cause, move) : null,
   };
 }
 

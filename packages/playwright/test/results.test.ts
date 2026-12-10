@@ -6,9 +6,11 @@ import type { TestError } from '@playwright/test/reporter';
 import { scenario } from '../src/scenario.ts';
 import { stepKey } from '../src/recording.ts';
 import { refusalOf, refusalsIn, scenarioResults } from '../src/results.ts';
+import { type Recording } from '../src/recording.ts';
 import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
 
-const results = (...tests: FakeTest[]) => scenarioResults(fakeSuite(...tests.map(fakeTest)));
+const results = (...tests: FakeTest[]) =>
+  scenarioResults(fakeSuite(...tests.map(fakeTest)), 'C:/suite');
 
 function only(fake: Omit<FakeTest, 'title'>) {
   const [result] = results({ title: 'Paying', ...fake });
@@ -53,6 +55,11 @@ describe('a status', () => {
     ],
     ['an interrupted test', { results: [fakeResult({ status: 'interrupted' })] }, 'error'],
     ['a test without a result', { results: [] }, 'skipped'],
+    [
+      'a test the global timeout cut off',
+      { results: [fakeResult({ status: 'skipped', steps: [fakeStep('hook', 'Before Hooks')] })] },
+      'error',
+    ],
   ])('%s is %s', ([, fake, status]) => {
     expect(only(fake).status).toBe(status);
   });
@@ -136,6 +143,50 @@ describe('scenarios', () => {
     );
   });
 
+  test('a title that shows other values than its row is refused', () => {
+    const paying = (euros: number, served: boolean, row: object) => ({
+      title: `Paying ${String(euros)} ${served ? 'well' : 'badly'}`,
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- as a suite writes it
+      details: declared(`Paying ${euros} ${served ? 'well' : 'badly'}`, scenario({ row })),
+    });
+    expect(results(paying(1, true, { euros: 1, served: true }))).toHaveLength(1);
+    expect(results(paying(1, false, { euros: 1, served: false }))).toHaveLength(1);
+    expect(() => results(paying(1, true, { euros: 100, served: false }))).toThrow(
+      'the title "Paying 1 well" shows other values than its row, which reads "Paying 100 badly"',
+    );
+  });
+
+  test("a shard's paths move from the checkout it ran in to the one that merges", () => {
+    const recording: Recording = {
+      file: '/__w/repo/tests/coffee.spec.ts',
+      recorded: null,
+      mirrored: [],
+    };
+    const given = {
+      ...(JSON.parse(scenario({ row: { euros: 1 } }).annotation.description) as object),
+      site: { file: '/__w/repo/tests/rows.ts', line: 3, column: 1 },
+    };
+    const details = {
+      tag: ['@given'],
+      annotation: { type: '_given', description: JSON.stringify(given) },
+    };
+    const stack = 'Error: refused\n    at pay (/__w/repo/src/pay.ts:1:2)\n    at /opt/x.js:1:1';
+    const failed = fakeResult({ status: 'failed', errors: [{ stack }] }, recording);
+    const file = '/home/runner/repo/tests/coffee.spec.ts';
+    const [ran, skipped] = results(
+      { title: 'Paying', file, details, results: [failed] },
+      // It never reached a worker, so the others say where the shard ran.
+      { title: 'Paying later', file, details, results: [fakeResult({ status: 'skipped' }, null)] },
+    );
+    expect(ran?.meta.site?.file).toBe('/home/runner/repo/tests/rows.ts');
+    expect(skipped?.meta.site?.file).toBe('/home/runner/repo/tests/rows.ts');
+    expect(ran?.meta.scenarioId).toBe(skipped?.meta.scenarioId);
+    expect(ran?.error?.frames.map((f) => f.file)).toEqual([
+      '/home/runner/repo/src/pay.ts',
+      '/opt/x.js',
+    ]);
+  });
+
   test('a project is the first parameter once a scenario ran in two', () => {
     const rows = [named('a-euro-short', { euros: 1 }), { euros: 2 }];
     const [one] = results(...loop(rows, { project: 'desktop' }));
@@ -172,7 +223,11 @@ describe('scenarios', () => {
     const failed = results(repeat(0, 1), repeat(1, 2, unexpected), repeat(2, 3, unexpected));
     expect(failed.map((r) => r.durationMs)).toEqual([2]);
     expect(() => results(repeat(0, 1), repeat(0, 2))).toThrow(
-      /Paying" ran in two of the merged runs/,
+      '"coffee.spec.ts › Paying" ran twice in a project without a name',
+    );
+    const named = { project: 'desktop' };
+    expect(() => results(repeat(0, 1, named), repeat(0, 2, named))).toThrow(
+      'ran twice in the project "desktop"',
     );
   });
 });
@@ -181,6 +236,13 @@ describe('refusals', () => {
   const step = (title: string) => fakeStep('test.step', title, { line: 3 });
   const refusals = (...tests: FakeTest[]) =>
     refusalsIn(fakeSuite(...tests.map(fakeTest)), 'C:/suite');
+
+  test('a scenario whose annotation another option replaced is refused', () => {
+    const lost = { title: 'Paying', details: null, tags: ['@given'] };
+    expect(refusals(lost)).toEqual([
+      expect.stringContaining('annotation: [scenario().annotation, { … }]'),
+    ]);
+  });
 
   test('every attempt names its GivenErrors, each once, with where', () => {
     const errors = [{ message: 'GivenError: no step is open.' }];
@@ -208,7 +270,9 @@ describe('refusals', () => {
     When`the run ends`;
     const found = refusals({
       title: 'Paying',
-      results: [fakeResult({ steps }, { recorded: null, mirrored })],
+      results: [
+        fakeResult({ steps }, { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored }),
+      ],
     });
     Then`the when and the then are refused: setup narrates given ${Gj.Step.l.s} only, and teardown none`;
     expect(found).toEqual([
@@ -224,6 +288,10 @@ describe('refusals', () => {
     expect(refusals({ title: 'Paying', results: unrecorded('passed') })).toEqual([
       expect.stringContaining('Import test from @given-js/playwright.'),
     ]);
+    const failed = [fakeResult({ status: 'failed' }, null)];
+    expect(refusals({ title: 'Paying', expectedStatus: 'failed', results: failed })).toHaveLength(
+      1,
+    );
     // A failed beforeAll keeps the fixture from running, too.
     expect(refusals({ title: 'Paying', results: unrecorded('failed') })).toEqual([]);
     expect(refusals({ title: 'Paying', details: null, results: unrecorded('passed') })).toEqual([]);

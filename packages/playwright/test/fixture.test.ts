@@ -32,6 +32,7 @@ beforeEach(async () => {
 function testInfo(details?: ReturnType<typeof scenario>): RecordedTest {
   return {
     testId: 'id',
+    file: 'C:/suite/coffee.spec.ts',
     titlePath: ['coffee.spec.ts', 'Paying'],
     annotations: details ? [details.annotation] : [],
     attachments: [],

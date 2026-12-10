@@ -8,6 +8,9 @@ import type { CallSite, CapturedCase, CaseRow, DeclaredTitle } from '@given-js/c
  */
 export const RESERVED = '_given';
 
+/** What `--grep` selects every scenario by. */
+export const GIVEN_TAG = '@given';
+
 /** What the annotation says of a scenario. A test skipped before it starts has nothing else. */
 export interface GivenAnnotation {
   /** Finds the row's own values in the process that made the annotation. */
@@ -19,6 +22,8 @@ export interface GivenAnnotation {
   /** The declared title, read for a test with a row: null when it is no literal. */
   title: DeclaredTitle | null;
   row: CaseRow | null;
+  /** The test's title as the row fills the declared one; null when only the test file can tell. */
+  filledTitle: string | null;
 }
 
 export function annotationOf(
@@ -29,6 +34,8 @@ export function annotationOf(
 }
 
 export interface Recording {
+  /** The test file where the test ran, which may be another checkout than the one merging shards. */
+  file: string;
   recorded: CapturedCase | null;
   /** Which steps of Playwright's step tree are Given.js's, each as `stepKey` names it. */
   mirrored: string[];

@@ -108,7 +108,7 @@ export default class GivenReporter implements Reporter {
   }
 
   private async publish(suite: Suite, root: string, version: string): Promise<void> {
-    const results = scenarioResults(suite);
+    const results = scenarioResults(suite, root);
     const output = requestedOutput(this.options.output);
     await publishReport(
       results,
