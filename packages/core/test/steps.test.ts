@@ -1,12 +1,12 @@
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { term } from '../src/glossary/term.ts';
-import type { CapturedCase, CapturedPart } from '../src/capture.ts';
+import type { CallSite, CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { enterBody, startTest } from '../src/record/recorder.ts';
 import { finishCurrent } from './recorder-support.ts';
 import { readWorkerGlossary } from '../src/glossary/read.ts';
-import { configure } from '../src/settings.ts';
+import { configure, type StepMirror } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/record/steps.ts';
 import { substitution } from './grouping-support.ts';
 
@@ -401,5 +401,78 @@ describe('a span around a substitution', () => {
     expect(() => When.helper('I insert **{amount}** coins', (amount: number) => amount)).toThrow(
       `When.helper's text "I insert **{amount}** coins" puts {amount} in bold, ${REST}`,
     );
+  });
+});
+
+describe('a step mirror', () => {
+  const titles: string[] = [];
+  const lines: (number | undefined)[] = [];
+  const mirror: StepMirror = {
+    line(title, site) {
+      titles.push(title);
+      lines.push(site?.line);
+    },
+    async helper<T>(title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>> {
+      titles.push(`[${title}`);
+      lines.push(site?.line);
+      const result = await fn();
+      titles.push(']');
+      return result;
+    },
+  };
+
+  beforeEach(() => {
+    titles.length = 0;
+    lines.length = 0;
+    configure({ mirror });
+  });
+
+  afterEach(() => {
+    configure({});
+  });
+
+  test('is told each step line, with its phase, text and own line', () => {
+    const euros = 1;
+    record(() => {
+      Given`a machine`;
+      When`I pay ${euros} €`.Then`it refuses`;
+    });
+    expect(titles).toEqual(['Given a machine', 'When I pay 1 €', 'Then it refuses']);
+    const [first = 0] = lines;
+    expect(lines).toEqual([first, first + 1, first + 1]);
+    expect(first).toBeGreaterThan(0);
+  });
+
+  test('runs a helper inside its step, which returns a promise whatever the function returns', async () => {
+    startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
+    enterBody();
+    const pay = When.helper('I pay {euros} €', (euros: number) => {
+      When`I insert ${euros} coins`;
+      return euros * 2;
+    });
+    const paid = pay(2) as unknown;
+    expect(paid).toBeInstanceOf(Promise);
+    expect(await paid).toBe(4);
+    expect(titles).toEqual(['[When I pay 2 €', 'When I insert 2 coins', ']']);
+    expect(lines[0]).toBeGreaterThan(0);
+    expect(finishCurrent()?.steps[0]?.children).toHaveLength(1);
+  });
+
+  test('a helper that throws, or is refused, rejects', async () => {
+    const broken = Given.helper('a broken machine', () => {
+      throw new Error('broken');
+    }) as unknown as () => Promise<void>;
+    await expect(broken()).rejects.toThrow('broken');
+    expect(titles).toEqual([]);
+    startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
+    const early = When.helper('I pay', () => undefined) as unknown as () => Promise<void>;
+    await expect(early()).rejects.toThrow('before the test body');
+    expect(titles).toEqual([]);
+  });
+
+  test('a refused step line is not mirrored', () => {
+    startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
+    expect(() => When`I pay`).toThrow('before the test body');
+    expect(titles).toEqual([]);
   });
 });

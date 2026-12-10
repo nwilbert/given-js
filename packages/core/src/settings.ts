@@ -1,16 +1,27 @@
 // What a worker's steps take from the adapter's options. The adapter sets them in each worker before
 // its tests run, however it carries them there, so Core reads no adapter's transport.
 import { GivenError } from './errors.ts';
+import type { CallSite } from './capture.ts';
 import type { Glossary } from './schema.ts';
 import { shared } from './shared.ts';
 
 /** The glossary term refs are checked against, read once per run by the adapter, or why it could not be. */
 export type WorkerGlossary = { file: string } & ({ glossary: Glossary } | { unreadable: string });
 
+/** Shows each step among the runner's own, where it has steps, as it is recorded. */
+export interface StepMirror {
+  /** A step line opened, `title` being its phase and text. */
+  line(title: string, site: CallSite | null): void;
+  /** A helper was called: runs `fn` inside the runner's step. */
+  helper<T>(title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>>;
+}
+
 export interface WorkerSettings {
   /** The locale `fmt`'s Intl options use; `en-US` by default. */
   locale?: string;
   glossary?: WorkerGlossary | null;
+  /** With one, a helper returns a promise whatever its function returns. */
+  mirror?: StepMirror | null;
 }
 
 /** Replaces the worker's settings; whatever `settings` leaves out takes its default. */
@@ -18,6 +29,7 @@ export function configure(settings: WorkerSettings): void {
   const s = state();
   s.locale = settings.locale ?? DEFAULTS.locale;
   s.glossary = settings.glossary ?? DEFAULTS.glossary;
+  s.mirror = settings.mirror ?? DEFAULTS.mirror;
 }
 
 export function workerLocale(): string {
@@ -30,12 +42,17 @@ export function workerGlossary(): { file: string; glossary: Glossary } | null {
   return configured;
 }
 
+export function stepMirror(): StepMirror | null {
+  return state().mirror;
+}
+
 interface State {
   locale: string;
   glossary: WorkerGlossary | null;
+  mirror: StepMirror | null;
 }
 
-const DEFAULTS: Readonly<State> = { locale: 'en-US', glossary: null };
+const DEFAULTS: Readonly<State> = { locale: 'en-US', glossary: null, mirror: null };
 
 function state(): State {
   return shared('given-js.settings', () => ({ ...DEFAULTS }));

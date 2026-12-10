@@ -15,7 +15,12 @@ export {
   startTest,
   type TestIdentity,
 } from './record/recorder.ts';
-export { configure, type WorkerGlossary, type WorkerSettings } from './settings.ts';
+export {
+  configure,
+  type StepMirror,
+  type WorkerGlossary,
+  type WorkerSettings,
+} from './settings.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './record/steps.ts';
 export {
   caseRow,
@@ -27,7 +32,7 @@ export {
   takeUnclaimedRows,
   type ClaimedScenario,
 } from './record/cases.ts';
-export { captureCallSite } from './source/call-site.ts';
+export { captureCallSite, stackFrames } from './source/call-site.ts';
 export { readTitle, type DeclaredTitle } from './source/parse.ts';
 export { buildReport, type BuildContext } from './report/build.ts';
 export { publishReport, type ReportOptions } from './report/publish.ts';

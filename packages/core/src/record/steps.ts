@@ -2,6 +2,7 @@ import {
   type CapturedNarration,
   type CapturedPart,
   type CapturedValue,
+  narrationText,
   type SubstitutionShape,
   tagOf,
 } from '../capture.ts';
@@ -11,7 +12,7 @@ import { GivenError } from '../errors.ts';
 import { resolveName } from '../glossary/read.ts';
 import { isTerm, type TermRef } from '../glossary/term.ts';
 import type { Phase } from '../schema.ts';
-import { workerGlossary } from '../settings.ts';
+import { stepMirror, workerGlossary } from '../settings.ts';
 import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
 import { functionParams, readTemplate, type TemplateRead } from '../source/parse.ts';
@@ -71,11 +72,19 @@ function toJson(content: unknown): string {
 function stepTag(phase: Phase, chains: boolean) {
   const tag = (strings: TemplateStringsArray | string, ...values: unknown[]) => {
     const recorder = stepTarget();
-    if (recorder) recorder.openLine(phase, narration(strings, values, recorder, tag));
+    if (recorder) {
+      const opened = narration(strings, values, recorder, tag);
+      recorder.openLine(phase, opened);
+      mirrorLine(phase, opened, tag);
+    }
     if (!chains) return undefined;
     const then: Narrate = (s, ...v) => {
       const r = stepTarget();
-      if (r) r.chainThen(narration(s, v, r, then));
+      if (r) {
+        const chained = narration(s, v, r, then);
+        r.chainThen(chained);
+        mirrorLine('then', chained, then);
+      }
     };
     return { Then: then };
   };
@@ -85,9 +94,23 @@ function stepTag(phase: Phase, chains: boolean) {
   }) as StepTag<never>;
 }
 
+/** `below` is the tag whose caller wrote the line. */
+function mirrorLine(
+  phase: Phase,
+  narration: CapturedNarration,
+  below: (...args: never[]) => unknown,
+): void {
+  const mirror = stepMirror();
+  if (mirror) mirror.line(stepTitle(phase, narration), captureCallSite(below));
+}
+
+function stepTitle(phase: Phase, narration: CapturedNarration): string {
+  return `${tagOf(phase)} ${narrationText(narration)}`;
+}
+
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
   const template = helperTemplate(phase, text, fn);
-  return (...args: A): T => {
+  const run = (args: A, within: (title: string, call: () => T) => T): T => {
     const recorder = stepTarget();
     if (!recorder) return fn(...args);
     const parts: CapturedPart[] = template.map((piece) => {
@@ -96,8 +119,21 @@ function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args
       if (isTerm(arg)) return termPart(arg, piece.name);
       return valuePart(printValue(arg), piece.name, recorder, printValue);
     });
-    return recorder.runHelper(phase, { parts }, () => fn(...args));
+    const called = { parts };
+    return recorder.runHelper(phase, called, () =>
+      within(stepTitle(phase, called), () => fn(...args)),
+    );
   };
+  const call = (...args: A): T => {
+    const mirror = stepMirror();
+    if (!mirror) return run(args, (_title, fnCall) => fnCall());
+    const site = captureCallSite(call);
+    // Async, so that a refusal and what `fn` throws reject as the runner's own step does.
+    const mirrored = async () =>
+      await run(args, (title, fnCall) => mirror.helper(title, site, fnCall) as T);
+    return mirrored() as T;
+  };
+  return call;
 }
 
 type TemplatePiece = string | { name: string; index: number };

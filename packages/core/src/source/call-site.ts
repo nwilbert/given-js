@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import type { CallSite } from '../capture.ts';
+import type { CallSite, RunnerError } from '../capture.ts';
 import { relPath } from '../paths.ts';
 import type { SourceLocation } from '../schema.ts';
 
@@ -26,6 +26,18 @@ export function parseCallSiteLine(line: string): CallSite | null {
   if (!match?.[1]) return null;
   const file = match[1].startsWith('file:') ? fileURLToPath(match[1]) : match[1];
   return { file, line: Number(match[2]), column: Number(match[3]) };
+}
+
+/** The frames of an error's `stack` text, which runners map to the original files. */
+export function stackFrames(stack: string): RunnerError['frames'] {
+  return stack.split('\n').flatMap((line) => {
+    // The message comes first, and may hold an `at` of its own.
+    const frame = /^\s+at (?:async )?(.+)$/.exec(line)?.[1];
+    const site = frame === undefined ? null : parseCallSiteLine(`at ${frame}`);
+    if (!frame || !site) return [];
+    const func = frame.endsWith(')') ? frame.slice(0, frame.indexOf(' (')) : '';
+    return [{ ...site, func }];
+  });
 }
 
 /** `file:line` relative to the working directory, for messages. */

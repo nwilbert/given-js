@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { forgetFiles } from '../src/record/cases.ts';
 import type { CallSite } from '../src/capture.ts';
-import { captureCallSite, parseCallSiteLine } from '../src/source/call-site.ts';
+import { captureCallSite, parseCallSiteLine, stackFrames } from '../src/source/call-site.ts';
 import {
   functionParams,
   nodeStartAt,
@@ -260,5 +260,26 @@ describe('readTitle', () => {
     expect(readTitle(siteOf('scenario({ row: rows[0] })'))).toBeNull();
     expect(readTitle(siteOf('scenario({ row: 1 })'))).toBeNull();
     expect(readTitle({ file: fixture + '.missing', line: 1, column: 1 })).toBeNull();
+  });
+});
+
+describe('stackFrames', () => {
+  test("reads a stack's text, innermost first, leaving out what holds no position", () => {
+    const stack = [
+      'MyError: broke at (somewhere)',
+      '    at brew (/app/machine.ts:3:9)',
+      '    at async Promise.all (index 0)',
+      '    at async Object.run (/app/run.ts:5:1)',
+      '    at /app/machine.spec.ts:7:2',
+      '    at node:internal/process/task_queues:105:5',
+      '    at new Machine (/app/new (copy).ts:1:2)',
+    ].join('\n');
+    expect(stackFrames(stack)).toEqual([
+      { file: '/app/machine.ts', line: 3, column: 9, func: 'brew' },
+      { file: '/app/run.ts', line: 5, column: 1, func: 'Object.run' },
+      { file: '/app/machine.spec.ts', line: 7, column: 2, func: '' },
+      { file: 'node:internal/process/task_queues', line: 105, column: 5, func: '' },
+      { file: '/app/new (copy).ts', line: 1, column: 2, func: 'new Machine' },
+    ]);
   });
 });

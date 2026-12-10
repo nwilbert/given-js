@@ -123,7 +123,7 @@ export function stepTarget(): Recorder | null {
   if (!block) {
     warnOnce(
       'outside',
-      'a step outside any test records nothing (a module top level, or a promise that outlived its test).',
+      'a step outside any test records nothing (a module top level, a beforeAll or afterAll hook under Playwright, or a promise that outlived its test).',
     );
     return null;
   }
