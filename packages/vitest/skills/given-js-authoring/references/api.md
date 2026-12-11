@@ -50,6 +50,8 @@ given({
 
 ## The `given` command
 
-- `npx given glossary [--config <file>] [--check]` writes or checks the generated glossary module.
+- `npx given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]` writes or
+  checks the generated glossary module. `--configLoader` is Vitest's own option: pass the one the
+  project's test command passes.
 - `npx given skills install [--dest <dir>] [--check]` installs these skills, into `.claude/skills`
   by default.
