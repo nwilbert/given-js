@@ -21,12 +21,11 @@ its own wording and claims only that its target exists.
 `citations update` (same arguments) fixes what the first triage row lists, and exits 1 while other
 findings remain. Both commands:
 
-- **run through uv**, which has to be installed.
 - **need the report of a run of the whole suite.** Always name it with `--report`. A target the run
   left out counts as gone, and `vitest -t` turns the scenarios it leaves out into skipped ones.
 - **recognize a report link by its URL:** the one the plugin's `reportUrl` option stores in the report,
-  or the one `--report-url` names. A relative link counts only with `--report-path`, the HTML report's
-  place in the repository.
+  or the one `--report-url` names. A relative link, as on a versioned docs site, counts only with
+  `--report-path`, the HTML report's place in the repository.
 - **exit 2** when they have neither a URL nor a path, or when no document links the report: check the
   URL and path first.
 
@@ -37,7 +36,6 @@ findings remain. Both commands:
 | Stale glyph, text, narration or definition; stale or missing summary; an opening tag without `markdown="1"`; slug or `[case]` in a fragment | Run `npx given citations update`.                                                                                                                                                                                       |
 | Cited target fails                                                                                                                          | The document claims what doesn't hold now. Fix the code, or, if the claim itself is outdated, tell the human: the prose is theirs.                                                                                      |
 | Summary after a scenario citation                                                                                                           | Delete it, unless the author wrote it as prose — then reword it so it no longer reads as a summary.                                                                                                                     |
-| A tag citation "takes no narration"                                                                                                         | Rewrite it as a one-line citation: only a scenario has a narration.                                                                                                                                                     |
 | Mistyped citation                                                                                                                           | Fix the fragment to `#scenario=<slug>`, `#tag=<tag>` or `#view=glossary&term=<id>`, or drop the glyph if a plain link is meant. For a `<details>` block, match the shape under [Writing citations](#writing-citations). |
 | Target not in the report                                                                                                                    | Rule out the report first: a partial run loses many targets at once. Otherwise the test was most likely retitled or moved, since its title and file are its ID. Follow [references/repair.md](references/repair.md).    |
 
@@ -52,8 +50,7 @@ one, exits 2.
 
 ## Writing citations
 
-Citations are optional. A document such as a spec uses them to tie its prose to the code and to show
-the rules it describes at work. Cite only where the user asks. Where a passage cites:
+Cite only where the user asks. Where a passage cites:
 
 - The cited scenario must not contradict the prose that cites it.
 - The citations cover all the logic the passage describes: every case, not just one. A claim no test
@@ -85,8 +82,6 @@ percent-encoded. Choose the target as in a [repair](references/repair.md), not b
 - To fold a term's definition under its citation, write the same block with
   `<a href="…#view=glossary&term=<id>">`.
 - Write the glyph and link bare: `**✅**` or `*[…](…)*` no longer reads as a citation.
-- On a versioned docs site, link the report relatively (`../examples/report.html#tag=…`) and pass
-  `--report-path`, so each version's page opens its own report.
 - To cite a piece of work as a whole, give it one tag (`spec/<slug>`) and cite that. Link a broad area
   tag or an everyday term with a plain report link: every later scenario would change its summary,
   and any failure marks it `❌`.

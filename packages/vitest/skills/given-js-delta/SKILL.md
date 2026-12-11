@@ -9,7 +9,7 @@ A **delta report** lists the scenarios and glossary terms added, removed or chan
 JSONs, _before_ and _after_. `npx given delta <before.json> <after.json>` writes
 `given-report/delta-data.json` and `given-report/delta.html`, or only what `--json <path>` and
 `--html <path>` name. Given one delta JSON, it re-renders its HTML. It exits 0 whether or not anything
-changed, and 2 when it can't build the delta. It runs through uv, which has to be installed.
+changed, and 2 when it can't build the delta.
 
 A scenario pairs by its `id`, and then by an equal title. **The `id` is the test's file, `describe`
 titles and title, so every retitled test reads as one scenario removed and one added**, unless the
@@ -17,24 +17,15 @@ titles and title, so every retitled test reads as one scenario removed and one a
 
 ## Choosing the two commits
 
-To publish a delta with each release:
+**For each release:** start the first delta at the previous release tag, and each later one at the commit
+the last published one ended at (`.metadata.after.metadata.commit_sha` in its JSON). Skip a release
+whose delta lists no change. Pass `--title` in words the release's stakeholders know, and
+`--after-label v<version>` if the commit has no tag yet.
 
-- Start the first delta at the previous release tag, and each later one at the commit the last
-  published one ended at (`.metadata.after.metadata.commit_sha` in its JSON).
-- Skip a release whose delta lists no change.
-- A side's label is the tag on its commit. For a commit without one, such as a release not tagged yet,
-  pass `--before-label` or `--after-label v<version>`.
-- Pass `--title` naming the product and the release, in words its stakeholders know. It defaults to
-  the after report's title.
-
-To show what a pull request changes:
-
-- _After_ is the merge commit that a GitHub `pull_request` run checks out, and _before_ is its first
-  parent, `HEAD^1`. Comparing with the base branch's tip instead would list its newer changes in
-  reverse.
-- A shallow CI checkout lacks `HEAD^1`: set `fetch-depth: 0` for `actions/checkout`.
-- Label the sides `--before-label <base branch> --after-label "#<number>"`.
-- Record each rename the delta shows in the pull request's own `given-renames.toml`, without `rev`.
+**For a pull request:** _after_ is the merge commit that a GitHub `pull_request` run checks out, and
+_before_ is its first parent, `HEAD^1`, which a shallow checkout lacks. The base branch's tip instead
+would list its newer changes in reverse. Pass
+`--before-label <base branch> --after-label "#<number>"`.
 
 ## Getting the two reports
 
@@ -118,19 +109,16 @@ rev = "8d41e07c2a9f4b6e1d3c5a7f9e0b2d4c6a8f1e35"
 - Entries apply in file order, so chains work (`A → B`, later `B → C`). A swap goes through a name
   neither test has.
 
-**`rev`** is the commit that made the rename, as its full SHA on the default branch
-(`git log -1 --format=%H <commit>`). An entry without it applies to every comparison. One whose `rev`
-lies outside the compared range is skipped, so a later test reusing the old title isn't paired with
-it. Leave it out in the renaming pull request: a squash merge drops a branch commit, and a pull
-request run's SHA names a temporary merge commit. The project's release checklist may fill it in
-later.
+**`rev`** is the commit that made the rename, as its full SHA on the default branch. An entry whose `rev`
+lies outside the compared range is skipped, so a later test reusing the old title isn't paired with it;
+one without `rev` applies to every comparison. Leave it out in the pull request that renames, whose
+commits a squash merge drops, and fill it in at the release.
 
 ## Values that differ on every run
 
-A step, cell or attachment that shows as changed in every delta holds a per-run value, such as a
-timestamp or a generated ID. Fix it at its source, with a fixed clock (`vi.setSystemTime`) or a seeded
-ID generator. For an attachment holding a value the test can't control, replace the varying part with
-a fixed placeholder before attaching.
+A scenario that shows as changed in every delta holds a per-run value, such as a timestamp or a
+generated ID, in a step, cell or attachment. The fixes are in the authoring skill's
+[scenarios.md](../given-js-authoring/references/scenarios.md), under "Arrangement".
 
 _These files ship in the `@given-js/vitest` package: change them there. Edits to a project's installed
 copy or pnpm link are lost when the package is upgraded or the skills are reinstalled, so keep a

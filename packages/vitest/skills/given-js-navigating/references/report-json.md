@@ -39,14 +39,8 @@ renders it.
   local. An `attachment` cell is a `{label, content, content_type}` object. A cell is `null` for a
   case without a value.
 
-`narration.parts[]` holds a text in structured form. Match a part by its keys, not by position:
-
-- `{value}`: plain text.
-- `{rendered}`: a substitution's value, the same in every case.
-- `{term_id, display}`: a term ref.
-- `{name, column_id, literal, phrases}`: a placeholder for a parameter column. `literal` means
-  `literal(…)` shows the value's exact characters. One with `phrases` (`{true, false}`) words a
-  Boolean.
+`narration.parts[]` holds a text in structured form. Match a part by its keys, not by position: a term
+ref has `term_id`, a placeholder for a parameter column `column_id`.
 
 Term IDs are slugs: the name in lowercase, with each run of other characters replaced by `-`
 (`Late fee` becomes `late-fee`). A term's `kind` is `actor`, `activity`, `object` or `null`. Its
@@ -86,16 +80,6 @@ jq -r '.scenarios[] | select(.tags | any(startswith("ticket/"))) | .narration.te
 
 # Every term with its definition
 jq -r '.glossary.terms[]? | select(.definition) | .canonical + ": " + .definition.text' report.json
-
-# The terms one term's definition names
-jq -r '.glossary.terms[]? | select(.id == "booking") | .definition.parts[]?
-       | select(.term_id) | .term_id' report.json
-
-# One case's attachment payloads
-jq -r '.scenarios[] | select(.parameters) | .parameters as $p
-       | $p.cases[0].values | to_entries[]
-       | select(.value | type == "object")
-       | $p.columns[.key].name + ": " + .value.content' report.json
 
 # Each scenario's identity, the key a citation and the delta use, with its slug
 jq -r '.scenarios[] | (.case_identity.node_id // .id) + "\t" + .slug' report.json

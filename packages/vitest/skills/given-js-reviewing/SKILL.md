@@ -15,16 +15,15 @@ so a passing suite says nothing about whether the narration is true. Review in t
 Given.js has no narration lint yet, so layer 1 also carries what a lint would catch: a step line
 with no code after it, a `Then` that asserts nothing, a `When` before its arrangement.
 
-Run Vitest the way the project does. `npx given` runs pytest-given's `report`, `citations` and
-`delta` through uv, which has to be installed.
+Run Vitest the way the project does.
 
 **If Markdown documents cite the report**, run
-`npx given citations check <documents> --report <report.json>` and hand its citation findings
-to the `given-js-citing` skill. It recognizes report links by the URL the plugin's
-`reportUrl` option stores, or the one `--report-url` names. Where a cited scenario's title or
-behavior changed, run `npx given citations update`, then reread each sentence that `check` lists with
-`--covering '<scenario id>'`, unresolved links included: the claim may no longer hold. A narrated citation's body is the behavior its document claims, and a defining citation's the
-meaning, so a contradiction is a false claim. A document without citations is no finding.
+`npx given citations check <documents> --report <report.json>` and hand its citation findings to the
+`given-js-citing` skill. Where a cited scenario's title or behavior changed, run
+`npx given citations update`, then reread each sentence that `check` lists with
+`--covering '<scenario id>'`, unresolved links included: the claim may no longer hold. A narrated
+citation's body is the behavior its document claims, and a defining citation's the meaning, so a
+contradiction is a false claim. A document without citations is no finding.
 
 ## 1. Semantic audit: step text against step code
 

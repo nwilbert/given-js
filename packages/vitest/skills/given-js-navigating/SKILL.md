@@ -10,8 +10,7 @@ the domain. Read the narration instead of working backwards from test bodies. An
 scenarios …?" question from the report JSON, not with grep: term refs go through handles such as
 `Pg.Guest.l`, so a text search misses some or counts them twice.
 
-Run Vitest the way the project does. `npx given report` renders the report through uv, which has to
-be installed; querying the JSON needs no uv.
+Run Vitest the way the project does.
 
 ## Orientation: first contact
 
@@ -22,8 +21,7 @@ be installed; querying the JSON needs no uv.
    test files it lists (`[.scenarios[].source.relpath] | unique`) with the suite's, and its
    `metadata.commit_sha` with HEAD, before treating it as the whole spec.
 2. **Read the glossary first.** The plugin's `glossary` option names it: a Markdown file, often
-   `GLOSSARY.md`, or a module that declares it in code. It holds the domain vocabulary, with
-   definitions.
+   `GLOSSARY.md`, or a module that declares it in code.
 3. **Render the spec.** Write a report outside the project, then print it as Markdown:
 
    ```bash
@@ -50,8 +48,7 @@ jq -r '.scenarios[] | select(([.. | .term_id? // empty] | any(IN("late-fee", "wa
 ```
 
 Use the reference's recipes rather than writing your own: a `test.for` scenario keeps its failures
-per case, and term refs nest at any depth. Without jq, load the JSON in Node.js. The recipes' logic
-carries over.
+per case, and term refs nest at any depth.
 
 These queries find only what exists. For where an area has no scenario, the reviewing skill's
 [completeness.md](../given-js-reviewing/references/completeness.md) lists the tests without
@@ -71,16 +68,9 @@ For what changed between two releases, as stakeholders read it, build a delta re
   was a shard, or it was refused with a message at its end.
 - **The Markdown report contains only scenarios.** The glossary is in the HTML report and in the JSON
   (`.glossary.terms[]`).
-- **Don't hand-edit a citation** (`✅ [title](…#scenario=…)` in a Markdown document): the next
-  `npx given citations update` rewrites it. Writing or repairing one is the `given-js-citing` skill's
-  job. To learn why a scenario exists,
-  `npx given citations check <documents> --report report.json --covering '<scenario id>'` lists the
-  links that may cite it.
 
-## When to go to the code
-
-Go to the code to change behavior, or to check one scenario's narration against its body. Jump
-straight to the scenario's `source.relpath` and `source.line` instead of searching for it.
+To learn why a scenario exists, list the Markdown links that may cite it:
+`npx given citations check <documents> --report report.json --covering '<scenario id>'`.
 
 _These files ship in the `@given-js/vitest` package: change them there. Edits to a project's installed
 copy or pnpm link are lost when the package is upgraded or the skills are reinstalled, so keep a
