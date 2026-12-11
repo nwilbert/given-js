@@ -89,7 +89,8 @@ packages/core/     @given-js/core: steps, the tag, source reading, recorder, gro
                    glossary, slugs, report writer. Imports no test runner.
 packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, the `given`
                    command. Depends on Core, has Vitest as a peer dependency, re-exports
-                   Core's authoring API. Its skills/ holds the agent skills it ships.
+                   Core's authoring API. Its skills/ holds the agent skills it ships, which
+                   `pnpm install` links into .claude/skills/: edit them in skills/.
 examples/          Example suites as workspace packages, each with its golden report.json.
 website/           The documentation site: a Docusaurus workspace of its own (Documentation).
 ```

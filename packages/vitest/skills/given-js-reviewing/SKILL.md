@@ -174,5 +174,6 @@ The fixes are in the authoring skill's
 problems as one combined finding, not one per instance. A wording you would simply have chosen
 differently is out of scope.
 
-_These files are installed by `npx given skills install` and overwritten on reinstall — don't edit
-them in place._
+_These files ship in the `@given-js/vitest` package: change them there. Edits to a project's installed
+copy or pnpm link are lost when the package is upgraded or the skills are reinstalled, so keep a
+project's own conventions in its instructions file._
