@@ -6,7 +6,7 @@
 # dependencies = ["pytest-given==0.7.1"]
 #
 # [tool.uv]
-# exclude-newer = "14 days"
+# exclude-newer = "7 days"
 # exclude-newer-package = { pytest-given = false }
 # ///
 import sys

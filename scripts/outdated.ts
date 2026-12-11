@@ -153,7 +153,7 @@ async function pytestGivenUpdates(): Promise<Update[]> {
   return outdated([pin], new Map([[pin.name, info.version]]));
 }
 
-/** What upgrading pytest-given's lock would change, within the two weeks its script holds back. */
+/** What upgrading pytest-given's lock would change, leaving out the last 7 days, as its script does. */
 function uvLockUpgrade(): string {
   const args = ['lock', '--upgrade', '--dry-run', '--script', PYTEST_GIVEN_SCRIPT];
   const result = spawnSync('uv', args, { cwd: ROOT, encoding: 'utf8' });

@@ -186,8 +186,8 @@ says how to run the site, write its pages and cut a version of the docs.
   against its hash. After changing the pin, run
   `uv lock --script packages/core/pytest-given/pytest-given.py`, with `--upgrade` to update
   pytest-given's own dependencies too. The script's `exclude-newer` keeps out a dependency
-  released in the last two weeks, as the rule on published dependencies below asks.
-  A relative `exclude-newer` is why the docs ask for uv 0.10 or later.
+  released in the last 7 days, the delay the docs give for running the latest pytest-given too; the
+  two weeks below are for npm packages. Its relative form is why the docs ask for uv 0.10 or later.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
   lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release, and what
@@ -196,8 +196,8 @@ says how to run the site, write its pages and cut a version of the docs.
 - The `audit.yml` workflow runs `pnpm audit` on both workspaces and `uv audit` on pytest-given's lock
   every night. A failed run is the alert about a new advisory. Fix one in the lock with
   `uv lock --upgrade-package <name>`, and release: users get it only with a new Core.
-- What the published packages depend on reaches every user: update a package's `dependencies` only
-  to a release at least two weeks old, so a compromised one is found and pulled before it lands.
+- What the published packages depend on reaches every user: update a package's npm `dependencies`
+  only to a release at least two weeks old, so a compromised one is found and pulled before it lands.
 
 ## Conventions
 
