@@ -5,9 +5,9 @@ import {
   messageOf,
   prefixed,
   resolvedGlossary,
+  syncGlossaryModule,
 } from '@given-js/core';
 import type { Plugin } from 'vitest/config';
-import { syncModule } from './glossary.ts';
 import { oneProjectError, recordingProjects, RUNNER } from './projects.ts';
 import { type GivenOptions, GivenReporter } from './reporter.ts';
 
@@ -34,14 +34,14 @@ export function given(options: GivenOptions = {}): Plugin {
       const glossary = options.glossary;
       if (isCodeGlossary(glossary) || !glossary?.generate) return;
       const root = server.config.root;
-      syncModule(glossary, root, 'write');
+      syncGlossaryModule(glossary, root, '@given-js/vitest', 'write');
       const file = resolve(root, glossary.file);
       // One save can fire several events (Windows does), so an error is logged once until fixed.
       let logged: string | null = null;
       const regenerate = (path: string) => {
         if (resolve(path) !== file) return;
         try {
-          syncModule(glossary, root, 'write');
+          syncGlossaryModule(glossary, root, '@given-js/vitest', 'write');
           logged = null;
         } catch (error) {
           const message = messageOf(error);

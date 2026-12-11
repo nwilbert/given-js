@@ -82,7 +82,7 @@ export const Gj = {
   Reporter: term('Reporter'),
   /** A runner the project configured itself, which the **runner** extends instead of replacing. */
   'Base runner': term('Base runner'),
-  /** `given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** the **plugin** would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names. */
+  /** `given`, the command each adapter installs, the same in both, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** a run would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names. */
   'Given command': term('Given command'),
   /** The JSON document pytest-given's report schema v1 defines, which Given.js writes and pytest-given renders as HTML or Markdown. */
   Report: term('Report'),

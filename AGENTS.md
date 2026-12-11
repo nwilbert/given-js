@@ -70,7 +70,7 @@ What the gates ask of a change:
 - **Subprocesses stay unmeasured**, such as the Vitest CLI runs of the e2e, projects and shard
   tests, so a line only they reach gets an in-process test. A Vitest run that a test starts in its
   own process is measured when the test hands it `nestedCoverage()`
-  (`packages/vitest/test/nested-coverage.ts`), and the `given` command's tests call its `main()`.
+  (`packages/vitest/test/nested-coverage.ts`), and the `given` command's tests call `givenCommand()`.
   The Playwright adapter's tests run its sources over fakes of Playwright's objects
   (`packages/playwright/test/fakes.ts`); its e2e tests run the real CLI, and prove the fakes right.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
@@ -87,13 +87,14 @@ A pnpm workspace with one package per box of the spec's architecture:
 
 ```
 packages/core/     @given-js/core: steps, the tag, source reading, recorder, grouping,
-                   glossary, slugs, report writer. Imports no test runner.
-packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin, the `given`
-                   command. Depends on Core, has Vitest as a peer dependency, re-exports
-                   Core's authoring API. Its skills/ holds the agent skills it ships, which
-                   `pnpm install` links into .claude/skills/: edit them in skills/.
+                   glossary, slugs, report writer, the `given` command. Imports no test runner.
+packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. Depends on Core,
+                   has Vitest as a peer dependency, re-exports Core's authoring API. Its skills/
+                   holds the agent skills both adapters ship, which `pnpm install` links into
+                   .claude/skills/: edit them there, then run `pnpm skills:copy`.
 packages/playwright/ @given-js/playwright: scenario, the test fixture and the reporter. Depends on
                    Core, has @playwright/test as a peer dependency, re-exports Core's authoring API.
+                   Its skills/ is the copy `pnpm skills:copy` writes; a test fails until it does.
 test/              What the tests of several packages share: running the examples, the report
                    validator, and the test of the packed packages.
 examples/          Example suites as workspace packages, each with its golden report.json.
@@ -112,11 +113,17 @@ grouping/    a test.for's cases collapsed into one scenario: on markdown/ + glos
 report/      building and writing the report: on grouping/ + glossary/ + source/ + markdown/
 record/      the steps, the recorder and cases(…), which run in the workers: on markdown/ +
              glossary/ + source/
+command/     the `given` command, which each adapter's bin runs: on glossary/ + report/
 ```
 
 Every folder may import the root, and `index.ts` re-exports from all of them. Type-only imports
 count too. The test also holds Core to importing no test runner, and the adapters to reaching Core
 only through `@given-js/core`.
+
+- **One `given` command.** Both adapters install a `given` bin, and a project may install both, so
+  each bin runs Core's `givenCommand` and ships the same skills: whichever its package manager
+  links behaves alike. What only a runner can do, reading its config, is the adapter's `command`
+  entry, which Core imports from the bin's own adapter or resolves from the project for the other.
 
 - **Settings across adapters.** A setting a user sets, which means the same in every adapter, is
   resolved in Core: the report's `output` and `formats` with their `GIVEN_OUTPUT` and

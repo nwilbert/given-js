@@ -91,7 +91,12 @@ does, with the same environment variables; see [Plugin options](./reference/plug
 Paths are relative to the Playwright config. There is no `locale` option: `fmt` uses `en-US`.
 
 The reporter rewrites a Markdown glossary's [generated module](./narration/glossary.md) as a run
-starts. The `given` command belongs to `@given-js/vitest`.
+starts. Its module imports the term handles from `@given-js/playwright`, so a project that also
+uses Vitest gives each runner a module of its own.
+
+`@given-js/playwright` installs the same [`given` command](./reference/given-command.md) as
+`@given-js/vitest`: `npx given glossary` reads the reporter's options from the Playwright config,
+and `npx given report` renders the report.
 
 ## Tags
 

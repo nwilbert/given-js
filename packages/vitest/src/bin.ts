@@ -1,4 +1,10 @@
 #!/usr/bin/env node
-import { main } from './cli.ts';
+import { fileURLToPath } from 'node:url';
+import { givenCommand } from '@given-js/core';
+import * as command from './command.ts';
 
-process.exitCode = await main(process.argv.slice(2));
+process.exitCode = await givenCommand(process.argv.slice(2), {
+  adapter: '@given-js/vitest',
+  command,
+  skills: fileURLToPath(new URL('../skills/', import.meta.url)),
+});

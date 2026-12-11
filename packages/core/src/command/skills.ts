@@ -1,4 +1,4 @@
-// `npx given skills install`: mirrors the agent skills this package bundles into a project, as
+// `npx given skills install`: mirrors the agent skills the adapters bundle into a project, as
 // pytest-given's `skills install` does. Only the bundled skills' directories are read or written.
 import {
   type Dirent,

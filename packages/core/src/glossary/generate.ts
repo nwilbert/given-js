@@ -13,8 +13,6 @@ export interface ModuleOptions {
   handle: string;
   /** The package the module imports `term` from: the adapter the suite installs. */
   importFrom: string;
-  /** How the module is brought up to date, for the header. */
-  refresh: string;
   language: 'ts' | 'js';
   /** The glossary's path relative to the project root, for the header. */
   source: string;
@@ -30,7 +28,7 @@ export function generateGlossaryModule(
   glossary: Glossary,
   options: ModuleOptions,
 ): { module: string; declarations: string | null } {
-  const header = `${HEADER} from ${options.source}. Do not edit: ${options.refresh}.\n`;
+  const header = `${HEADER} from ${options.source}. Do not edit: run \`npx given glossary\`.\n`;
   const from = quoted(options.importFrom);
   const entries = (line: (key: string, name: string) => string) =>
     glossary.terms
@@ -52,7 +50,7 @@ export function generateGlossaryModule(
 export function syncGlossaryModule(
   options: GlossaryOptions,
   root: string,
-  adapter: Pick<ModuleOptions, 'importFrom' | 'refresh'>,
+  importFrom: string,
   mode: 'write' | 'check',
 ): ModuleSync {
   if (!options.generate) {
@@ -73,7 +71,7 @@ export function syncGlossaryModule(
   const path = resolve(root, options.generate);
   const { module, declarations } = generateGlossaryModule(glossary, {
     handle,
-    ...adapter,
+    importFrom,
     language: declarationExtension ? 'js' : 'ts',
     source: relPath(root, resolve(root, options.file)),
   });

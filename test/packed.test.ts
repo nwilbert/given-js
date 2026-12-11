@@ -179,25 +179,50 @@ test("shards merge in another checkout's path", { timeout: 120_000 }, async () =
   expect(report.scenarios.map((s) => s.source?.relpath)).toEqual(['coffee.spec.ts']);
 });
 
-test('the packed given bin checks the table glossary example', { timeout: 120_000 }, async () => {
-  const example = join(project, 'glossary-cli');
-  cpSync(join(repo, 'examples', 'table-glossary'), example, {
-    recursive: true,
-    filter: (source) => !/[\\/](node_modules|report\.json|package\.json)$/.test(source),
+// Each adapter's bin runs Core's one command, so either may be the one a project's `given` links.
+describe.for(['vitest', 'playwright'] as const)("the packed %s adapter's given bin", (adapter) => {
+  const given = (args: string[]) =>
+    runNode(project, [join(installed(adapter), 'dist', 'bin.js'), ...args], {});
+
+  test('checks the table glossary example, through Vite', { timeout: 120_000 }, async () => {
+    const example = join(project, `glossary-vitest-${adapter}`);
+    cpSync(join(repo, 'examples', 'table-glossary'), example, {
+      recursive: true,
+      filter: (source) => !/[\\/](node_modules|report\.json|package\.json)$/.test(source),
+    });
+    const config = join(example, 'vitest.config.ts');
+    expect(await given(['glossary', '--check', '--config', config])).toMatchObject({ code: 0 });
   });
-  // Resolves the config through Vite, as a project's own `npx given glossary` does.
-  await pnpm(
-    ['exec', 'given', 'glossary', '--check', '--config', join('glossary-cli', 'vitest.config.ts')],
-    project,
-  );
+
+  test('writes the module of a Playwright config, loaded by Node', async () => {
+    const example = join(project, `glossary-playwright-${adapter}`);
+    mkdirSync(example);
+    cpSync(join(repo, 'examples', 'table-glossary', 'GLOSSARY.md'), join(example, 'GLOSSARY.md'));
+    const glossary = { file: 'GLOSSARY.md', format: 'table', generate: 'pg.generated.ts' };
+    writeFileSync(
+      join(example, 'playwright.config.ts'),
+      "import { defineConfig } from '@playwright/test';\n\n" +
+        `export default defineConfig({ reporter: [['@given-js/playwright/reporter', { glossary: ${JSON.stringify(glossary)} }]] });\n`,
+    );
+    const config = join(example, 'playwright.config.ts');
+    expect(await given(['glossary', '--config', config])).toMatchObject({ code: 0 });
+    expect(readFileSync(join(example, 'pg.generated.ts'), 'utf8')).toContain(
+      "import { term } from '@given-js/playwright';",
+    );
+  });
+
+  test('installs the bundled skills', async () => {
+    const dest = join(project, `skills-${adapter}`);
+    expect(await given(['skills', 'install', '--dest', dest])).toMatchObject({ code: 0 });
+    for (const skill of readdirSync(join(repo, 'packages', adapter, 'skills'))) {
+      expect(existsSync(join(dest, skill, 'SKILL.md'))).toBe(true);
+    }
+  });
 });
 
-test('the packed given bin installs the bundled skills', { timeout: 120_000 }, async () => {
-  const dest = join(project, 'agent-skills');
+test('pnpm links one given bin of the two', { timeout: 120_000 }, async () => {
   await pnpm(['exec', 'given', 'skills', 'install', '--dest', 'agent-skills'], project);
-  for (const skill of readdirSync(join(repo, 'packages', 'vitest', 'skills'))) {
-    expect(existsSync(join(dest, skill, 'SKILL.md'))).toBe(true);
-  }
+  expect(existsSync(join(project, 'agent-skills', 'given-js-authoring', 'SKILL.md'))).toBe(true);
 });
 
 test('the packed core ships the script and the lock it runs pytest-given with', async () => {

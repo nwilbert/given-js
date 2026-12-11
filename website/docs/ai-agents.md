@@ -9,8 +9,9 @@ and people review that narration in the report before the test code behind it.
 
 ## Agent skills
 
-Five [Agent Skills](https://agentskills.io) ship in `@given-js/vitest`. They teach an agent to work
-with Given.js as this documentation describes, so far for Vitest suites:
+Five [Agent Skills](https://agentskills.io) ship in `@given-js/vitest` and `@given-js/playwright`
+alike. They teach an agent to work with Given.js as this documentation describes, so far for Vitest
+suites:
 
 - **`given-js-authoring`:** writing scenarios and glossary terms, and converting plain Vitest tests
   into scenarios.
@@ -42,7 +43,9 @@ pnpm approve
 
 It asks which of the package's skills to link and, the first time, into which directories. Each
 directory belongs to a coding agent, so select the ones your team uses: `.claude/skills` for Claude
-Code, for example. pnpm records the answers in `pnpm-workspace.yaml`:
+Code, for example. In a project with both adapters, approve the skills of one: they are the same,
+and pnpm would give the second copy of each a longer name. pnpm records the answers in
+`pnpm-workspace.yaml`:
 
 ```yaml
 permissions:

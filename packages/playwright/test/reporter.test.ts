@@ -104,7 +104,7 @@ describe('a Markdown glossary', () => {
     const reporter = reporterOf({ glossary });
     const module = readFileSync(join(dir, 'pg.ts'), 'utf8');
     expect(module).toContain("import { term } from '@given-js/playwright';");
-    expect(module).toContain('Do not edit: the reporter rewrites it as a run starts.');
+    expect(module).toContain('Do not edit: run `npx given glossary`.');
     await run(reporter);
     expect(report().glossary?.terms.map((t) => t.canonical)).toEqual(['Guest']);
   });

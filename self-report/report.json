@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-11T21:26:29.531Z",
+    "timestamp": "2026-12-11T21:43:20.822Z",
     "tools": [
       {
         "role": "language",
@@ -25,13 +25,220 @@
         "version": "0.0.0"
       }
     ],
-    "commit_sha": "33af0b8b14bba69fc4a132d9a40370f0b556e8c7",
+    "commit_sha": "c26b8ef8ac2d0b59ab95c5b591ce89172a492331",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
     "schema_version": 1
   },
   "scenarios": [
+    {
+      "id": "packages/core/test/command.test.ts > npx given glossary > reads a Playwright config through the Playwright adapter the project installs",
+      "narration": {
+        "text": "reads a Playwright config through the Playwright adapter the project installs",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "command.test.ts",
+        "npx given glossary"
+      ],
+      "case_identity": null,
+      "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 14,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a project with both adapters, run through the given command of the Vitest one",
+            "parts": [
+              {
+                "value": "a project with both adapters, run through the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " of the Vitest one"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "only a Playwright config, whose reporter generates term handles",
+            "parts": [
+              {
+                "value": "only a Playwright config, whose "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " generates "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handles"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the given command runs as given glossary",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " runs as given glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the module the reporter would, importing from the Playwright adapter",
+            "parts": [
+              {
+                "value": "it writes the module the "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " would, importing from the Playwright adapter"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/command.test.ts",
+        "line": 122
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/command.test.ts > npx given report, citations and delta > given report has pytest-given render the report",
+      "narration": {
+        "text": "given report has pytest-given render the report",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "command.test.ts",
+        "npx given report, citations and delta"
+      ],
+      "case_identity": null,
+      "slug": "command/given-report-has-pytest-given-render-the-report",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 65,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a report that Given.js wrote",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " that Given.js wrote"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the given command runs as given report, with options of pytest-given's",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " runs as given report, with options of pytest-given's"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "pytest-given's report command gets every argument as written",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/command.test.ts",
+        "line": 331
+      },
+      "story_ids": [],
+      "pins": null
+    },
     {
       "id": "packages/core/test/grouping-checks.test.ts > the rejected forms > rule 2: a varying substitution whose expression is not a bare name",
       "narration": {
@@ -49,7 +256,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 8,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -164,7 +371,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 6,
       "steps": [
         {
           "phase": "given",
@@ -303,7 +510,7 @@
       "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 10,
+      "duration_ms": 8,
       "steps": [
         {
           "phase": "given",
@@ -478,7 +685,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -585,7 +792,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -685,7 +892,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -796,6 +1003,120 @@
       "source": {
         "relpath": "packages/core/test/report-terms.test.ts",
         "line": 78
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/command.test.ts > npx given glossary > writes the module the Playwright reporter generates",
+      "narration": {
+        "text": "writes the module the Playwright reporter generates",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "command.test.ts",
+        "npx given glossary"
+      ],
+      "case_identity": null,
+      "slug": "command/writes-the-module-the-playwright-reporter-generates",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 62,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a Playwright config whose reporter generates term handles from a Markdown glossary",
+            "parts": [
+              {
+                "value": "a Playwright config whose "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " generates "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handles"
+              },
+              {
+                "value": " from a "
+              },
+              {
+                "term_id": "markdown-glossary",
+                "display": "Markdown glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the given command that @given-js/playwright installs runs as given glossary",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " that @given-js/playwright installs runs as given glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the module, with a term handle for each term, imported from @given-js/playwright",
+            "parts": [
+              {
+                "value": "it writes the module, with a "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handle"
+              },
+              {
+                "value": " for each "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": ", imported from @given-js/playwright"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/command.test.ts",
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -934,7 +1255,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 950,
+      "duration_ms": 841,
       "steps": [
         {
           "phase": "given",
@@ -1044,7 +1365,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1160,
+      "duration_ms": 1137,
       "steps": [
         {
           "phase": "given",
@@ -1177,7 +1498,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-in-every-case-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3044,
+      "duration_ms": 2878,
       "steps": [
         {
           "phase": "given",
@@ -1328,7 +1649,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2087,
+      "duration_ms": 2005,
       "steps": [
         {
           "phase": "given",
@@ -1552,7 +1873,7 @@
       "pins": null
     },
     {
-      "id": "packages/vitest/test/cli.test.ts > npx given glossary > writes the module",
+      "id": "packages/vitest/test/command.test.ts > npx given glossary > writes the module",
       "narration": {
         "text": "writes the module",
         "parts": []
@@ -1561,14 +1882,14 @@
         "packages",
         "vitest",
         "test",
-        "cli.test.ts",
+        "command.test.ts",
         "npx given glossary"
       ],
       "case_identity": null,
-      "slug": "cli/writes-the-module",
+      "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 463,
+      "duration_ms": 133,
       "steps": [
         {
           "phase": "given",
@@ -1656,93 +1977,8 @@
       "error": null,
       "reason": null,
       "source": {
-        "relpath": "packages/vitest/test/cli.test.ts",
-        "line": 82
-      },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "packages/vitest/test/cli.test.ts > npx given report, citations and delta > given report has pytest-given render the report",
-      "narration": {
-        "text": "given report has pytest-given render the report",
-        "parts": []
-      },
-      "suite": [
-        "packages",
-        "vitest",
-        "test",
-        "cli.test.ts",
-        "npx given report, citations and delta"
-      ],
-      "case_identity": null,
-      "slug": "cli/given-report-has-pytest-given-render-the-report",
-      "tags": [],
-      "status": "passed",
-      "duration_ms": 84,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a report that Given.js wrote",
-            "parts": [
-              {
-                "value": "a "
-              },
-              {
-                "term_id": "report",
-                "display": "report"
-              },
-              {
-                "value": " that Given.js wrote"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "the given command runs as given report, with options of pytest-given's",
-            "parts": [
-              {
-                "value": "the "
-              },
-              {
-                "term_id": "given-command",
-                "display": "given command"
-              },
-              {
-                "value": " runs as given report, with options of pytest-given's"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "pytest-given's report command gets every argument as written",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "packages/vitest/test/cli.test.ts",
-        "line": 257
+        "relpath": "packages/vitest/test/command.test.ts",
+        "line": 80
       },
       "story_ids": [],
       "pins": null
@@ -1764,7 +2000,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1312,
+      "duration_ms": 1154,
       "steps": [
         {
           "phase": "given",
@@ -1877,7 +2113,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1034,
+      "duration_ms": 1156,
       "steps": [
         {
           "phase": "given",
@@ -2077,7 +2313,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 303,
+      "duration_ms": 298,
       "steps": [
         {
           "phase": "given",
@@ -2169,7 +2405,7 @@
       "slug": "runner/records-nothing-for-a-test-without-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -2251,7 +2487,7 @@
       "slug": "runner/a-failing-aftereach-after-a-passing-body-counts-as-a-teardown-error",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2325,7 +2561,7 @@
       "slug": "runner/an-error-in-the-body-drops-the-then-of-a-when-then",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -2499,7 +2735,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3490,
+      "duration_ms": 3180,
       "steps": [
         {
           "phase": "given",
@@ -4056,24 +4292,17 @@
         "kind": null,
         "canonical": "Given command",
         "definition": {
-          "text": "`given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** the **plugin** would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names.",
+          "text": "`given`, the command each adapter installs, the same in both, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** a run would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names.",
           "parts": [
             {
-              "value": "`given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of "
+              "value": "`given`, the command each adapter installs, the same in both, for what Given.js does outside a test run: `given glossary` writes the module of "
             },
             {
               "term_id": "term-handle",
               "display": "term handles"
             },
             {
-              "value": " the "
-            },
-            {
-              "term_id": "plugin",
-              "display": "plugin"
-            },
-            {
-              "value": " would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names."
+              "value": " a run would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names."
             }
           ]
         },

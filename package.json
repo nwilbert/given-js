@@ -19,6 +19,7 @@
     "coverage:playwright": "pnpm build && vitest run --config vitest.playwright.config.ts",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
     "deps:outdated": "node scripts/outdated.ts",
+    "skills:copy": "node scripts/copy-skills.ts",
     "schema:types": "node packages/core/scripts/schema-types.ts",
     "schema:drift": "node packages/core/scripts/schema-drift.ts",
     "test:render": "node scripts/render-examples.ts",

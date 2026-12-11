@@ -55,15 +55,7 @@ export default class GivenReporter implements Reporter {
     // Playwright builds its reporters before it loads the test files, which import the module.
     const { glossary } = options;
     if (glossary && !isCodeGlossary(glossary) && glossary.generate) {
-      syncGlossaryModule(
-        glossary,
-        this.configDir,
-        {
-          importFrom: '@given-js/playwright',
-          refresh: 'the reporter rewrites it as a run starts',
-        },
-        'write',
-      );
+      syncGlossaryModule(glossary, this.configDir, '@given-js/playwright', 'write');
     }
   }
 

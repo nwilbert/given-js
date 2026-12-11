@@ -42,7 +42,7 @@ for (const name of readdirSync(nested)) {
   const file = join(nested, name, 'coverage-final.json');
   if (existsSync(file)) map.merge(readCoverage(file));
 }
-// The `given` command's one line, which the packed test runs; its tests call main().
+// The `given` bin's one line, which the packed test runs; its tests call Core's command.
 map.filter((file) => file !== join(root, 'packages', 'vitest', 'src', 'bin.ts'));
 writeFileSync(join(out, 'coverage-final.json'), JSON.stringify(map.toJSON()));
 // As Vitest writes its own: coverage/adapter/index.html.

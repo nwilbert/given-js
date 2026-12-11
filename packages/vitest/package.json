@@ -36,6 +36,11 @@
       "@given-js/source": "./src/reporter.ts",
       "types": "./dist/reporter.d.ts",
       "default": "./dist/reporter.js"
+    },
+    "./command": {
+      "@given-js/source": "./src/command.ts",
+      "types": "./dist/command.d.ts",
+      "default": "./dist/command.js"
     }
   },
   "publishConfig": {
@@ -55,6 +60,10 @@
       "./reporter": {
         "types": "./dist/reporter.d.ts",
         "default": "./dist/reporter.js"
+      },
+      "./command": {
+        "types": "./dist/command.d.ts",
+        "default": "./dist/command.js"
       }
     }
   },

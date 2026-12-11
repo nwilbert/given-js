@@ -628,8 +628,11 @@ tests:
 - **`--check` for CI.** Writes nothing and exits 1, naming the module, when it differs from what the
   glossary would generate. Regenerating in CI would hide a stale committed module, not catch it,
   and so would a test run before the check, since the plugin writes the module when Vitest starts.
-- **The `given` command** belongs to `@given-js/vitest`, beside `npx given skills install`, since
-  reading a Vitest config is the adapter's job and Core imports no runner.
+- **The `given` command** is Core's, and each adapter installs it as its `given` bin, so a project
+  that installs two adapters gets one command whichever bin its package manager links. Reading a
+  runner's config is the adapter's job, since Core imports no runner: Core imports the adapter's
+  `command` entry, the bin's own or the other as the project installs it
+  ([Playwright's](2026-11-27-typescript-playwright-design.md#the-given-command)).
 
 pytest-given needs no such command: a Python glossary is read when the test module is imported, and
 `g['Guest']` looks the term up by name at runtime, so nothing is generated and nothing goes stale.
@@ -955,7 +958,8 @@ release, against Vitest 5. This spec moved here when the repository was created.
 - **Self-report**: the TypeScript packages' own tests narrated with them, in [its spec](2026-12-06-self-report-design.md).
 
 **Skills.** pytest-given's skills say `pytest` and Python spellings throughout, so Given.js ships
-its own in `@given-js/vitest`'s `skills/`, one for each of pytest-given's five.
+its own, one for each of pytest-given's five, in `@given-js/vitest`'s `skills/` and as a copy in
+`@given-js/playwright`'s.
 `npx given skills install` mirrors them into `.claude/skills` (`--dest` names another directory),
 and `--check` reports drift, as pytest-given's `skills install` does:
 

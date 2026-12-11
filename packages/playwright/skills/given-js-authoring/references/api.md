@@ -1,0 +1,58 @@
+# API
+
+`@given-js/vitest` exports the authoring API; `@given-js/vitest/plugin` exports the plugin.
+
+## Exports
+
+| Export                  | Use                                                                                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. ``When`…`.Then`…`;`` records a sibling `then` once the `when` closes without an error. `When.helper(text, fn)` wraps a helper as a step. |
+| `scenario`              | `scenario({ tags, groupCases })` returns test options marking a test as a scenario. Spread to combine: `{ ...scenario(), timeout: 10_000 }`.                                                                  |
+| `cases`                 | `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.                                                                                                                       |
+| `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                     |
+| `attach`                | `attach(label, content)` attaches a string as text, anything else as JSON, to the open step.                                                                                                                  |
+| `fmt`                   | `fmt(value, options \| (value) => string)` renders a substitution with `Intl` options or a function.                                                                                                          |
+| `literal`               | `literal(value)` shows a substitution's exact characters, quotes included.                                                                                                                                    |
+| `term`                  | `term('Name')` is a hand-written handle for a glossary term.                                                                                                                                                  |
+| `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                        |
+
+Types: `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`,
+`CodeGlossary`, `GlossarySection`, `Formatted`, `Literal`.
+
+## Step text
+
+A substitution in a step's template records:
+
+- `${euros}`: a value; a bare name that is a row key becomes a column.
+- `${served ? 'is served' : 'is refused'}`: a phrase pair, when the test is a bare name and both
+  branches are string literals.
+- `${fmt(price, { minimumFractionDigits: 2 })}`: a formatted value.
+- `${literal(name)}`: a value shown with its exact characters.
+- `${Pg.Guest}`, `${Pg.Guest.l}`, `${Pg.Guest.s}`, `${Pg.Guest('guests')}`: a term ref.
+
+Values render with one printer: strings as they are, numbers and Booleans as `String()` writes
+them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
+`util.inspect`.
+
+## The plugin
+
+```ts
+given({
+  output: 'reports/given', // or GIVEN_OUTPUT; without either, nothing is written
+  title: 'My Suite',
+  reportUrl: 'https://example.com/report', // where the published report lives
+  locale: 'en-US', // for fmt's Intl options
+  formats: ['html'], // also rendered next to report.json, through uv, which has to be installed
+  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
+  // or a code glossary: glossary: { module: 'tests/language.ts' }
+});
+```
+
+## The `given` command
+
+- `npx given <report|citations|delta> …` runs pytest-given's command of that name, through uv.
+- `npx given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]` writes or
+  checks the generated glossary module. `--configLoader` is Vitest's own option: pass the one the
+  project's test command passes.
+- `npx given skills install [--dest <dir>] [--check]` installs these skills, into `.claude/skills`
+  by default.

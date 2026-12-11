@@ -264,6 +264,21 @@ extend `ReportOptions` with what is its own, such as Vitest's `locale`. The fall
 `GIVEN_OUTPUT`, `GIVEN_FORMATS` and `PYTEST_GIVEN_COMMAND` are Core's already (`requestedOutput`,
 `requestedFormats`, `pytestGivenCommand`), so this reporter reads them as the Vitest one does.
 
+### The given command
+
+`@given-js/playwright` installs the `given` command too, the same one: `npx given report`,
+`citations` and `delta` render and compare a Playwright suite's reports, and `given skills install`
+copies the same skills. A project that installs both adapters gets two `given` bins, of which its
+package manager links one, so the command is Core's and both bins run it.
+
+`given glossary` reads the glossary option where the reporter takes it, from the options of the
+`@given-js/playwright/reporter` entry. Playwright has no public way to load its config, so Node
+imports it, a TypeScript config through its type stripping; a config that needs Playwright's own
+transform fails to load, with Node's message. Without `--config` the command reads each runner's
+config it finds, and `--config` picks the runner by the file's name. Each adapter's module imports
+its handles from that adapter, since a module importing from the other would load that runner in
+the wrong one, so two configs that generate the same module are refused.
+
 ## Testing
 
 A small Playwright suite against a static page (`examples/coffee-kiosk/`) writes a golden report

@@ -74,6 +74,8 @@ export function coverageGate(name: string, plugins: Plugin[]): ViteUserConfig {
         enabled: true,
         provider: 'v8',
         include: [`packages/${name}/src/**/*.ts`],
+        // An adapter's `given` bin is one line, which the packed test runs; its tests call Core's command.
+        exclude: [`packages/${name}/src/bin.ts`],
         reporter: ['text-summary', 'html'],
         reportsDirectory: `coverage/${name}`,
         // pytest-given's --fail-under 100 counts lines. Branches are not gated, as it gates none:

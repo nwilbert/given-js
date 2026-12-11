@@ -1,5 +1,20 @@
 # Given.js Self-Report
 
+## ✓ reads a Playwright config through the Playwright adapter the project installs
+`packages/core/test/command.test.ts > npx given glossary > reads a Playwright config through the Playwright adapter the project installs`
+
+- **given** a project with both adapters, run through the «given command» of the Vitest one
+- **given** only a Playwright config, whose «reporter» generates «term handles»
+- **when** the «given command» runs as given glossary
+- **then** it writes the module the «reporter» would, importing from the Playwright adapter
+
+## ✓ given report has pytest-given render the report
+`packages/core/test/command.test.ts > npx given report, citations and delta > given report has pytest-given render the report`
+
+- **given** a «report» that Given.js wrote
+- **when** the «given command» runs as given report, with options of pytest-given's
+- **then** pytest-given's report command gets every argument as written
+
 ## ✓ rule 2: a varying substitution whose expression is not a bare name
 `packages/core/test/grouping-checks.test.ts > the rejected forms > rule 2: a varying substitution whose expression is not a bare name`
 
@@ -48,6 +63,13 @@
 - **given** a «step» whose «term ref» names Customer
 - **when** the «report» is built
 - **then** the run fails, saying the «glossary» does not have Customer
+
+## ✓ writes the module the Playwright reporter generates
+`packages/playwright/test/command.test.ts > npx given glossary > writes the module the Playwright reporter generates`
+
+- **given** a Playwright config whose «reporter» generates «term handles» from a «Markdown glossary»
+- **when** the «given command» that @given-js/playwright installs runs as given glossary
+- **then** it writes the module, with a «term handle» for each «term», imported from @given-js/playwright
 
 ## ✓ a step shows in Playwright's step tree, at its own line
 `packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a step shows in Playwright's step tree, at its own line`
@@ -102,18 +124,11 @@
 - **then** the run is refused, naming the import it needs
 
 ## ✓ writes the module
-`packages/vitest/test/cli.test.ts > npx given glossary > writes the module`
+`packages/vitest/test/command.test.ts > npx given glossary > writes the module`
 
 - **given** a Vitest config whose «plugin» generates «term handles» from a «Markdown glossary»
 - **when** the «given command» runs as given glossary
 - **then** it writes the module, with a «term handle» for each «term»
-
-## ✓ given report has pytest-given render the report
-`packages/vitest/test/cli.test.ts > npx given report, citations and delta > given report has pytest-given render the report`
-
-- **given** a «report» that Given.js wrote
-- **when** the «given command» runs as given report, with options of pytest-given's
-- **then** pytest-given's report command gets every argument as written
 
 ## ✓ fails the step that names a term it lacks
 `packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > fails the step that names a term it lacks`

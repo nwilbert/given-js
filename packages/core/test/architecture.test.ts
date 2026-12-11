@@ -17,6 +17,7 @@ const ALLOWED: Record<string, readonly string[]> = {
   grouping: ['', 'markdown', 'glossary'],
   report: ['', 'markdown', 'glossary', 'grouping', 'source'],
   record: ['', 'markdown', 'glossary', 'source'],
+  command: ['', 'glossary', 'report'],
 };
 // The package's entry point re-exports from every folder.
 const ENTRY = 'index.ts';

@@ -73,7 +73,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Automatic fixture | What `test` from `@given-js/playwright` adds to Playwright's own: a fixture every test gets, which sets the **current test** and records its **steps**. |
 | Reporter | The reporter, of Vitest or Playwright, that builds the **report** from what the **workers** recorded, and writes it. |
 | Base runner | A runner the project configured itself, which the **runner** extends instead of replacing. |
-| Given command | `given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** the **plugin** would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names. |
+| Given command | `given`, the command each adapter installs, the same in both, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** a run would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names. |
 
 ## Report
 

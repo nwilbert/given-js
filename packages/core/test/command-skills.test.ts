@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { checkSkills, installSkills } from '../src/skills.ts';
+import { checkSkills, installSkills } from '../src/command/skills.ts';
 
 function temp(): string {
   return mkdtempSync(join(tmpdir(), 'given-skills-'));
