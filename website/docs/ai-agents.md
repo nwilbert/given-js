@@ -32,6 +32,32 @@ pytest-given's own skills read, cite and compare reports, and work on Given.js's
 other: `pytest-given-navigating`, `pytest-given-citing` and `pytest-given-delta`, installed by
 `pytest-given skills install`.
 
+### Linking them with pnpm
+
+pnpm 12.18 or later can link the skills instead of copying them:
+
+```bash
+pnpm approve
+```
+
+It asks which of the package's skills to link and, the first time, into which directories. Each
+directory belongs to a coding agent, so select the ones your team uses: `.claude/skills` for Claude
+Code, for example. pnpm records the answers in `pnpm-workspace.yaml`:
+
+```yaml
+permissions:
+  '@given-js/vitest':
+    skills: [given-js-authoring, given-js-reviewing]
+
+skills:
+  dirs:
+    - .claude/skills
+```
+
+Commit that file, and `pnpm install` creates the links in every other checkout. They lead to the
+installed package, so an upgrade updates the skills too. Don't run `given skills install` for the
+same directory: pnpm gives a skill whose name is already taken there a second, longer name.
+
 ## Reviewing what an agent wrote
 
 The agent writes both the code and the claim about it, and nothing checks that a step's text matches
