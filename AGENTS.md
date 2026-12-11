@@ -187,6 +187,7 @@ says how to run the site, write its pages and cut a version of the docs.
   `uv lock --script packages/core/pytest-given/pytest-given.py`, with `--upgrade` to update
   pytest-given's own dependencies too. The script's `exclude-newer` keeps out a dependency
   released in the last two weeks, as the rule on published dependencies below asks.
+  A relative `exclude-newer` is why the docs ask for uv 0.10 or later.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
   lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release, and what

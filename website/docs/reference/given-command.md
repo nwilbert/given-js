@@ -46,6 +46,6 @@ Run pytest-given's commands of the same names with the arguments as written: the
 [render a report](../reports/producing-reports.md#rendering), check or update a document's
 [citations](https://nwilbert.github.io/pytest-given/latest/guide/citations/), and
 [compare two reports](https://nwilbert.github.io/pytest-given/latest/delta-report/). `--help` after
-one lists its options. They need [uv](https://docs.astral.sh/uv/getting-started/installation/), and
+one lists its options. They need [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10 or later, and
 run the pytest-given release Given.js was tested with unless `PYTEST_GIVEN_COMMAND` names another;
 see [Which pytest-given runs](../reports/producing-reports.md#which-pytest-given-runs).

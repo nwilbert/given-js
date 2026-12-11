@@ -33,7 +33,7 @@ declared, so every run of the same tests lists them alike, whichever file Vitest
 ## Rendering
 
 pytest-given renders the report, and `npx given report` runs it through uv. Install
-[uv](https://docs.astral.sh/uv/getting-started/installation/) first, on every machine that renders,
+[uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10 or later first, on every machine that renders,
 CI included (on GitHub Actions, with [`astral-sh/setup-uv`](https://github.com/astral-sh/setup-uv)).
 uv fetches pytest-given, and a Python if there is none.
 
