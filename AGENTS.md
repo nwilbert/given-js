@@ -107,7 +107,7 @@ only through `@given-js/core`.
 
 - **Settings across adapters.** A setting a user sets, which means the same in every adapter, is
   resolved in Core: the report's `output` and `formats` with their `GIVEN_OUTPUT` and
-  `GIVEN_FORMATS` fallbacks, and `GIVEN_REPORT_COMMAND`. How an adapter carries settings to its own
+  `GIVEN_FORMATS` fallbacks, and `PYTEST_GIVEN_COMMAND`. How an adapter carries settings to its own
   workers (`GIVEN_LOCALE`, `GIVEN_BASE_RUNNER`, Vitest's `provide`) stays in the adapter, and Core's
   steps take them through `configure(…)`.
 - **Sources without a build.** Each package's `exports` has a `@given-js/source` condition pointing

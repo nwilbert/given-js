@@ -172,7 +172,7 @@ rendered examples, with links to their test files on GitHub.
 | | Parameter tables | README: Parameter tables; pytest-given: Parametrized scenarios |
 | | Attachments | README: `attach`; pytest-given: Attachments |
 | | Glossary | README: Glossaries; pytest-given: Glossary; term kinds, linking pytest-given's Domain Storytelling page |
-| Reports | Producing reports | README: output, `formats`, `GIVEN_OUTPUT`, `GIVEN_FORMATS`, `GIVEN_REPORT_COMMAND`, the warning about secrets in failures |
+| Reports | Producing reports | README: output, `formats`, `GIVEN_OUTPUT`, `GIVEN_FORMATS`, `PYTEST_GIVEN_COMMAND`, the warning about secrets in failures |
 | | Projects & shards | README: Projects and shards |
 | | Reading reports | short: what each report shows, linking pytest-given's HTML report, Markdown report, delta report and citations pages |
 | Reference | Authoring API | every export a test uses: `Given`, `When`, `Then` and their `.helper`, `scenario(…)` and its options, `cases`, `named`, `fmt`, `literal`, `attach`, `glossary()` and its term kinds |

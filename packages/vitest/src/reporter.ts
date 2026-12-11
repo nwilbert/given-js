@@ -10,9 +10,9 @@ import {
   GivenError,
   type Glossary,
   posix,
+  pytestGivenCommand,
   readWorkerGlossary,
   relPath,
-  renderCommand,
   renderFormats,
   type ReportFormat,
   requestedFormats,
@@ -173,7 +173,7 @@ export class GivenReporter implements Reporter {
       resolve(config.root, output, reportDir(config, project.name)),
     );
     const formats = requestedFormats(this.options.formats);
-    for (const warning of await renderFormats(this.written, formats, renderCommand())) {
+    for (const warning of await renderFormats(this.written, formats, pytestGivenCommand())) {
       vitest.logger.warn(prefixed(warning));
     }
   }

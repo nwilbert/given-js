@@ -63,15 +63,15 @@ release Given.js was tested with, and Given.js ships a lock of it and its depend
 package whose hash differs, so a release published since never runs in your build. When rendering fails, the run warns and keeps the JSON. It renders
 without the options above; for those, run `pytest-given report` yourself.
 
-`GIVEN_REPORT_COMMAND` names another command, such as `pytest-given report` where pytest-given is
-installed. Quote a part that contains spaces:
+`PYTEST_GIVEN_COMMAND` names another command that runs pytest-given, such as `pytest-given` where it
+is installed. Quote a part that contains spaces:
 
 ```bash
-GIVEN_REPORT_COMMAND='"C:\Program Files\uv\uvx.exe" pytest-given report'
+PYTEST_GIVEN_COMMAND='"C:\Program Files\uv\uvx.exe" pytest-given'
 ```
 
 On Windows, Node.js starts no `.cmd` launcher such as `npx` by itself, so run one through `cmd /c`
-(`cmd /c npx pytest-given report`). `cmd` reads the report's path as part of its own command line,
+(`cmd /c npx pytest-given`). `cmd` reads the report's path as part of its own command line,
 so keep `&`, `|`, `^` and `%` out of the project's path and the output directory.
 
 ## Where the report is published

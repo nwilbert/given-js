@@ -176,7 +176,7 @@ describe('the reporter', () => {
   });
 
   test('renders the requested formats, warning when it cannot', async () => {
-    vi.stubEnv('GIVEN_REPORT_COMMAND', 'given-js-no-such-command');
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', 'given-js-no-such-command');
     const modules = await runFixtures('runner', ['outcomes.test.ts'], { runner });
     const reporter = new GivenReporter({ output: outputDir(), formats: ['md'] });
     const { warnings } = await endRun(reporter, modules);

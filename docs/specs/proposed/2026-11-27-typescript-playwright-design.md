@@ -135,7 +135,7 @@ second adapter takes the same options, their type moves to Core, as AGENTS.md's 
 of whatever means the same in every adapter: `output`, `formats`, `title`, `reportUrl` and the
 glossary option with its code-glossary variant, which `checkGlossary` and `resolvedGlossary`
 follow. Each adapter's options extend it with what is its own, such as Vitest's `locale`. The
-fallbacks to `GIVEN_OUTPUT`, `GIVEN_FORMATS` and `GIVEN_REPORT_COMMAND` are Core's already
+fallbacks to `GIVEN_OUTPUT`, `GIVEN_FORMATS` and `PYTEST_GIVEN_COMMAND` are Core's already
 (`requestedOutput`, `requestedFormats`, `renderCommand`), so this reporter reads them as the Vitest
 one does.
 

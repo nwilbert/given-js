@@ -32,12 +32,8 @@ export { buildReport, type BuildContext } from './report/build.ts';
 export { collectMetadata, findProjectRoot, type CollectedMetadata } from './report/metadata.ts';
 export { posix, relPath } from './paths.ts';
 export { requestedOutput, writeReport } from './report/write.ts';
-export {
-  renderCommand,
-  renderFormats,
-  requestedFormats,
-  type ReportFormat,
-} from './report/render.ts';
+export { pytestGivenCommand } from './report/pytest-given.ts';
+export { renderFormats, requestedFormats, type ReportFormat } from './report/render.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
 export { GivenError } from './errors.ts';
 export { readWorkerGlossary, type GlossaryOptions } from './glossary/read.ts';

@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { renderCommand, renderFormats, requestedFormats } from '../src/report/render.ts';
+import { pytestGivenCommand } from '../src/report/pytest-given.ts';
+import { renderFormats, requestedFormats } from '../src/report/render.ts';
 
 const fake = fileURLToPath(new URL('fixtures/render/fake-report.mjs', import.meta.url));
 
@@ -40,7 +41,7 @@ describe('renderFormats', () => {
     const warnings = await renderFormats(json, ['md', 'html'], [process.execPath, fake]);
     expect(warnings).toEqual([]);
     const md = join(json, '..', 'report.md');
-    expect(readFileSync(md, 'utf8')).toBe(`${json} --format md -o ${md}`);
+    expect(readFileSync(md, 'utf8')).toBe(`report ${json} --format md -o ${md}`);
     expect(readFileSync(join(json, '..', 'report.html'), 'utf8')).toContain('--format html');
   });
 
@@ -49,6 +50,16 @@ describe('renderFormats', () => {
     const warnings = await renderFormats(json, ['md'], ['given-js-no-such-command']);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain(`pytest-given report ${json} --format md`);
+  });
+
+  test('a missing uv is a warning that says to install it', async () => {
+    vi.stubEnv('PATH', mkdtempSync(join(tmpdir(), 'given-empty-path-')));
+    const [warning] = await renderFormats(reportJson(), ['md'], pytestGivenCommand());
+    expect(warning).toContain(
+      'could not render the md report (uv is not installed or not on the PATH). ' +
+        'Install it (https://docs.astral.sh/uv/getting-started/installation/), or name another command in PYTEST_GIVEN_COMMAND.',
+    );
+    expect(warning).not.toContain('On Windows');
   });
 
   test('a command that cannot start on Windows is a warning that names cmd /c', async () => {
@@ -62,7 +73,7 @@ describe('renderFormats', () => {
       }
     };
     expect(await warn('win32')).toContain(
-      'On Windows, a .cmd launcher such as npx runs through cmd: GIVEN_REPORT_COMMAND="cmd /c npx pytest-given report".',
+      'On Windows, a .cmd launcher such as npx runs through cmd: PYTEST_GIVEN_COMMAND="cmd /c npx pytest-given".',
     );
     expect(await warn('linux')).not.toContain('On Windows');
   });
@@ -83,12 +94,12 @@ describe('renderFormats', () => {
   });
 });
 
-describe('renderCommand', () => {
+describe('pytestGivenCommand', () => {
   test('defaults to the pytest-given Core ships the lock of, built from no source', () => {
-    vi.stubEnv('GIVEN_REPORT_COMMAND', '');
-    const command = renderCommand();
-    const script = command.at(-2) ?? '';
-    expect(command).toEqual(['uv', 'run', '--frozen', '--no-build', '--script', script, 'report']);
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', '');
+    const command = pytestGivenCommand();
+    const script = command.at(-1) ?? '';
+    expect(command).toEqual(['uv', 'run', '--frozen', '--no-build', '--script', script]);
     const [, pinned] = /"pytest-given==([^"]+)"/.exec(readFileSync(script, 'utf8')) ?? [];
     expect(pinned).toBeDefined();
     expect(readFileSync(`${script}.lock`, 'utf8')).toContain(
@@ -96,13 +107,13 @@ describe('renderCommand', () => {
     );
   });
 
-  test('takes GIVEN_REPORT_COMMAND split on spaces', () => {
-    vi.stubEnv('GIVEN_REPORT_COMMAND', 'uv run pytest-given report');
-    expect(renderCommand()).toEqual(['uv', 'run', 'pytest-given', 'report']);
+  test('takes PYTEST_GIVEN_COMMAND split on spaces', () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', 'uv run pytest-given');
+    expect(pytestGivenCommand()).toEqual(['uv', 'run', 'pytest-given']);
   });
 
-  test('keeps a quoted part of GIVEN_REPORT_COMMAND whole, a Windows path with spaces', () => {
-    vi.stubEnv('GIVEN_REPORT_COMMAND', `"C:\\Program Files\\uv\\uvx.exe" 'pytest-given' report`);
-    expect(renderCommand()).toEqual(['C:\\Program Files\\uv\\uvx.exe', 'pytest-given', 'report']);
+  test('keeps a quoted part of PYTEST_GIVEN_COMMAND whole, a Windows path with spaces', () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', `"C:\\Program Files\\uv\\uvx.exe" 'pytest-given'`);
+    expect(pytestGivenCommand()).toEqual(['C:\\Program Files\\uv\\uvx.exe', 'pytest-given']);
   });
 });

@@ -1,25 +1,13 @@
 import { execFile } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { LOCKED_PYTEST_GIVEN } from './pytest-given.ts';
+import { startFailure, type StartFailure } from './pytest-given.ts';
 
 export type ReportFormat = 'html' | 'md';
 
 /**
- * The command that renders a report: `GIVEN_REPORT_COMMAND`, split on spaces outside quotes, or
- * the locked one's. A backslash is no escape, so a quoted Windows path stays as written.
- */
-export function renderCommand(): string[] {
-  const configured = process.env.GIVEN_REPORT_COMMAND?.trim();
-  if (!configured) return [...LOCKED_PYTEST_GIVEN, 'report'];
-  return [...configured.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
-    ([, double, single, bare]) => double ?? single ?? bare ?? '',
-  );
-}
-
-/**
- * Renders each format beside the JSON, the formats at once and without blocking the main
- * process; a failure is a warning with the manual command.
+ * Renders each format beside the JSON with `command`, which runs pytest-given, the formats at once
+ * and without blocking the main process; a failure is a warning with the manual command.
  */
 export async function renderFormats(
   json: string,
@@ -31,13 +19,13 @@ export async function renderFormats(
     // Two renders of one format would write the same file at once.
     [...new Set(formats)].map(async (format) => {
       const output = join(dirname(json), `report.${format}`);
-      const args = [json, '--format', format, '-o', output];
+      const args = ['report', json, '--format', format, '-o', output];
       const failure = executable
         ? await failureOf(executable, [...leading, ...args])
-        : { reason: 'no command', unstarted: false };
+        : { reason: 'no command', hint: '' };
       if (failure === null) return null;
-      const hint = failure.unstarted && process.platform === 'win32' ? `${WINDOWS_HINT} ` : '';
-      return `could not render the ${format} report (${failure.reason}). ${hint}Render it yourself: pytest-given report ${args.join(' ')}`;
+      const hint = failure.hint && `${failure.hint} `;
+      return `could not render the ${format} report (${failure.reason}). ${hint}Render it yourself: pytest-given ${args.join(' ')}`;
     }),
   );
   return warnings.filter((warning) => warning !== null);
@@ -52,31 +40,18 @@ export function requestedFormats(option: ReportFormat[] | undefined): ReportForm
     .filter((f): f is ReportFormat => f === 'html' || f === 'md');
 }
 
-// Node starts no .cmd or .bat file without a shell: spawning npx fails with ENOENT, npx.cmd with EINVAL.
-const WINDOWS_HINT =
-  'On Windows, a .cmd launcher such as npx runs through cmd: GIVEN_REPORT_COMMAND="cmd /c npx pytest-given report".';
-
-interface Failure {
-  reason: string;
-  /** The command never started, such as one not on the PATH. */
-  unstarted: boolean;
-}
-
 /** Why the command failed, or null once it exits with 0. */
-async function failureOf(executable: string, args: string[]): Promise<Failure | null> {
+async function failureOf(executable: string, args: string[]): Promise<StartFailure | null> {
   try {
     await promisify(execFile)(executable, args, { encoding: 'utf8' });
     return null;
   } catch (error) {
-    const { code, stderr } = error as { code?: unknown; stderr?: string };
-    // Not started at all, or killed by a signal.
-    if (typeof code !== 'number') {
-      return {
-        reason: (error as Error).message,
-        unstarted: code === 'ENOENT' || code === 'EINVAL',
-      };
-    }
+    const unstarted = startFailure(executable, error);
+    if (unstarted) return unstarted;
+    const { code, stderr, message } = error as Error & { code?: unknown; stderr?: string };
     const written = stderr?.trim() ?? '';
-    return { reason: written.length > 0 ? written : `exit code ${String(code)}`, unstarted: false };
+    // Without a code, a signal killed it.
+    const exit = typeof code === 'number' ? `exit code ${String(code)}` : message;
+    return { reason: written.length > 0 ? written : exit, hint: '' };
   }
 }
