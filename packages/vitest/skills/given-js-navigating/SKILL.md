@@ -60,8 +60,9 @@ For what changed between two releases, as stakeholders read it, build a delta re
 
 ## Traps
 
-- **`vitest -t <pattern>` marks the rest as skipped.** The report then lists every other scenario of
-  the files that ran as `skipped`, without steps. Select test files instead, or ignore those.
+- **`vitest -t <pattern>` marks the rest as skipped.** The report then lists every other scenario as
+  `skipped`, without steps: those of files where nothing matched too, and a `test.for` once per case.
+  Select test files instead, or ignore those.
 - **Scenario tags are report metadata.** Vitest's own filters don't know them. Filter by tag in the
   JSON.
 - **No `report.json` after a run:** the plugin has no `output` and `GIVEN_OUTPUT` is unset, the run
