@@ -56,6 +56,13 @@
 - **when** the «given command» runs as given glossary
 - **then** it writes the module, with a «term handle» for each «term»
 
+## ✓ given report has pytest-given render the report
+`packages/vitest/test/cli.test.ts > npx given report, citations and delta > given report has pytest-given render the report`
+
+- **given** a «report» that Given.js wrote
+- **when** the «given command» runs as given report, with options of pytest-given's
+- **then** pytest-given's report command gets every argument as written
+
 ## ✓ fails the step that names a term it lacks
 `packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > fails the step that names a term it lacks`
 

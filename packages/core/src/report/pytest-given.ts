@@ -1,4 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { GivenError } from '../errors.ts';
 
 // From src/report/ and from dist/report/ alike, the package's pytest-given/ directory.
 const SCRIPT = fileURLToPath(new URL('../../pytest-given/pytest-given.py', import.meta.url));
@@ -19,6 +21,18 @@ export function pytestGivenCommand(): string[] {
   return [...configured.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
     ([, double, single, bare]) => double ?? single ?? bare ?? '',
   );
+}
+
+/** Runs pytest-given with `args` in this terminal, and returns its exit code. */
+export function runPytestGiven(args: string[]): number {
+  const [executable = '', ...leading] = pytestGivenCommand();
+  const { error, status } = spawnSync(executable, [...leading, ...args], { stdio: 'inherit' });
+  if (error) {
+    const { reason, hint } = startFailure(executable, error) ?? { reason: error.message, hint: '' };
+    throw new GivenError(`could not run pytest-given (${reason}). ${hint}`.trimEnd());
+  }
+  // Without a status, a signal killed it.
+  return status ?? 1;
 }
 
 export interface StartFailure {

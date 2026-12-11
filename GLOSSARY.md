@@ -70,7 +70,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Runner | Given.js's Vitest runner: Vitest's own, or one the project configured, with hooks that set the **current test**. |
 | Reporter | The Vitest reporter that builds the **report** from what the **workers** recorded, and writes it. |
 | Base runner | A runner the project configured itself, which the **runner** extends instead of replacing. |
-| Given command | `given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** the **plugin** would generate, and `given skills install` copies the agent skills into a project. |
+| Given command | `given`, the command `@given-js/vitest` installs, for what Given.js does outside a test run: `given glossary` writes the module of **term handles** the **plugin** would generate, `given skills install` copies the agent skills into a project, and `given report`, `given citations` and `given delta` run pytest-given's commands of those names. |
 
 ## Report
 

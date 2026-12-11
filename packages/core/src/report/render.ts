@@ -25,7 +25,7 @@ export async function renderFormats(
         : { reason: 'no command', hint: '' };
       if (failure === null) return null;
       const hint = failure.hint && `${failure.hint} `;
-      return `could not render the ${format} report (${failure.reason}). ${hint}Render it yourself: pytest-given ${args.join(' ')}`;
+      return `could not render the ${format} report (${failure.reason}). ${hint}Render it yourself: npx given ${args.join(' ')}`;
     }),
   );
   return warnings.filter((warning) => warning !== null);

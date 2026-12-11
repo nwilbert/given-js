@@ -7,6 +7,7 @@ title: The given command
 `@given-js/vitest` installs a `given` command. Run it from the project, with `npx given` or your
 package manager's equivalent. It exits 0 on success, 1 when `--check` finds drift, and 2 on a usage
 error or any other failure, such as a config that fails to load or has no `glossary.generate`.
+`given report`, `citations` and `delta` exit as pytest-given does.
 
 ## `given glossary`
 
@@ -32,3 +33,19 @@ Copies the [agent skills](../ai-agents.md#agent-skills) the package ships into
 
 `--check` copies nothing and fails when the installed skills differ from the package's, for a CI
 guard after an upgrade.
+
+## `given report`, `given citations` and `given delta`
+
+```bash
+given report reports/given/report.json -o reports/given/report.html
+given citations check docs/*.md --report reports/given/report.json
+given delta before.json after.json
+```
+
+Run pytest-given's commands of the same names with the arguments as written: they
+[render a report](../reports/producing-reports.md#rendering), check or update a document's
+[citations](https://nwilbert.github.io/pytest-given/latest/guide/citations/), and
+[compare two reports](https://nwilbert.github.io/pytest-given/latest/delta-report/). `--help` after
+one lists its options. They need [uv](https://docs.astral.sh/uv/getting-started/installation/), and
+run the pytest-given release Given.js was tested with unless `PYTEST_GIVEN_COMMAND` names another;
+see [Which pytest-given runs](../reports/producing-reports.md#which-pytest-given-runs).

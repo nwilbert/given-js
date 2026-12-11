@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { main } from '../src/cli.ts';
@@ -63,6 +63,14 @@ function project(options: GivenOptions | null): string {
   writeFileSync(join(root, 'vitest.config.mjs'), config(options));
   return root;
 }
+
+const fakePytestGiven = fileURLToPath(
+  new URL('../../core/test/fixtures/render/fake-report.mjs', import.meta.url),
+);
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const withModule: GivenOptions = {
   glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
@@ -191,7 +199,8 @@ describe('npx given glossary', () => {
 
 const USAGE =
   'Usage: given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]\n' +
-  '       given skills install [--dest <dir>] [--check]\n';
+  '       given skills install [--dest <dir>] [--check]\n' +
+  '       given <report|citations|delta> [<argument>...]\n';
 
 describe('npx given skills install', () => {
   const skills = ['given-js-authoring', 'given-js-reviewing'];
@@ -240,5 +249,31 @@ describe('npx given skills install', () => {
       stdout: '',
       stderr: USAGE,
     });
+  });
+});
+
+describe('npx given report, citations and delta', () => {
+  test('given report has pytest-given render the report', scenario(), async () => {
+    Given`a ${Gj.Report.l} that Given.js wrote`;
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" "${fakePytestGiven}"`);
+    const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
+    When`the ${Gj['Given command'].l} runs as given report, with options of pytest-given's`;
+    const args = ['report', 'report.json', '--theme', 'dark', '-o', 'report.html'];
+    const result = await given(root, args);
+    Then`pytest-given's report command gets every argument as written`;
+    expect(result).toEqual({ code: 0, stdout: '', stderr: '' });
+    expect(readFileSync(join(root, 'report.html'), 'utf8')).toBe(args.join(' '));
+  });
+
+  test.for(['report', 'citations', 'delta'])('%s exits as pytest-given does', async (command) => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" -e "process.exit(3)"`);
+    expect((await given(tmpdir(), [command, 'report.json'])).code).toBe(3);
+  });
+
+  test('fails when pytest-given cannot start', async () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', 'given-js-no-such-command');
+    const run = await given(tmpdir(), ['report', 'report.json']);
+    expect(run.code).toBe(2);
+    expect(run.stderr).toMatch(/^Given\.js: could not run pytest-given \(/);
   });
 });

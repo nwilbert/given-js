@@ -32,12 +32,14 @@ declared, so every run of the same tests lists them alike, whichever file Vitest
 
 ## Rendering
 
-pytest-given 0.7.0 or later renders the report. Run it through [uv](https://docs.astral.sh/uv/)
-without installing it:
+pytest-given renders the report, and `npx given report` runs it through uv. Install
+[uv](https://docs.astral.sh/uv/getting-started/installation/) first, on every machine that renders,
+CI included (on GitHub Actions, with [`astral-sh/setup-uv`](https://github.com/astral-sh/setup-uv)).
+uv fetches pytest-given, and a Python if there is none.
 
 ```bash
-uvx pytest-given report reports/given/report.json -o reports/given/report.html
-uvx pytest-given report reports/given/report.json -o reports/given/report.md
+npx given report reports/given/report.json -o reports/given/report.html
+npx given report reports/given/report.json -o reports/given/report.md
 ```
 
 The extension after `-o` picks the format. Without `-o`, pytest-given writes the HTML to
@@ -47,7 +49,7 @@ A Markdown report committed beside the tests shows in a pull request's diff how 
 changed. Render it with `--no-lines`, which leaves the line number out of the test named under each
 scenario's heading, so that moving a test changes nothing in it.
 
-`pytest-given report` takes more options for the HTML report:
+`given report` takes every option of `pytest-given report`. For the HTML report, these are among them:
 
 - **`--source-link`** links each scenario to its file and line: `vscode`, `cursor`, `zed`,
   `github`, or a URL template of your own. Run the command from the project's root, since a local
@@ -58,13 +60,36 @@ scenario's heading, so that moving a test changes nothing in it.
 - **`--report-url`** overrides the report's public URL, which the citations it copies use.
 
 With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders
-next to `report.json` itself, through [uv](https://docs.astral.sh/uv/). It runs the pytest-given
-release Given.js was tested with, and Given.js ships a lock of it and its dependencies: uv refuses a
-package whose hash differs, so a release published since never runs in your build. When rendering fails, the run warns and keeps the JSON. It renders
-without the options above; for those, run `pytest-given report` yourself.
+next to `report.json` itself, also through uv. When rendering fails, or uv is missing, the run warns
+and keeps the JSON. It renders without the options above; for those, run `npx given report`
+yourself.
 
-`PYTEST_GIVEN_COMMAND` names another command that runs pytest-given, such as `pytest-given` where it
-is installed. Quote a part that contains spaces:
+## Which pytest-given runs
+
+By default, `formats` and `npx given report`, `citations` and `delta` run the pytest-given release
+that your Given.js release was tested with. `PYTEST_GIVEN_COMMAND` names another command that runs
+pytest-given, in place of that one.
+
+**Locked, the default.** Given.js ships a lock of pytest-given and all its Python dependencies, each
+by version and hash. uv refuses a package that differs, so a malicious release published since
+cannot run on your machine or in your CI. Security fixes and new pytest-given features arrive with a
+Given.js release.
+
+**Latest.** To have them without waiting for one, let uv pick the newest releases:
+
+```bash
+PYTEST_GIVEN_COMMAND='uvx --exclude-newer 7days pytest-given@latest'
+```
+
+This gives up the lock: what runs is whatever was published, unchecked by Given.js. Keep
+`--exclude-newer 7days`, which holds back every release younger than a week, pytest-given's own
+included, since a malicious release is often found and pulled within days. A newer pytest-given can
+also stop reading the reports of your Given.js release; it then refuses the report and says which
+schema version it reads.
+
+**Your own.** Name any other command the same way, such as `pytest-given` where 0.7.0 or later is
+installed, or one that installs from your company's package index: the locked one downloads from PyPI
+whatever index uv is configured with. Quote a part that contains spaces:
 
 ```bash
 PYTEST_GIVEN_COMMAND='"C:\Program Files\uv\uvx.exe" pytest-given'

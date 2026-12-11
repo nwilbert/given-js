@@ -1,7 +1,9 @@
 # Getting started
 
-Given.js needs **Node.js 24** or later and **Vitest 5.1** or later. Nothing is published yet; once
-it is:
+Given.js needs **Node.js 24** or later and **Vitest 5.1** or later. Rendering its reports as HTML or
+Markdown also needs **[uv](https://docs.astral.sh/uv/getting-started/installation/)**, which you
+install yourself; it fetches everything else the rendering needs, Python included. Nothing is
+published yet; once it is:
 
 ```bash
 npm install --save-dev @given-js/vitest
@@ -52,17 +54,17 @@ test('Buying a coffee takes one from the machine', scenario({ tags: ['checkout']
 Run Vitest as usual. The run writes `reports/given/report.json`; `GIVEN_OUTPUT=<dir>` sets the
 directory for one run instead, and without either, nothing is written.
 
-pytest-given 0.7.0 or later renders the report. Run it through
-[uv](https://docs.astral.sh/uv/) without installing it:
+With uv installed, render the report:
 
 ```bash
-uvx pytest-given report reports/given/report.json -o reports/given/report.html
-uvx pytest-given report reports/given/report.json -o reports/given/report.md
+npx given report reports/given/report.json -o reports/given/report.html
+npx given report reports/given/report.json -o reports/given/report.md
 ```
 
 The extension after `-o` picks the format. The HTML report is one file you can open directly in a
 browser. With `formats: ['html']` in the
-plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself.
+plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself,
+through uv too.
 [Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a
 report holds about failures.
 

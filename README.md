@@ -48,7 +48,9 @@ and Vitest is the first runner. Stories come later, with
 
 ## Quick start
 
-Given.js needs Node.js 24 or later and Vitest 5.1 or later. Once it is published:
+Given.js needs Node.js 24 or later and Vitest 5.1 or later. Rendering its reports as HTML or
+Markdown also needs [uv](https://docs.astral.sh/uv/getting-started/installation/), which runs
+pytest-given and fetches a Python for it if there is none. Once Given.js is published:
 
 ```bash
 npm install --save-dev @given-js/vitest
@@ -66,12 +68,11 @@ export default defineConfig({
 });
 ```
 
-A run then writes `reports/given/report.json`, which pytest-given 0.7.0 or later renders, here
-through [uv](https://docs.astral.sh/uv/) without installing it:
+A run then writes `reports/given/report.json`. With uv installed, render it:
 
 ```bash
-uvx pytest-given report reports/given/report.json -o reports/given/report.html
-uvx pytest-given report reports/given/report.json -o reports/given/report.md
+npx given report reports/given/report.json -o reports/given/report.html
+npx given report reports/given/report.json -o reports/given/report.md
 ```
 
 The [documentation](https://nwilbert.github.io/given-js/) covers writing scenarios, parameter

@@ -23,8 +23,9 @@ export default defineConfig({
 | `reportUrl` |                             | none                     | Where the published report lives, which pytest-given's citations recognize links by.                                                                  |
 | `locale`    |                             | `en-US`                  | The locale `fmt`'s `Intl` options use.                                                                                                                |
 
-`PYTEST_GIVEN_COMMAND` names the command that runs pytest-given for `formats`, by default the pytest-given release
-Given.js was tested with, locked by hash; see [Rendering](../reports/producing-reports.md#rendering).
+`formats` needs [uv](https://docs.astral.sh/uv/getting-started/installation/) on the PATH.
+`PYTEST_GIVEN_COMMAND` names another command that runs pytest-given; see
+[Which pytest-given runs](../reports/producing-reports.md#which-pytest-given-runs).
 
 ## `glossary`
 

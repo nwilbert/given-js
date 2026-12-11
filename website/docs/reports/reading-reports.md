@@ -18,5 +18,7 @@ with a report works on it. pytest-given's documentation covers each form:
   design spec or a README to scenarios, tags and glossary terms, each led by its current status, and
   a CI check that fails when a cited scenario stops passing.
 
-[Producing reports](./producing-reports.md) shows how to render a report, and the
+[`npx given`](../reference/given-command.md#given-report-given-citations-and-given-delta) runs the
+pytest-given commands behind them. [Producing reports](./producing-reports.md) shows how to render a
+report, and the
 [Examples](/examples) page shows the example suites' reports.

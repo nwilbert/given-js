@@ -907,6 +907,9 @@ that says to install it, never a failed run. On Windows, another command that ca
 a `.cmd` launcher such as `npx` runs through `cmd /c`, since Node.js starts none by itself. The
 JSON is written either way.
 
+`npx given report`, `citations` and `delta` run pytest-given's commands of those names the same way,
+with the arguments as written, so a user types no unpinned `uvx pytest-given`.
+
 ## What this asked of the schema
 
 Checked against Vitest, Playwright and Jest, the language-neutral schema had four gaps, which its

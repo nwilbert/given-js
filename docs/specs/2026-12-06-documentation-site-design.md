@@ -177,7 +177,7 @@ rendered examples, with links to their test files on GitHub.
 | | Reading reports | short: what each report shows, linking pytest-given's HTML report, Markdown report, delta report and citations pages |
 | Reference | Authoring API | every export a test uses: `Given`, `When`, `Then` and their `.helper`, `scenario(…)` and its options, `cases`, `named`, `fmt`, `literal`, `attach`, `glossary()` and its term kinds |
 | | Plugin options | every option of `given({ … })` (`GivenOptions` in the adapter's `reporter.ts`), including `reportUrl` and `locale`, which the README leaves out |
-| | `given` command | `given glossary`, `given skills install` and their options |
+| | `given` command | `given glossary`, `given skills install`, `given report`, `given citations`, `given delta` and their options |
 | | Coming from pytest-given | README's table |
 
 Pages adapted from pytest-given keep its structure and explanations where Given.js behaves the

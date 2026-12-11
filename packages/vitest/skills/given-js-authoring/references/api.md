@@ -42,7 +42,7 @@ given({
   title: 'My Suite',
   reportUrl: 'https://example.com/report', // where the published report lives
   locale: 'en-US', // for fmt's Intl options
-  formats: ['html'], // also rendered next to report.json, through uvx pytest-given report
+  formats: ['html'], // also rendered next to report.json, through uv, which has to be installed
   glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
   // or a code glossary: glossary: { module: 'tests/language.ts' }
 });
@@ -50,6 +50,7 @@ given({
 
 ## The `given` command
 
+- `npx given <report|citations|delta> …` runs pytest-given's command of that name, through uv.
 - `npx given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]` writes or
   checks the generated glossary module. `--configLoader` is Vitest's own option: pass the one the
   project's test command passes.

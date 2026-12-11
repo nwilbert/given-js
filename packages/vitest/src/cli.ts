@@ -1,10 +1,11 @@
 // `npx given`: what Given.js does outside a test run. `glossary` writes the module the plugin would,
 // with the options read from the Vitest config, so the config stays the one place they are written.
-// `skills install` mirrors the agent skills this package bundles into a project.
+// `skills install` mirrors the agent skills this package bundles into a project. `report`,
+// `citations` and `delta` are pytest-given's commands, run as the release this one was tested with.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { GivenError, relPath } from '@given-js/core';
+import { GivenError, relPath, runPytestGiven } from '@given-js/core';
 import { messageOf, prefixed } from './errors.ts';
 import { isCodeGlossary, syncModule } from './glossary.ts';
 import type { GivenOptions } from './reporter.ts';
@@ -12,20 +13,24 @@ import { checkSkills, installSkills } from './skills.ts';
 
 const USAGE =
   'Usage: given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]\n' +
-  '       given skills install [--dest <dir>] [--check]\n';
+  '       given skills install [--dest <dir>] [--check]\n' +
+  '       given <report|citations|delta> [<argument>...]\n';
+const PYTEST_GIVEN_COMMANDS = ['report', 'citations', 'delta'];
 const LOADERS = ['bundle', 'runner', 'native'] as const;
 // From src/ and from dist/ alike, the package's skills/ directory.
 const BUNDLED_SKILLS = fileURLToPath(new URL('../skills/', import.meta.url));
 
 /** Runs `given` with `argv` in the working directory, where Vitest finds its config too. */
 export async function main(argv: string[]): Promise<number> {
-  const cwd = process.cwd();
-  const args = parsed(argv);
-  if (!args) {
-    process.stderr.write(USAGE);
-    return 2;
-  }
   try {
+    // Before any parsing: the options are pytest-given's.
+    if (PYTEST_GIVEN_COMMANDS.includes(argv[0] ?? '')) return runPytestGiven(argv);
+    const cwd = process.cwd();
+    const args = parsed(argv);
+    if (!args) {
+      process.stderr.write(USAGE);
+      return 2;
+    }
     return args.command === 'skills' ? skills(args, cwd) : await glossary(args, cwd);
   } catch (error) {
     // Exit 1 means drift, so a config that fails to load must not exit with it.

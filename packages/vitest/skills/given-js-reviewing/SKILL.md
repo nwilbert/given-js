@@ -15,13 +15,14 @@ so a passing suite says nothing about whether the narration is true. Review in t
 Given.js has no narration lint yet, so layer 1 also carries what a lint would catch: a step line
 with no code after it, a `Then` that asserts nothing, a `When` before its arrangement.
 
-Run Vitest and pytest-given (0.7.0 or later, here through `uvx`) the way the project does.
+Run Vitest the way the project does. `npx given` runs pytest-given's `report`, `citations` and
+`delta` through uv, which has to be installed.
 
 **If Markdown documents cite the report**, run
-`uvx pytest-given citations check <documents> --report <report.json>` and hand its citation findings
+`npx given citations check <documents> --report <report.json>` and hand its citation findings
 to pytest-given's `pytest-given-citing` skill. It recognizes report links by the URL the plugin's
 `reportUrl` option stores, or the one `--report-url` names. Where a cited scenario's title or
-behavior changed, run `citations update`, then reread each sentence that
+behavior changed, run `npx given citations update`, then reread each sentence that
 `citations check --covering <scenario id>` lists, unresolved links included: the claim may no longer
 hold. A narrated citation's body is the behavior its document claims, and a defining citation's the
 meaning, so a contradiction is a false claim. A document without citations is no finding.
@@ -31,7 +32,7 @@ meaning, so a contradiction is a false claim. A document without citations is no
 **Reviewing a change? Diff the Markdown report first.** Write the report at the base and at the head
 of the change (`GIVEN_OUTPUT=<dir> npx vitest run`, adding `--project <name>` when the config has
 several projects, whose report is `<dir>/<name>/report.json`), render each with
-`uvx pytest-given report <dir>/report.json --format md --no-lines`, and diff the two. The Markdown
+`npx given report <dir>/report.json --format md --no-lines`, and diff the two. The Markdown
 has no timestamps or commit SHAs, so the diff shows exactly how the described behavior changed, and
 it tells you what to audit. Compare it with the code diff in both directions. Changed narration
 means its code needs another check. A changed step's code under unchanged narration is the typical

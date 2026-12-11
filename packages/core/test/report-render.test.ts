@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { pytestGivenCommand } from '../src/report/pytest-given.ts';
+import { pytestGivenCommand, runPytestGiven } from '../src/report/pytest-given.ts';
 import { renderFormats, requestedFormats } from '../src/report/render.ts';
 
 const fake = fileURLToPath(new URL('fixtures/render/fake-report.mjs', import.meta.url));
@@ -49,7 +49,7 @@ describe('renderFormats', () => {
     const json = reportJson();
     const warnings = await renderFormats(json, ['md'], ['given-js-no-such-command']);
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toContain(`pytest-given report ${json} --format md`);
+    expect(warnings[0]).toContain(`Render it yourself: npx given report ${json} --format md`);
   });
 
   test('a missing uv is a warning that says to install it', async () => {
@@ -115,5 +115,32 @@ describe('pytestGivenCommand', () => {
   test('keeps a quoted part of PYTEST_GIVEN_COMMAND whole, a Windows path with spaces', () => {
     vi.stubEnv('PYTEST_GIVEN_COMMAND', `"C:\\Program Files\\uv\\uvx.exe" 'pytest-given'`);
     expect(pytestGivenCommand()).toEqual(['C:\\Program Files\\uv\\uvx.exe', 'pytest-given']);
+  });
+});
+
+describe('runPytestGiven', () => {
+  test('hands pytest-given the arguments', () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" "${fake}"`);
+    const output = join(mkdtempSync(join(tmpdir(), 'given-run-')), 'delta.txt');
+    expect(runPytestGiven(['delta', 'before.json', 'after.json', '-o', output])).toBe(0);
+    expect(readFileSync(output, 'utf8')).toBe(`delta before.json after.json -o ${output}`);
+  });
+
+  test('returns its exit code', () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" -e "process.exit(3)"`);
+    expect(runPytestGiven(['citations', 'check'])).toBe(3);
+  });
+
+  test('refuses to go on without uv, saying to install it', () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', '');
+    vi.stubEnv('PATH', mkdtempSync(join(tmpdir(), 'given-empty-path-')));
+    expect(() => runPytestGiven(['report'])).toThrow(
+      'could not run pytest-given (uv is not installed or not on the PATH). Install it (https://docs.astral.sh/uv/getting-started/installation/)',
+    );
+  });
+
+  test('names a command that cannot start', () => {
+    vi.stubEnv('PYTEST_GIVEN_COMMAND', 'given-js-no-such-command');
+    expect(() => runPytestGiven(['report'])).toThrow(/given-js-no-such-command ENOENT\)\./);
   });
 });

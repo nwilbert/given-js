@@ -77,8 +77,9 @@ project that installs the plugin counts, so a plain project beside it runs along
 write no report until `vitest --merge-reports <dir>` merges their blobs; with several projects,
 the merge takes `--project <name>` too and writes that project's report.
 
-Reading, citing and comparing the report are pytest-given's (0.7.0 or later):
-`uvx pytest-given report <report.json>` renders it, and pytest-given's `pytest-given-navigating`,
+Reading, citing and comparing the report are pytest-given's, whose `report`, `citations` and `delta`
+commands `npx given` runs through uv, which has to be installed: `npx given report <report.json>`
+renders it, and pytest-given's `pytest-given-navigating`,
 `pytest-given-citing` and `pytest-given-delta` skills (installed by `pytest-given skills install`)
 work on Given.js's report as on any other.
 
@@ -87,11 +88,11 @@ work on Given.js's report as on any other.
 Run Vitest the way the project does, such as `pnpm test` or `npx vitest run`.
 
 - Render the scenarios you changed and read the output as a spec. Every step must describe something
-  its code actually does: `uvx pytest-given report reports/given/report.json --format md`.
+  its code actually does: `npx given report reports/given/report.json --format md`.
 - If the project commits a generated glossary module, `npx given glossary --check` fails when it is
   stale. Run it before the tests, which regenerate the module.
 - If Markdown documents cite the report, run
-  `uvx pytest-given citations check <documents> --report reports/given/report.json` and hand its
+  `npx given citations check <documents> --report reports/given/report.json` and hand its
   citation findings to the `pytest-given-citing` skill. It recognizes report links by the URL the
   plugin's `reportUrl` option stores in the report, or the one `--report-url` names. A changed step under the same narration
   changes no citation, so reread each sentence that `citations check --covering <scenario id>`
