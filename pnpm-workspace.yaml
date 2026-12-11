@@ -9,3 +9,11 @@ catalog:
 overrides:
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   minimatch@>=11.0.6 <=11.0.9: ^11.0.10
+
+permissions:
+  '@given-js/vitest':
+    skills: [given-js-authoring, given-js-reviewing]
+
+skills:
+  dirs:
+    - .claude/skills
