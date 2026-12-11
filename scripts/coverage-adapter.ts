@@ -1,7 +1,9 @@
 // The adapter's coverage gate: `pnpm coverage:adapter`. The runner and much of the reporter run
 // only in the Vitest runs the adapter's tests start in their own process, so their coverage
 // (packages/vitest/test/nested-coverage.ts) is merged with the tests' own before the threshold
-// applies.
+// applies. There is no coverage run of the whole suite: it would not see those runs, and one that
+// inlines Core loads a second copy of it into the worker, whose coverage V8 merges with the first
+// by file.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

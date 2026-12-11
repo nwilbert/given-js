@@ -45,33 +45,25 @@ version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
 `coverage:adapter`, `test:packed`, `audit`. **Run it before every commit.** The two coverage
 gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
 gets a `coverage:<name>` gate, which is how its tests get into `pnpm check`. CI runs it on Linux
-and Windows, on Node.js 24 and the current release, and runs `test:packed` once more against the
-lowest Vitest the peer range allows. A third CI job runs `pnpm test:render`: a pinned pytest-given renders each example's golden report,
-and the committed self-report, which checks the rules its reader enforces beyond the schema. A
-fourth regenerates the self-report and fails when its committed Markdown differs (Self-report).
-Both need [uv](https://docs.astral.sh/uv/), so they stay out of `pnpm check`.
+and Windows, on Node.js 24 and the current release, and adds what it leaves out:
 
-- Both coverage gates build first, and run the plugin and the narration from `dist/`
-  (`narrationFromDist()` in `vitest.projects.ts`), so a line counts only when a test reaches it,
-  never when the self-report's runner or steps do.
+- `test:packed` against the lowest Vitest the peer range allows.
+- `pnpm test:render`, which needs [uv](https://docs.astral.sh/uv/): a pinned pytest-given renders
+  the golden reports and the committed self-report, which checks the rules its reader enforces
+  beyond the schema.
+- The self-report's check, which needs uv too (Self-report).
 
-- `pnpm coverage:core` holds Core at 100% of statements, functions and lines, from Core's own
-  tests (`vitest.core.config.ts`), as pytest-given's `--fail-under 100` holds its lines. Branches
-  are not gated, as pytest-given gates none: many a missed one is the `?? ''` that
-  `noUncheckedIndexedAccess` demands where no index can miss, and some arms run only from `dist/`.
-  A guard no input can reach is an `invariant(…)` (Core's `errors.ts`), the
-  counterpart of Python's `assert`, not an ignore comment.
-- `pnpm coverage:adapter` holds the adapter at the same 100%, from the adapter's tests
-  (`vitest.adapter.config.ts`, without the packed test). The runner and much of the reporter run
-  only in the Vitest runs a test starts in its own process, so `scripts/coverage-adapter.ts`
-  merges their coverage in: a test hands such a run `nestedCoverage()`
-  (`packages/vitest/test/nested-coverage.ts`). Subprocesses stay unmeasured, the Vitest CLI runs of
-  the e2e, projects and shard tests, so a line only they reach gets an in-process test. The `given`
-  command's tests call its `main()` in-process, as pytest-given's do; the packed test runs its bin.
-- Both gates write an HTML report, `coverage/core/index.html` and `coverage/adapter/index.html`.
-  There is no coverage run of the whole suite: it would not see the Vitest runs a test starts, and
-  a nested run that inlines Core loads a second copy of it into the worker, whose coverage V8
-  merges with the first by file.
+What the gates ask of a change:
+
+- **Coverage.** `pnpm coverage:core` and `pnpm coverage:adapter` hold each package at 100% of
+  statements, functions and lines from its own tests, and write an HTML report,
+  `coverage/core/index.html` and `coverage/adapter/index.html`. Branches are not gated. A guard no
+  input can reach is an `invariant(…)` (Core's `errors.ts`), not an ignore comment. The comments in
+  `vitest.core.config.ts` and `scripts/coverage-adapter.ts` say how each gate measures.
+- **Subprocesses stay unmeasured**, such as the Vitest CLI runs of the e2e, projects and shard
+  tests, so a line only they reach gets an in-process test. A Vitest run that a test starts in its
+  own process is measured when the test hands it `nestedCoverage()`
+  (`packages/vitest/test/nested-coverage.ts`), and the `given` command's tests call its `main()`.
 - `pnpm format` applies Prettier. Specs under `docs/specs/` are left to their hand wrapping.
 - `pnpm lint` is typescript-eslint with its strict type-checked rules, so a floating promise is an
   error.
@@ -152,10 +144,8 @@ and `report.md` into `self-report/`, and the docs build renders the JSON on the 
   one; the Markdown holds no time, commit, duration or line, so only narration changes it. Its
   diff is how a commit shows what it changed in the narration. The JSON changes on every run
   (time, commit, durations) and is only checked through the Markdown written with it.
-- **Delta reports.** On a pull request, the job builds pytest-given's delta of the self-report
-  committed on the base against the one it regenerated: its counts land on the run summary and in
-  a comment on the pull request, which the `delta-comment` job edits on every push, and its HTML
-  is the `self-report-delta` artifact.
+- **Delta reports.** On a pull request, the job also comments pytest-given's delta of the
+  self-report against the base's, and keeps its HTML as the `self-report-delta` artifact.
 - Steps name the terms of [GLOSSARY.md](GLOSSARY.md) through `Gj`, from `glossary.generated.ts`,
   which the plugin regenerates on every run: commit it with the glossary. A term's rename updates
   the steps that name it in the same commit.
@@ -169,44 +159,14 @@ and `report.md` into `self-report/`, and the docs build renders the JSON on the 
 
 ## Documentation
 
-The site at https://nwilbert.github.io/given-js/ is built with Docusaurus from `website/`. Its
-design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-12-06-documentation-site-design.md).
+The site at https://nwilbert.github.io/given-js/ is built with Docusaurus from `website/`, a pnpm
+workspace of its own that `pnpm check` only checks the formatting of.
+**Read [website/AGENTS.md](website/AGENTS.md) before changing the site or making a release**: it
+says how to run the site, write its pages and cut a version of the docs.
 
-- **A workspace of its own.** `website/pnpm-workspace.yaml` makes `website/` a pnpm workspace with
-  its own lockfile, so the root workspace, `pnpm check` and its `pnpm audit` never see the site's
-  dependencies. Run its commands with `pnpm --dir website <command>` (`install`, `start`, `build`,
-  `typecheck`, `audit`). The `docs.yml` workflow typechecks, audits and builds it on every push
-  and pull request, and deploys it from `main` to GitHub Pages. ESLint ignores `website/`;
-  Prettier formats it.
-- **Pages are Markdown** under `website/docs/`, read as CommonMark (`markdown.format: 'detect'`), so
-  `<` and `{` in prose can't break the build. A page becomes `.mdx` only when it needs a component.
-  Inline code that is a statement or an expression starts with `#!ts ` (or `#!py `), as in
-  ``#!ts When`I pay ${euros} €`;``, and is highlighted like a code block
-  (`website/src/theme/CodeInline.tsx`); a bare name, a signature and a heading's code stay plain.
-  Broken links fail the build; links to GitHub and pytest-given's site are not checked.
-- **A feature's commit updates its page**, as it updates its tests.
-- **Given.js documents what it does** and links to pytest-given's pages for reading reports, delta
-  reports and citations, on its `latest` docs. Links into this repository are absolute GitHub URLs
-  on `main`.
-- **Example reports.** `node scripts/render-examples.ts --html website/static/examples` runs each
-  example and renders its report for the unversioned examples page, since a golden report holds
-  placeholders for the time, the commit, durations and versions. The docs build runs it, and the
-  output is gitignored. Until it
-  has run, the report links 404 under `start`. Under `docusaurus serve` they redirect off the base
-  URL, a quirk of its local server only: GitHub Pages serves the files.
-- **The report screenshot.** `website/static/img/report-screenshot-{light,dark}.png`, on the home
-  page and the README, are captured by hand as pytest-given's are: the Hotel booking example's rendered report at
-  a 1120×588 viewport and device scale 2, with _Cancelling a paid booking refunds it and notifies
-  the guest_ expanded, once per setting of the report's theme switch. Retake both when the
-  report's look changes. The favicon is pytest-given's report logo, copied from its
-  `src/pytest_given/report/templates/logo.svg`.
-- **Versions.** Until the first release the site has one version, labelled Next, with neither a
-  version dropdown nor a banner. The first release adds the dropdown to the navbar
-  (`website/docusaurus.config.ts` says where). At each minor release, run `pnpm --dir website docusaurus docs:version <major.minor>`, then rewrite
-  `https://github.com/nwilbert/given-js/blob/main/` and `…/tree/main/` to `blob/v<version>/` and
-  `tree/v<version>/` in the new `website/versioned_docs/version-<major.minor>/`, leaving links into
-  pytest-given on `main`, and commit both. A patch release edits that copy
-  directly when its fix touches the docs.
+- **A feature's commit updates its page** under `website/docs/`, as it updates its tests.
+- **When the rendered report's look changes**, retake its screenshots, on the home page and the
+  README, as website/AGENTS.md says.
 
 ## Dependencies
 
@@ -220,17 +180,14 @@ design is [docs/specs/2026-12-06-documentation-site-design.md](docs/specs/2026-1
   strict `node_modules` catches the rest.
 - The Vitest peer range starts at the lowest version CI proves (`GIVEN_PACKED_VITEST=minimum`).
   Raise its lower bound when the code starts using a newer Vitest API.
-- Renovate (`renovate.json`) updates dependencies weekly once its GitHub App is installed on the
-  repository, which it is not yet. Non-major updates merge into main by
-  themselves once CI passes on their branch; majors open a pull request. An update waits three
-  days after its release, and one of a published package's `dependencies` two weeks, since it
-  reaches every user. Its `allowedVersions`
-  rules hold TypeScript below 7 and `@types/node` at the oldest supported Node.js. A custom manager
-  updates the pytest-given that `scripts/pytest-given.ts` pins for the scripts, and the same pin in Core's
-  `report/render.ts`, which the reporter's `formats` run. Both files also pin
-  `PYTEST_GIVEN_DEPENDENCIES_BEFORE`, the upload date uv resolves pytest-given's own dependencies
-  by, and no manager moves it: move it by hand, in both files, when a pytest-given release needs
+- `@types/node` stays at the oldest supported Node.js.
+- pytest-given is pinned twice, in `scripts/pytest-given.ts` for the scripts and in Core's
+  `report/render.ts` for the reporter's `formats`, and the two move together. So does
+  `PYTEST_GIVEN_DEPENDENCIES_BEFORE` beside each, the upload date uv resolves pytest-given's own
+  dependencies by. Renovate never moves that date: move it by hand when a pytest-given release needs
   a newer dependency (CI's render job then fails) or one of them ships a fix that matters.
+- Renovate updates dependencies weekly once its GitHub App is installed on the repository, which it
+  is not yet. `renovate.json` describes each of its rules.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
   current.
 

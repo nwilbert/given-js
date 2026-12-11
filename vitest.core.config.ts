@@ -21,7 +21,9 @@ export default defineConfig({
       include: ['packages/core/src/**/*.ts'],
       reporter: ['text-summary', 'html'],
       reportsDirectory: 'coverage/core',
-      // pytest-given's --fail-under 100 counts lines; branches are not gated.
+      // pytest-given's --fail-under 100 counts lines. Branches are not gated, as it gates none: many
+      // a missed one is the `?? ''` that noUncheckedIndexedAccess demands where no index can miss,
+      // and some arms run only from dist/.
       thresholds: { statements: 100, functions: 100, lines: 100 },
     },
   },
