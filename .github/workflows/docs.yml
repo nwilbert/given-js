@@ -2,8 +2,7 @@ name: Docs
 
 on:
   push:
-    # Renovate merges its branches into main only once CI passes on them, the site's too.
-    branches: [main, 'renovate/**']
+    branches: [main]
   pull_request:
 
 # No job pushes to the repository: Pages deploys from the artifact the build uploads.

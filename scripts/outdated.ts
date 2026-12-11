@@ -1,0 +1,148 @@
+// Lists what the repository pins that has a newer release, and fails if anything does:
+// `pnpm deps:outdated`, run by hand. It covers the npm packages and pnpm in both workspaces, the
+// GitHub Actions and pytest-given.
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import console from 'node:console';
+import process from 'node:process';
+import { fileURLToPath, URL } from 'node:url';
+import { PYTEST_GIVEN_VERSION } from './pytest-given.ts';
+
+const ROOT = new URL('../', import.meta.url);
+const WORKFLOWS = '.github/workflows/';
+
+// Held back on purpose (AGENTS.md, Dependencies), so only a release within the range is news.
+const HELD_BACK = new Map([
+  ['typescript', '<7'],
+  ['@types/node', '<25'],
+]);
+
+export interface Pin {
+  name: string;
+  current: string;
+  file: string;
+}
+
+export interface Update extends Pin {
+  latest: string;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const updates = [
+    ...npmUpdates(pnpm(['outdated', '-r', '--format', 'json']), 'package.json', newestNpm),
+    ...npmUpdates(
+      pnpm(['--dir', 'website', 'outdated', '--format', 'json']),
+      'website/package.json',
+      newestNpm,
+    ),
+    ...(await actionUpdates()),
+    ...(await pytestGivenUpdates()),
+  ];
+  if (updates.length > 0) {
+    console.error(listing(updates));
+    process.exitCode = 1;
+  } else console.log('Every pinned dependency is at its latest release.');
+}
+
+/**
+ * The updates in the output of `pnpm outdated --format json`. `newest` answers the newest release
+ * a spec such as `typescript@<7` allows.
+ */
+export function npmUpdates(
+  stdout: string,
+  file: string,
+  newest: (spec: string) => string,
+): Update[] {
+  const { error, ...packages } = JSON.parse(stdout) as PnpmOutdated;
+  // A package named error has versions; pnpm's own failure has a message.
+  if (error?.message !== undefined) throw new Error(`pnpm outdated failed: ${error.message}`);
+  return Object.entries(packages).flatMap(([name, { current, latest }]) => {
+    const range = HELD_BACK.get(name);
+    const target = range === undefined ? latest : newest(`${name}@${range}`);
+    return target === current ? [] : [{ name, current, latest: target, file }];
+  });
+}
+
+/** The actions a workflow uses, each once, at the version its comment names. */
+export function actionPins(workflow: string, file: string): Pin[] {
+  const pins = new Map<string, Pin>();
+  for (const [line] of workflow.matchAll(/^\s*(?:- )?uses:.*$/gm)) {
+    const [, name, current] =
+      /uses: ([^/\s]+\/[^/@\s]+)\S*@[0-9a-f]{40} # (v\S+)\s*$/.exec(line) ?? [];
+    if (name === undefined || current === undefined) {
+      throw new Error(
+        `${file}: "${line.trim()}" is not pinned as <action>@<commit SHA> # v<version>.`,
+      );
+    }
+    pins.set(`${name}@${current}`, { name, current, file });
+  }
+  return [...pins.values()];
+}
+
+export function outdated(pins: Pin[], latest: Map<string, string>): Update[] {
+  return pins.flatMap((pin) => {
+    const release = latest.get(pin.name);
+    return release === undefined || release === pin.current ? [] : [{ ...pin, latest: release }];
+  });
+}
+
+/** A line per update, with every file that pins it. */
+export function listing(updates: Update[]): string {
+  const files = new Map<string, string[]>();
+  for (const { name, current, latest, file } of updates) {
+    const update = `${name} ${current} → ${latest}`;
+    files.set(update, [...(files.get(update) ?? []), file]);
+  }
+  return [...files].map(([update, names]) => `${update} (${names.join(', ')})`).join('\n');
+}
+
+type PnpmOutdated = Record<string, { current: string; latest: string; message?: string }>;
+
+function newestNpm(spec: string): string {
+  return JSON.parse(pnpm(['view', spec, 'version', '--json'])) as string;
+}
+
+/** Runs the pnpm that runs this script, for its output: `pnpm outdated` exits with 1 on updates. */
+function pnpm(args: string[]): string {
+  const pnpmPath = process.env.npm_execpath;
+  if (!pnpmPath) throw new Error('Run this script through pnpm: pnpm deps:outdated');
+  // pnpm is either a script for Node or a standalone executable.
+  const [file, fileArgs] = /\.[cm]?js$/.test(pnpmPath)
+    ? [process.execPath, [pnpmPath, ...args]]
+    : [pnpmPath, args];
+  const result = spawnSync(file, fileArgs, { cwd: ROOT, encoding: 'utf8' });
+  if (result.error) throw result.error;
+  if (!result.stdout) throw new Error(`pnpm ${args.join(' ')} failed:\n${result.stderr}`);
+  return result.stdout;
+}
+
+async function actionUpdates(): Promise<Update[]> {
+  const pins = readdirSync(new URL(WORKFLOWS, ROOT)).flatMap((name) => {
+    const file = `${WORKFLOWS}${name}`;
+    return actionPins(readFileSync(new URL(file, ROOT), 'utf8'), file);
+  });
+  const latest = new Map<string, string>();
+  for (const name of new Set(pins.map((pin) => pin.name))) {
+    const url = `https://api.github.com/repos/${name}/releases/latest`;
+    const release = (await fetchJson(url)) as { tag_name: string };
+    latest.set(name, release.tag_name);
+  }
+  return outdated(pins, latest);
+}
+
+async function pytestGivenUpdates(): Promise<Update[]> {
+  const url = 'https://pypi.org/pypi/pytest-given/json';
+  const { info } = (await fetchJson(url)) as { info: { version: string } };
+  const pin = {
+    name: 'pytest-given',
+    current: PYTEST_GIVEN_VERSION,
+    file: 'scripts/pytest-given.ts',
+  };
+  return outdated([pin], new Map([[pin.name, info.version]]));
+}
+
+async function fetchJson(url: string): Promise<unknown> {
+  const response = await globalThis.fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${String(response.status)}`);
+  return response.json();
+}

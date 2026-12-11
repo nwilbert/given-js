@@ -1,0 +1,96 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { URL } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import { actionPins, listing, npmUpdates, outdated } from '../../../scripts/outdated.ts';
+
+const WORKFLOWS = new URL('../../../.github/workflows/', import.meta.url);
+const SHA = '3d3c42e5aac5ba805825da76410c181273ba90b1';
+
+function noneHeld(name: string): string {
+  throw new Error(`${name} is not held back`);
+}
+
+describe('npmUpdates', () => {
+  test("lists what pnpm outdated reports, with the workspace's manifest", () => {
+    const stdout = JSON.stringify({ eslint: { current: '10.15.0', latest: '10.16.0' } });
+    expect(npmUpdates(stdout, 'website/package.json', noneHeld)).toEqual([
+      { name: 'eslint', current: '10.15.0', latest: '10.16.0', file: 'website/package.json' },
+    ]);
+  });
+
+  test('compares a package held back on purpose with the newest release its range allows', () => {
+    const stdout = JSON.stringify({
+      '@types/node': { current: '24.19.4', latest: '26.6.12' },
+      typescript: { current: '6.0.3', latest: '7.0.2' },
+    });
+    const newest: Record<string, string> = {
+      '@types/node@<25': '24.19.5',
+      'typescript@<7': '6.0.3',
+    };
+    expect(npmUpdates(stdout, 'package.json', (spec) => newest[spec] ?? noneHeld(spec))).toEqual([
+      { name: '@types/node', current: '24.19.4', latest: '24.19.5', file: 'package.json' },
+    ]);
+  });
+
+  test("throws pnpm's own error, which it prints as JSON too", () => {
+    const stdout = JSON.stringify({ error: { code: 'ERR_PNPM_X', message: 'registry is down' } });
+    expect(() => npmUpdates(stdout, 'package.json', noneHeld)).toThrow('registry is down');
+  });
+});
+
+describe('actionPins', () => {
+  test('reads each action once, with the version its comment names', () => {
+    const workflow = [
+      `      - uses: actions/checkout@${SHA} # v7.0.1`,
+      `        uses: actions/checkout@${SHA} # v7.0.1`,
+      `      - uses: github/codeql-action/init@${SHA} # v4.1.0`,
+    ].join('\n');
+    expect(actionPins(workflow, 'ci.yml')).toEqual([
+      { name: 'actions/checkout', current: 'v7.0.1', file: 'ci.yml' },
+      { name: 'github/codeql-action', current: 'v4.1.0', file: 'ci.yml' },
+    ]);
+  });
+
+  test.for([
+    ['a tag instead of a commit', 'actions/checkout@v7'],
+    ['a commit without its version', `actions/checkout@${SHA}`],
+  ])('throws on %s, which it could not compare', ([, action]) => {
+    expect(() => actionPins(`- uses: ${action ?? ''}`, 'ci.yml')).toThrow(
+      `ci.yml: "- uses: ${action ?? ''}" is not pinned as <action>@<commit SHA> # v<version>.`,
+    );
+  });
+
+  test("reads every workflow of this repository's", () => {
+    for (const file of readdirSync(WORKFLOWS)) {
+      const pins = actionPins(readFileSync(new URL(file, WORKFLOWS), 'utf8'), file);
+      expect(pins).toContainEqual(expect.objectContaining({ name: 'actions/checkout' }));
+    }
+  });
+});
+
+test('outdated keeps the pins that are not at the latest release', () => {
+  const pins = [
+    { name: 'actions/checkout', current: 'v7.0.1', file: 'ci.yml' },
+    { name: 'actions/setup-node', current: 'v7.1.0', file: 'ci.yml' },
+  ];
+  const latest = new Map([
+    ['actions/checkout', 'v7.0.1'],
+    ['actions/setup-node', 'v7.2.0'],
+  ]);
+  expect(outdated(pins, latest)).toEqual([
+    { name: 'actions/setup-node', current: 'v7.1.0', latest: 'v7.2.0', file: 'ci.yml' },
+  ]);
+});
+
+test('listing names an update once, with every file that pins it', () => {
+  const update = { name: 'actions/setup-node', current: 'v7.1.0', latest: 'v7.2.0' };
+  expect(
+    listing([
+      { ...update, file: 'ci.yml' },
+      { name: 'pnpm', current: '12.24.0', latest: '12.29.0', file: 'package.json' },
+      { ...update, file: 'docs.yml' },
+    ]),
+  ).toBe(
+    'actions/setup-node v7.1.0 → v7.2.0 (ci.yml, docs.yml)\npnpm 12.24.0 → 12.29.0 (package.json)',
+  );
+});

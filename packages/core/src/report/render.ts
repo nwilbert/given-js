@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 export type ReportFormat = 'html' | 'md';
 
 // The release CI renders the examples with (scripts/pytest-given.ts), so users get the tested
-// one. Renovate's custom manager keeps both pins current.
+// one. The two pins move together.
 export const PYTEST_GIVEN_VERSION = '0.7.1';
 // pytest-given's own dependencies, which it pins by range only, as uploaded before this time, so a
 // release published since cannot reach a user's run. Moved by hand, in both files.
@@ -14,7 +14,7 @@ const DEFAULT_COMMAND = [
   'uvx',
   '--exclude-newer',
   PYTEST_GIVEN_DEPENDENCIES_BEFORE,
-  // pytest-given itself is pinned by version, which Renovate bumps without moving the date.
+  // pytest-given itself is pinned by version, which can move without the date.
   '--exclude-newer-package',
   'pytest-given=false',
   `pytest-given==${PYTEST_GIVEN_VERSION}`,

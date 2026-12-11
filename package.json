@@ -17,6 +17,7 @@
     "coverage:core": "pnpm build && vitest run --config vitest.core.config.ts",
     "coverage:adapter": "pnpm build && node scripts/coverage-adapter.ts",
     "test:packed": "pnpm build && vitest run --config vitest.packed.config.ts",
+    "deps:outdated": "node scripts/outdated.ts",
     "schema:types": "node packages/core/scripts/schema-types.ts",
     "schema:drift": "node packages/core/scripts/schema-drift.ts",
     "test:render": "node scripts/render-examples.ts",

@@ -184,12 +184,16 @@ says how to run the site, write its pages and cut a version of the docs.
 - pytest-given is pinned twice, in `scripts/pytest-given.ts` for the scripts and in Core's
   `report/render.ts` for the reporter's `formats`, and the two move together. So does
   `PYTEST_GIVEN_DEPENDENCIES_BEFORE` beside each, the upload date uv resolves pytest-given's own
-  dependencies by. Renovate never moves that date: move it by hand when a pytest-given release needs
-  a newer dependency (CI's render job then fails) or one of them ships a fix that matters.
-- Renovate updates dependencies weekly once its GitHub App is installed on the repository, which it
-  is not yet. `renovate.json` describes each of its rules.
-- GitHub Actions are pinned to commit SHAs with the version in a comment. Renovate keeps both
-  current.
+  dependencies by. Move that date only when a pytest-given release needs a newer dependency (CI's
+  render job then fails) or one of them ships a fix that matters.
+- GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together.
+- Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
+  lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release. A package
+  held back on purpose is in its `HELD_BACK`: change that range with the rule above that holds it.
+- The `audit.yml` workflow runs `pnpm audit` on both workspaces every night. A failed run is the
+  alert about a new advisory.
+- What the published packages depend on reaches every user: update a package's `dependencies` only
+  to a release at least two weeks old, so a compromised one is found and pulled before it lands.
 
 ## Conventions
 

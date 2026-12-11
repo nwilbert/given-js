@@ -215,4 +215,3 @@ site is live. That is a change in pytest-given.
 - The site's colours and logo. Given.js has no logo; the site starts with its name as text.
 - Whether the examples on the pages can be checked by tests, for example by importing them from
   files the type checker sees.
-- The Renovate rules for `website/` once Renovate is installed.

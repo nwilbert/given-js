@@ -4,8 +4,7 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-// Renovate keeps this pin current (renovate.json's custom manager), with the same one in Core's
-// report/render.ts.
+// Moved together with the same pin in Core's report/render.ts.
 export const PYTEST_GIVEN_VERSION = '0.7.1';
 // pytest-given's dependencies as Core's render command resolves them: moved by hand, in both files.
 const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';

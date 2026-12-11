@@ -1,0 +1,28 @@
+name: Audit
+
+# Reports an advisory without waiting for a push: a failed run is the alert. GitHub creates no
+# Dependabot alerts for the packages in the two-document lockfile that pnpm 12 writes.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: No known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No install: pnpm audits the lockfiles.
+      - run: pnpm audit
+      # The site's own lockfile, also when the root's has an advisory.
+      - if: ${{ !cancelled() }}
+        run: pnpm audit
+        working-directory: website
