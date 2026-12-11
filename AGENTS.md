@@ -189,10 +189,12 @@ says how to run the site, write its pages and cut a version of the docs.
   released in the last two weeks, as the rule on published dependencies below asks.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
-  lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release. A package
-  held back on purpose is in its `HELD_BACK`: change that range with the rule above that holds it.
-- The `audit.yml` workflow runs `pnpm audit` on both workspaces every night. A failed run is the
-  alert about a new advisory.
+  lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release, and what
+  upgrading pytest-given's lock would change, which needs uv. A package held back on purpose is in
+  its `HELD_BACK`: change that range with the rule above that holds it.
+- The `audit.yml` workflow runs `pnpm audit` on both workspaces and `uv audit` on pytest-given's lock
+  every night. A failed run is the alert about a new advisory. Fix one in the lock with
+  `uv lock --upgrade-package <name>`, and release: users get it only with a new Core.
 - What the published packages depend on reaches every user: update a package's `dependencies` only
   to a release at least two weeks old, so a compromised one is found and pulled before it lands.
 

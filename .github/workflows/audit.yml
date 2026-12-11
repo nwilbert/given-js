@@ -26,3 +26,10 @@ jobs:
       - if: ${{ !cancelled() }}
         run: pnpm audit
         working-directory: website
+      - if: ${{ !cancelled() }}
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      # The pytest-given Core ships the lock of. `uv audit` is still experimental.
+      - if: ${{ !cancelled() }}
+        run: >-
+          uv audit --preview-features audit-command --frozen
+          --script packages/core/pytest-given/pytest-given.py

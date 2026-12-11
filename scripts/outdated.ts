@@ -1,6 +1,6 @@
 // Lists what the repository pins that has a newer release, and fails if anything does:
 // `pnpm deps:outdated`, run by hand. It covers the npm packages and pnpm in both workspaces, the
-// GitHub Actions and pytest-given.
+// GitHub Actions, pytest-given and the dependencies in its lock, which needs uv.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import console from 'node:console';
@@ -37,6 +37,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ),
     ...(await actionUpdates()),
     ...(await pytestGivenUpdates()),
+    ...lockUpdates(uvLockUpgrade(), `${PYTEST_GIVEN_SCRIPT}.lock`),
   ];
   if (updates.length > 0) {
     console.error(listing(updates));
@@ -61,6 +62,17 @@ export function npmUpdates(
     const target = range === undefined ? latest : newest(`${name}@${range}`);
     return target === current ? [] : [{ name, current, latest: target, file }];
   });
+}
+
+/** The updates `uv lock --upgrade --dry-run` lists, which it writes to stderr. */
+export function lockUpdates(stderr: string, file: string): Update[] {
+  const updates = [...stderr.matchAll(/^Update (\S+) v(.+) -> v(.+)$/gm)].map(
+    ([, name = '', current = '', latest = '']) => ({ name, current, latest, file }),
+  );
+  if (updates.length === 0 && !stderr.includes('No lockfile changes detected')) {
+    throw new Error(`uv lock did not say what it would update:\n${stderr.trim()}`);
+  }
+  return updates;
 }
 
 /** The actions a workflow uses, each once, at the version its comment names. */
@@ -139,6 +151,14 @@ async function pytestGivenUpdates(): Promise<Update[]> {
     file: PYTEST_GIVEN_SCRIPT,
   };
   return outdated([pin], new Map([[pin.name, info.version]]));
+}
+
+/** What upgrading pytest-given's lock would change, within the two weeks its script holds back. */
+function uvLockUpgrade(): string {
+  const args = ['lock', '--upgrade', '--dry-run', '--script', PYTEST_GIVEN_SCRIPT];
+  const result = spawnSync('uv', args, { cwd: ROOT, encoding: 'utf8' });
+  if (result.error) throw result.error;
+  return result.stderr;
 }
 
 async function fetchJson(url: string): Promise<unknown> {

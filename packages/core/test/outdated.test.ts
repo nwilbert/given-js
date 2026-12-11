@@ -1,7 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { actionPins, listing, npmUpdates, outdated } from '../../../scripts/outdated.ts';
+import {
+  actionPins,
+  listing,
+  lockUpdates,
+  npmUpdates,
+  outdated,
+} from '../../../scripts/outdated.ts';
 
 const WORKFLOWS = new URL('../../../.github/workflows/', import.meta.url);
 const SHA = '3d3c42e5aac5ba805825da76410c181273ba90b1';
@@ -65,6 +71,33 @@ describe('actionPins', () => {
       const pins = actionPins(readFileSync(new URL(file, WORKFLOWS), 'utf8'), file);
       expect(pins).toContainEqual(expect.objectContaining({ name: 'actions/checkout' }));
     }
+  });
+});
+
+describe('lockUpdates', () => {
+  test('lists the packages uv would update in the lock', () => {
+    const stderr = [
+      'Resolved 16 packages in 103ms',
+      'Update packaging v26.3 -> v26.4',
+      'Add tomli v2.4.0',
+      'Update pydantic-core v2.50.1 -> v2.50.5',
+      '',
+    ].join('\n');
+    expect(lockUpdates(stderr, 'pytest-given.py.lock')).toEqual([
+      { name: 'packaging', current: '26.3', latest: '26.4', file: 'pytest-given.py.lock' },
+      { name: 'pydantic-core', current: '2.50.1', latest: '2.50.5', file: 'pytest-given.py.lock' },
+    ]);
+  });
+
+  test('lists nothing for a current lock', () => {
+    const stderr = 'Resolved 16 packages in 111ms\nNo lockfile changes detected\n';
+    expect(lockUpdates(stderr, 'pytest-given.py.lock')).toEqual([]);
+  });
+
+  test('throws on output that says neither, so a change of its wording is no silent pass', () => {
+    expect(() => lockUpdates('error: no network\n', 'pytest-given.py.lock')).toThrow(
+      'uv lock did not say what it would update:\nerror: no network',
+    );
   });
 });
 
