@@ -10,11 +10,11 @@ and people review that narration in the report before the test code behind it.
 ## Agent skills
 
 Five [Agent Skills](https://agentskills.io) ship in `@given-js/vitest` and `@given-js/playwright`
-alike. They teach an agent to work with Given.js as this documentation describes, so far for Vitest
-suites:
+alike. They teach an agent to work with Given.js as this documentation describes, under Vitest
+and Playwright Test:
 
-- **`given-js-authoring`:** writing scenarios and glossary terms, and converting plain Vitest tests
-  into scenarios.
+- **`given-js-authoring`:** writing scenarios and glossary terms, and converting plain Vitest or
+  Playwright tests into scenarios.
 - **`given-js-reviewing`:** checking step text against the code it narrates.
 - **`given-js-navigating`:** learning a codebase from its report, and finding the scenarios that cover
   a behavior, tag or term.

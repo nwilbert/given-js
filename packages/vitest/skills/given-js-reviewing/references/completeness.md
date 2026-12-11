@@ -32,16 +32,16 @@ suite, the promises set the scope.
   grep -rl --include='*.test.*' 'scenario(' tests src | xargs grep -nE "^\s*(test|it)(\.\w+)*\(" | grep -v 'scenario('
   ```
 
-  Adjust the directories to the project's. The second list is a starting point, not a census: a
-  test whose `scenario()` sits on a later line, or a `test.for` whose title follows on the next
+  Adjust the directories to the project's. The second list is a starting point, not a census: a test
+  whose `scenario()` sits on a later line, or a `test.for` or loop whose title follows on the next
   line, shows up in it too. In a large suite it is long: read the test names for rules a user would
   recognize, and skip the edge cases. In the first list, a file that drives a user-facing surface
   end to end, such as a command line or a configuration option, is the likelier gap.
 
-- **Parameter tables that can't show what decides.** For each input that decides a `test.for`
-  scenario's outcome, some row should change only that input and flip the outcome. Without such a
-  row, the table only lists examples, and the rule that decides between them stays unnarrated. Ask
-  for the contrast row, at the boundary if there is one, instead of splitting the table into one
-  scenario per row. A refusal can be a contrast row too. A sibling scenario with the flipped outcome
-  doesn't replace a missing row, unless that row would be a
-  [trivial control row](../../given-js-authoring/references/parameter-tables.md).
+- **Parameter tables that can't show what decides.** For each input that decides the outcome of a
+  `test.for` or loop scenario, some row should change only that input and flip the outcome. Without
+  such a row, the table only lists examples, and the rule that decides between them stays
+  unnarrated. Ask for the contrast row, at the boundary if there is one, instead of splitting the
+  table into one scenario per row. A refusal can be a contrast row too. A sibling scenario with the
+  flipped outcome doesn't replace a missing row, unless that row would be a [trivial control
+  row](../../given-js-authoring/references/parameter-tables.md).

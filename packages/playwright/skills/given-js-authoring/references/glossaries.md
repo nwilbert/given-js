@@ -8,7 +8,8 @@ tab, which can filter scenarios by term.
 ## Two ways to declare a glossary
 
 **A Markdown glossary is the recommended default.** Humans and agents read the same
-`GLOSSARY.md`, and the plugin generates a typed module of term handles from it:
+`GLOSSARY.md`, and the plugin, or the Playwright reporter with the same option, generates a typed
+module of term handles from it:
 
 ```ts
 // vitest.config.ts
@@ -52,7 +53,9 @@ for emphasis and a code span or quotes for an example word.
 the term names as written: `Pg.Guest`, `Pg['Cancellation Policy']`. A misspelled term is then a type
 error, and hovering a handle shows its definition. Never edit the module: edit the glossary.
 
-- The plugin rewrites the module when Vitest starts and whenever the glossary changes.
+- The plugin rewrites the module when Vitest starts and whenever the glossary changes, the
+  Playwright reporter as a run starts. Each runner's module imports its handles from its own
+  adapter, so a project with both gives each its own `generate` path.
 - `npx given glossary` writes it without a test run, and `npx given glossary --check` fails when the
   committed copy is stale. Run the check in CI before the tests, which regenerate the module first.
 - Keep the module out of the formatter's reach (`*.generated.*` in `.prettierignore`), or the plugin
@@ -62,7 +65,7 @@ error, and hovering a handle shows its definition. Never edit the module: edit t
 `glossary: { module: 'tests/language.ts' }`:
 
 ```ts
-import { glossary } from '@given-js/vitest';
+import { glossary } from '@given-js/vitest'; // or '@given-js/playwright'
 
 export const pg = glossary();
 export const Guest = pg.actor('Guest', 'Person booking accommodation.', { avoid: ['Customer'] });

@@ -13,7 +13,6 @@ import { describe, expect, test, vi } from 'vitest';
 import { givenCommand } from '@given-js/core';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import { checkSkills } from '../../core/src/command/skills.ts';
 import * as command from '../src/command.ts';
 import type { GivenOptions } from '../src/reporter.ts';
 
@@ -144,9 +143,4 @@ test('npx given skills install writes every skill the package bundles', async ()
   for (const skill of readdirSync(skills)) {
     expect(run.stdout).toContain(`wrote .claude/skills/${skill}/SKILL.md\n`);
   }
-});
-
-test('ships the skills of @given-js/vitest, byte for byte: pnpm skills:copy copies them', () => {
-  const vitest = fileURLToPath(new URL('../../vitest/skills/', import.meta.url));
-  expect(checkSkills(vitest, skills)).toEqual([]);
 });

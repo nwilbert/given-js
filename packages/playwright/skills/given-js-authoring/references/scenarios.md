@@ -82,7 +82,8 @@ a diff.
   such as `$order.total` is refused, and so is a dot right after a key (`$euros.`), which Vitest
   reads as one. Given.js's tokens are in braces: `{flag:true phrase|false phrase}` words a Boolean
   row key, and `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs. `{{` and
-  `}}` are braces.
+  `}}` are braces. A Playwright loop's title is a template literal instead; see
+  `playwright.md`.
 
 ## Phase structure
 
@@ -122,7 +123,8 @@ a diff.
   fixture setup. A `Given` in a `beforeAll` hook is recorded once and leads every scenario of its
   `describe` block, outermost block first. Only `Given` steps are allowed before the body. A step in
   `afterEach`, `afterAll`, `onTestFinished` or a fixture's teardown throws, and one in an
-  `aroundEach` hook records nothing and warns.
+  `aroundEach` hook records nothing and warns. Playwright differs in its hooks and worker
+  fixtures; see `playwright.md`.
 - **Decide a fixture's `Given` by what it holds.** Ask: would you write a `Given` for this value if
   you built it inline? A domain value the scenario is about, such as an actor or a document it acts
   on, is arrangement: put a `Given` line in the fixture or hook that builds it. Infrastructure (a
@@ -219,7 +221,7 @@ a diff.
   a tag used in only one test file repeats the file grouping. It must also stay on a minority of the
   suite: `happy-path` on most scenarios filters nothing. Once you use a tag, put it on every
   scenario it describes, or filtering by it will miss some. The report's tags are `scenario()`'s,
-  not Vitest's own `tags` option.
+  not Vitest's own `tags` option. Under Playwright they are Playwright tags too.
 - **A work-item tag marks one piece of work.** `ticket/ABC-123` or `spec/<slug>` means "added by
   this piece of work", not "describes this behavior": it need not cut across modules, and other
   scenarios of the same behavior need not carry it. A `/` nests a tag: the report's Tags sidebar

@@ -22,10 +22,11 @@ its own wording and claims only that its target exists.
 findings remain. Both commands:
 
 - **need the report of a run of the whole suite.** Always name it with `--report`. A target the run
-  left out counts as gone, and `vitest -t` turns the scenarios it leaves out into skipped ones.
-- **recognize a report link by its URL:** the one the plugin's `reportUrl` option stores in the report,
-  or the one `--report-url` names. A relative link, as on a versioned docs site, counts only with
-  `--report-path`, the HTML report's place in the repository.
+  left out counts as gone, `vitest -t` turns the scenarios it leaves out into skipped ones, and
+  Playwright's `--grep` leaves them out.
+- **recognize a report link by its URL:** the one the plugin's or reporter's `reportUrl` option
+  stores in the report, or the one `--report-url` names. A relative link, as on a versioned docs
+  site, counts only with `--report-path`, the HTML report's place in the repository.
 - **exit 2** when they have neither a URL nor a path, or when no document links the report: check the
   URL and path first.
 
@@ -88,6 +89,6 @@ percent-encoded. Choose the target as in a [repair](references/repair.md), not b
 - Link a scenario whose title holds a per-run value, such as a temporary path, with a plain report
   link: its citation would be stale on every run.
 
-_These files ship in the `@given-js/vitest` package: change them there. Edits to a project's installed
-copy or pnpm link are lost when the package is upgraded or the skills are reinstalled, so keep a
-project's own conventions in its instructions file._
+_These files ship in the `@given-js/vitest` and `@given-js/playwright` packages alike: change them
+there. Edits to a project's installed copy or pnpm link are lost when the package is upgraded or the
+skills are reinstalled, so keep a project's own conventions in its instructions file._

@@ -1,6 +1,8 @@
 # API
 
 `@given-js/vitest` exports the authoring API; `@given-js/vitest/plugin` exports the plugin.
+`@given-js/playwright` exports the same API with the differences below it, and
+`@given-js/playwright/reporter` the reporter.
 
 ## Exports
 
@@ -19,6 +21,15 @@
 Types: `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`,
 `CodeGlossary`, `GlossarySection`, `Formatted`, `Literal`.
 
+## Under Playwright
+
+- `test` is Playwright's own with one automatic fixture added: import it from
+  `@given-js/playwright`.
+- `scenario({ tags, groupCases, row })` returns Playwright's test details, a `tag` and an
+  `annotation`; `row` names the row a test of a loop runs.
+- `cases` is Vitest's alone: a Playwright loop names its row through `scenario({ row })`.
+- `When.helper(text, fn)` returns a function that returns a promise: `await` its calls.
+
 ## Step text
 
 A substitution in a step's template records:
@@ -34,7 +45,9 @@ Values render with one printer: strings as they are, numbers and Booleans as `St
 them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
 `util.inspect`.
 
-## The plugin
+## The plugin and the reporter
+
+The Playwright reporter takes the same options but `locale`, with paths relative to its config.
 
 ```ts
 given({
@@ -52,7 +65,8 @@ given({
 
 - `npx given <report|citations|delta> …` runs pytest-given's command of that name, through uv.
 - `npx given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]` writes or
-  checks the generated glossary module. `--configLoader` is Vitest's own option: pass the one the
-  project's test command passes.
+  checks the generated glossary module of each Vitest and Playwright config it finds, or of the one
+  `--config` names. `--configLoader` is Vitest's own option: pass the one the project's test command
+  passes.
 - `npx given skills install [--dest <dir>] [--check]` installs these skills, into `.claude/skills`
   by default.

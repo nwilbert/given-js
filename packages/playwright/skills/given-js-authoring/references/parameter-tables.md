@@ -2,7 +2,9 @@
 
 A `test.for` scenario renders as one narrated tree above a parameter table. A reader uses that
 table as a decision table: one row per input combination, with its outcomes. Its rows go through
-`cases(…)`, which returns them unchanged:
+`cases(…)`, which returns them unchanged. Under Playwright Test a loop that names each test's row
+through `scenario({ row })` takes its place, as `references/playwright.md` shows, and every rule
+below holds for it:
 
 ```ts
 test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2, allowed: true }]))(

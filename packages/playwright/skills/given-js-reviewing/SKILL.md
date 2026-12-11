@@ -15,7 +15,7 @@ so a passing suite says nothing about whether the narration is true. Review in t
 Given.js has no narration lint yet, so layer 1 also carries what a lint would catch: a step line
 with no code after it, a `Then` that asserts nothing, a `When` before its arrangement.
 
-Run Vitest the way the project does.
+Run the tests the way the project does, under Vitest or Playwright Test.
 
 **If Markdown documents cite the report**, run
 `npx given citations check <documents> --report <report.json>` and hand its citation findings to the
@@ -29,16 +29,16 @@ contradiction is a false claim. A document without citations is no finding.
 
 **Reviewing a change? Diff the Markdown report first.** Write the report at the base and at the head
 of the change (`GIVEN_OUTPUT=<dir> npx vitest run`, adding `--project <name>` when the config has
-several projects, whose report is `<dir>/<name>/report.json`), render each with
-`npx given report <dir>/report.json --format md --no-lines`, and diff the two. The Markdown
-has no timestamps or commit SHAs, so the diff shows exactly how the described behavior changed, and
-it tells you what to audit. Compare it with the code diff in both directions. Changed narration
-means its code needs another check. A changed step's code under unchanged narration is the typical
-sign of drift: the behavior changed, but the spec didn't. If the merge target has moved since the
-branch left it, judge vocabulary and actions against the code under test as it will be after the
-merge. If the project keeps a rename log (`given-renames.toml`), a scenario the diff removes and
-adds back under a new title needs an entry there, as the `given-js-delta` skill describes, or
-every delta report lists it removed and added.
+several projects, whose report is `<dir>/<name>/report.json`; or `GIVEN_OUTPUT=<dir> npx playwright
+test`), render each with `npx given report <dir>/report.json --format md --no-lines`, and diff the
+two. The Markdown has no timestamps or commit SHAs, so the diff shows exactly how the described
+behavior changed, and it tells you what to audit. Compare it with the code diff in both directions.
+Changed narration means its code needs another check. A changed step's code under unchanged
+narration is the typical sign of drift: the behavior changed, but the spec didn't. If the merge
+target has moved since the branch left it, judge vocabulary and actions against the code under test
+as it will be after the merge. If the project keeps a rename log (`given-renames.toml`), a scenario
+the diff removes and adds back under a new title needs an entry there, as the `given-js-delta` skill
+describes, or every delta report lists it removed and added.
 
 **No base to compare with**, as on a branch that adopts Given.js? Audit the whole suite. Start with
 the scenarios whose tests the branch changed, then go through the rest file by file.
@@ -173,6 +173,6 @@ The fixes are in the authoring skill's
 problems as one combined finding, not one per instance. A wording you would simply have chosen
 differently is out of scope.
 
-_These files ship in the `@given-js/vitest` package: change them there. Edits to a project's installed
-copy or pnpm link are lost when the package is upgraded or the skills are reinstalled, so keep a
-project's own conventions in its instructions file._
+_These files ship in the `@given-js/vitest` and `@given-js/playwright` packages alike: change them
+there. Edits to a project's installed copy or pnpm link are lost when the package is upgraded or the
+skills are reinstalled, so keep a project's own conventions in its instructions file._

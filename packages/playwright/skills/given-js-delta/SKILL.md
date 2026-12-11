@@ -29,24 +29,25 @@ would list its newer changes in reverse. Pass
 
 ## Getting the two reports
 
-Both must come from runs of the whole suite: a scenario that a partial run left out reads as removed,
-and one that `vitest -t` left out as skipped. Use committed reports or CI's, if it kept them.
-Otherwise build each in a git worktree:
+Both must come from runs of the whole suite: a scenario that a partial run left out reads as
+removed, and one that `vitest -t` left out as skipped. Under Playwright, run every project the
+config runs: a scenario that ran in one project has no project column. Use committed reports or
+CI's, if it kept them. Otherwise build each in a git worktree:
 
     git worktree add <scratch>/before <BEFORE_SHA>
     cd <scratch>/before
     <install the dependencies as the project does>
-    GIVEN_OUTPUT=<scratch>/before-report npx vitest run
+    GIVEN_OUTPUT=<scratch>/before-report npx vitest run    # or: npx playwright test
 
 - With several Vitest projects, add `--project <name>` and read
   `<scratch>/before-report/<name>/report.json`.
 - Unset `GITHUB_SHA`, `CI_COMMIT_SHA` and `BUILDKITE_COMMIT` for that run, or the report carries the
   current commit's SHA.
 - Run `npx given delta` from the current checkout, so it reads the current rename log.
-- **One Given.js and one Vitest version for both.** Another version can narrate a test or name its
+- **One Given.js and one runner version for both.** Another version can narrate a test or name its
   cases differently. On a schema version refusal or a version warning, install the current versions
-  in the older worktree and write its report again. If the older suite can't run under them, no delta
-  spans the change: say so.
+  in the older worktree and write its report again. If the older suite can't run under them, no
+  delta spans the change: say so.
 
 ## Reading the delta
 
@@ -101,7 +102,8 @@ new = "suite"
 rev = "8d41e07c2a9f4b6e1d3c5a7f9e0b2d4c6a8f1e35"
 ```
 
-- `old` and `new` are scenario `id`s from the two reports, which never name a case. Renaming a
+- `old` and `new` are scenario `id`s from the two reports, which never name a case. Copy them from
+  the reports: a Playwright `id` joins its parts with `›`, not `>`. Renaming a
   `describe` or moving a file changes the `id` of every scenario in it: write an entry for each that
   the delta doesn't pair by its title.
 - `cases` maps old case IDs to new ones. List only the changed ones.
@@ -120,6 +122,6 @@ A scenario that shows as changed in every delta holds a per-run value, such as a
 generated ID, in a step, cell or attachment. The fixes are in the authoring skill's
 [scenarios.md](../given-js-authoring/references/scenarios.md), under "Arrangement".
 
-_These files ship in the `@given-js/vitest` package: change them there. Edits to a project's installed
-copy or pnpm link are lost when the package is upgraded or the skills are reinstalled, so keep a
-project's own conventions in its instructions file._
+_These files ship in the `@given-js/vitest` and `@given-js/playwright` packages alike: change them
+there. Edits to a project's installed copy or pnpm link are lost when the package is upgraded or the
+skills are reinstalled, so keep a project's own conventions in its instructions file._

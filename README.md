@@ -37,9 +37,10 @@ argument, unwraps `cases(…)`, and nothing else changes.
 </p>
 
 **Status:** in development. Nothing is published yet. Under Vitest and Playwright Test, recording,
-parameter tables, merged shards, and term refs resolved against a Markdown glossary, with a typed
-module of term handles generated from it, or against a glossary declared in code, work. Under Vitest
-alone, so do shared `Given` steps from `beforeAll` hooks and the agent skills. The design is
+parameter tables, merged shards, term refs resolved against a Markdown glossary, with a typed
+module of term handles generated from it, or against a glossary declared in code, the `given`
+command and the agent skills work. Under Vitest alone, so do shared `Given` steps from `beforeAll`
+hooks. The design is
 [docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md),
 and [Playwright's](docs/specs/2026-11-27-typescript-playwright-design.md) builds on it. Stories come
 later, with [a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).

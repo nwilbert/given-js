@@ -1,9 +1,9 @@
 # Report JSON shape
 
 A run writes one `report.json` with five top-level keys: `$schema`, `metadata`, `scenarios[]` (one
-entry per `scenario()` test, a `test.for`'s cases grouped into one), `glossary` (`null` without one)
-and `stories[]`, which Given.js leaves empty. The JSON Schema at the `$schema` URL lists every field
-and its type. This page holds what the field names don't say.
+entry per `scenario()` test, the cases of a `test.for` or a Playwright loop grouped into one),
+`glossary` (`null` without one) and `stories[]`, which Given.js leaves empty. The JSON Schema at the
+`$schema` URL lists every field and its type. This page holds what the field names don't say.
 
 A delta JSON (`metadata.kind` is `"delta"`, not `"report"`) is no report: `npx given delta <file>`
 renders it.
@@ -12,7 +12,10 @@ renders it.
 
 - **A scenario's `id` is its test file, its `describe` titles and its title**, joined with `>`
   (`tests/cart.test.ts > checkout > An empty cart is refused`). Retitling a test therefore changes
-  its `id`. A `test.for`'s title is the one in the source, `$col` placeholders included.
+  its `id`. A `test.for`'s title is the one in the source, `$col` placeholders included. Under
+  Playwright the parts are joined with `›`, and a loop's title is its template as written
+  (`coffee.spec.ts › Paying ${euros} €`). A scenario that ran in several Playwright projects has
+  the project as its first parameter column.
 - **A grouped scenario's cases share its `id`.** Each case's `id` (`named(…)`'s, or one made from its
   values), `node_id` and status are in `parameters.cases[]`. The steps come from a case that passed.
 - **A `groupCases: false` scenario names its one case in `case_identity`**: `{id, node_id}`, `null` on

@@ -269,7 +269,10 @@ extend `ReportOptions` with what is its own, such as Vitest's `locale`. The fall
 `@given-js/playwright` installs the `given` command too, the same one: `npx given report`,
 `citations` and `delta` render and compare a Playwright suite's reports, and `given skills install`
 copies the same skills. A project that installs both adapters gets two `given` bins, of which its
-package manager links one, so the command is Core's and both bins run it.
+package manager links one, so the command is Core's and both bins run it. For the same reason the
+skills are one set that speaks of both runners, written in `@given-js/vitest` and copied into
+`@given-js/playwright`, where a Playwright suite's setup, loops, hooks, projects and shards have a
+reference of their own: two sets that differed would collide in `.claude/skills`.
 
 `given glossary` reads the glossary option where the reporter takes it, from the options of the
 `@given-js/playwright/reporter` entry. Playwright has no public way to load its config, so Node
@@ -315,4 +318,3 @@ sharded and not.
   fixture alone, where pytest-given grafts it into every one. Nothing public says which fixtures a
   test uses.
 - **A `locale` option**, which `fmt` would need in the workers.
-- **The agent skills** teach Vitest suites only.
