@@ -2,13 +2,17 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { startVitest, type Vitest } from 'vitest/node';
 import { nestedCoverage } from './nested-coverage.ts';
 import { given } from '../src/plugin.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from './golden.ts';
 import { runner } from './run-fixtures.ts';
+
+// This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:
+// 5 seconds for a test, 10 for a hook.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 const conditions = ['@given-js/source'];
 const source = fileURLToPath(new URL('../src/index.ts', import.meta.url)).replaceAll('\\', '/');

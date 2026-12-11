@@ -23,6 +23,10 @@ import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from './golden.ts';
 import { runFixtures, runner } from './run-fixtures.ts';
 
+// This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:
+// 5 seconds for a test, 10 for a hook.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 function outputDir(): string {
   return join(mkdtempSync(join(tmpdir(), 'given-')), 'reports');
 }

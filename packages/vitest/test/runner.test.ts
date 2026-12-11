@@ -1,11 +1,15 @@
 import { narrationText } from '@given-js/core';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { TestModule } from 'vitest/node';
 import type { GivenResult } from '../src/meta.ts';
 import { given } from '../src/plugin.ts';
 import { moduleErrors, runFixtures, runner } from './run-fixtures.ts';
+
+// This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:
+// 5 seconds for a test, 10 for a hook.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 function results(modules: TestModule[]) {
   const byName = new Map<string, Record<string, unknown>>();
