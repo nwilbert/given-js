@@ -39,7 +39,7 @@ argument, unwraps `cases(…)`, and nothing else changes.
 **Status:** in development. Nothing is published yet. Under Vitest, recording, parameter tables,
 shared `Given` steps from `beforeAll` hooks, term refs resolved against a Markdown glossary, with
 a typed module of term handles generated from it, or against a glossary declared in code, merged
-shards, and the authoring and reviewing skills work. The design is
+shards, and the agent skills work. The design is
 [docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md),
 and Vitest is the first runner. Stories come later, with
 [a spec of their own](docs/specs/proposed/2026-12-04-typescript-stories-design.md).

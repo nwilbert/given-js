@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from 'node:fs';
@@ -203,9 +204,9 @@ const USAGE =
   '       given <report|citations|delta> [<argument>...]\n';
 
 describe('npx given skills install', () => {
-  const skills = ['given-js-authoring', 'given-js-reviewing'];
+  const skills = readdirSync(fileURLToPath(new URL('../skills/', import.meta.url)));
 
-  test('writes both bundled skills', async () => {
+  test('writes every bundled skill', async () => {
     const run = await given(mkdtempSync(join(tmpdir(), 'given-cli-')), [
       'skills',
       'install',

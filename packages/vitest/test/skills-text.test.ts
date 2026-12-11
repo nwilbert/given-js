@@ -18,8 +18,14 @@ function markdown(dir: string): string[] {
 }
 
 describe('the bundled skills', () => {
-  test('are the authoring and reviewing skills', () => {
-    expect(skills.sort()).toEqual(['given-js-authoring', 'given-js-reviewing']);
+  test('are one per task: writing, reading, citing, comparing and reviewing', () => {
+    expect(skills.sort()).toEqual([
+      'given-js-authoring',
+      'given-js-citing',
+      'given-js-delta',
+      'given-js-navigating',
+      'given-js-reviewing',
+    ]);
   });
 
   test.for(skills)('%s has front matter naming it, described by when to use it', (skill) => {
@@ -27,6 +33,22 @@ describe('the bundled skills', () => {
     const front = /^---\nname: (.+)\ndescription: (.+)\n---\n/.exec(text);
     expect(front?.[1]).toBe(skill);
     expect(front?.[2]).toMatch(/^Use when /);
+  });
+
+  test("send no reader to pytest-given's own skills, which speak of pytest", () => {
+    const named = markdown(root).filter((file) =>
+      /pytest-given(-(authoring|citing|delta|navigating|reviewing)| skills)\b/.test(
+        readFileSync(file, 'utf8'),
+      ),
+    );
+    expect(named).toEqual([]);
+  });
+
+  test('name only skills that are bundled', () => {
+    const named = markdown(root).flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/\bgiven-js-[a-z]+\b/g)].map(([name]) => name),
+    );
+    expect([...new Set(named)].filter((name) => !skills.includes(name))).toEqual([]);
   });
 
   test('link only to files that exist', () => {

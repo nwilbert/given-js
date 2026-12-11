@@ -117,8 +117,8 @@ export default function Home(): ReactNode {
           <li>
             The same report as pytest-given's, so its{' '}
             <a href={`${pytestGiven}/html-report/`}>HTML report</a>,{' '}
-            <a href={`${pytestGiven}/delta-report/`}>delta report</a>,{' '}
-            <a href={`${pytestGiven}/guide/citations/`}>citations</a> and agent skills work on it.
+            <a href={`${pytestGiven}/delta-report/`}>delta report</a> and{' '}
+            <a href={`${pytestGiven}/guide/citations/`}>citations</a> work on it.
           </li>
         </ul>
 

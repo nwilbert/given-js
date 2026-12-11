@@ -77,11 +77,9 @@ project that installs the plugin counts, so a plain project beside it runs along
 write no report until `vitest --merge-reports <dir>` merges their blobs; with several projects,
 the merge takes `--project <name>` too and writes that project's report.
 
-Reading, citing and comparing the report are pytest-given's, whose `report`, `citations` and `delta`
-commands `npx given` runs through uv, which has to be installed: `npx given report <report.json>`
-renders it, and pytest-given's `pytest-given-navigating`,
-`pytest-given-citing` and `pytest-given-delta` skills (installed by `pytest-given skills install`)
-work on Given.js's report as on any other.
+`npx given report <report.json>` renders it, through uv, which has to be installed. To answer
+questions from a report, cite it from a document or compare two, use the `given-js-navigating`,
+`given-js-citing` and `given-js-delta` skills.
 
 ## Verify before committing
 
@@ -93,12 +91,12 @@ Run Vitest the way the project does, such as `pnpm test` or `npx vitest run`.
   stale. Run it before the tests, which regenerate the module.
 - If Markdown documents cite the report, run
   `npx given citations check <documents> --report reports/given/report.json` and hand its
-  citation findings to the `pytest-given-citing` skill. It recognizes report links by the URL the
-  plugin's `reportUrl` option stores in the report, or the one `--report-url` names. A changed step under the same narration
-  changes no citation, so reread each sentence that `citations check --covering <scenario id>`
-  lists, with the scenario's `id` from the report.
+  citation findings to the `given-js-citing` skill. It recognizes report links by the URL the
+  plugin's `reportUrl` option stores in the report, or the one `--report-url` names. A changed step
+  under the same narration changes no citation, so reread each sentence that the same command lists
+  with `--covering '<scenario id>'`, the scenario's `id` from the report.
 - If the project keeps a rename log (`given-renames.toml`), record a renamed test, case or term in
-  it, as the `pytest-given-delta` skill describes.
+  it, as the `given-js-delta` skill describes.
 
 Reviewing someone else's narration rather than writing your own? Use the `given-js-reviewing`
 skill. It restates these rules as a review rubric.

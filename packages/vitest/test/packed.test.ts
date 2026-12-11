@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -127,7 +128,7 @@ test('the packed given bin checks the table glossary example', { timeout: 120_00
 test('the packed given bin installs the bundled skills', { timeout: 120_000 }, async () => {
   const dest = join(project, 'agent-skills');
   await pnpm(['exec', 'given', 'skills', 'install', '--dest', 'agent-skills'], project);
-  for (const skill of ['given-js-authoring', 'given-js-reviewing']) {
+  for (const skill of readdirSync(join(repo, 'packages', 'vitest', 'skills'))) {
     expect(existsSync(join(dest, skill, 'SKILL.md'))).toBe(true);
   }
 });

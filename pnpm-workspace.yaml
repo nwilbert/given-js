@@ -12,7 +12,8 @@ overrides:
 
 permissions:
   '@given-js/vitest':
-    skills: [given-js-authoring, given-js-reviewing]
+    skills:
+      [given-js-authoring, given-js-citing, given-js-delta, given-js-navigating, given-js-reviewing]
 
 skills:
   dirs:

@@ -956,7 +956,7 @@ release, against Vitest 5. This spec moved here when the repository was created.
 - **Self-report**: the TypeScript packages' own tests narrated with them, in [its spec](2026-12-06-self-report-design.md).
 
 **Skills.** pytest-given's skills say `pytest` and Python spellings throughout, so Given.js ships
-its own, `given-js-authoring` and `given-js-reviewing` in `@given-js/vitest`'s `skills/`.
+its own in `@given-js/vitest`'s `skills/`, one for each of pytest-given's five.
 `npx given skills install` mirrors them into `.claude/skills` (`--dest` names another directory),
 and `--check` reports drift, as pytest-given's `skills install` does:
 
@@ -970,8 +970,14 @@ and `--check` reports drift, as pytest-given's `skills install` does:
   Python test function and exists only in the plugin, so a reviewer opens the test file at each
   scenario's `source`.
 
-pytest-given's navigating, citing and delta skills work on any report JSON. Given.js's skills say
-how to write one (`output`) and then point to them.
+- **Navigating** answers questions from the report JSON. It says what differs from a pytest report,
+  such as an `id` made of titles and the scenarios `vitest -t` marks as skipped.
+- **Citing** and **delta** run pytest-given's commands through `npx given`. A title is part of the
+  `id`, so a placeholder citation names the slug, which needs no encoding, and the rename log matters
+  for every retitled test.
+
+They name no skill of pytest-given's: installing one would take an unlocked pytest-given, and a
+project would have two sets that disagree on the runner.
 
 ## Phases
 

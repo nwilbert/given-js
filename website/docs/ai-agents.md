@@ -9,12 +9,16 @@ and people review that narration in the report before the test code behind it.
 
 ## Agent skills
 
-Two [Agent Skills](https://agentskills.io) ship in `@given-js/vitest`. They teach an agent to work
+Five [Agent Skills](https://agentskills.io) ship in `@given-js/vitest`. They teach an agent to work
 with Given.js as this documentation describes:
 
 - **`given-js-authoring`:** writing scenarios and glossary terms, and converting plain Vitest tests
   into scenarios.
 - **`given-js-reviewing`:** checking step text against the code it narrates.
+- **`given-js-navigating`:** learning a codebase from its report, and finding the scenarios that cover
+  a behavior, tag or term.
+- **`given-js-citing`:** citing scenarios from a Markdown document, and repairing citations.
+- **`given-js-delta`:** comparing the reports of two commits or releases, and recording renames.
 
 Install them into your repository, where Claude Code and other harnesses that follow the format
 find them:
@@ -27,10 +31,6 @@ They land in `.claude/skills/`, or in the directory `--dest` names. Reinstalling
 overwrites them, so keep your own conventions in your project's instructions file. `--check` fails
 when the installed skills differ from the package's, for a CI guard. See
 [The given command](./reference/given-command.md#given-skills-install).
-
-pytest-given's own skills read, cite and compare reports, and work on Given.js's report as on any
-other: `pytest-given-navigating`, `pytest-given-citing` and `pytest-given-delta`, installed by
-`pytest-given skills install`.
 
 ### Linking them with pnpm
 
@@ -47,7 +47,8 @@ Code, for example. pnpm records the answers in `pnpm-workspace.yaml`:
 ```yaml
 permissions:
   '@given-js/vitest':
-    skills: [given-js-authoring, given-js-reviewing]
+    skills:
+      [given-js-authoring, given-js-citing, given-js-delta, given-js-navigating, given-js-reviewing]
 
 skills:
   dirs:

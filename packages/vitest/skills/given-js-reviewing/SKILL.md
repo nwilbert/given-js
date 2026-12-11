@@ -20,11 +20,10 @@ Run Vitest the way the project does. `npx given` runs pytest-given's `report`, `
 
 **If Markdown documents cite the report**, run
 `npx given citations check <documents> --report <report.json>` and hand its citation findings
-to pytest-given's `pytest-given-citing` skill. It recognizes report links by the URL the plugin's
+to the `given-js-citing` skill. It recognizes report links by the URL the plugin's
 `reportUrl` option stores, or the one `--report-url` names. Where a cited scenario's title or
-behavior changed, run `npx given citations update`, then reread each sentence that
-`citations check --covering <scenario id>` lists, unresolved links included: the claim may no longer
-hold. A narrated citation's body is the behavior its document claims, and a defining citation's the
+behavior changed, run `npx given citations update`, then reread each sentence that `check` lists with
+`--covering '<scenario id>'`, unresolved links included: the claim may no longer hold. A narrated citation's body is the behavior its document claims, and a defining citation's the
 meaning, so a contradiction is a false claim. A document without citations is no finding.
 
 ## 1. Semantic audit: step text against step code
@@ -39,7 +38,7 @@ means its code needs another check. A changed step's code under unchanged narrat
 sign of drift: the behavior changed, but the spec didn't. If the merge target has moved since the
 branch left it, judge vocabulary and actions against the code under test as it will be after the
 merge. If the project keeps a rename log (`given-renames.toml`), a scenario the diff removes and
-adds back under a new title needs an entry there, as the `pytest-given-delta` skill describes, or
+adds back under a new title needs an entry there, as the `given-js-delta` skill describes, or
 every delta report lists it removed and added.
 
 **No base to compare with**, as on a branch that adopts Given.js? Audit the whole suite. Start with
