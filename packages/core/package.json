@@ -30,7 +30,8 @@
   },
   "files": [
     "dist",
-    "pytest-given"
+    "pytest-given",
+    "src"
   ],
   "dependencies": {
     "markdown-it": "14.3.3",

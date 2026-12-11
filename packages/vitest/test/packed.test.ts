@@ -15,7 +15,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { publint } from 'publint';
@@ -84,6 +84,20 @@ describe.for(packages)('the packed %s package', (name) => {
     const tarball = join(root, tarballs[name]);
     await pnpm(['exec', 'attw', tarball, '--profile', 'esm-only', '--format', 'ascii'], repo);
   });
+});
+
+test.for(packages)('the packed %s package ships the sources its source maps name', (name) => {
+  const adapter = realpathSync(join(project, 'node_modules', '@given-js', 'vitest'));
+  const dist = join(adapter, '..', name, 'dist');
+  const maps = readdirSync(dist, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.map'))
+    .map((file) => join(dist, file));
+  expect(maps).not.toEqual([]);
+  const missing = maps.flatMap((map) => {
+    const { sources } = JSON.parse(readFileSync(map, 'utf8')) as { sources: string[] };
+    return sources.map((source) => join(dirname(map), source)).filter((file) => !existsSync(file));
+  });
+  expect(missing).toEqual([]);
 });
 
 describe.for(examples)('the %s example against the packed packages', ([name, config]) => {

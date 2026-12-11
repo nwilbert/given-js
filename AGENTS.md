@@ -115,7 +115,8 @@ only through `@given-js/core`.
   resolve through it, so tests and the type checker see the sources directly. `publishConfig`
   replaces `exports` on publish, so the condition never ships.
 - **The build.** Each package's `tsconfig.build.json` emits `dist/` with declarations. `pnpm build`
-  builds them in reference order with `tsc -b`.
+  builds them in reference order with `tsc -b`. The packages ship `src/` too, for `dist/`'s source
+  maps to point at: without it, Vitest warns about each one.
 - **Tests** live in each package's `test/` and run from the root config (`pnpm test`, or
   `pnpm test <path>` for some), which Node loads under the `@given-js/source` condition, so the
   self-report's plugin is the sources too: `pnpm exec vitest` would load the plugin from `dist/`.
