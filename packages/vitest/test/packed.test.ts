@@ -8,12 +8,14 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
@@ -128,6 +130,17 @@ test('the packed given bin installs the bundled skills', { timeout: 120_000 }, a
   for (const skill of ['given-js-authoring', 'given-js-reviewing']) {
     expect(existsSync(join(dest, skill, 'SKILL.md'))).toBe(true);
   }
+});
+
+test('the packed core ships the script and the lock it runs pytest-given with', async () => {
+  const adapter = realpathSync(join(project, 'node_modules', '@given-js', 'vitest'));
+  const module = join(adapter, '..', 'core', 'dist', 'report', 'pytest-given.js');
+  const { LOCKED_PYTEST_GIVEN } = (await import(pathToFileURL(module).href)) as {
+    LOCKED_PYTEST_GIVEN: string[];
+  };
+  const script = LOCKED_PYTEST_GIVEN.at(-1) ?? '';
+  expect(existsSync(script)).toBe(true);
+  expect(existsSync(`${script}.lock`)).toBe(true);
 });
 
 /**

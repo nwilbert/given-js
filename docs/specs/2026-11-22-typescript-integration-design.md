@@ -900,10 +900,10 @@ environment variable naming a directory, a run writes nothing. With one, it writ
 
 `formats` (`html`, `md`), or `GIVEN_FORMATS`, also renders the report at the end of the run
 through the command in `GIVEN_REPORT_COMMAND`, defaulting to
-`uvx pytest-given==<version the release was tested with> report`, with `--exclude-newer` holding
-pytest-given's dependencies, which it pins by range only, to those uploaded before a date the
-release was tested with. A missing `uvx` is a warning
-with the manual command printed, never a failed run. On Windows, a command that cannot start adds
+the pytest-given the release was tested with. Core ships a script that runs it and the script's uv
+lock, which pins pytest-given and its dependencies by version and hash, and `uv run` refuses a
+package that differs; `uvx` would not, since it takes hashes without checking them. A missing
+`uv` is a warning with the manual command printed, never a failed run. On Windows, a command that cannot start adds
 that a `.cmd` launcher such as `npx` runs through `cmd /c`, since Node.js starts none by itself. The
 JSON is written either way.
 

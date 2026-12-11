@@ -1,33 +1,17 @@
 import { execFile } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
+import { LOCKED_PYTEST_GIVEN } from './pytest-given.ts';
 
 export type ReportFormat = 'html' | 'md';
 
-// The release CI renders the examples with (scripts/pytest-given.ts), so users get the tested
-// one. The two pins move together.
-export const PYTEST_GIVEN_VERSION = '0.7.1';
-// pytest-given's own dependencies, which it pins by range only, as uploaded before this time, so a
-// release published since cannot reach a user's run. Moved by hand, in both files.
-export const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '2026-12-06T00:00:00Z';
-const DEFAULT_COMMAND = [
-  'uvx',
-  '--exclude-newer',
-  PYTEST_GIVEN_DEPENDENCIES_BEFORE,
-  // pytest-given itself is pinned by version, which can move without the date.
-  '--exclude-newer-package',
-  'pytest-given=false',
-  `pytest-given==${PYTEST_GIVEN_VERSION}`,
-  'report',
-];
-
 /**
  * The command that renders a report: `GIVEN_REPORT_COMMAND`, split on spaces outside quotes, or
- * uvx's. A backslash is no escape, so a quoted Windows path stays as written.
+ * the locked one's. A backslash is no escape, so a quoted Windows path stays as written.
  */
 export function renderCommand(): string[] {
   const configured = process.env.GIVEN_REPORT_COMMAND?.trim();
-  if (!configured) return DEFAULT_COMMAND;
+  if (!configured) return [...LOCKED_PYTEST_GIVEN, 'report'];
   return [...configured.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
     ([, double, single, bare]) => double ?? single ?? bare ?? '',
   );

@@ -58,9 +58,9 @@ scenario's heading, so that moving a test changes nothing in it.
 - **`--report-url`** overrides the report's public URL, which the citations it copies use.
 
 With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders
-next to `report.json` itself, through `uvx pytest-given report`. It runs the pytest-given release
-Given.js was tested with, and resolves its dependencies as uploaded by then, so a release published
-since never runs in your build. When rendering fails, the run warns and keeps the JSON. It renders
+next to `report.json` itself, through [uv](https://docs.astral.sh/uv/). It runs the pytest-given
+release Given.js was tested with, and Given.js ships a lock of it and its dependencies: uv refuses a
+package whose hash differs, so a release published since never runs in your build. When rendering fails, the run warns and keeps the JSON. It renders
 without the options above; for those, run `pytest-given report` yourself.
 
 `GIVEN_REPORT_COMMAND` names another command, such as `pytest-given report` where pytest-given is

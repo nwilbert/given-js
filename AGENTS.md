@@ -181,11 +181,12 @@ says how to run the site, write its pages and cut a version of the docs.
 - The Vitest peer range starts at the lowest version CI proves (`GIVEN_PACKED_VITEST=minimum`).
   Raise its lower bound when the code starts using a newer Vitest API.
 - `@types/node` stays at the oldest supported Node.js.
-- pytest-given is pinned twice, in `scripts/pytest-given.ts` for the scripts and in Core's
-  `report/render.ts` for the reporter's `formats`, and the two move together. So does
-  `PYTEST_GIVEN_DEPENDENCIES_BEFORE` beside each, the upload date uv resolves pytest-given's own
-  dependencies by. Move that date only when a pytest-given release needs a newer dependency (CI's
-  render job then fails) or one of them ships a fix that matters.
+- pytest-given is pinned in `packages/core/pytest-given/pytest-given.py`, a script Core ships with
+  its lock, `pytest-given.py.lock`: users and our scripts run that one, every package checked
+  against its hash. After changing the pin, run
+  `uv lock --script packages/core/pytest-given/pytest-given.py`, with `--upgrade` to update
+  pytest-given's own dependencies too. The script's `exclude-newer` keeps out a dependency
+  released in the last two weeks, as the rule on published dependencies below asks.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
   lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release. A package

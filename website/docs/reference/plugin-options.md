@@ -23,8 +23,8 @@ export default defineConfig({
 | `reportUrl` |                             | none                     | Where the published report lives, which pytest-given's citations recognize links by.                                                                  |
 | `locale`    |                             | `en-US`                  | The locale `fmt`'s `Intl` options use.                                                                                                                |
 
-`GIVEN_REPORT_COMMAND` names the command `formats` renders with, `uvx pytest-given report` with
-pinned versions by default; see [Rendering](../reports/producing-reports.md#rendering).
+`GIVEN_REPORT_COMMAND` names the command `formats` renders with, by default the pytest-given release
+Given.js was tested with, locked by hash; see [Rendering](../reports/producing-reports.md#rendering).
 
 ## `glossary`
 

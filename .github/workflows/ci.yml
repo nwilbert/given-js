@@ -71,6 +71,8 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       # No install: the script needs only Node.js and uv, since it renders the committed reports.
       - run: node scripts/render-examples.ts
+      # Rendering reads the lock as it is, so a pin changed without relocking shows only here.
+      - run: uv lock --check --script packages/core/pytest-given/pytest-given.py
 
   self-report:
     name: The self-report is current

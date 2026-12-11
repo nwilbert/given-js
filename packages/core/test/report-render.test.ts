@@ -3,13 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import {
-  PYTEST_GIVEN_DEPENDENCIES_BEFORE,
-  PYTEST_GIVEN_VERSION,
-  renderCommand,
-  renderFormats,
-  requestedFormats,
-} from '../src/report/render.ts';
+import { renderCommand, renderFormats, requestedFormats } from '../src/report/render.ts';
 
 const fake = fileURLToPath(new URL('fixtures/render/fake-report.mjs', import.meta.url));
 
@@ -90,24 +84,15 @@ describe('renderFormats', () => {
 });
 
 describe('renderCommand', () => {
-  test('defaults to uvx with the pytest-given and dependencies CI renders the examples with', () => {
+  test('defaults to the pytest-given Core ships the lock of, built from no source', () => {
     vi.stubEnv('GIVEN_REPORT_COMMAND', '');
-    expect(renderCommand()).toEqual([
-      'uvx',
-      '--exclude-newer',
-      PYTEST_GIVEN_DEPENDENCIES_BEFORE,
-      '--exclude-newer-package',
-      'pytest-given=false',
-      `pytest-given==${PYTEST_GIVEN_VERSION}`,
-      'report',
-    ]);
-    const script = readFileSync(
-      new URL('../../../scripts/pytest-given.ts', import.meta.url),
-      'utf8',
-    );
-    expect(script).toContain(`export const PYTEST_GIVEN_VERSION = '${PYTEST_GIVEN_VERSION}';`);
-    expect(script).toContain(
-      `const PYTEST_GIVEN_DEPENDENCIES_BEFORE = '${PYTEST_GIVEN_DEPENDENCIES_BEFORE}';`,
+    const command = renderCommand();
+    const script = command.at(-2) ?? '';
+    expect(command).toEqual(['uv', 'run', '--frozen', '--no-build', '--script', script, 'report']);
+    const [, pinned] = /"pytest-given==([^"]+)"/.exec(readFileSync(script, 'utf8')) ?? [];
+    expect(pinned).toBeDefined();
+    expect(readFileSync(`${script}.lock`, 'utf8')).toContain(
+      `name = "pytest-given"\nversion = "${String(pinned)}"\n`,
     );
   });
 

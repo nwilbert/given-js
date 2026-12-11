@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import console from 'node:console';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
-import { PYTEST_GIVEN_VERSION } from './pytest-given.ts';
+import { PYTEST_GIVEN_SCRIPT, PYTEST_GIVEN_VERSION } from './pytest-given.ts';
 
 const ROOT = new URL('../', import.meta.url);
 const WORKFLOWS = '.github/workflows/';
@@ -136,7 +136,7 @@ async function pytestGivenUpdates(): Promise<Update[]> {
   const pin = {
     name: 'pytest-given',
     current: PYTEST_GIVEN_VERSION,
-    file: 'scripts/pytest-given.ts',
+    file: PYTEST_GIVEN_SCRIPT,
   };
   return outdated([pin], new Map([[pin.name, info.version]]));
 }
