@@ -1,29 +1,47 @@
 import { describe, expect, test } from 'vitest';
-import { type CapturedStep, type ScenarioResult, stepTitle } from '@given-js/core';
+import { type CapturedStep, type Phase, type ScenarioResult, stepTitle } from '@given-js/core';
 import type { TestResult, TestStep } from '@playwright/test/reporter';
+import { stepKey } from '../src/recording.ts';
 import { scenarioResults } from '../src/results.ts';
 import { scenario } from '../src/scenario.ts';
 import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
 
-/** A given step, as recorded; `in` names the fixture that narrated it. */
+/**
+ * A given step, as recorded; `in` names the fixture that narrated it, and `inner` makes it a helper
+ * that narrates a step of its own.
+ */
 interface Narrated {
   text: string;
   in?: string;
+  inner?: string;
 }
 
-const given = (text: string): CapturedStep => ({
+const given = (text: string, children: CapturedStep[] = []): CapturedStep => ({
   phase: 'given',
   narration: { parts: [{ kind: 'literal', value: text }] },
-  children: [],
+  children,
   attachments: [],
 });
 
 /** A result whose setup narrated `steps`, in `worker` as the `nth` test to start there. */
 function ran(worker: number, nth: number, steps: Narrated[], silent: string[] = []): TestResult {
-  const recorded = steps.map((step) => given(step.text));
+  // Each of Given.js's steps in Playwright's tree, at a line of its own, as the fixture mirrors it.
+  const mirrored: Record<string, Phase> = {};
+  let line = 10;
+  const mirror = (step: CapturedStep, inner: TestStep[] = []): TestStep => {
+    const title = stepTitle(step.phase, step.narration);
+    line += 1;
+    mirrored[stepKey(title, { line, column: 1 })] = step.phase;
+    return fakeStep('test.step', title, { steps: inner, line });
+  };
+  const recorded = steps.map((step) => given(step.text, step.inner ? [given(step.inner)] : []));
   const tree = steps.map((step, i): TestStep => {
-    const line = fakeStep('test.step', stepTitle('given', recorded[i]?.narration ?? { parts: [] }));
-    return step.in ? fakeStep('fixture', step.in, { steps: [line], line: 1 }) : line;
+    const own = recorded[i] ?? given('');
+    const lines = mirror(
+      own,
+      own.children.map((child) => mirror(child)),
+    );
+    return step.in ? fakeStep('fixture', step.in, { steps: [lines], line: 1 }) : lines;
   });
   const unnarrated = silent.map((name) => fakeStep('fixture', name, { line: 1 }));
   return fakeResult(
@@ -32,7 +50,7 @@ function ran(worker: number, nth: number, steps: Narrated[], silent: string[] = 
       startTime: new Date(nth),
       steps: [fakeStep('hook', 'Before Hooks', { steps: [...unnarrated, ...tree] })],
     },
-    { file: 'C:/suite/coffee.spec.ts', recorded: { steps: recorded, unread: [] }, mirrored: {} },
+    { file: 'C:/suite/coffee.spec.ts', recorded: { steps: recorded, unread: [] }, mirrored },
   );
 }
 
@@ -108,6 +126,26 @@ describe("a worker fixture's given steps", () => {
       ran(1, 1, [tank]),
     );
     expect(narrated(cases).slice(2)).toEqual([[], ['a full tank']]);
+  });
+
+  test("keep a helper's own step, though the next step has its title", () => {
+    const filling = { ...tank, inner: 'a cup' };
+    const inMug = { text: 'a cup', in: 'mug' };
+    const cases = loop(ran(0, 1, [clean, filling, inMug]), ran(0, 2, [clean, inMug]));
+    const all = ['a clean machine', 'a full tank', 'a cup'];
+    expect(narrated(cases)).toEqual([all, all]);
+  });
+
+  test("are not a step of the suite's own that has the title of one", () => {
+    const own = fakeStep('test.step', 'Given a full tank', { line: 99 });
+    const result = ran(0, 1, [tank, cup]);
+    const [hooks] = result.steps;
+    hooks?.steps.unshift(fakeStep('fixture', 'beans', { steps: [own], line: 1 }));
+    const cases = loop(result, ran(0, 2, [], ['beans']));
+    expect(narrated(cases)).toEqual([
+      ['a full tank', 'a cup'],
+      ['a full tank', 'a cup'],
+    ]);
   });
 
   test('stay where they are while every case narrated them itself', () => {

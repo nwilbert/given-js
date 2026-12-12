@@ -3,7 +3,7 @@
 // get them too, as pytest-given grafts a module-scoped fixture's steps into every test using it.
 import { type CapturedStep, scenarioKey, type ScenarioResult, stepTitle } from '@given-js/core';
 import type { TestCase, TestResult, TestStep } from '@playwright/test/reporter';
-import { recordingOf } from './recording.ts';
+import { type Recording, recordingOf, stepKey } from './recording.ts';
 
 /** A scenario's case and the attempt it reports. */
 export interface ReportedCase {
@@ -111,21 +111,33 @@ function* replayedSteps(
 /** The fixtures a test set up before its body, each with the given steps it recorded. */
 function setupsIn(result: TestResult): Map<string, CapturedStep[]> {
   const setups = new Map<string, CapturedStep[]>();
+  const recording = recordingOf(result);
   // The steps of hooks come first, in the order Playwright's step tree lists them.
-  const recorded = [...(recordingOf(result)?.recorded?.steps ?? [])];
+  const recorded = [...(recording?.recorded?.steps ?? [])];
+  const mirrored = recording?.mirrored ?? {};
   const visit = (step: TestStep, around: string | null): void => {
     const fixture = step.category === 'fixture' ? fixtureKey(step) : around;
     const steps = fixture === null ? [] : (setups.get(fixture) ?? []);
     if (fixture !== null) setups.set(fixture, steps);
     const [next] = recorded;
-    if (next && step.title === stepTitle(next.phase, next.narration)) {
+    // Found as the hook refusals find it; the steps inside it are its own, a helper's.
+    if (next && isMirrored(step, next, mirrored)) {
       steps.push(next);
       recorded.shift();
+      return;
     }
     for (const inner of step.steps) visit(inner, fixture);
   };
   for (const step of result.steps) if (step.title === 'Before Hooks') visit(step, null);
   return setups;
+}
+
+/** Whether `step` of Playwright's tree is the mirror of the recorded step `next`. */
+function isMirrored(step: TestStep, next: CapturedStep, mirrored: Recording['mirrored']): boolean {
+  const title = stepTitle(next.phase, next.narration);
+  if (step.title !== title) return false;
+  // A step whose call site could not be captured was mirrored without a location.
+  return !step.location || mirrored[stepKey(title, step.location)] === next.phase;
 }
 
 function fixtureKey({ title, location }: TestStep): string {
