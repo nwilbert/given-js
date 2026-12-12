@@ -88,7 +88,7 @@ export async function glossary(
     : await readFound(adapters, read);
   refuseUnread(args.runnerOptions, configs, adapters);
   const generated: Generating[] = [];
-  for (const { adapter, glossary, root } of configs) {
+  for (const { adapter, glossary, root } of args.config ? configs : generatingOnes(configs)) {
     if (isCodeGlossary(glossary)) {
       throw new GivenError(
         'a glossary declared in code has nothing to generate; its handles are its exports.',
@@ -107,6 +107,14 @@ export async function glossary(
     else lines.push(sync.status === 'written' ? `wrote ${shown}.` : `${shown} is up to date.`);
   }
   return { lines, stale };
+}
+
+/** The configs found that generate a module; all of them where none does, for their refusals. */
+function generatingOnes(configs: AdapterConfig[]): AdapterConfig[] {
+  const generating = configs.filter(
+    ({ glossary }) => !isCodeGlossary(glossary) && glossary?.generate !== undefined,
+  );
+  return generating.length > 0 ? generating : configs;
 }
 
 type Read = (adapter: Adapter, file: string | undefined) => Promise<AdapterConfig | null>;

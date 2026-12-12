@@ -59,7 +59,7 @@ function project(
   {
     playwright = null,
     installed = true,
-  }: { playwright?: GlossaryOption | null; installed?: boolean } = {},
+  }: { playwright?: GlossaryOption | null | undefined; installed?: boolean } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), 'given-command-'));
   copyFileSync(glossaryFixture, join(root, 'GLOSSARY.md'));
@@ -145,6 +145,16 @@ describe('npx given glossary', () => {
         'module, since each imports its term handles from its own adapter.\n',
     });
     expect(existsSync(join(root, 'pg.ts'))).toBe(false);
+  });
+
+  test.for<[string, GlossaryOption | undefined]>([
+    ['no glossary', undefined],
+    ['a glossary that generates nothing', { file: 'GLOSSARY.md', format: 'table' }],
+    ['a glossary declared in code', { module: 'language.ts' }],
+  ])('passes over a config it finds with %s, beside one that generates', async ([, option]) => {
+    const root = project(['vitest.config.ts', 'playwright.config.ts'], { playwright: option });
+    const result = await given(root, ['glossary'], reader(generating('unit/pg.ts')));
+    expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote unit/pg.ts.\n', stderr: '' });
   });
 
   test('passes over the config of a runner whose adapter the project does not install', async () => {

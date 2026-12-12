@@ -29,8 +29,9 @@ glossary, without a test run. It reads the option where a run does:
 
 Without `--config`, it reads the config that each runner whose adapter the project installs finds
 by itself in the working directory, as the runner would (`vitest.config.*` or `vite.config.*`,
-`playwright.config.*`). `--config` names one, of the runner its name starts with (`vitest`, `vite` or
-`playwright`), or else of the only adapter the project installs.
+`playwright.config.*`), and passes over those whose glossary generates no module, unless none
+does. `--config` names one, of the runner its name starts with (`vitest`, `vite` or `playwright`),
+or else of the only adapter the project installs.
 
 Each adapter's module imports its term handles from that adapter, so a project with both gives each
 runner a module of its own: `given glossary` refuses two configs that generate the same one.

@@ -65,8 +65,8 @@ given({
 
 - `npx given <report|citations|delta> …` runs pytest-given's command of that name, through uv.
 - `npx given glossary [--config <file>] [--configLoader <bundle|runner|native>] [--check]` writes or
-  checks the generated glossary module of each Vitest and Playwright config it finds, or of the one
-  `--config` names. `--configLoader` is Vitest's own option: pass the one the project's test command
+  checks the generated glossary module of each Vitest and Playwright config it finds that generates
+  one, or of the one `--config` names. `--configLoader` is Vitest's own option: pass the one the project's test command
   passes.
 - `npx given skills install [--dest <dir>] [--check]` installs these skills, into `.claude/skills`
   by default.
