@@ -25,13 +25,18 @@ export interface CommandAdapter {
   readGlossaryConfig(
     file: string | undefined,
     options: Readonly<Record<string, string>>,
-  ): Promise<GlossaryConfig | null>;
+  ): Promise<GlossaryConfig | WithoutGiven | null>;
 }
 
 export interface GlossaryConfig {
   glossary: GlossaryOption | undefined;
   /** The directory the option's paths are relative to. */
   root: string;
+}
+
+/** A config that uses no Given.js, with the refusal of it where the command needs it. */
+export interface WithoutGiven {
+  withoutGiven: string;
 }
 
 /** What Core knows of an adapter before it loads one: the package, and how its configs' names start. */
@@ -53,6 +58,8 @@ export interface Adapter extends KnownAdapter {
 interface AdapterConfig extends GlossaryConfig {
   adapter: Adapter;
 }
+
+type ConfigRead = AdapterConfig | (WithoutGiven & { adapter: Adapter });
 
 /** A config whose glossary generates a module. */
 interface Generating {
@@ -77,20 +84,21 @@ export async function glossary(
   adapters: Adapter[],
   cwd: string,
 ): Promise<{ lines: string[]; stale: string[] }> {
-  const read = async (adapter: Adapter, file: string | undefined) => {
+  const readOne = async (adapter: Adapter, file: string | undefined) => {
     const { options } = adapter.command;
     const given = Object.entries(args.runnerOptions).filter(([name]) => name in options);
     const config = await adapter.command.readGlossaryConfig(file, Object.fromEntries(given));
     return config && { adapter, ...config };
   };
-  let configs: AdapterConfig[];
+  let read: ConfigRead[];
   if (args.config) {
     const file = resolve(cwd, args.config);
-    const config = await read(adapterOf(file, adapters, cwd), file);
+    const config = await readOne(adapterOf(file, adapters, cwd), file);
     invariant(config, 'an adapter reads the config it is given, or fails');
-    configs = [config];
-  } else configs = await readFound(adapters, read);
-  refuseUnread(args.runnerOptions, configs, adapters);
+    read = [config];
+  } else read = await readFound(adapters, readOne);
+  refuseUnread(args.runnerOptions, read, adapters);
+  const configs = usingGiven(read);
   const generated: Generating[] = [];
   for (const { adapter, glossary, root } of args.config ? configs : generatingOnes(configs)) {
     if (isCodeGlossary(glossary)) {
@@ -113,6 +121,16 @@ export async function glossary(
   return { lines, stale };
 }
 
+/** The configs that use Given.js. Where none does, refuses the first. */
+function usingGiven(read: ConfigRead[]): AdapterConfig[] {
+  const configs = read.filter((config): config is AdapterConfig => !('withoutGiven' in config));
+  const [first] = read;
+  if (configs.length === 0 && first && 'withoutGiven' in first) {
+    throw new GivenError(first.withoutGiven);
+  }
+  return configs;
+}
+
 /** The configs found that generate a module; all of them where none does, for their refusals. */
 function generatingOnes(configs: AdapterConfig[]): AdapterConfig[] {
   const generating = configs.filter(({ glossary }) => generatesModule(glossary));
@@ -122,9 +140,9 @@ function generatingOnes(configs: AdapterConfig[]): AdapterConfig[] {
 /** The config each runner finds by itself, of the adapters the project installs. */
 async function readFound(
   adapters: Adapter[],
-  read: (adapter: Adapter, file: undefined) => Promise<AdapterConfig | null>,
-): Promise<AdapterConfig[]> {
-  const configs: AdapterConfig[] = [];
+  read: (adapter: Adapter, file: undefined) => Promise<ConfigRead | null>,
+): Promise<ConfigRead[]> {
+  const configs: ConfigRead[] = [];
   for (const adapter of adapters) {
     const config = await read(adapter, undefined);
     if (config) configs.push(config);
@@ -165,7 +183,7 @@ function adapterOf(file: string, adapters: Adapter[], cwd: string): Adapter {
 /** Refuses a runner's option where the command read no config of that runner. */
 function refuseUnread(
   given: Record<string, string>,
-  configs: AdapterConfig[],
+  configs: ConfigRead[],
   adapters: Adapter[],
 ): void {
   for (const name of Object.keys(given)) {

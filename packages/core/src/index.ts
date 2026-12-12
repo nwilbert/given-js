@@ -41,7 +41,7 @@ export { findProjectRoot } from './report/metadata.ts';
 export { posix, relPath } from './paths.ts';
 export { requestedOutput } from './report/write.ts';
 export { givenCommand, type OwnAdapter } from './command/main.ts';
-export type { CommandAdapter, GlossaryConfig } from './command/glossary.ts';
+export type { CommandAdapter, GlossaryConfig, WithoutGiven } from './command/glossary.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';
 export { GivenError, isRefusal, messageOf, prefixed } from './errors.ts';
 export { readWorkerGlossary } from './glossary/read.ts';

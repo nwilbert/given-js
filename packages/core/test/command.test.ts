@@ -34,16 +34,19 @@ function given(cwd: string, args: string[], vitest: CommandAdapter = reader(null
 
 /**
  * A Vitest adapter whose configs hand back `glossary`, recording each read's arguments. Without
- * `--config`, it finds a vitest.config.ts.
+ * `--config`, it finds a vitest.config.ts. With `glossary` null, the config fails to load.
  */
-function reader(glossary: GlossaryOption | null | undefined, calls: unknown[][] = []) {
+function reader(glossary: GlossaryOption | Unused | null | undefined, calls: unknown[][] = []) {
   return {
     runner: 'Vitest',
     options: { configLoader: ['bundle', 'runner', 'native'] },
     readGlossaryConfig(file: string | undefined, options: Readonly<Record<string, string>>) {
       calls.push([file, options]);
       if (!file && !existsSync('vitest.config.ts')) return Promise.resolve(null);
-      if (glossary === null) throw new Error('the Vitest config has no Given.js.');
+      if (glossary === null) throw new Error('the Vitest config fails to load.');
+      if (glossary === WITHOUT_GIVEN) {
+        return Promise.resolve({ withoutGiven: 'the Vitest config has no plugin.' });
+      }
       return Promise.resolve({ glossary, root: process.cwd() } satisfies GlossaryConfig);
     },
   } satisfies CommandAdapter;
@@ -61,7 +64,7 @@ function project(
     playwright = null,
     installed = true,
   }: {
-    playwright?: GlossaryOption | null | undefined;
+    playwright?: GlossaryOption | Unused | null | undefined;
     installed?: boolean | 'without command';
   } = {},
 ) {
@@ -83,11 +86,17 @@ function project(
         'export const options = {};\n' +
         'export async function readGlossaryConfig(file) {\n' +
         "  if (!file && !existsSync('playwright.config.ts')) return null;\n" +
-        `  return { glossary: ${JSON.stringify(playwright)}, root: process.cwd() };\n}\n`,
+        (playwright === WITHOUT_GIVEN
+          ? "  return { withoutGiven: 'the Playwright config has no reporter.' };\n}\n"
+          : `  return { glossary: ${JSON.stringify(playwright)}, root: process.cwd() };\n}\n`),
     );
   }
   return root;
 }
+
+/** What a reader hands back for a config that uses no Given.js. */
+const WITHOUT_GIVEN = 'without Given.js';
+type Unused = typeof WITHOUT_GIVEN;
 
 function moduleOf(root: string, path: string): string {
   return readFileSync(join(root, path), 'utf8');
@@ -160,6 +169,44 @@ describe('npx given glossary', () => {
     const root = project(['vitest.config.ts', 'playwright.config.ts'], { playwright: option });
     const result = await given(root, ['glossary'], reader(generating('unit/pg.ts')));
     expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote unit/pg.ts.\n', stderr: '' });
+  });
+
+  test(
+    'passes over a config it finds that uses no Given.js, beside one that does',
+    scenario(),
+    async () => {
+      Given`a project with both adapters, and a Vitest config without the ${Gj.Plugin.l}`;
+      Given`a Playwright config whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s}`;
+      const root = project(['vitest.config.ts', 'playwright.config.ts'], {
+        playwright: generating('pg.ts'),
+      });
+      When`the ${Gj['Given command'].l} runs as given glossary`;
+      const result = await given(root, ['glossary'], reader(WITHOUT_GIVEN));
+      Then`it writes the module the ${Gj.Reporter.l} would`;
+      expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
+    },
+  );
+
+  test('passes over a Playwright config without Given.js beside a Vitest one with it', async () => {
+    const root = project(['vitest.config.ts', 'playwright.config.ts'], {
+      playwright: WITHOUT_GIVEN,
+    });
+    const result = await given(root, ['glossary'], reader(generating('pg.ts')));
+    expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
+  });
+
+  test('fails for the configs it finds where none uses Given.js, and for one --config names', async () => {
+    const root = project(['vitest.config.ts', 'playwright.config.ts'], {
+      playwright: WITHOUT_GIVEN,
+    });
+    const vitest = reader(WITHOUT_GIVEN);
+    expect(await given(root, ['glossary'], vitest)).toEqual({
+      code: 2,
+      stdout: '',
+      stderr: 'Given.js: the Vitest config has no plugin.\n',
+    });
+    const named = await given(root, ['glossary', '--config', 'playwright.config.ts'], vitest);
+    expect(named.stderr).toBe('Given.js: the Playwright config has no reporter.\n');
   });
 
   test('passes over the config of a runner whose adapter the project does not install', async () => {
@@ -299,7 +346,7 @@ describe('npx given glossary', () => {
     expect(run).toEqual({
       code: 2,
       stdout: '',
-      stderr: 'Given.js: the Vitest config has no Given.js.\n',
+      stderr: 'Given.js: the Vitest config fails to load.\n',
     });
   });
 

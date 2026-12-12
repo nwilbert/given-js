@@ -4,7 +4,13 @@
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { GivenError, type GlossaryConfig, messageOf, relPath } from '@given-js/core';
+import {
+  GivenError,
+  type GlossaryConfig,
+  messageOf,
+  relPath,
+  type WithoutGiven,
+} from '@given-js/core';
 import type { GivenOptions } from './reporter.ts';
 
 const REPORTER = '@given-js/playwright/reporter';
@@ -16,7 +22,9 @@ export const runner = 'Playwright';
 export const options: Readonly<Record<string, readonly string[]>> = {};
 
 /** The reporter's glossary option, relative to the config's directory, as the reporter reads it. */
-export async function readGlossaryConfig(file: string | undefined): Promise<GlossaryConfig | null> {
+export async function readGlossaryConfig(
+  file: string | undefined,
+): Promise<GlossaryConfig | WithoutGiven | null> {
   const cwd = process.cwd();
   const path = file ?? CONFIGS.map((name) => join(cwd, name)).find((p) => existsSync(p));
   if (!path) return null;
@@ -29,7 +37,8 @@ export async function readGlossaryConfig(file: string | undefined): Promise<Glos
     );
   }
   const entry = reportersOf(config).find(([name]) => name === REPORTER);
-  if (!entry) throw new GivenError(`the Playwright config has no ${REPORTER} among its reporters.`);
+  if (!entry)
+    return { withoutGiven: `the Playwright config has no ${REPORTER} among its reporters.` };
   return { glossary: entry[1]?.glossary, root: dirname(path) };
 }
 

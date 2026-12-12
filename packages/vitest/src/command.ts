@@ -1,5 +1,5 @@
 // What `npx given glossary` reads from a Vitest config, through Vitest's own config resolution.
-import { GivenError, type GlossaryConfig } from '@given-js/core';
+import type { GlossaryConfig, WithoutGiven } from '@given-js/core';
 import type { GivenOptions } from './reporter.ts';
 
 const CONFIG_LOADERS = ['bundle', 'runner', 'native'] as const;
@@ -13,7 +13,7 @@ export const options = { configLoader: CONFIG_LOADERS };
 export async function readGlossaryConfig(
   file: string | undefined,
   { configLoader }: Readonly<Record<string, string>>,
-): Promise<GlossaryConfig | null> {
+): Promise<GlossaryConfig | WithoutGiven | null> {
   // Imported here, so the bin's other commands never load Vitest.
   const { resolveConfig } = await import('vitest/node');
   // Without `file`, Vitest finds the config as `vitest` would; no root, so one the config sets applies.
@@ -24,7 +24,7 @@ export async function readGlossaryConfig(
   });
   if (config.configFile === undefined) return null;
   const plugin = config.plugins.find((p) => p.name === 'given-js');
-  if (!plugin) throw new GivenError('the Vitest config has no given() plugin.');
+  if (!plugin) return { withoutGiven: 'the Vitest config has no given() plugin.' };
   const { options } = plugin.api as { options: GivenOptions };
   return { glossary: options.glossary, root: config.root };
 }

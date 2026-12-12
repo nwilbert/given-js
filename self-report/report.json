@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-12T17:07:03.934Z",
+    "timestamp": "2026-12-12T18:19:55.754Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.0.0"
       }
     ],
-    "commit_sha": "addd5c99e445bfcf8ab14170032db5dfe2fb774c",
+    "commit_sha": "ace3079e35edbc3c26998b93ab2b8b874fdc617a",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 19,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -149,7 +149,126 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 116
+        "line": 125
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/command.test.ts > npx given glossary > passes over a config it finds that uses no Given.js, beside one that does",
+      "narration": {
+        "text": "passes over a config it finds that uses no Given.js, beside one that does",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "command.test.ts",
+        "npx given glossary"
+      ],
+      "case_identity": null,
+      "slug": "command/passes-over-a-config-it-finds-that-uses-no-given-js-beside-one-that-does",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 10,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a project with both adapters, and a Vitest config without the plugin",
+            "parts": [
+              {
+                "value": "a project with both adapters, and a Vitest config without the "
+              },
+              {
+                "term_id": "plugin",
+                "display": "plugin"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a Playwright config whose reporter generates term handles",
+            "parts": [
+              {
+                "value": "a Playwright config whose "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " generates "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handles"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the given command runs as given glossary",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " runs as given glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the module the reporter would",
+            "parts": [
+              {
+                "value": "it writes the module the "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " would"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/command.test.ts",
+        "line": 176
       },
       "story_ids": [],
       "pins": null
@@ -223,7 +342,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 186
+        "line": 233
       },
       "story_ids": [],
       "pins": null
@@ -245,7 +364,7 @@
       "slug": "command/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 67,
+      "duration_ms": 64,
       "steps": [
         {
           "phase": "given",
@@ -308,7 +427,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 387
+        "line": 434
       },
       "story_ids": [],
       "pins": null
@@ -330,7 +449,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -445,7 +564,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 6,
       "steps": [
         {
           "phase": "given",
@@ -759,7 +878,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -966,7 +1085,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1212,7 +1331,7 @@
       "slug": "e2e/a-step-shows-in-playwright-s-step-tree-at-its-own-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1428,7 +1547,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 834,
+      "duration_ms": 836,
       "steps": [
         {
           "phase": "given",
@@ -1538,7 +1657,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1084,
+      "duration_ms": 1095,
       "steps": [
         {
           "phase": "given",
@@ -1671,7 +1790,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3167,
+      "duration_ms": 3068,
       "steps": [
         {
           "phase": "given",
@@ -1851,7 +1970,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1965,
+      "duration_ms": 1949,
       "steps": [
         {
           "phase": "given",
@@ -1925,7 +2044,7 @@
       "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -2091,7 +2210,7 @@
       "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 355,
+      "duration_ms": 345,
       "steps": [
         {
           "phase": "given",
@@ -2202,7 +2321,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1172,
+      "duration_ms": 1037,
       "steps": [
         {
           "phase": "given",
@@ -2315,7 +2434,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 870,
+      "duration_ms": 915,
       "steps": [
         {
           "phase": "given",
@@ -2515,7 +2634,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 296,
+      "duration_ms": 298,
       "steps": [
         {
           "phase": "given",
@@ -2937,7 +3056,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3241,
+      "duration_ms": 3184,
       "steps": [
         {
           "phase": "given",

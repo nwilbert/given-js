@@ -8,6 +8,14 @@
 - **when** the «given command» runs as given glossary
 - **then** it writes the module the «reporter» would, importing from the Playwright adapter
 
+## ✓ passes over a config it finds that uses no Given.js, beside one that does
+`packages/core/test/command.test.ts > npx given glossary > passes over a config it finds that uses no Given.js, beside one that does`
+
+- **given** a project with both adapters, and a Vitest config without the «plugin»
+- **given** a Playwright config whose «reporter» generates «term handles»
+- **when** the «given command» runs as given glossary
+- **then** it writes the module the «reporter» would
+
 ## ✓ refuses a runner's option where it reads no config of that runner
 `packages/core/test/command.test.ts > npx given glossary > refuses a runner's option where it reads no config of that runner`
 
