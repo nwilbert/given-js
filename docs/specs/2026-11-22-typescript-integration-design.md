@@ -632,7 +632,13 @@ tests:
   that installs two adapters gets one command whichever bin its package manager links. Reading a
   runner's config is the adapter's job, since Core imports no runner: Core imports the adapter's
   `command` entry, the bin's own or the other as the project installs it
-  ([Playwright's](2026-11-27-typescript-playwright-design.md#the-given-command)).
+  ([Playwright's](2026-11-27-typescript-playwright-design.md#the-given-command)). The entry names
+  the runner and the options only its configs take, such as `--configLoader`, which the command
+  refuses when it reads no config of that runner, and reads the config `--config` names or the one
+  its runner finds by itself: Vitest's `resolveConfig` finds it as `vitest` does, while Playwright,
+  which offers no way to, has its adapter look for the files it would.
+  Core keeps only what it needs before it can import an entry: each adapter's package, and how the
+  names of its configs start, so that `--config` picks one or names the adapter a project lacks.
 
 pytest-given needs no such command: a Python glossary is read when the test module is imported, and
 `g['Guest']` looks the term up by name at runtime, so nothing is generated and nothing goes stale.

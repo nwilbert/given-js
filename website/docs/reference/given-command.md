@@ -20,15 +20,16 @@ Writes the module of term handles that the `glossary.generate` option names, fro
 glossary, without a test run. It reads the option where a run does:
 
 - **Vitest:** from the plugin's options, in the Vitest config, which it loads as `vitest` would.
-  `--configLoader` is Vitest's own option of that name.
+  `--configLoader` is Vitest's own option of that name. The command takes it only where the project
+  installs `@given-js/vitest`, and refuses it when it reads no Vitest config.
 - **Playwright:** from the options of the `@given-js/playwright/reporter` entry in the Playwright
   config. Playwright offers no way to load its config to another program, so Node imports it, a
   TypeScript config with Node's type stripping: one that needs Playwright's own transform, such as a
   CommonJS config that reads `__dirname`, fails to load.
 
-Without `--config`, it reads every config in the working directory that a runner finds by itself
-(`vitest.config.*`, `vite.config.*`, `playwright.config.*`) and whose adapter the project
-installs. `--config` names one, of the runner its name starts with (`vitest`, `vite` or
+Without `--config`, it reads the config that each runner whose adapter the project installs finds
+by itself in the working directory, as the runner would (`vitest.config.*` or `vite.config.*`,
+`playwright.config.*`). `--config` names one, of the runner its name starts with (`vitest`, `vite` or
 `playwright`), or else of the only adapter the project installs.
 
 Each adapter's module imports its term handles from that adapter, so a project with both gives each

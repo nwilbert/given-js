@@ -5,12 +5,10 @@ import console from 'node:console';
 import { fileURLToPath } from 'node:url';
 import { installSkills } from '../packages/core/src/command/skills.ts';
 
-export const SKILLS = fileURLToPath(new URL('../packages/vitest/skills/', import.meta.url));
-export const COPY = fileURLToPath(new URL('../packages/playwright/skills/', import.meta.url));
+const SKILLS = fileURLToPath(new URL('../packages/vitest/skills/', import.meta.url));
+const COPY = fileURLToPath(new URL('../packages/playwright/skills/', import.meta.url));
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const removed = installSkills(SKILLS, COPY).filter((line) => !line.startsWith('wrote '));
-  console.log(
-    [...removed, 'Copied packages/vitest/skills/ into packages/playwright/skills/.'].join('\n'),
-  );
-}
+const removed = installSkills(SKILLS, COPY).filter((line) => !line.startsWith('wrote '));
+console.log(
+  [...removed, 'Copied packages/vitest/skills/ into packages/playwright/skills/.'].join('\n'),
+);

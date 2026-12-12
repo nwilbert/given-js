@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { apiExports } from '../../../test/api-reference.ts';
 
 const root = fileURLToPath(new URL('../skills/', import.meta.url));
 const skills = readdirSync(root);
@@ -64,13 +65,7 @@ describe('the bundled skills', () => {
 
   test('the API reference names only what @given-js/vitest exports', async () => {
     const exported = Object.keys(await import('../src/index.ts'));
-    const api = readFileSync(join(root, 'given-js-authoring', 'references', 'api.md'), 'utf8');
-    const table = api.split('## Exports')[1]?.split('\n## ')[0] ?? '';
-    const named = table
-      .split('\n')
-      .filter((line) => line.startsWith('| `'))
-      .flatMap((line) => [...(line.split('|')[1] ?? '').matchAll(/`([A-Za-z]\w*)/g)])
-      .map((match) => match[1] ?? '');
+    const named = apiExports(root);
     expect(named.length).toBeGreaterThan(0);
     expect(named.filter((name) => !exported.includes(name))).toEqual([]);
     expect(exported.filter((name) => !named.includes(name))).toEqual([]);

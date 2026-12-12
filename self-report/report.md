@@ -8,6 +8,13 @@
 - **when** the «given command» runs as given glossary
 - **then** it writes the module the «reporter» would, importing from the Playwright adapter
 
+## ✓ refuses a runner's option where it reads no config of that runner
+`packages/core/test/command.test.ts > npx given glossary > refuses a runner's option where it reads no config of that runner`
+
+- **given** a project with both adapters, and only a Playwright config
+- **when** the «given command» runs as given glossary with Vitest's --configLoader
+- **then** it fails, naming the runner the option is for, and writes nothing
+
 ## ✓ given report has pytest-given render the report
 `packages/core/test/command.test.ts > npx given report, citations and delta > given report has pytest-given render the report`
 

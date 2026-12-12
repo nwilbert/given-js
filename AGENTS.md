@@ -122,8 +122,10 @@ only through `@given-js/core`.
 
 - **One `given` command.** Both adapters install a `given` bin, and a project may install both, so
   each bin runs Core's `givenCommand` and ships the same skills: whichever its package manager
-  links behaves alike. What only a runner can do, reading its config, is the adapter's `command`
-  entry, which Core imports from the bin's own adapter or resolves from the project for the other.
+  links behaves alike. What only a runner knows, the options only it takes and how to find and read
+  its config, is the adapter's `command` entry, which Core imports from the
+  bin's own adapter or resolves from the project for the other. Core's `ADAPTERS` keeps only what
+  it needs before that import: the package, and how its configs' names start.
 
 - **Settings across adapters.** A setting a user sets, which means the same in every adapter, is
   resolved in Core: the report's `output` and `formats` with their `GIVEN_OUTPUT` and

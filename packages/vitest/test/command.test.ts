@@ -9,10 +9,11 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import { givenCommand } from '@given-js/core';
+import { runGiven } from '../../../test/given-command.ts';
+import type { Exit } from '../../../test/golden.ts';
 import * as command from '../src/command.ts';
 import { given as plugin } from '../src/plugin.ts';
 import type { GivenOptions } from '../src/reporter.ts';
@@ -21,30 +22,11 @@ const glossaryFixture = fileURLToPath(
   new URL('../../core/test/fixtures/glossary/table/GLOSSARY.md', import.meta.url),
 );
 
-interface Exit {
-  code: number;
-  stdout: string;
-  stderr: string;
-}
+const skills = fileURLToPath(new URL('../skills/', import.meta.url));
 
-/** Runs `given` in `cwd`, as pytest-given's CLI tests do with monkeypatch.chdir and capsys. */
-async function given(cwd: string, args: string[]): Promise<Exit> {
-  const exit = { code: -1, stdout: '', stderr: '' };
-  const capture = (stream: 'stdout' | 'stderr') =>
-    vi.spyOn(process[stream], 'write').mockImplementation((chunk: string | Uint8Array) => {
-      exit[stream] += String(chunk);
-      return true;
-    });
-  const spies = [capture('stdout'), capture('stderr')];
-  const previous = process.cwd();
-  process.chdir(cwd);
-  try {
-    exit.code = await givenCommand(args, { adapter: '@given-js/vitest', command, skills });
-    return exit;
-  } finally {
-    process.chdir(previous);
-    for (const spy of spies) spy.mockRestore();
-  }
+/** Runs `given` in `cwd` as this adapter's bin does. */
+function given(cwd: string, args: string[]): Promise<Exit> {
+  return runGiven(cwd, args, { adapter: '@given-js/vitest', command, skills });
 }
 
 /**
@@ -59,17 +41,11 @@ function config(options: GivenOptions | null, extra = ''): string {
 
 /** A project in the temp directory whose config's plugin options are `options`. */
 function project(options: GivenOptions | null): string {
-  const root = mkdtempSync(join(tmpdir(), 'given-cli-'));
+  const root = mkdtempSync(join(tmpdir(), 'given-vitest-command-'));
   copyFileSync(glossaryFixture, join(root, 'GLOSSARY.md'));
   writeFileSync(join(root, 'vitest.config.mjs'), config(options));
   return root;
 }
-
-const skills = fileURLToPath(new URL('../skills/', import.meta.url));
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 const withModule: GivenOptions = {
   glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
@@ -115,6 +91,20 @@ describe('npx given glossary', () => {
     ).toEqual({ code: 0, stdout: 'Given.js: wrote sub/tests/pg.generated.ts.\n', stderr: '' });
   });
 
+  test('finds the config Vitest would, without --config', async () => {
+    const root = project(null);
+    writeFileSync(join(root, 'vite.config.mjs'), config(withModule));
+    // Vitest prefers vitest.config over vite.config.
+    expect((await given(root, glossaryArgs)).stderr).toContain('has no given() plugin');
+  });
+
+  test('without a config Vitest finds, says so', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'given-vitest-command-'));
+    expect((await given(empty, glossaryArgs)).stderr).toBe(
+      'Given.js: found no Vitest config here; name one with --config.\n',
+    );
+  });
+
   test('fails without the plugin', async () => {
     expect(await given(project(null), glossaryArgs)).toEqual({
       code: 2,
@@ -132,7 +122,10 @@ describe('npx given glossary', () => {
 });
 
 test('npx given skills install writes every skill the package bundles', async () => {
-  const run = await given(mkdtempSync(join(tmpdir(), 'given-cli-')), ['skills', 'install']);
+  const run = await given(mkdtempSync(join(tmpdir(), 'given-vitest-command-')), [
+    'skills',
+    'install',
+  ]);
   expect(run.code).toBe(0);
   for (const skill of readdirSync(skills)) {
     expect(run.stdout).toContain(`wrote .claude/skills/${skill}/SKILL.md\n`);

@@ -1,55 +1,28 @@
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, test, vi } from 'vitest';
-import { givenCommand } from '@given-js/core';
+import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import * as command from '../src/command.ts';
 import type { GivenOptions } from '../src/reporter.ts';
+import { runGiven } from '../../../test/given-command.ts';
+import type { Exit } from '../../../test/golden.ts';
+import { temp } from './run-playwright.ts';
 
 const glossaryFixture = fileURLToPath(
   new URL('../../core/test/fixtures/glossary/table/GLOSSARY.md', import.meta.url),
 );
 const skills = fileURLToPath(new URL('../skills/', import.meta.url));
 
-interface Exit {
-  code: number;
-  stdout: string;
-  stderr: string;
-}
-
 /** Runs `given` in `cwd` as this adapter's bin does. */
-async function given(cwd: string, args: string[]): Promise<Exit> {
-  const exit = { code: -1, stdout: '', stderr: '' };
-  const capture = (stream: 'stdout' | 'stderr') =>
-    vi.spyOn(process[stream], 'write').mockImplementation((chunk: string | Uint8Array) => {
-      exit[stream] += String(chunk);
-      return true;
-    });
-  const spies = [capture('stdout'), capture('stderr')];
-  const previous = process.cwd();
-  process.chdir(cwd);
-  try {
-    exit.code = await givenCommand(args, { adapter: '@given-js/playwright', command, skills });
-    return exit;
-  } finally {
-    process.chdir(previous);
-    for (const spy of spies) spy.mockRestore();
-  }
+function given(cwd: string, args: string[]): Promise<Exit> {
+  return runGiven(cwd, args, { adapter: '@given-js/playwright', command, skills });
 }
 
 /** A project in the temp directory whose Playwright config is `config`, written as a module. */
 function project(config: string, name = 'playwright.config.mjs'): string {
-  const root = mkdtempSync(join(tmpdir(), 'given-playwright-command-'));
+  const root = temp('command');
   copyFileSync(glossaryFixture, join(root, 'GLOSSARY.md'));
   writeFileSync(join(root, name), config);
   return root;
@@ -82,7 +55,7 @@ describe('npx given glossary', () => {
   });
 
   test('resolves the glossary against the directory of the config --config names', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'given-playwright-command-'));
+    const root = temp('command');
     const e2e = join(root, 'e2e');
     mkdirSync(e2e);
     copyFileSync(glossaryFixture, join(e2e, 'GLOSSARY.md'));
@@ -112,6 +85,12 @@ describe('npx given glossary', () => {
     );
   });
 
+  test('without a config Playwright finds, says so', async () => {
+    expect((await given(temp('command'), ['glossary'])).stderr).toBe(
+      'Given.js: found no Playwright config here; name one with --config.\n',
+    );
+  });
+
   test('finds the config Playwright would, without --config', async () => {
     const root = project('export default {};\n', 'playwright.config.js');
     writeFileSync(join(root, 'package.json'), '{ "type": "module" }');
@@ -119,26 +98,10 @@ describe('npx given glossary', () => {
     // Playwright prefers .js over .mjs.
     expect((await given(root, ['glossary'])).stderr).toContain('has no @given-js/playwright');
   });
-
-  test('without a config of its own, says so', async () => {
-    const empty = mkdtempSync(join(tmpdir(), 'given-playwright-command-'));
-    const previous = process.cwd();
-    process.chdir(empty);
-    try {
-      await expect(command.readGlossaryConfig(undefined)).rejects.toThrow(
-        'found no playwright.config here; name one with --config.',
-      );
-    } finally {
-      process.chdir(previous);
-    }
-  });
 });
 
 test('npx given skills install writes every skill the package bundles', async () => {
-  const run = await given(mkdtempSync(join(tmpdir(), 'given-playwright-command-')), [
-    'skills',
-    'install',
-  ]);
+  const run = await given(temp('command'), ['skills', 'install']);
   expect(run.code).toBe(0);
   for (const skill of readdirSync(skills)) {
     expect(run.stdout).toContain(`wrote .claude/skills/${skill}/SKILL.md\n`);

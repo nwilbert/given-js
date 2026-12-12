@@ -34,14 +34,16 @@ export function given(options: GivenOptions = {}): Plugin {
       const glossary = options.glossary;
       if (isCodeGlossary(glossary) || !glossary?.generate) return;
       const root = server.config.root;
-      syncGlossaryModule(glossary, root, '@given-js/vitest', 'write');
+      // The module imports its handles from the adapter: pnpm does not let a suite resolve Core.
+      const sync = () => syncGlossaryModule(glossary, root, '@given-js/vitest', 'write');
+      sync();
       const file = resolve(root, glossary.file);
       // One save can fire several events (Windows does), so an error is logged once until fixed.
       let logged: string | null = null;
       const regenerate = (path: string) => {
         if (resolve(path) !== file) return;
         try {
-          syncGlossaryModule(glossary, root, '@given-js/vitest', 'write');
+          sync();
           logged = null;
         } catch (error) {
           const message = messageOf(error);
