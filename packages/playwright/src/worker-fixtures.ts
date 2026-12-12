@@ -117,7 +117,8 @@ class FixtureGraph {
         this.callAt(location).callee === callee ? this.namesIn(location, 'hook') : [],
       );
     const before = result.steps.find((step) => step.title === BEFORE_HOOKS);
-    const passed = before?.steps.every((step) => step.category !== 'hook' || !step.error);
+    // A hook or fixture that failed ends the setup, so the function's fixtures may not be set up.
+    const passed = before?.steps.every((step) => !step.error);
     return this.ordered([
       ...shown.filter((name) => this.automatic.has(name)),
       ...hookUses('beforeEach'),

@@ -253,9 +253,10 @@ fixtures, gets its steps before all of its own, whichever test set it up.
   destructure: the function at the test's location, and each hook at the call that declared it,
   where the hook's step in the test's step tree points. Every test-scoped fixture the test uses, an
   automatic one or a hook's too, is set up in the test itself, so its step tree shows them all. A
-  case uses what the hooks its step tree shows use, and what its function uses once its hooks
-  passed: a case that failed or was skipped before then set none of that up, and gets no steps for
-  it.
+  case uses what the hooks its step tree shows use, and what its function uses once its hooks ran
+  and its fixtures were set up without failing: a case that failed or was skipped before then set
+  none of that up, and gets no steps for it. A fixture whose setup began still uses what it
+  depends on, which Playwright set up first.
 - **What a fixture uses.** The step tree shows each fixture Playwright sets up, titled
   `Fixture "…"`, at the `extend(…)` or `use(…)` call that defined it. The reporter reads that
   call's object literal: each fixture's name, its function (`fn`, `[fn, options]` or a method) and

@@ -20,7 +20,7 @@ const at = (needle: string): Location => siteIn(source, needle);
  */
 type Node =
   | string
-  | { fixture: string; at?: string; inside: Node[] }
+  | { fixture: string; at?: string; inside: Node[]; failed?: boolean }
   | { hook: string; inside: Node[]; failed: boolean }
   | { helper: string; inner: string }
   | { own: string };
@@ -78,12 +78,12 @@ function ran(
       );
     }
     if ('own' in node) return fakeStep('test.step', node.own, { line: 1 });
+    const error = node.failed ? { error: { message: 'Error: broken' } } : {};
     if ('fixture' in node) {
       const title = `Fixture ${JSON.stringify(node.fixture)}`;
       const location = node.at === undefined ? undefined : at(node.at);
-      return fakeStep('fixture', title, { steps: node.inside.map(tree), location });
+      return fakeStep('fixture', title, { steps: node.inside.map(tree), location, ...error });
     }
-    const error = node.failed ? { error: { message: 'Error: broken' } } : {};
     return fakeStep('hook', 'a hook', {
       steps: node.inside.map(tree),
       location: at(node.hook),
@@ -167,16 +167,21 @@ describe("a worker fixture's given steps", () => {
     ).toEqual([['beans 0'], ['beans 0', 'water', 'a full tank']]);
   });
 
-  test("stay out of a case whose hooks failed before its function, a beforeAll's and one that never ran", () => {
+  test("stay out of a case whose hooks or fixtures failed before its function, a beforeAll's and one that never ran", () => {
     const failed: Node = { hook: 'beforeEach(() =>', inside: [], failed: true };
     expect(
       narrated([
         scenarioOf('beans', ran([beans])),
         scenarioOf('both', ran([failed])),
+        scenarioOf(
+          'both',
+          ran([{ fixture: 'broken', at: 'extend<', inside: [], failed: true }]),
+          'fx',
+        ),
         scenarioOf('none', ran([hook('beforeAll')])),
         { ...scenarioOf('tank', ran([])), results: [] },
       ]),
-    ).toEqual([['beans'], [], [], undefined]);
+    ).toEqual([['beans'], [], [], [], undefined]);
   });
 
   test('are none where only tests without scenario(…) set the fixture up', () => {
