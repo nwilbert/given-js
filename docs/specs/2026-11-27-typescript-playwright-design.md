@@ -60,9 +60,11 @@ so a helper's error points at the line that threw, as under Vitest.
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture is set up inside the first test that
 uses it, after the automatic fixture, so its step is recorded in that test alone. The reporter
-gives it to every scenario that uses the fixture (see [Worker-scoped fixtures](#worker-scoped-fixtures)). An automatic worker fixture, or one a `beforeAll` hook uses, is set up before any test is current,
-and its step records nothing. A `beforeAll` hook runs before the test's fixtures, while `test.info()` already names the
-first test of the hook's block, and nothing public names the block itself. Its step records
+gives it to every scenario that uses the fixture (see
+[Worker-scoped fixtures](#worker-scoped-fixtures)). An automatic worker fixture, or one a
+`beforeAll` hook uses, is set up before any test is current, and its step records nothing. A
+`beforeAll` hook runs before the test's fixtures, while `test.info()` already names the first
+test of the hook's block, and nothing public names the block itself. Its step records
 nothing and warns once, as does an `afterAll` step, so shared setup goes unnarrated under
 Playwright (see [Open questions](#open-questions)).
 
@@ -241,11 +243,12 @@ steps into every test that uses it, as the test starts, since pytest names each 
 reporter does the same: every scenario that uses a worker fixture, directly or through other
 fixtures, gets its steps before all of its own, whichever test set it up.
 
-- **One reading.** The reporter finds what each test uses by source reading alone, from the step
-  trees and test locations Playwright hands it; the workers record nothing new. It reads one thing,
-  for a function at a call site: the names its first parameter destructures, which Playwright
-  requires that parameter to do and parses itself. Where the call site holds a name, it reads the
-  function that the same file declares under that name at its top level.
+- **Source reading.** The reporter finds what each test uses by reading the source alone, from the
+  step trees and test locations Playwright hands it; the workers record nothing new. Core reads two
+  things, as it reads a step's template: the fixtures a call's object literal defines, and the names
+  a function's first parameter destructures, which Playwright requires that parameter to do and
+  parses itself. Where the call site holds a name, Core reads the function that the same file
+  declares under that name at its top level.
 - **What a test uses directly.** What its function and its `beforeEach` and `afterEach` hooks
   destructure: the function at the test's location, and each hook at the call that declared it,
   where the hook's step in the test's step tree points. Every test-scoped fixture the test uses, an
@@ -254,36 +257,39 @@ fixtures, gets its steps before all of its own, whichever test set it up.
   passed: a case that failed or was skipped before then set none of that up, and gets no steps for
   it.
 - **What a fixture uses.** The step tree shows each fixture Playwright sets up, titled
-  `Fixture "…"` with its `title` option or its name, at the `extend(…)` call that defined it.
-  The reporter reads that call's object literal: each fixture's name, its function (`fn`,
-  `[fn, options]` or a method) and its `title` option. A fixture's dependencies are what its
-  function destructures; a fixture that names itself overrides an earlier one, which it uses. Every
-  user fixture a test uses is set up in some test of the run, so every definition the graph needs
-  is found. A name without one is Playwright's own fixture, which narrates nothing, or one
-  Playwright shows without its place (below).
+  `Fixture "…"`, at the `extend(…)` or `use(…)` call that defined it. The reporter reads that
+  call's object literal: each fixture's name, its function (`fn`, `[fn, options]` or a method) and
+  its `title` option, which the step's title shows in place of the name. An override without
+  options keeps the `title` of the definition it overrides. A fixture's dependencies are what its
+  function destructures; a fixture that names itself uses the definition it overrides. Every user
+  fixture a test uses is set up in some test of the run, so every definition the graph needs is
+  found. A name without one is Playwright's own fixture, which shows no place and narrates
+  nothing, or one that shows no step (below).
 - **Names, not test types.** The graph joins every definition of a name the run shows, so two test
   types that define one name differently give the union of their dependencies.
 - **Where the steps go.** First in every case that uses the fixture, before its hooks' and other
-  fixtures' steps, the worker fixtures in the order a fresh worker would set them up: those of the
-  automatic fixtures, then of the `beforeEach` hooks, outermost first, then of the function, then
-  of the `afterEach` hooks, each in parameter order and each fixture's dependencies before it. The test that set a fixture up has its steps moved there too,
-  so every test that uses it reads alike, and the cases of a parameter table line up.
+  fixtures' steps, as pytest-given grafts them. The worker fixtures come in the order a fresh worker
+  would set them up: those of the automatic fixtures, then of the `beforeEach` hooks, outermost
+  first, then of the function, then of the `afterEach` hooks, innermost first, each in parameter
+  order and each fixture's dependencies before it. The test that set a fixture up shows them there
+  too, not where it recorded them, so every test that uses it reads alike and the cases of a
+  parameter table line up.
 - **Which steps.** Those of the first case, in report order, that recorded them as it set the
-  fixture up. A fixture that
-  only tests without `scenario(…)` set up has no steps to give. Where a fixture's steps hold a value
-  that differs between workers, a port say, every case shows the first case's, in a report that
-  would differ between runs anyway.
+  fixture up, in every case that uses it, the ones that set it up too. A fixture that only tests
+  without `scenario(…)` set up has no steps to give. Where a fixture's steps hold a value that
+  differs between workers, a port say, every case shows the first case's, in a report that would
+  differ between runs anyway.
 - **What it cannot read.** A function the call site neither holds nor names in its own file, such
   as an imported one, a fixtures object built elsewhere than in the `extend(…)` call, or source
   that does not parse. A test or hook whose function it cannot read counts as using nothing, and a
   fixture as depending on nothing, so a worker fixture reached only through it keeps its steps only
   where it was set up. The reporter warns once for each, naming it and its place, when a scenario
   uses it and the run has a worker fixture that recorded steps. A fixture with `box: 'self'` shows
-  no step, and one defined outside the project, under `node_modules` say, shows no place: their
-  dependencies go unread without a warning.
+  no step, so its dependencies go unread without a warning.
 
-An automatic worker fixture, and one only a `beforeAll` uses, still record nothing (see
-[Open questions](#open-questions)).
+An automatic worker fixture, the fixtures it uses, and one only a `beforeAll` uses still record
+nothing (see [Open questions](#open-questions)). The test that sets up one only an `afterEach`
+hook uses records its steps after the body, where they are refused, as any step there is.
 
 **Alternatives.**
 
@@ -343,8 +349,9 @@ the wrong one, so two configs that generate the same module are refused.
 
 A small Playwright suite against a static page (`examples/coffee-kiosk/`) writes a golden report
 beside the Vitest ones, with a parameterized scenario, two projects and a retried test, and runs
-sharded and not. A fixture suite gives a worker fixture's steps to scenarios that use it directly
-and through a test-scoped fixture, under one worker and several, and warns of a definition it cannot read.
+sharded and not. A fixture suite gives a worker fixture's steps to scenarios that use it directly,
+through a hook and through a test-scoped fixture defined in another file, under one worker and
+several, and warns of a definition it cannot read.
 
 ## Spikes
 
