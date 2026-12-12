@@ -135,9 +135,7 @@ class FixtureGraph {
       seen.add(name);
       for (const { definition, place } of this.byName.get(name) ?? []) {
         if ('unread' in definition) {
-          this.unread.add(
-            cannotRead(`which fixtures "${name}" at ${place} uses`, definition.unread),
-          );
+          this.unread.add(cannotRead(`the fixture "${name}" at ${place}`, definition.unread));
         } else {
           for (const dependency of definition.uses) if (dependency !== name) visit(dependency);
         }
@@ -198,7 +196,9 @@ class FixtureGraph {
       const read = readFixtures(location);
       const place = this.placeOf(location);
       const defined =
-        'unread' in read ? read : read.fixtures.map((definition) => ({ definition, place }));
+        'unread' in read
+          ? read
+          : read.fixtures.map((definition) => ({ definition: readable(definition), place }));
       this.literals.set(placeKey(location), defined);
       for (const each of 'unread' in defined ? [] : defined) {
         const named = this.byName.get(each.definition.name) ?? [];
@@ -215,6 +215,20 @@ class FixtureGraph {
 }
 
 const NO_NAME = 'it is defined by a computed name or a spread';
+
+/** The options the reporter reads; a definition where one of them is no literal cannot be read. */
+const READ_OPTIONS = ['scope', 'auto', 'title'];
+
+function readable(definition: FixtureDefinition): FixtureDefinition {
+  const { name, options } = definition;
+  const unread = READ_OPTIONS.find((key) => {
+    const value = options?.[key];
+    return typeof value === 'object' && value !== null;
+  });
+  return unread
+    ? { name, options: null, unread: `its ${unread} option is not a literal` }
+    : definition;
+}
 
 function cannotRead(what: string, reason: string): string {
   return `could not read ${what} (${reason}), so the steps of a worker fixture it uses stay in the test that set it up.`;

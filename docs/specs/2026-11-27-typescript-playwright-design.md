@@ -260,7 +260,7 @@ fixtures, gets its steps before all of its own, whichever test set it up.
   `Fixture "…"`, at the `extend(…)` or `use(…)` call that defined it. The reporter reads that
   call's object literal: each fixture's name, its function (`fn`, `[fn, options]` or a method) and
   its options: `scope` and `auto`, and `title`, which the step's title shows in place of the
-  name. An override without options keeps those of the definition it overrides. A fixture's dependencies are what its
+  name, each a literal; it passes over the others, such as a `timeout` that is computed. An override without options keeps those of the definition it overrides. A fixture's dependencies are what its
   function destructures; a fixture that names itself uses the definition it overrides. Every user
   fixture a test uses is set up in some test of the run, so every definition the graph needs is
   found. A name without one is Playwright's own fixture, which shows no place and narrates
@@ -280,8 +280,9 @@ fixtures, gets its steps before all of its own, whichever test set it up.
   differs between workers, a port say, every case shows the first case's, in a report that would
   differ between runs anyway.
 - **What it cannot read.** A function the call site neither holds nor names in its own file, such
-  as an imported one, a fixtures object built elsewhere than in the `extend(…)` call, or source
-  that does not parse. A test or hook whose function it cannot read counts as using nothing, and a
+  as an imported one, a fixtures object built elsewhere than in the `extend(…)` call, options that
+  are no object literal or a `scope`, `auto` or `title` that is no literal, or source that does not
+  parse. A test or hook whose function it cannot read counts as using nothing, and a
   fixture as depending on nothing, so a worker fixture reached only through it keeps its steps only
   where it was set up. The reporter warns once for each, naming it and its place, when a scenario
   uses it and the run has a worker fixture that recorded steps. A fixture with `box: 'self'` shows

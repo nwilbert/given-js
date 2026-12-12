@@ -6,10 +6,11 @@ import { siteIn } from '../../../test/source-site.ts';
 const file = fileURLToPath(new URL('fixtures/source/fixtures.ts', import.meta.url));
 const at = (needle: string) => siteIn(file, needle);
 const notDeclared = 'its function is not declared in its file';
-const notLiterals = 'its options are not literals';
+const notLiterals = 'its options are no object literal';
+const notLiteral = { unread: 'it is not a literal' };
 
 describe('readFixtures', () => {
-  test("reads each fixture's name, what its function destructures, and its options as written", () => {
+  test("reads each fixture's name, what its function destructures, and its options as written, a value that is no literal as unread", () => {
     expect(readFixtures(at('extend<'))).toEqual({
       fixtures: [
         {
@@ -30,11 +31,13 @@ describe('readFixtures', () => {
         { name: 'rest', unread: 'its first parameter has a rest element', options: null },
         { name: 'plain', unread: 'its first parameter is not destructured', options: null },
         { name: 'dynamic', unread: notLiterals, options: null },
-        { name: 'named', unread: notLiterals, options: null },
+        { name: 'named', uses: [], options: { title: notLiteral } },
         { name: 'quoted', uses: ['kettle'], options: null },
         { name: 'spreadArgs', unread: 'its first parameter is not destructured', options: null },
         { name: 'cast', uses: ['cup'], options: { scope: 'worker' } },
         { name: 'spreadOptions', unread: notLiterals, options: null },
+        { name: 'timed', uses: [], options: { scope: 'worker', timeout: notLiteral } },
+        { name: 'constant', uses: [], options: { scope: 'worker' } },
       ],
     });
   });

@@ -6,6 +6,8 @@ export const test = base.extend<{ cup: string; mug: string }, { water: number; t
   cup: async ({ beans }, use) => use('cup'),
   mug: [async ({ tank }, use) => use('mug'), { auto: true }],
   grinder: [importedGrinder, { scope: 'worker' }],
+  boiler: [async ({}, use) => use(1), { scope: 'worker', timeout: 60 * 1000 }],
+  scoped: [async ({}, use) => use(1), { scope: SCOPE }],
   ...more,
 });
 const refilled = test.extend({ tank: async ({ tank, beans }, use) => use(tank) });
@@ -24,4 +26,5 @@ test('beans', ({ beans }) => {});
 test('both', ({ beans, tank }) => {});
 test('tank', ({ tank }) => {});
 test('none', () => {});
+test('boiler', ({ boiler }) => {});
 test('imported', imported);

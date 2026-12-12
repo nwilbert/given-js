@@ -1,6 +1,7 @@
 // What a runner's fixtures use, read where a call defines them or takes a function: Playwright names a
 // fixture's dependencies by what its function's first parameter destructures, and reports no more.
 import type {
+  Argument,
   ArrowFunctionExpression,
   CallExpression,
   Function as FunctionNode,
@@ -18,10 +19,13 @@ export type UsesRead = { uses: string[] } | { unread: string };
 /** An option as written, which the runner gives its meaning. */
 export type OptionValue = string | number | boolean | null;
 
+/** Each option as written, or why it could not be read. */
+export type FixtureOptions = Record<string, OptionValue | { unread: string }>;
+
 export type FixtureDefinition = {
   name: string;
   /** Null where it has none, so that it keeps those of the definition it overrides. */
-  options: Record<string, OptionValue> | null;
+  options: FixtureOptions | null;
 } & UsesRead;
 
 export type FixturesRead = { fixtures: FixtureDefinition[] } | { unread: string };
@@ -54,6 +58,7 @@ export function readUses(site: CallSite): CallRead {
 type FunctionLike = ArrowFunctionExpression | FunctionNode;
 
 const NOT_DECLARED = { unread: 'its function is not declared in its file' };
+const NOT_LITERAL = { unread: 'it is not a literal' };
 
 /** The innermost call whose callee holds `site`, where V8 places a call. */
 function callAt(site: CallSite) {
@@ -76,7 +81,7 @@ function definitions(literal: ObjectExpression, program: Program): FixtureDefini
     if (!fixture || fixture.type === 'SpreadElement') return [];
     const options = given === undefined ? null : optionsOf(given);
     if (options === 'unread')
-      return [{ name, options: null, unread: 'its options are not literals' }];
+      return [{ name, options: null, unread: 'its options are no object literal' }];
     return [{ name, options, ...fixtureUses(unwrap(fixture), program) }];
   });
 }
@@ -88,15 +93,17 @@ function fixtureUses(value: Node, program: Program): UsesRead {
   return fn ? usesOf(fn) : NOT_DECLARED;
 }
 
-function optionsOf(given: Node | null): Record<string, OptionValue> | 'unread' {
-  if (given?.type !== 'ObjectExpression') return 'unread';
-  const options: Record<string, OptionValue> = {};
-  for (const property of given.properties) {
+function optionsOf(given: Argument | null): FixtureOptions | 'unread' {
+  const literal = given && unwrap(given);
+  if (literal?.type !== 'ObjectExpression') return 'unread';
+  const options: FixtureOptions = {};
+  for (const property of literal.properties) {
+    // A spread or a computed name may hide any option.
     const name = property.type === 'Property' ? keyName(property) : null;
-    const value = property.type === 'Property' ? unwrap(property.value) : null;
-    const literal = value?.type === 'Literal' ? value.value : undefined;
-    if (name === null || !isOptionValue(literal)) return 'unread';
-    options[name] = literal;
+    if (name === null || property.type !== 'Property') return 'unread';
+    const value = unwrap(property.value);
+    const written = value.type === 'Literal' ? value.value : undefined;
+    options[name] = isOptionValue(written) ? written : NOT_LITERAL;
   }
   return options;
 }

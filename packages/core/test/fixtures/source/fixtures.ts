@@ -27,6 +27,8 @@ const test = base.extend<{ cup: string }, { tank: number }>({
   spreadArgs: async (...args) => {},
   cast: [(async ({ cup }, use) => use(cup)) satisfies Fixture, { scope: 'worker' as const }],
   spreadOptions: [async ({}, use) => use(1), { ...defaults }],
+  timed: [async ({}, use) => use(1), { scope: 'worker', timeout: 60 * 1000 }],
+  constant: [async ({}, use) => use(1), { scope: 'worker' } as const],
   [computed]: async ({}, use) => use(1),
   ...spread,
 });

@@ -214,6 +214,14 @@ describe("a worker fixture's given steps", () => {
     ]);
   });
 
+  test('are those of a fixture whose other options are no literals', () => {
+    const boiler = fx('boiler', 'a hot boiler');
+    expect(narrated([scenarioOf('none', ran([boiler])), scenarioOf('boiler', ran([]))])).toEqual([
+      ['a hot boiler'],
+      ['a hot boiler'],
+    ]);
+  });
+
   test("are not a step of the suite's own that has the title of one", () => {
     const own = fx('beans', { own: 'Given a full tank' });
     expect(narrated([scenarioOf('both', ran([own, tank])), scenarioOf('tank', ran([]))])).toEqual([
@@ -227,7 +235,10 @@ describe('what the reporter cannot read', () => {
   const unreadable = [
     scenarioOf('imported', ran([hook('beforeAll(imported'), hook('beforeEach(imported')]), 'a'),
     scenarioOf('imported', ran([hook('beforeEach(imported')]), 'b'),
-    scenarioOf('none', ran([fxAt('cup', 'extend(fixtures'), fx('kettle'), fx('grinder')])),
+    scenarioOf(
+      'none',
+      ran([fxAt('cup', 'extend(fixtures'), fx('kettle'), fx('grinder'), fx('scoped')]),
+    ),
   ];
 
   test('is warned of once, where a scenario uses it and a worker fixture narrated steps', () => {
@@ -240,7 +251,8 @@ describe('what the reporter cannot read', () => {
       `could not read Fixture "kettle" at ${place('extend<')} (it is defined by a computed name or a spread), ${stay}`,
       `could not read which fixtures the hook at ${place('beforeEach(imported')} uses (its function is not declared in its file), ${stay}`,
       `could not read which fixtures the test at ${place("test('imported'")} uses (its function is not declared in its file), ${stay}`,
-      `could not read which fixtures "grinder" at ${place('extend<')} uses (its function is not declared in its file), ${stay}`,
+      `could not read the fixture "grinder" at ${place('extend<')} (its function is not declared in its file), ${stay}`,
+      `could not read the fixture "scoped" at ${place('extend<')} (its scope option is not a literal), ${stay}`,
     ]);
   });
 
