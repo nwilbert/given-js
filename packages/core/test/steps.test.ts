@@ -449,6 +449,16 @@ describe('a step mirror', () => {
     expect(first).toBeGreaterThan(0);
   });
 
+  test('is told the own line of a step line in a loop, and of one written as a string', () => {
+    record(() => {
+      for (const euros of [1, 2]) When`I pay ${euros} €`;
+      Given('a cup');
+    });
+    expect(titles).toEqual(['When I pay 1 €', 'When I pay 2 €', 'Given a cup']);
+    const [first = 0] = lines;
+    expect(lines).toEqual([first, first, first + 1]);
+  });
+
   test('runs a helper inside its step, which returns a promise whatever the function returns', async () => {
     startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
     enterBody();

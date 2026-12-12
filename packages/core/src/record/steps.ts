@@ -1,4 +1,5 @@
 import {
+  type CallSite,
   type CapturedNarration,
   type CapturedPart,
   type CapturedValue,
@@ -76,7 +77,7 @@ function stepTag(phase: Phase, chains: boolean) {
     if (recorder) {
       const opened = narration(strings, values, recorder, tag);
       recorder.openLine(phase, opened);
-      mirrorLine(phase, opened, tag);
+      mirrorLine(phase, opened, strings, tag);
     }
     if (!chains) return undefined;
     const then: Narrate = (s, ...v) => {
@@ -84,7 +85,7 @@ function stepTag(phase: Phase, chains: boolean) {
       if (r) {
         const chained = narration(s, v, r, then);
         r.chainThen(chained);
-        mirrorLine('then', chained, then);
+        mirrorLine('then', chained, s, then);
       }
     };
     return { Then: then };
@@ -99,10 +100,28 @@ function stepTag(phase: Phase, chains: boolean) {
 function mirrorLine(
   phase: Phase,
   narration: CapturedNarration,
+  strings: TemplateStringsArray | string,
   below: (...args: never[]) => unknown,
 ): void {
   const mirror = stepMirror();
-  if (mirror) mirror.line(phase, stepTitle(phase, narration), captureCallSite(below));
+  if (mirror) mirror.line(phase, stepTitle(phase, narration), siteOf(strings, below));
+}
+
+// A template's strings are one object for each place in the source, which never moves.
+const sites = new WeakMap<TemplateStringsArray, CallSite | null>();
+
+/** Where the caller of `below` wrote the step line `strings`. */
+function siteOf(
+  strings: TemplateStringsArray | string,
+  below: (...args: never[]) => unknown,
+): CallSite | null {
+  if (typeof strings === 'string') return captureCallSite(below);
+  let site = sites.get(strings);
+  if (site === undefined) {
+    site = captureCallSite(below);
+    sites.set(strings, site);
+  }
+  return site;
 }
 
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
@@ -193,7 +212,7 @@ function narration(
   }
   let template = templates.get(strings);
   if (!template) {
-    const site = captureCallSite(tag);
+    const site = siteOf(strings, tag);
     const read = site ? readTemplate(site, strings.raw) : { unread: 'no call site in the stack' };
     const shapes = 'substitutions' in read ? read.substitutions : [];
     template = { read, shapes, refusal: stepSpanRefusal(strings, shapes) };
