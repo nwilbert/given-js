@@ -3,7 +3,8 @@
 // accepts (a slug or case ID repeated, among others), so rendering is the only check of those
 // rules. Needs uv. `--html <dir>` is the docs build's: it runs each example and renders that run's
 // report into the directory, since a golden report holds placeholders for the time, the commit,
-// durations and versions. Its source links point at the commit the run reports.
+// durations and versions. Its source links point at the commit the run reports, and its citations
+// at the report's page on the site.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -45,6 +46,8 @@ try {
         join(dir, `${name}.${format}`),
         '--source-link',
         sourceLink(name),
+        '--report-url',
+        `https://nwilbert.github.io/given-js/examples/${name}.html`,
       ]);
       if (why !== null) failures.push(`${name} (${format}): ${why}`);
     }
