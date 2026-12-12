@@ -3,7 +3,7 @@
 // accepts (a slug or case ID repeated, among others), so rendering is the only check of those
 // rules. Needs uv. `--html <dir>` is the docs build's: it runs each example and renders that run's
 // report into the directory, since a golden report holds placeholders for the time, the commit,
-// durations and versions.
+// durations and versions. Its source links point at the commit the run reports.
 import console from 'node:console';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -43,6 +43,8 @@ try {
         format,
         '-o',
         join(dir, `${name}.${format}`),
+        '--source-link',
+        sourceLink(name),
       ]);
       if (why !== null) failures.push(`${name} (${format}): ${why}`);
     }
@@ -85,6 +87,15 @@ function run(name: string, failures: string[]): string | null {
   const why = result.error?.message ?? `${result.stdout}${result.stderr}`.trim();
   failures.push(`${name} (run): ${why}`);
   return null;
+}
+
+/**
+ * Links each scenario to its line on GitHub, at the report's commit. An example's paths are
+ * relative to its own folder, the self-report's to the repository's root.
+ */
+function sourceLink(name: string): string {
+  const folder = name === 'self-report' ? '' : `examples/${name}/`;
+  return `https://github.com/nwilbert/given-js/blob/{sha}/${folder}{relpath}#L{line}`;
 }
 
 /** A runner's CLI, as the adapter's package resolves it. */
