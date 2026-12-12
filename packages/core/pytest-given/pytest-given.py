@@ -3,7 +3,7 @@
 #
 # /// script
 # requires-python = ">=3.14"
-# dependencies = ["pytest-given==0.7.1"]
+# dependencies = ["pytest-given==0.7.2"]
 #
 # [tool.uv]
 # exclude-newer = "7 days"
