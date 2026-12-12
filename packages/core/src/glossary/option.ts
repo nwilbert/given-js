@@ -29,6 +29,13 @@ export function isCodeGlossary(
   return (glossary as { module?: unknown } | undefined)?.module !== undefined;
 }
 
+/** Whether `glossary` generates a module of term handles, which a run and `given glossary` write. */
+export function generatesModule(
+  glossary: GlossaryOption | undefined,
+): glossary is GlossaryOptions & { generate: string } {
+  return !isCodeGlossary(glossary) && Boolean(glossary?.generate);
+}
+
 /** `glossary` with its file or module resolved against `root`. */
 export function resolvedGlossary(
   glossary: GlossaryOption | undefined,

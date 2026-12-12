@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import {
   checkGlossary,
-  isCodeGlossary,
+  generatesModule,
   messageOf,
   prefixed,
   resolvedGlossary,
@@ -32,7 +32,7 @@ export function given(options: GivenOptions = {}): Plugin {
     // Under Vitest and under plain Vite alike, so a glossary edited while either runs regenerates.
     configureServer(server) {
       const glossary = options.glossary;
-      if (isCodeGlossary(glossary) || !glossary?.generate) return;
+      if (!generatesModule(glossary)) return;
       const root = server.config.root;
       // The module imports its handles from the adapter: pnpm does not let a suite resolve Core.
       const sync = () => syncGlossaryModule(glossary, root, '@given-js/vitest', 'write');

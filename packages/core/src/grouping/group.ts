@@ -2,7 +2,7 @@
 // A port of pytest-given's grouping/group.py.
 import type { ScenarioResult, TitlePiece } from '../capture.ts';
 import { invariant } from '../errors.ts';
-import { isGrouped, scenarioKey } from '../capture.ts';
+import { scenarioKey } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
   CaseIdentity,
@@ -14,6 +14,7 @@ import type {
   Step,
 } from '../schema.ts';
 import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
+import { isGrouped } from './rows.ts';
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
 import { paramFormats, templatizeSteps, templatizeTitle } from './templatize.ts';

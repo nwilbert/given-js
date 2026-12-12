@@ -1,14 +1,8 @@
-import {
-  type CapturedStep,
-  declaredTitle,
-  piecesText,
-  scenarioKey,
-  type ScenarioResult,
-} from '../capture.ts';
+import { type CapturedStep, piecesText, scenarioKey, type ScenarioResult } from '../capture.ts';
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
-import { withSharedColumns } from '../grouping/rows.ts';
+import { declaredTitle, withSharedColumns } from '../grouping/rows.ts';
 import { parseShownTitle } from '../grouping/title.ts';
 import { forgetPaths, relPath } from '../paths.ts';
 import {

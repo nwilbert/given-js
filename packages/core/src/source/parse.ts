@@ -19,7 +19,7 @@ export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: st
 
 export type ScenarioCallRead =
   | {
-      /** Null unless it is text alone: Vitest's titles hold placeholders, no substitutions. */
+      /** The test's title, null when it is no literal. */
       title: TitlePiece[] | null;
       table: 'for' | 'each' | null;
       casesArgument: { start: number } | null;
@@ -48,13 +48,12 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
   if (!found) return { unread: `no scenario(…) call at ${where(site, true)}` };
   const enclosing = callTaking(found);
   const args = enclosing?.arguments ?? [];
-  const pieces = args[0] ? titlePieces(args[0], file.source) : null;
   const callee = enclosing?.callee;
   const tableCall = callee?.type === 'CallExpression' ? callee : undefined;
   const table = tableCall ? tableOf(tableCall) : null;
   const rows = table ? tableCall?.arguments[0] : undefined;
   return {
-    title: pieces?.every((piece) => 'literal' in piece) ? pieces : null,
+    title: args[0] ? titlePieces(args[0], file.source) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
   };
@@ -62,11 +61,8 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
 
 /** The title of the test whose arguments hold the `scenario(…)` at `site`, when it is a literal. */
 export function readTitle(site: CallSite): TitlePiece[] | null {
-  const file = parsed(site.file);
-  if (!file) return null;
-  const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
-  const declared = found && callTaking(found)?.arguments[0];
-  return declared ? titlePieces(declared, file.source) : null;
+  const read = readScenarioCall(site);
+  return 'unread' in read ? null : read.title;
 }
 
 /** Where the innermost call of `callee` at `site` starts, to tell two calls apart. */

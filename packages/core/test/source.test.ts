@@ -146,12 +146,12 @@ describe('readScenarioCall', () => {
     });
   });
 
-  test('reads a template title without substitutions, and none with substitutions', () => {
+  test('reads a template title, with its substitutions', () => {
     expect(readScenarioCall(siteOf('scenario(), () => {});\n  test(`Held'))).toMatchObject({
       title: [{ literal: 'Template title' }],
     });
     expect(readScenarioCall(siteOf('scenario(), () => {});\n  test.for'))).toMatchObject({
-      title: null,
+      title: [{ literal: 'Held ' }, { substitution: '${1}' }],
     });
   });
 

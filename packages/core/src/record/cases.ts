@@ -86,7 +86,8 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const first = pending?.rows[0];
   return {
     scenarioId,
-    title: read?.title ?? null,
+    // Vitest's titles hold placeholders, so one with a substitution is none it can read.
+    title: read?.title?.every((piece) => 'literal' in piece) ? read.title : null,
     rowKeys: first ? Object.keys(first) : null,
   };
 }

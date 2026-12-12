@@ -2,11 +2,10 @@
 // among them.
 import {
   type CaseRow,
-  declaredTitle,
-  isGrouped,
   piecesText,
   scenarioKey,
   type ScenarioResult,
+  type TitlePiece,
 } from '../capture.ts';
 import { GroupingError } from './errors.ts';
 
@@ -54,4 +53,14 @@ function rowInProject(result: ScenarioResult, row: CaseRow | null): CaseRow {
     cells: { project, ...row?.cells },
     customId: customId === null ? null : `${project}, ${customId}`,
   };
+}
+
+/** Whether the result is a case of a grouped scenario: a declined merge, or a title not read, keeps it apart. */
+export function isGrouped({ row, meta }: ScenarioResult): boolean {
+  return row !== null && meta.groupCases && meta.title !== null;
+}
+
+/** The title as declared, or as the runner formatted it where the source could not be read. */
+export function declaredTitle({ title, meta }: ScenarioResult): TitlePiece[] {
+  return meta.title ?? [{ literal: title }];
 }

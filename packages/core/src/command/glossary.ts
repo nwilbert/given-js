@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GivenError, invariant, messageOf } from '../errors.ts';
 import { syncGlossaryModule } from '../glossary/generate.ts';
-import { type GlossaryOption, isCodeGlossary } from '../glossary/option.ts';
+import { generatesModule, type GlossaryOption, isCodeGlossary } from '../glossary/option.ts';
 import type { GlossaryOptions } from '../glossary/read.ts';
 import { relPath } from '../paths.ts';
 import type { GlossaryArgs, OwnAdapter } from './main.ts';
@@ -83,9 +83,13 @@ export async function glossary(
     const config = await adapter.command.readGlossaryConfig(file, Object.fromEntries(given));
     return config && { adapter, ...config };
   };
-  const configs = args.config
-    ? [await readNamed(resolve(cwd, args.config), adapters, cwd, read)]
-    : await readFound(adapters, read);
+  let configs: AdapterConfig[];
+  if (args.config) {
+    const file = resolve(cwd, args.config);
+    const config = await read(adapterOf(file, adapters, cwd), file);
+    invariant(config, 'an adapter reads the config it is given, or fails');
+    configs = [config];
+  } else configs = await readFound(adapters, read);
   refuseUnread(args.runnerOptions, configs, adapters);
   const generated: Generating[] = [];
   for (const { adapter, glossary, root } of args.config ? configs : generatingOnes(configs)) {
@@ -111,43 +115,27 @@ export async function glossary(
 
 /** The configs found that generate a module; all of them where none does, for their refusals. */
 function generatingOnes(configs: AdapterConfig[]): AdapterConfig[] {
-  const generating = configs.filter(
-    ({ glossary }) => !isCodeGlossary(glossary) && glossary?.generate !== undefined,
-  );
+  const generating = configs.filter(({ glossary }) => generatesModule(glossary));
   return generating.length > 0 ? generating : configs;
 }
 
-type Read = (adapter: Adapter, file: string | undefined) => Promise<AdapterConfig | null>;
-
 /** The config each runner finds by itself, of the adapters the project installs. */
-async function readFound(adapters: Adapter[], read: Read): Promise<AdapterConfig[]> {
+async function readFound(
+  adapters: Adapter[],
+  read: (adapter: Adapter, file: undefined) => Promise<AdapterConfig | null>,
+): Promise<AdapterConfig[]> {
   const configs: AdapterConfig[] = [];
   for (const adapter of adapters) {
     const config = await read(adapter, undefined);
     if (config) configs.push(config);
   }
   if (configs.length === 0) {
-    const runners = listed(
-      adapters.map(({ command }) => command.runner),
-      'or',
-    );
-    throw new GivenError(`found no ${runners} config here; name one with --config.`);
+    throw new GivenError(`found no ${runnersOf(adapters)} config here; name one with --config.`);
   }
   return configs;
 }
 
-/** The config `file` names, read by the adapter its name says, or the only one the project installs. */
-async function readNamed(
-  file: string,
-  adapters: Adapter[],
-  cwd: string,
-  read: Read,
-): Promise<AdapterConfig> {
-  const config = await read(adapterOf(file, adapters, cwd), file);
-  invariant(config, 'an adapter reads the config it is given, or fails');
-  return config;
-}
-
+/** The adapter of the config `file`: the one its name says, or the only one the project installs. */
 function adapterOf(file: string, adapters: Adapter[], cwd: string): Adapter {
   const shown = relPath(cwd, file);
   const known = ADAPTERS.find(({ prefixes }) => prefixes.some((p) => basename(file).startsWith(p)));
@@ -161,10 +149,7 @@ function adapterOf(file: string, adapters: Adapter[], cwd: string): Adapter {
   const [only, other] = adapters;
   invariant(only, "the bin's own adapter is among those the project installs");
   if (other) {
-    const runners = listed(
-      adapters.map(({ command }) => command.runner),
-      'or',
-    );
+    const runners = runnersOf(adapters);
     const prefixes = listed(
       adapters.flatMap((a) => a.prefixes),
       'nor',
@@ -185,12 +170,10 @@ function refuseUnread(
 ): void {
   for (const name of Object.keys(given)) {
     if (configs.some(({ adapter }) => name in adapter.command.options)) continue;
-    const runners = adapters.filter(({ command }) => name in command.options);
-    const shown = listed(
-      runners.map(({ command }) => command.runner),
-      'or',
+    const runners = runnersOf(adapters.filter(({ command }) => name in command.options));
+    throw new GivenError(
+      `--${name} is for a ${runners} config, and given glossary reads none here.`,
     );
-    throw new GivenError(`--${name} is for a ${shown} config, and given glossary reads none here.`);
   }
 }
 
@@ -246,6 +229,14 @@ function refuseShared(configs: Generating[], cwd: string): void {
     }
     generating.set(module, adapter);
   }
+}
+
+/** The adapters' runners, as `Vitest or Playwright`. */
+function runnersOf(adapters: Adapter[]): string {
+  return listed(
+    adapters.map(({ command }) => command.runner),
+    'or',
+  );
 }
 
 /** `a`, `a or b`, `a, b or c`. */

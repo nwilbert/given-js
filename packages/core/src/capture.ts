@@ -148,16 +148,6 @@ export interface CallSite {
   column: number;
 }
 
-/** Whether the result is a case of a grouped scenario: a declined merge, or a title not read, keeps it apart. */
-export function isGrouped({ row, meta }: ScenarioResult): boolean {
-  return row !== null && meta.groupCases && meta.title !== null;
-}
-
-/** The title as declared, or as the runner formatted it where the source could not be read. */
-export function declaredTitle({ title, meta }: ScenarioResult): TitlePiece[] {
-  return meta.title ?? [{ literal: title }];
-}
-
 /** What tells one scenario(…) from another across the run: a scenarioId is unique per file only. */
 export function scenarioKey(result: ScenarioResult): string {
   return `${result.file}\0${result.meta.scenarioId}`;
