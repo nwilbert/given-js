@@ -35,31 +35,34 @@ export function withWorkerFixtures(
     tests.flatMap((test) => test.results),
     root,
   );
-  const setups = reported.map(({ result }) => setupsIn(result, (step) => graph.nameOf(step)));
+  const cases = reported.map((each) => ({
+    ...each,
+    setups: setupsIn(each.result, (step) => graph.nameOf(step)),
+  }));
   const narrated = new Map<string, CapturedStep[]>();
-  reported.forEach(({ test }, i) => {
-    for (const [name, { steps, definition }] of setups[i] ?? []) {
+  for (const { test, setups } of cases) {
+    for (const [name, { steps, definition }] of setups.fixtures) {
       const key = keyOf(projectOf(test), definition, name);
       if (graph.isWorker(name) && steps.length > 0 && !narrated.has(key)) narrated.set(key, steps);
     }
-  });
+  }
   // Then no case reads otherwise, and no test or hook needs reading.
   if (narrated.size === 0) return reported.map(({ scenario }) => scenario);
   const definitions = workerDefinitions(tests, graph);
-  const results = reported.map(({ test, scenario, result }, i) => {
+  const results = cases.map(({ test, scenario, result, setups }) => {
     const { recorded } = scenario;
     if (!recorded || !result) return scenario;
-    const own = setups[i] ?? new Map<string, Setup>();
-    const workers = graph.usedBy(test, result, own).filter((name) => graph.isWorker(name));
-    const moved = new Set(workers.flatMap((name) => own.get(name)?.steps ?? []));
+    const { fixtures, owners } = setups;
+    const workers = graph.usedBy(test, result, fixtures).filter((name) => graph.isWorker(name));
+    const moves = (step: CapturedStep) => workers.includes(owners.get(step) ?? '');
     const grafted = workers.flatMap((name) => {
       const project = projectOf(test);
       const definition =
-        own.get(name)?.definition ?? definitions.get(keyOf(project, result.workerIndex, name));
+        fixtures.get(name)?.definition ?? definitions.get(keyOf(project, result.workerIndex, name));
       return definition === undefined ? [] : (narrated.get(keyOf(project, definition, name)) ?? []);
     });
-    if (moved.size === 0 && grafted.length === 0) return scenario;
-    const steps = [...grafted, ...recorded.steps.filter((step) => !moved.has(step))];
+    if (![...owners.keys()].some(moves) && grafted.length === 0) return scenario;
+    const steps = [...grafted, ...left(recorded.steps, moves)];
     return { ...scenario, recorded: { ...recorded, steps } };
   });
   for (const message of graph.unread) warn(message);
@@ -74,12 +77,20 @@ function workerDefinitions(tests: TestCase[], graph: FixtureGraph): Map<string, 
   const definitions = new Map<string, string>();
   for (const test of tests) {
     for (const result of test.results) {
-      for (const [name, { definition }] of setupsIn(result, (step) => graph.nameOf(step, false))) {
+      const { fixtures } = setupsIn(result, (step) => graph.nameOf(step, false));
+      for (const [name, { definition }] of fixtures) {
         definitions.set(keyOf(projectOf(test), result.workerIndex, name), definition);
       }
     }
   }
   return definitions;
+}
+
+/** The steps without those that `moves`, each moved one's other children in its place. */
+function left(steps: CapturedStep[], moves: (step: CapturedStep) => boolean): CapturedStep[] {
+  return steps.flatMap((step) =>
+    moves(step) ? left(step.children, moves) : [{ ...step, children: left(step.children, moves) }],
+  );
 }
 
 function projectOf(test: TestCase): string {
@@ -285,40 +296,72 @@ function placeKey({ file, line, column }: Location): string {
 
 /** A fixture a test set up before its body. */
 interface Setup {
-  /** The given steps it recorded there. */
+  /** The given steps recorded in it, each with only the children recorded in it too. */
   steps: CapturedStep[];
   /** Where the step tree shows its definition. */
   definition: string;
 }
 
-/** The fixtures a test set up before its body, by name. */
+interface Setups {
+  /** The fixtures a test set up before its body, by name. */
+  fixtures: Map<string, Setup>;
+  /** The fixture each recorded step was recorded in, where it was one. */
+  owners: Map<CapturedStep, string>;
+}
+
+/**
+ * The fixtures a test set up before its body. The recorder nests a helper under the open line of its
+ * phase, which may be another fixture's or a hook's, so each step is placed by its own mirror.
+ */
 function setupsIn(
   result: TestResult | undefined,
   nameOf: (step: TestStep) => string | null,
-): Map<string, Setup> {
-  const setups = new Map<string, Setup>();
+): Setups {
+  const fixtures = new Map<string, Setup>();
+  const owners = new Map<CapturedStep, string>();
   const recording = result && recordingOf(result);
-  // The steps of hooks come first, in the order Playwright's step tree lists them.
-  const recorded = [...(recording?.recorded?.steps ?? [])];
+  const steps = recording?.recorded?.steps ?? [];
+  // In the order Playwright's step tree lists their mirrors: as recorded, the hooks' first.
+  const recorded = steps.flatMap(function inOrder(step): CapturedStep[] {
+    return [step, ...step.children.flatMap(inOrder)];
+  });
   const mirrored = recording?.mirrored ?? {};
   const visit = (step: TestStep, around: string | null): void => {
     const fixture = step.category === 'fixture' ? nameOf(step) : around;
     // Only a fixture whose step shows a place has a name.
-    if (fixture !== null && step.location && !setups.has(fixture)) {
-      setups.set(fixture, { steps: [], definition: placeKey(step.location) });
+    if (fixture !== null && step.location && !fixtures.has(fixture)) {
+      fixtures.set(fixture, { steps: [], definition: placeKey(step.location) });
     }
-    const steps = fixture === null ? [] : (setups.get(fixture)?.steps ?? []);
     const [next] = recorded;
-    // Found as the hook refusals find it; the steps inside it are its own, a helper's.
+    // Found as the hook refusals find it.
     if (next && isMirrored(step, next, mirrored)) {
-      steps.push(next);
+      if (fixture !== null) owners.set(next, fixture);
       recorded.shift();
-      return;
     }
     for (const inner of step.steps) visit(inner, fixture);
   };
   for (const step of result?.steps ?? []) if (step.title === BEFORE_HOOKS) visit(step, null);
-  return setups;
+  const collect = (list: CapturedStep[], parent: string | undefined): void => {
+    for (const step of list) {
+      const owner = owners.get(step);
+      if (owner !== undefined && owner !== parent) {
+        fixtures.get(owner)?.steps.push(within(step, owner, owners));
+      }
+      collect(step.children, owner);
+    }
+  };
+  collect(steps, undefined);
+  return { fixtures, owners };
+}
+
+/** `step` with only the children recorded in `owner` too. */
+function within(
+  step: CapturedStep,
+  owner: string,
+  owners: Map<CapturedStep, string>,
+): CapturedStep {
+  const children = step.children.filter((child) => owners.get(child) === owner);
+  return { ...step, children: children.map((child) => within(child, owner, owners)) };
 }
 
 /** Whether `step` of Playwright's tree is the mirror of the recorded step `next`. */

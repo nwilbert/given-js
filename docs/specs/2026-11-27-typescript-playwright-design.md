@@ -274,7 +274,9 @@ fixtures, gets its steps before all of its own, whichever test set it up.
   first, then of the function, then of the `afterEach` hooks, innermost first, each in parameter
   order and each fixture's dependencies before it. The test that set a fixture up shows them there
   too, not where it recorded them, so every test that uses it reads alike and the cases of a
-  parameter table line up.
+  parameter table line up. The recorder nests a helper under the open line of its phase, which may
+  be another fixture's or a hook's; the reporter places each step by where Playwright's step tree
+  shows it, so a step moves with the fixture it was recorded in, and one recorded elsewhere stays.
 - **Which steps.** Those of the first case, in report order, that recorded them as it set the
   fixture up, in every case that uses it, the ones that set it up too: the first of the case's own
   project, and of the same definition, since two test types may define a fixture of one name. A

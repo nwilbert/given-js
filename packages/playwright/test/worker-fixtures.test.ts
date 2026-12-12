@@ -16,13 +16,15 @@ const at = (needle: string): Location => siteIn(source, needle);
 
 /**
  * What a test's step tree holds: a given step by its text, the fixture Playwright titles so, a hook,
- * a helper that narrates a step of its own, and a step of the suite's own.
+ * a helper that narrates a step of its own, a helper the recorder nested under the step before, and
+ * a step of the suite's own.
  */
 type Node =
   | string
   | { fixture: string; at?: string; inside: Node[]; failed?: boolean }
   | { hook: string; inside: Node[]; failed: boolean }
   | { helper: string; inner: string }
+  | { nested: string }
   | { own: string };
 
 const fxAt = (title: string, needle: string, ...inside: Node[]): Node => ({
@@ -81,6 +83,12 @@ function ran(
         step.children.map((child) => mirror(child)),
       );
     }
+    if ('nested' in node) {
+      // The recorder nests a helper under the open line of its phase, wherever that line was.
+      const step = given(node.nested);
+      steps.at(-1)?.children.push(step);
+      return mirror(step);
+    }
     if ('own' in node) return fakeStep('test.step', node.own, { line: 1 });
     const error = node.failed ? { error: { message: 'Error: broken' } } : {};
     if ('fixture' in node) {
@@ -116,8 +124,14 @@ const scenarioOf = (name: string, result: TestResult, project = ''): FakeTest =>
   results: [result],
 });
 
-const texts = ({ recorded }: ScenarioResult) =>
-  recorded?.steps.map((step) => stepTitle(step.phase, step.narration).replace('Given ', ''));
+/** Each step's text, a child's indented under its parent's. */
+const texts = ({ recorded }: ScenarioResult) => (recorded ? lines(recorded.steps, '') : undefined);
+
+const lines = (steps: CapturedStep[], indent: string): string[] =>
+  steps.flatMap((step) => [
+    indent + stepTitle(step.phase, step.narration).replace('Given ', ''),
+    ...lines(step.children, `${indent}  `),
+  ]);
 
 function narrated(tests: FakeTest[], warnings: string[] = []) {
   const warn = (message: string) => warnings.push(message);
@@ -238,8 +252,8 @@ describe("a worker fixture's given steps", () => {
         scenarioOf('tank', ran([], { body: ['I pour'] })),
       ]),
     ).toEqual([
-      ['water', 'a full tank', 'a cup'],
-      ['water', 'a full tank', 'I pour'],
+      ['water', 'a full tank', '  a cup', 'a cup'],
+      ['water', 'a full tank', '  a cup', 'I pour'],
     ]);
   });
 
@@ -249,6 +263,28 @@ describe("a worker fixture's given steps", () => {
       ['a hot boiler'],
       ['a hot boiler'],
     ]);
+  });
+
+  test('leave a step another fixture or hook recorded under them where it was', () => {
+    const valve = hook('beforeEach(() =>', { nested: 'the valve is open' });
+    expect(
+      narrated([
+        scenarioOf('tank', ran([water, tank, valve])),
+        scenarioOf('both', ran([beans, hook('beforeEach(() =>', 'the valve is open')])),
+      ]),
+    ).toEqual([
+      ['water', 'a full tank', 'the valve is open'],
+      ['beans', 'water', 'a full tank', 'the valve is open'],
+    ]);
+  });
+
+  test('are found under a step another fixture recorded', () => {
+    expect(
+      narrated([
+        scenarioOf('beans', ran([fx('cup', 'a cup'), fx('beans', { nested: 'beans' })])),
+        scenarioOf('grind', ran([])),
+      ]),
+    ).toEqual([['beans', 'a cup'], ['beans']]);
   });
 
   test("are not a step of the suite's own that has the title of one", () => {
