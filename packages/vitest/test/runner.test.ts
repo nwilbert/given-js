@@ -84,7 +84,8 @@ describe('the runner', () => {
       row: { cells: { euros: '2', served: true }, customId: null },
     });
     const row = (byName.get('Paying 2')?.givenResult as GivenResult).row;
-    expect(Object.keys(row?.cells ?? {})).toEqual(['euros', 'served']);
+    // In its own key order: the report puts every row of a scenario in the first one's.
+    expect(Object.keys(row?.cells ?? {})).toEqual(['served', 'euros']);
     const parts = (
       byName.get('Paying 2')?.givenResult as {
         recorded: { steps: { narration: { parts: { rowRendered?: string | null }[] } }[] };

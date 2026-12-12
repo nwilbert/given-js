@@ -10,12 +10,6 @@ export const GLOSSARY_KEY = 'givenGlossary';
 export type ProvideGlossary = (key: typeof GLOSSARY_KEY, value: WorkerGlossary | null) => void;
 export type InjectGlossary = (key: typeof GLOSSARY_KEY) => WorkerGlossary | null | undefined;
 
-/** What `scenario(…)` says of its test. */
-export interface GivenMeta extends ScenarioMeta {
-  /** The first row's keys, whose order the cells of every case take. */
-  rowKeys: string[] | null;
-}
-
 /** What the runner writes after each attempt; a retry replaces the attempt before it. */
 export interface GivenResult {
   recorded: CapturedCase | null;
@@ -28,7 +22,7 @@ export interface GivenResult {
 
 declare module 'vitest' {
   interface TaskMeta {
-    given?: GivenMeta;
+    given?: ScenarioMeta;
     givenResult?: GivenResult;
   }
 }

@@ -26,13 +26,17 @@ export function withSharedColumns(results: ScenarioResult[]): ScenarioResult[] {
   });
 }
 
-/** The rows of one `cases(…)` have the same keys already; those of a loop are each their own. */
+/**
+ * The row in the first one's key order, which the case ID joins its cells in. Rows with other keys
+ * are refused where they share a parameter table, and left as they are where each is a scenario.
+ */
 function alignedRow(result: ScenarioResult, first: CaseRow | null): CaseRow | null {
   const { row } = result;
-  if (!row || !first || row === first || !isGrouped(result)) return row;
+  if (!row || !first || row === first) return row;
   const { cells } = row;
   const keys = Object.keys(first.cells);
   if (Object.keys(cells).length !== keys.length || !keys.every((key) => key in cells)) {
+    if (!isGrouped(result)) return row;
     throw new GroupingError(
       `the rows of "${piecesText(declaredTitle(result))}" have different keys (${keys.join(', ')}, then ${Object.keys(cells).join(', ')}). Give every row the same keys, which become the parameter table’s columns.`,
     );

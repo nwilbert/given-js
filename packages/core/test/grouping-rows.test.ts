@@ -27,6 +27,17 @@ describe("a scenario's rows", () => {
     ]);
   });
 
+  test("take the first one's key order in a scenario of each case, so its case IDs do too", () => {
+    const results = cases('Paying $euros €', [
+      { cells: { euros: '1', served: false } },
+      { cells: { served: true, euros: '2' } },
+    ]).map((r) => ({ ...r, meta: { ...r.meta, groupCases: false } }));
+    expect(withSharedColumns(results).map(({ row }) => Object.keys(row?.cells ?? {}))).toEqual([
+      ['euros', 'served'],
+      ['euros', 'served'],
+    ]);
+  });
+
   test('with other keys are refused, unless each case is a scenario of its own', () => {
     const results = cases('Paying', [{ cells: { euros: '1' } }, { cells: { cents: '100' } }]);
     expect(() => withSharedColumns(results)).toThrow(

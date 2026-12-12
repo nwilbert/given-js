@@ -1,6 +1,5 @@
-import { captureCallSite, claimScenario } from '@given-js/core';
+import { captureCallSite, claimScenario, type ScenarioMeta } from '@given-js/core';
 import type { TestOptions } from 'vitest';
-import type { GivenMeta } from './meta.ts';
 
 export interface ScenarioOptions {
   tags?: string[];
@@ -12,13 +11,12 @@ export interface ScenarioOptions {
 export function scenario(options: ScenarioOptions = {}): TestOptions {
   const site = captureCallSite(scenario);
   const claimed = claimScenario(site);
-  const given: GivenMeta = {
+  const given: ScenarioMeta = {
     scenarioId: claimed.scenarioId,
     tags: options.tags ?? [],
     groupCases: options.groupCases ?? true,
     title: claimed.title,
     site,
-    rowKeys: claimed.rowKeys,
   };
   return { meta: { given } };
 }

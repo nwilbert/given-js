@@ -132,8 +132,7 @@ export default class GivenRunner extends Base {
   override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
     await super.onBeforeRunTask(test);
     const row = rowOf(test);
-    const keys = test.meta.given?.rowKeys ?? [];
-    test.meta.givenResult = emptyResult(row ? caseRow(row, keys) : null);
+    test.meta.givenResult = emptyResult(row ? caseRow(row, Object.keys(row)) : null);
   }
 
   // Before the beforeEach hooks of each attempt.

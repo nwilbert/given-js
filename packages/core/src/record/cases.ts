@@ -50,7 +50,6 @@ export function caseRow(row: object, keys: string[]): CaseRow {
 export interface ClaimedScenario {
   scenarioId: string;
   title: TitlePiece[] | null;
-  rowKeys: string[] | null;
 }
 
 /**
@@ -83,12 +82,10 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
     }
   }
   if (pending) s.rows.set(scenarioId, pending.rows);
-  const first = pending?.rows[0];
   return {
     scenarioId,
     // Vitest's titles hold placeholders, so one with a substitution is none it can read.
     title: read?.title?.every((piece) => 'literal' in piece) ? read.title : null,
-    rowKeys: first ? Object.keys(first) : null,
   };
 }
 
