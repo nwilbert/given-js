@@ -13,6 +13,7 @@ export const test = base.extend<{ cup: string; mug: string }, { water: number; t
 });
 const refilled = test.extend({ tank: async ({ tank, beans }, use) => use(tank) });
 const built = base.extend(fixtures);
+const decaf = base.extend({ beans: [async ({}, use) => use(0), { scope: 'worker' }] });
 
 test.describe('hooked', () => {
   test.beforeEach(({ cup }) => {});
@@ -28,4 +29,5 @@ test('both', ({ beans, tank }) => {});
 test('tank', ({ tank }) => {});
 test('none', () => {});
 test('boiler', ({ boiler }) => {});
+test('grind', ({ beans }) => {});
 test('imported', imported);

@@ -135,7 +135,9 @@ fixture is set up once per worker, inside the first test that uses it, and the r
 steps to every scenario that uses it, as pytest-given does for a module-scoped fixture:
 
 - **First, whichever test set it up.** Its steps come before the scenario's own, in every case, so
-  the report reads the same however the tests land on workers and shards.
+  the report reads the same however the tests land on workers and shards. Each project's cases
+  show the steps one of its own tests recorded, so a step that names the browser names the
+  project's.
 - **Used directly or not.** A scenario uses the fixture when its test or a `beforeEach` or
   `afterEach` hook names it, or another fixture they use does. Playwright does not say which
   fixtures a test uses, so the reporter reads it from the source: what each function's first

@@ -276,7 +276,10 @@ fixtures, gets its steps before all of its own, whichever test set it up.
   too, not where it recorded them, so every test that uses it reads alike and the cases of a
   parameter table line up.
 - **Which steps.** Those of the first case, in report order, that recorded them as it set the
-  fixture up, in every case that uses it, the ones that set it up too. A fixture that only tests
+  fixture up, in every case that uses it, the ones that set it up too: the first of the case's own
+  project, and of the same definition, since two test types may define a fixture of one name. A
+  case that did not set the fixture up uses the definition its worker set up, which Playwright
+  gives every test the worker runs. A fixture that only tests
   without `scenario(…)` set up has no steps to give. Where a fixture's steps hold a value that
   differs between workers, a port say, every case shows the first case's, in a report that would
   differ between runs anyway.

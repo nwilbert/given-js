@@ -42,14 +42,18 @@ const given = (narration: string, children: CapturedStep[] = []): CapturedStep =
 
 let line = 1000;
 
-/** A result whose hooks hold `before` and `after`, and whose body narrated `body`, as recorded. */
+/**
+ * A result whose hooks hold `before` and `after`, and whose body narrated `body`, as recorded, run by
+ * `worker`.
+ */
 function ran(
   before: Node[],
   {
     body = [],
     after = [],
     recorded = true,
-  }: { body?: string[]; after?: Node[]; recorded?: boolean } = {},
+    worker = 0,
+  }: { body?: string[]; after?: Node[]; recorded?: boolean; worker?: number } = {},
 ): TestResult {
   const steps: CapturedStep[] = [];
   const mirrored: Record<string, Phase> = {};
@@ -100,7 +104,7 @@ function ran(
     mirror(step);
   }
   const recording = { file: source, recorded: { steps, unread: [] }, mirrored };
-  return fakeResult({ steps: hooks }, recorded ? recording : null);
+  return fakeResult({ steps: hooks, workerIndex: worker }, recorded ? recording : null);
 }
 
 /** The scenario test of `name` in the source, in `project` where one test runs twice. */
@@ -147,8 +151,8 @@ describe("a worker fixture's given steps", () => {
       narrated([
         scenarioOf('beans', ran([beans])),
         scenarioOf('tank', ran([water, tank])),
-        scenarioOf('none', ran([fx('mug'), cup]), 'automatic'),
-        scenarioOf('none', ran([cup], { after: [hook('afterEach')] }), 'after'),
+        { ...scenarioOf('none', ran([fx('mug'), cup])), describes: ['automatic'] },
+        { ...scenarioOf('none', ran([cup], { after: [hook('afterEach')] })), describes: ['after'] },
       ]),
     ).toEqual([
       ['beans'],
@@ -182,6 +186,26 @@ describe("a worker fixture's given steps", () => {
         { ...scenarioOf('tank', ran([])), results: [] },
       ]),
     ).toEqual([['beans'], [], [], [], undefined]);
+  });
+
+  test("are those of the case's own project", () => {
+    expect(
+      narrated([
+        scenarioOf('beans', ran([fx('beans', 'beans on chromium')]), 'chromium'),
+        scenarioOf('beans', ran([fx('beans', 'beans on firefox')], { worker: 1 }), 'firefox'),
+        scenarioOf('grind', ran([], { worker: 1 }), 'firefox'),
+      ]),
+    ).toEqual([['beans on chromium'], ['beans on firefox'], ['beans on firefox']]);
+  });
+
+  test("are those of the definition the case's worker set up, where two have one name", () => {
+    expect(
+      narrated([
+        scenarioOf('beans', ran([beans])),
+        scenarioOf('both', ran([fxAt('beans', 'extend({ beans', 'decaf beans')], { worker: 1 })),
+        scenarioOf('grind', ran([], { worker: 1 })),
+      ]),
+    ).toEqual([['beans'], ['decaf beans'], ['decaf beans']]);
   });
 
   test('are none where only tests without scenario(…) set the fixture up', () => {
