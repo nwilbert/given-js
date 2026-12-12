@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
@@ -6,24 +5,14 @@ import { type CapturedStep, type Phase, type ScenarioResult, stepTitle } from '@
 import type { Location, TestResult, TestStep } from '@playwright/test/reporter';
 import { stepKey } from '../src/recording.ts';
 import { scenarioResults } from '../src/results.ts';
-import { type FakeTest, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
+import { siteIn } from '../../../test/source-site.ts';
+import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
 
 // The fixtures, hooks and tests that the fake step trees point at.
 const source = fileURLToPath(new URL('fixtures/read/coffee.ts', import.meta.url));
-const text = readFileSync(source, 'utf8');
 const root = dirname(source);
 
-/** Where V8 places the call at the first occurrence of `needle`. */
-function at(needle: string): Location {
-  const offset = text.indexOf(needle);
-  if (offset < 0) throw new Error(`no ${needle} in ${source}`);
-  const before = text.slice(0, offset);
-  return {
-    file: source,
-    line: before.split('\n').length,
-    column: offset - before.lastIndexOf('\n'),
-  };
-}
+const at = (needle: string): Location => siteIn(source, needle);
 
 /**
  * What a test's step tree holds: a given step by its text, the fixture Playwright titles so, a hook,
@@ -31,17 +20,17 @@ function at(needle: string): Location {
  */
 type Node =
   | string
-  | { fixture: string; at: string; inside: Node[] }
+  | { fixture: string; at?: string; inside: Node[] }
   | { hook: string; inside: Node[]; failed: boolean }
   | { helper: string; inner: string }
   | { own: string };
 
-const fx = (title: string, ...inside: Node[]): Node => ({ fixture: title, at: 'extend<', inside });
 const fxAt = (title: string, needle: string, ...inside: Node[]): Node => ({
   fixture: title,
   at: needle,
   inside,
 });
+const fx = (title: string, ...inside: Node[]): Node => fxAt(title, 'extend<', ...inside);
 const hook = (needle: string, ...inside: Node[]): Node => ({ hook: needle, inside, failed: false });
 
 const given = (narration: string, children: CapturedStep[] = []): CapturedStep => ({
@@ -69,7 +58,10 @@ function ran(
     const title = stepTitle(step.phase, step.narration);
     line += 1;
     mirrored[stepKey(title, { line, column: 1 })] = step.phase;
-    return treeStep('test.step', title, { file: source, line, column: 1 }, inner);
+    return fakeStep('test.step', title, {
+      steps: inner,
+      location: { file: source, line, column: 1 },
+    });
   };
   const tree = (node: Node): TestStep => {
     if (typeof node === 'string') {
@@ -85,18 +77,22 @@ function ran(
         step.children.map((child) => mirror(child)),
       );
     }
-    if ('own' in node) return treeStep('test.step', node.own, { file: source, line: 1, column: 1 });
+    if ('own' in node) return fakeStep('test.step', node.own, { line: 1 });
     if ('fixture' in node) {
       const title = `Fixture ${JSON.stringify(node.fixture)}`;
-      const location = node.at ? at(node.at) : undefined;
-      return treeStep('fixture', title, location, node.inside.map(tree));
+      const location = node.at === undefined ? undefined : at(node.at);
+      return fakeStep('fixture', title, { steps: node.inside.map(tree), location });
     }
-    const step = treeStep('hook', 'a hook', at(node.hook), node.inside.map(tree));
-    return node.failed ? { ...step, error: { message: 'Error: broken' } } : step;
+    const error = node.failed ? { error: { message: 'Error: broken' } } : {};
+    return fakeStep('hook', 'a hook', {
+      steps: node.inside.map(tree),
+      location: at(node.hook),
+      ...error,
+    });
   };
   const hooks = [
-    treeStep('hook', 'Before Hooks', undefined, before.map(tree)),
-    treeStep('hook', 'After Hooks', undefined, after.map(tree)),
+    fakeStep('hook', 'Before Hooks', { steps: before.map(tree) }),
+    fakeStep('hook', 'After Hooks', { steps: after.map(tree) }),
   ];
   for (const each of body) {
     const step = given(each);
@@ -105,15 +101,6 @@ function ran(
   }
   const recording = { file: source, recorded: { steps, unread: [] }, mirrored };
   return fakeResult({ steps: hooks }, recorded ? recording : null);
-}
-
-function treeStep(
-  category: string,
-  title: string,
-  location: Location | undefined,
-  steps: TestStep[] = [],
-): TestStep {
-  return { category, title, location, steps } as unknown as TestStep;
 }
 
 /** The scenario test of `name` in the source, in `project` where one test runs twice. */
@@ -137,7 +124,7 @@ const water = fx('water', 'water');
 const tank = fx('Fill the tank', 'a full tank');
 const beans = fx('beans', 'beans');
 // Playwright's own, which shows no place.
-const page: Node = { fixture: 'page', at: '', inside: [] };
+const page: Node = { fixture: 'page', inside: [] };
 
 describe("a worker fixture's given steps", () => {
   test('come first in every scenario that uses the fixture, whichever set it up', () => {
@@ -180,15 +167,16 @@ describe("a worker fixture's given steps", () => {
     ).toEqual([['beans 0'], ['beans 0', 'water', 'a full tank']]);
   });
 
-  test("stay out of a case whose hooks failed before its function, and of a beforeAll's", () => {
+  test("stay out of a case whose hooks failed before its function, a beforeAll's and one that never ran", () => {
     const failed: Node = { hook: 'beforeEach(() =>', inside: [], failed: true };
     expect(
       narrated([
         scenarioOf('beans', ran([beans])),
         scenarioOf('both', ran([failed])),
         scenarioOf('none', ran([hook('beforeAll')])),
+        { ...scenarioOf('tank', ran([])), results: [] },
       ]),
-    ).toEqual([['beans'], [], []]);
+    ).toEqual([['beans'], [], [], undefined]);
   });
 
   test('are none where only tests without scenario(…) set the fixture up', () => {
@@ -248,10 +236,10 @@ describe('what the reporter cannot read', () => {
     const place = (needle: string) => `coffee.ts:${String(at(needle).line)}`;
     const stay = 'so the steps of a worker fixture it uses stay in the test that set it up.';
     expect(warnings).toEqual([
-      `could not read which fixtures the hook at ${place('beforeEach(imported')} uses (its function is not declared in its file), ${stay}`,
-      `could not read which fixtures the test at ${place("test('imported'")} uses (its function is not declared in its file), ${stay}`,
       `could not read the fixtures at ${place('extend(fixtures')} (its fixtures are no object literal), ${stay}`,
       `could not read Fixture "kettle" at ${place('extend<')} (it is defined by a computed name or a spread), ${stay}`,
+      `could not read which fixtures the hook at ${place('beforeEach(imported')} uses (its function is not declared in its file), ${stay}`,
+      `could not read which fixtures the test at ${place("test('imported'")} uses (its function is not declared in its file), ${stay}`,
       `could not read which fixtures "grinder" at ${place('extend<')} uses (its function is not declared in its file), ${stay}`,
     ]);
   });

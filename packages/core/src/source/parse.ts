@@ -28,11 +28,10 @@ export type ScenarioCallRead =
 
 /** The tagged template at `site`, confirmed by its literal parts, with each substitution's shape. */
 export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRead {
-  const file = parsed(site.file);
-  if (!file) return { unread: `cannot read ${where(site)}` };
-  const found = innermost(file, offsetOf(file, site), isTaggedTemplate);
-  if (!found) return { unread: `no tagged template at ${where(site, true)}` };
-  const { quasi } = found.node;
+  const found = nodeAt(site, isTaggedTemplate, 'tagged template');
+  if ('unread' in found) return found;
+  const { node, file } = found;
+  const { quasi } = node;
   const quasis = quasi.quasis.map((q) => q.value.raw);
   if (quasis.length !== raw.length || quasis.some((q, i) => q !== raw[i])) {
     return { unread: `the template at ${where(site, true)} no longer matches its call` };
@@ -42,10 +41,9 @@ export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRe
 
 /** The `test`, `test.for(…)` or `test.each(…)` call whose arguments hold the `scenario(…)` at `site`. */
 export function readScenarioCall(site: CallSite): ScenarioCallRead {
-  const file = parsed(site.file);
-  if (!file) return { unread: `cannot read ${where(site)}` };
-  const found = innermost(file, offsetOf(file, site), (n) => isCallTo(n, 'scenario'));
-  if (!found) return { unread: `no scenario(…) call at ${where(site, true)}` };
+  const found = nodeAt(site, (n) => isCallTo(n, 'scenario'), 'scenario(…) call');
+  if ('unread' in found) return found;
+  const { file } = found;
   const enclosing = callTaking(found);
   const args = enclosing?.arguments ?? [];
   const callee = enclosing?.callee;
@@ -67,9 +65,21 @@ export function readTitle(site: CallSite): TitlePiece[] | null {
 
 /** Where the innermost call of `callee` at `site` starts, to tell two calls apart. */
 export function nodeStartAt(site: CallSite, callee: string): number | null {
+  const found = nodeAt(site, (n) => isCallTo(n, callee), callee);
+  return 'unread' in found ? null : found.node.start;
+}
+
+/** The innermost node at `site` that `accept` takes; `what` names it where there is none. */
+export function nodeAt<T extends Node>(
+  site: CallSite,
+  accept: (node: Node, offset: number) => node is T,
+  what: string,
+): { node: T; ancestors: Node[]; file: ParsedFile } | { unread: string } {
   const file = parsed(site.file);
-  if (!file) return null;
-  return innermost(file, offsetOf(file, site), (n) => isCallTo(n, callee))?.node.start ?? null;
+  if (!file) return { unread: `cannot read ${where(site)}` };
+  const offset = offsetOf(file, site);
+  const found = innermost(file, offset, (node): node is T => accept(node, offset));
+  return found ? { ...found, file } : { unread: `no ${what} at ${where(site, true)}` };
 }
 
 /** Drops every parsed file: a worker that runs file after file would otherwise keep them all. */
@@ -106,7 +116,7 @@ function files(): Map<string, ParsedFile | null> {
   return shared('given-js.sources', () => new Map<string, ParsedFile | null>());
 }
 
-export function parsed(path: string): ParsedFile | null {
+function parsed(path: string): ParsedFile | null {
   const cached = files().get(path);
   if (cached !== undefined) return cached;
   let file: ParsedFile | null;
@@ -123,11 +133,11 @@ export function parsed(path: string): ParsedFile | null {
 }
 
 // V8 columns and oxc offsets both count UTF-16 code units.
-export function offsetOf(file: ParsedFile, site: CallSite): number {
+function offsetOf(file: ParsedFile, site: CallSite): number {
   return (file.lineStarts[site.line - 1] ?? Infinity) + site.column - 1;
 }
 
-export function innermost<T extends Node>(
+function innermost<T extends Node>(
   file: ParsedFile,
   offset: number,
   accept: (node: Node) => node is T,

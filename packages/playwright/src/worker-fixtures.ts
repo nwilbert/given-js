@@ -9,10 +9,9 @@ import {
   relPath,
   type ScenarioResult,
   stepTitle,
-  type UsesRead,
 } from '@given-js/core';
 import type { Location, TestCase, TestResult, TestStep } from '@playwright/test/reporter';
-import { type Recording, recordingOf, stepKey } from './recording.ts';
+import { BEFORE_HOOKS, type Recording, recordingOf, stepKey } from './recording.ts';
 
 /** A scenario's case, the test it is and the attempt it reports. */
 export interface ReportedCase {
@@ -35,34 +34,26 @@ export function withWorkerFixtures(
     tests.flatMap((test) => test.results),
     root,
   );
-  const cases = reported.map((each) => ({ ...each, ...graph.caseOf(each) }));
+  const setups = reported.map(({ result }) => setupsIn(result, (step) => graph.nameOf(step)));
   const narrated = new Map<string, CapturedStep[]>();
-  for (const { setups } of cases) {
-    for (const [name, steps] of setups) {
-      if (graph.isWorker(name) && steps.length > 0 && !narrated.has(name))
-        narrated.set(name, steps);
-    }
+  for (const [name, steps] of setups.flatMap((each) => [...each])) {
+    if (graph.isWorker(name) && steps.length > 0 && !narrated.has(name)) narrated.set(name, steps);
   }
-  if (narrated.size > 0)
-    for (const message of new Set(cases.flatMap(({ unread }) => unread))) warn(message);
-  return cases.map(({ scenario, uses, setups }) => {
-    const workers = uses.filter((name) => graph.isWorker(name));
-    const own = new Set(workers.flatMap((name) => setups.get(name) ?? []));
-    const grafted = workers.flatMap((name) => narrated.get(name) ?? []);
+  // Then no case reads otherwise, and no test or hook needs reading.
+  if (narrated.size === 0) return reported.map(({ scenario }) => scenario);
+  const results = reported.map(({ test, scenario, result }, i) => {
     const { recorded } = scenario;
-    if (!recorded || (own.size === 0 && grafted.length === 0)) return scenario;
-    const steps = [...grafted, ...recorded.steps.filter((step) => !own.has(step))];
+    if (!recorded || !result) return scenario;
+    const own = setups[i] ?? new Map<string, CapturedStep[]>();
+    const workers = graph.usedBy(test, result, own).filter((name) => graph.isWorker(name));
+    const moved = new Set(workers.flatMap((name) => own.get(name) ?? []));
+    const grafted = workers.flatMap((name) => narrated.get(name) ?? []);
+    if (moved.size === 0 && grafted.length === 0) return scenario;
+    const steps = [...grafted, ...recorded.steps.filter((step) => !moved.has(step))];
     return { ...scenario, recorded: { ...recorded, steps } };
   });
-}
-
-interface UsedFixtures {
-  /** The fixtures the case uses, each after its dependencies, as a fresh worker sets them up. */
-  uses: string[];
-  /** The given steps the case recorded in each fixture it set up. */
-  setups: Map<string, CapturedStep[]>;
-  /** What could not be read, as a warning says it. */
-  unread: string[];
+  for (const message of graph.unread) warn(message);
+  return results;
 }
 
 interface Defined {
@@ -72,103 +63,133 @@ interface Defined {
 
 /** Every fixture definition the step trees of a run point at, joined by name. */
 class FixtureGraph {
+  /** What could not be read, as a warning says it. */
+  readonly unread = new Set<string>();
   private readonly root: string;
   private readonly literals = new Map<string, Defined[] | { unread: string }>();
   private readonly byName = new Map<string, Defined[]>();
+  private readonly workers = new Set<string>();
+  private readonly automatic = new Set<string>();
+  /** Each literal's fixtures by the title of their steps. */
+  private readonly titles = new Map<string, Map<string, string>>();
+  private readonly calls = new Map<string, ReturnType<typeof readUses>>();
 
   constructor(results: TestResult[], root: string) {
     this.root = root;
-    for (const result of results) for (const step of result.steps) this.read(step);
+    for (const result of results) for (const phase of phasesOf(result)) this.read(phase);
+    for (const [name, defined] of this.byName) {
+      const options = defined.map(({ definition }) => definition.options);
+      if (options.some((each) => each?.scope === 'worker')) this.workers.add(name);
+      if (options.some((each) => each?.auto)) this.automatic.add(name);
+    }
   }
 
   isWorker(name: string): boolean {
-    return this.definitionsOf(name).some(
-      ({ definition }) => definition.options?.scope === 'worker',
-    );
-  }
-
-  caseOf({ test, result }: ReportedCase): UsedFixtures {
-    if (!result) return { uses: [], setups: new Map(), unread: [] };
-    const unread: string[] = [];
-    const setups = setupsIn(result, (step) => this.nameOf(step, unread));
-    const shown = [...setups.keys()].filter((name) => this.byName.has(name));
-    const phases = result.steps.filter((step) => step.category === 'hook');
-    const hooks = phases.flatMap((phase) => phase.steps.filter((step) => step.category === 'hook'));
-    const callees = hooks.map((hook) => this.usesAt(hook.location, 'hook', unread));
-    const of = (callee: string) =>
-      callees.flatMap((read) => (read.callee === callee ? read.uses : []));
-    const before = phases.find((phase) => phase.title === BEFORE_HOOKS);
-    const passed = before && !before.steps.some((step) => step.category === 'hook' && step.error);
-    const order: string[] = [];
-    const seen = new Set<string>();
-    const visit = (name: string): void => {
-      if (seen.has(name)) return;
-      seen.add(name);
-      for (const { definition, place } of this.definitionsOf(name)) {
-        if ('unread' in definition.uses) {
-          unread.push(usesUnread(`"${name}" at ${place}`, definition.uses.unread));
-        } else {
-          for (const dependency of definition.uses.uses) if (dependency !== name) visit(dependency);
-        }
-      }
-      // After its dependencies, as Playwright sets them up.
-      order.push(name);
-    };
-    const automatic = shown.filter((name) =>
-      this.definitionsOf(name).some(({ definition }) => definition.options?.auto),
-    );
-    const fn = passed ? this.usesAt(test.location, 'test', unread).uses : [];
-    for (const name of [...automatic, ...of('beforeEach'), ...fn, ...of('afterEach'), ...shown]) {
-      visit(name);
-    }
-    return { uses: order, setups, unread };
-  }
-
-  private definitionsOf(name: string): Defined[] {
-    return this.byName.get(name) ?? [];
-  }
-
-  /** What the function of the test or hook at `location` destructures, and which call takes it. */
-  private usesAt(
-    location: Location | undefined,
-    what: string,
-    unread: string[],
-  ): { callee: string | null; uses: string[] } {
-    if (!location) return { callee: null, uses: [] };
-    const read = readUses(location);
-    const callee = 'unread' in read ? null : read.callee;
-    const uses: UsesRead = 'unread' in read ? read : read.uses;
-    if (!('unread' in uses)) return { callee, uses: uses.uses };
-    // Whatever a beforeAll or afterAll uses, no case does.
-    if (callee !== null && ONCE.has(callee)) return { callee, uses: [] };
-    unread.push(usesUnread(`the ${what} at ${this.placeOf(location)}`, uses.unread));
-    return { callee, uses: [] };
+    return this.workers.has(name);
   }
 
   /** The fixture a step of Playwright's tree sets up, by its title among those defined where it points. */
-  private nameOf(step: TestStep, unread: string[]): string | null {
+  nameOf(step: TestStep): string | null {
     const { location } = step;
     // Playwright's own fixtures show no place.
     const literal = location && this.literals.get(placeKey(location));
     if (!literal) return null;
     const place = this.placeOf(location);
     if ('unread' in literal) {
-      unread.push(definitionUnread(`the fixtures at ${place}`, literal.unread));
+      this.unread.add(cannotRead(`the fixtures at ${place}`, literal.unread));
       return null;
     }
-    // Playwright quotes the title as JSON does.
-    const found = literal.find(
-      ({ definition }) => step.title === `Fixture ${JSON.stringify(this.titleOf(definition))}`,
+    const name = this.titlesOf(placeKey(location), literal).get(step.title);
+    if (name === undefined) this.unread.add(cannotRead(`${step.title} at ${place}`, NO_NAME));
+    return name ?? null;
+  }
+
+  /** The fixtures a case uses, each after its dependencies, as a fresh worker sets them up. */
+  usedBy(test: TestCase, result: TestResult, setups: Map<string, unknown>): string[] {
+    const shown = [...setups.keys()];
+    const hooks = phasesOf(result).flatMap((phase) =>
+      phase.steps.flatMap((step) =>
+        step.category === 'hook' && step.location ? [step.location] : [],
+      ),
     );
-    if (!found) unread.push(definitionUnread(`${step.title} at ${place}`, NO_NAME));
-    return found?.definition.name ?? null;
+    const hookUses = (callee: string) =>
+      hooks.flatMap((location) =>
+        this.callAt(location).callee === callee ? this.namesIn(location, 'hook') : [],
+      );
+    const before = result.steps.find((step) => step.title === BEFORE_HOOKS);
+    const passed = before?.steps.every((step) => step.category !== 'hook' || !step.error);
+    return this.ordered([
+      ...shown.filter((name) => this.automatic.has(name)),
+      ...hookUses('beforeEach'),
+      ...(passed ? this.namesIn(test.location, 'test') : []),
+      ...hookUses('afterEach'),
+      ...shown,
+    ]);
+  }
+
+  private ordered(names: string[]): string[] {
+    const order: string[] = [];
+    const seen = new Set<string>();
+    const visit = (name: string): void => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      for (const { definition, place } of this.byName.get(name) ?? []) {
+        if ('unread' in definition) {
+          this.unread.add(
+            cannotRead(`which fixtures "${name}" at ${place} uses`, definition.unread),
+          );
+        } else {
+          for (const dependency of definition.uses) if (dependency !== name) visit(dependency);
+        }
+      }
+      // After its dependencies, as Playwright sets them up.
+      order.push(name);
+    };
+    for (const name of names) visit(name);
+    return order;
+  }
+
+  /** What the function of the test or hook at `location` destructures. */
+  private namesIn(location: Location, what: string): string[] {
+    const read = this.callAt(location);
+    if ('uses' in read) return read.uses;
+    const subject = `which fixtures the ${what} at ${this.placeOf(location)} uses`;
+    this.unread.add(cannotRead(subject, read.unread));
+    return [];
+  }
+
+  private callAt(location: Location): ReturnType<typeof readUses> {
+    const key = placeKey(location);
+    let read = this.calls.get(key);
+    if (!read) {
+      read = readUses(location);
+      this.calls.set(key, read);
+    }
+    return read;
+  }
+
+  private titlesOf(key: string, literal: Defined[]): Map<string, string> {
+    let titles = this.titles.get(key);
+    if (!titles) {
+      // Playwright quotes the title as JSON does.
+      const entries = literal.map(({ definition }): [string, string] => [
+        `Fixture ${JSON.stringify(this.titleOf(definition))}`,
+        definition.name,
+      ]);
+      titles = new Map(entries);
+      this.titles.set(key, titles);
+    }
+    return titles;
   }
 
   /** The title a definition shows: its own, or without options the one of the definition it overrides. */
   private titleOf({ name, options }: FixtureDefinition): string {
-    if (options) return options.title ?? name;
-    const inherited = this.definitionsOf(name).find(({ definition }) => definition.options?.title);
-    return inherited?.definition.options?.title ?? name;
+    const titled =
+      options ??
+      (this.byName.get(name) ?? [])
+        .map(({ definition }) => definition.options)
+        .find((each) => typeof each?.title === 'string');
+    return typeof titled?.title === 'string' ? titled.title : name;
   }
 
   private read(step: TestStep): void {
@@ -179,13 +200,10 @@ class FixtureGraph {
       const defined =
         'unread' in read ? read : read.fixtures.map((definition) => ({ definition, place }));
       this.literals.set(placeKey(location), defined);
-      if (!('unread' in defined)) {
-        for (const each of defined) {
-          this.byName.set(each.definition.name, [
-            ...this.definitionsOf(each.definition.name),
-            each,
-          ]);
-        }
+      for (const each of 'unread' in defined ? [] : defined) {
+        const named = this.byName.get(each.definition.name) ?? [];
+        named.push(each);
+        this.byName.set(each.definition.name, named);
       }
     }
     for (const inner of step.steps) this.read(inner);
@@ -196,39 +214,33 @@ class FixtureGraph {
   }
 }
 
-const BEFORE_HOOKS = 'Before Hooks';
-
-const ONCE = new Set(['beforeAll', 'afterAll']);
-
 const NO_NAME = 'it is defined by a computed name or a spread';
 
-function usesUnread(subject: string, reason: string): string {
-  return `could not read which fixtures ${subject} uses (${reason}), so the steps of a worker fixture it uses stay in the test that set it up.`;
+function cannotRead(what: string, reason: string): string {
+  return `could not read ${what} (${reason}), so the steps of a worker fixture it uses stay in the test that set it up.`;
 }
 
-function definitionUnread(subject: string, reason: string): string {
-  return `could not read ${subject} (${reason}), so the steps of a worker fixture it uses stay in the test that set it up.`;
+/** Before Hooks and After Hooks, where Playwright sets up fixtures and runs hooks. */
+function phasesOf(result: TestResult): TestStep[] {
+  return result.steps.filter((step) => step.category === 'hook');
 }
 
 function placeKey({ file, line, column }: Location): string {
   return JSON.stringify([file, line, column]);
 }
 
-/**
- * The fixtures a test set up before its body, each with the given steps it recorded, by name, or by
- * the step's title where the name cannot be read.
- */
+/** The fixtures a test set up before its body, each with the given steps it recorded, by name. */
 function setupsIn(
-  result: TestResult,
+  result: TestResult | undefined,
   nameOf: (step: TestStep) => string | null,
 ): Map<string, CapturedStep[]> {
   const setups = new Map<string, CapturedStep[]>();
-  const recording = recordingOf(result);
+  const recording = result && recordingOf(result);
   // The steps of hooks come first, in the order Playwright's step tree lists them.
   const recorded = [...(recording?.recorded?.steps ?? [])];
   const mirrored = recording?.mirrored ?? {};
   const visit = (step: TestStep, around: string | null): void => {
-    const fixture = step.category === 'fixture' ? (nameOf(step) ?? `\0${step.title}`) : around;
+    const fixture = step.category === 'fixture' ? nameOf(step) : around;
     const steps = fixture === null ? [] : (setups.get(fixture) ?? []);
     if (fixture !== null) setups.set(fixture, steps);
     const [next] = recorded;
@@ -240,7 +252,7 @@ function setupsIn(
     }
     for (const inner of step.steps) visit(inner, fixture);
   };
-  for (const step of result.steps) if (step.title === BEFORE_HOOKS) visit(step, null);
+  for (const step of result?.steps ?? []) if (step.title === BEFORE_HOOKS) visit(step, null);
   return setups;
 }
 

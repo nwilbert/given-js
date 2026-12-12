@@ -12,6 +12,9 @@ export const RESERVED = '_given';
 /** What `--grep` selects every scenario by. */
 export const GIVEN_TAG = '@given';
 
+/** The step under which Playwright runs the hooks and sets up the fixtures before a test's body. */
+export const BEFORE_HOOKS = 'Before Hooks';
+
 /** What Playwright joins a test's full name with. */
 export const SEPARATOR = ' › ';
 

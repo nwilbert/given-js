@@ -10,35 +10,31 @@ import type {
   Program,
 } from 'oxc-parser';
 import type { CallSite } from '../capture.ts';
-import { describeSite as where } from './call-site.ts';
-import { calleeName, innermost, offsetOf, parsed } from './parse.ts';
+import { calleeName, nodeAt } from './parse.ts';
 
 /** The names a function's first parameter destructures. */
 export type UsesRead = { uses: string[] } | { unread: string };
 
-export interface FixtureOptions {
-  scope: 'test' | 'worker';
-  auto: boolean;
-  /** What the runner shows in place of the name. */
-  title: string | null;
-}
+/** An option as written, which the runner gives its meaning. */
+export type OptionValue = string | number | boolean | null;
 
-export interface FixtureDefinition {
+export type FixtureDefinition = {
   name: string;
-  uses: UsesRead;
   /** Null where it has none, so that it keeps those of the definition it overrides. */
-  options: FixtureOptions | null;
-}
+  options: Record<string, OptionValue> | null;
+} & UsesRead;
 
 export type FixturesRead = { fixtures: FixtureDefinition[] } | { unread: string };
 
-export type CallRead = { callee: string | null; uses: UsesRead } | { unread: string };
+/** The call's name, null where there is no call. */
+export type CallRead = { callee: string | null } & UsesRead;
 
 /** The fixtures the object literal of the call at `site` defines, as `extend({ … })` does. */
 export function readFixtures(site: CallSite): FixturesRead {
   const found = callAt(site);
   if ('unread' in found) return found;
-  const { call, program } = found;
+  const { node: call, file } = found;
+  const { program } = file;
   const [first] = call.arguments;
   const literal = first && bare(first);
   if (literal?.type !== 'ObjectExpression') return { unread: 'its fixtures are no object literal' };
@@ -48,11 +44,11 @@ export function readFixtures(site: CallSite): FixturesRead {
 /** What the function that the call at `site` takes last destructures, as a test or hook takes one. */
 export function readUses(site: CallSite): CallRead {
   const found = callAt(site);
-  if ('unread' in found) return found;
-  const { call, program } = found;
+  if ('unread' in found) return { callee: null, ...found };
+  const { node: call, file } = found;
   const last = call.arguments.at(-1);
-  const fn = last && functionOf(bare(last), program);
-  return { callee: calleeName(call), uses: fn ? usesOf(fn) : NOT_DECLARED };
+  const fn = last && functionOf(bare(last), file.program);
+  return { callee: calleeName(call), ...(fn ? usesOf(fn) : NOT_DECLARED) };
 }
 
 type FunctionLike = ArrowFunctionExpression | FunctionNode;
@@ -60,18 +56,13 @@ type FunctionLike = ArrowFunctionExpression | FunctionNode;
 const NOT_DECLARED = { unread: 'its function is not declared in its file' };
 
 /** The innermost call whose callee holds `site`, where V8 places a call. */
-function callAt(site: CallSite): { call: CallExpression; program: Program } | { unread: string } {
-  const file = parsed(site.file);
-  if (!file) return { unread: `cannot read ${where(site)}` };
-  const offset = offsetOf(file, site);
-  const found = innermost(
-    file,
-    offset,
-    (node): node is CallExpression =>
+function callAt(site: CallSite) {
+  return nodeAt(
+    site,
+    (node, offset): node is CallExpression =>
       node.type === 'CallExpression' && node.callee.start <= offset && offset < node.callee.end,
+    'call',
   );
-  if (!found) return { unread: `no call at ${where(site, true)}` };
-  return { call: found.node, program: file.program };
 }
 
 function definitions(literal: ObjectExpression, program: Program): FixtureDefinition[] {
@@ -85,8 +76,8 @@ function definitions(literal: ObjectExpression, program: Program): FixtureDefini
     if (!fixture || fixture.type === 'SpreadElement') return [];
     const options = given === undefined ? null : optionsOf(given);
     if (options === 'unread')
-      return [{ name, uses: { unread: 'its options are not literals' }, options: null }];
-    return [{ name, uses: fixtureUses(bare(fixture), program), options }];
+      return [{ name, options: null, unread: 'its options are not literals' }];
+    return [{ name, options, ...fixtureUses(bare(fixture), program) }];
   });
 }
 
@@ -97,26 +88,21 @@ function fixtureUses(value: Node, program: Program): UsesRead {
   return fn ? usesOf(fn) : NOT_DECLARED;
 }
 
-function optionsOf(given: Node | null): FixtureOptions | 'unread' {
+function optionsOf(given: Node | null): Record<string, OptionValue> | 'unread' {
   if (given?.type !== 'ObjectExpression') return 'unread';
-  const options: FixtureOptions = { scope: 'test', auto: false, title: null };
+  const options: Record<string, OptionValue> = {};
   for (const property of given.properties) {
-    if (property.type !== 'Property') return 'unread';
-    const value = bare(property.value);
-    const literal = value.type === 'Literal' ? value.value : undefined;
-    const name = keyName(property);
-    if (name === 'scope') {
-      if (literal !== 'test' && literal !== 'worker') return 'unread';
-      options.scope = literal;
-    } else if (name === 'auto') {
-      if (literal === undefined) return 'unread';
-      options.auto = Boolean(literal);
-    } else if (name === 'title') {
-      if (typeof literal !== 'string') return 'unread';
-      options.title = literal;
-    }
+    const name = property.type === 'Property' ? keyName(property) : null;
+    const value = property.type === 'Property' ? bare(property.value) : null;
+    const literal = value?.type === 'Literal' ? value.value : undefined;
+    if (name === null || !isOptionValue(literal)) return 'unread';
+    options[name] = literal;
   }
   return options;
+}
+
+function isOptionValue(value: unknown): value is OptionValue {
+  return value === null || ['string', 'number', 'boolean'].includes(typeof value);
 }
 
 /** The function `value` is, or the one the file declares at its top level under its name. */

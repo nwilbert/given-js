@@ -93,10 +93,16 @@ export function fakeResult(
 export function fakeStep(
   category: string,
   title: string,
-  step: { steps?: TestStep[]; error?: TestError; line?: number } = {},
+  step: {
+    steps?: TestStep[];
+    error?: TestError;
+    line?: number;
+    location?: TestStep['location'];
+  } = {},
 ): TestStep {
   const { steps = [], error, line } = step;
-  const location = line === undefined ? undefined : { file: 'x', line, column: 1 };
+  const location =
+    step.location ?? (line === undefined ? undefined : { file: 'x', line, column: 1 });
   return { category, title, steps, error, location } as TestStep;
 }
 

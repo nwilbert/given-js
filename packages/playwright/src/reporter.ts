@@ -108,6 +108,8 @@ export default class GivenReporter implements Reporter {
 
   private async publish(suite: Suite, root: string, version: string): Promise<void> {
     const results = scenarioResults(suite, root, print);
+    // The sources read to find the fixtures each scenario uses, which a UI mode run would keep.
+    forgetFiles();
     const output = requestedOutput(this.options.output);
     await publishReport(
       results,

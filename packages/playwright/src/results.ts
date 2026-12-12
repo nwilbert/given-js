@@ -14,6 +14,7 @@ import {
 import type { Suite, TestCase, TestError, TestResult, TestStep } from '@playwright/test/reporter';
 import {
   annotationOf,
+  BEFORE_HOOKS,
   GIVEN_TAG,
   type GivenAnnotation,
   recordingOf,
@@ -318,7 +319,7 @@ function hookSteps(result: TestResult): { step: TestStep; after: boolean }[] {
   return result.steps
     .filter((step) => step.category === 'hook')
     .flatMap((hook) => {
-      const after = hook.title !== 'Before Hooks';
+      const after = hook.title !== BEFORE_HOOKS;
       return withInner(hook).map((step) => ({ step, after }));
     });
 }

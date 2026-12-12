@@ -4,7 +4,7 @@ const test = base.extend<{ cup: string }, { tank: number }>({
     async ({ beans, water: w }, use) => {
       await use(w);
     },
-    { scope: 'worker', title: 'Fill the tank' },
+    { scope: 'worker', title: 'Fill the tank', timeout: 5000 },
   ],
   cup: async ({ tank }: { tank: number }, use) => use('cup'),
   mug: [makeMug, { auto: true }],
@@ -25,8 +25,6 @@ const test = base.extend<{ cup: string }, { tank: number }>({
   ['quoted']: async ({ 'kettle': k }, use) => use(k),
   holey: [, { auto: true }],
   spreadArgs: async (...args) => {},
-  scoped: [async ({}, use) => use(1), { scope: s }],
-  automatic: [async ({}, use) => use(1), { auto: flag }],
   spreadOptions: [async ({}, use) => use(1), { ...defaults }],
   [computed]: async ({}, use) => use(1),
   ...spread,
