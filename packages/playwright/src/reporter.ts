@@ -7,7 +7,7 @@ import {
   forgetFiles,
   GivenError,
   type GlossaryOption,
-  isCodeGlossary,
+  generatesModule,
   loadGlossary,
   prefixed,
   publishReport,
@@ -54,7 +54,7 @@ export default class GivenReporter implements Reporter {
     this.glossary = resolvedGlossary(options.glossary, this.configDir);
     // Playwright builds its reporters before it loads the test files, which import the module.
     const { glossary } = options;
-    if (glossary && !isCodeGlossary(glossary) && glossary.generate) {
+    if (generatesModule(glossary)) {
       syncGlossaryModule(glossary, this.configDir, '@given-js/playwright', 'write');
     }
   }
@@ -79,14 +79,14 @@ export default class GivenReporter implements Reporter {
     // UI mode loads a test file again in this process, also after one that failed to load.
     forgetFiles();
     const root = findProjectRoot(this.configDir);
-    const suite = this.run?.suite;
-    const refusals = [...this.loadRefusals, ...(suite ? refusalsIn(suite, root) : [])];
+    const { run } = this;
+    const refusals = [...this.loadRefusals, ...(run ? refusalsIn(run.suite, root) : [])];
     if (refusals.length > 0) return this.refuse(refusals);
     // `--list` runs nothing, and --merge-reports builds the report from every shard's blob.
-    if (!this.run || !suite || this.run.config.shard) return undefined;
-    if (suite.allTests().every((test) => test.results.length === 0)) return undefined;
+    if (!run || run.config.shard) return undefined;
+    if (run.suite.allTests().every((test) => test.results.length === 0)) return undefined;
     try {
-      await this.publish(suite, root, this.run.config.version);
+      await this.publish(run.suite, root, run.config.version);
     } catch (error) {
       if (!(error instanceof GivenError)) throw error;
       return this.refuse([error.message]);

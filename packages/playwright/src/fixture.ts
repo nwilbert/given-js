@@ -18,7 +18,7 @@ import {
   type TestType,
 } from '@playwright/test';
 import { annotationOf, type Recording, RESERVED, SEPARATOR, stepKey } from './recording.ts';
-import { rowOf } from './scenario.ts';
+import { forgetRowsBefore, nextKey, rowOf } from './scenario.ts';
 
 /** The parts of a TestInfo the recording takes. */
 export type RecordedTest = Pick<
@@ -28,6 +28,7 @@ export type RecordedTest = Pick<
 
 let mirrored: Recording['mirrored'] = {};
 let lastFile: string | null = null;
+let keyAtLastTest = 0;
 
 /** Shows each step in Playwright's own step tree, at the line that wrote it. */
 export const stepMirror: StepMirror = {
@@ -53,9 +54,14 @@ export async function recordTest(testInfo: RecordedTest, use: () => Promise<void
   // A describe's scenario(…) has a row of its own, which the test does not take.
   const row = given?.row ? rowOf(given.key) : undefined;
   mirrored = {};
-  // A worker runs file after file, and would keep the sources of them all.
-  if (testInfo.file !== lastFile) forgetFiles();
+  // A worker runs file after file, and would keep the sources and rows of them all. It loads a file
+  // after the last test of the one before has begun, so the rows from before that are the old file's.
+  if (testInfo.file !== lastFile) {
+    forgetFiles();
+    forgetRowsBefore(keyAtLastTest);
+  }
   lastFile = testInfo.file;
+  keyAtLastTest = nextKey();
   startTest({
     testId: testInfo.testId,
     name: testInfo.titlePath.slice(1).join(SEPARATOR),

@@ -61,6 +61,16 @@ export function rowOf(key: number): object | undefined {
   return rows.get(key);
 }
 
+/** The key the next scenario(…) call gets. */
+export function nextKey(): number {
+  return calls;
+}
+
+/** Forgets the rows of the scenario(…) calls before the one that got `key`. */
+export function forgetRowsBefore(key: number): void {
+  for (const each of rows.keys()) if (each < key) rows.delete(each);
+}
+
 function filled(title: TitlePiece[], row: Record<string, unknown>): string | null {
   let text = '';
   for (const piece of title) {

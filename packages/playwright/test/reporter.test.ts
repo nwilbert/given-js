@@ -1,16 +1,16 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { Report } from '@given-js/core';
 import GivenReporter, { type GivenOptions } from '../src/reporter.ts';
+import { readReport } from '../../../test/golden.ts';
 import { type FakeTest, fakeConfig, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
+import { temp } from './run-playwright.ts';
 
 let dir = '';
 let printed: string[] = [];
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'given-playwright-reporter-'));
+  dir = temp('reporter');
   writeFileSync(join(dir, 'package.json'), '{}');
   writeFileSync(join(dir, 'coffee.spec.ts'), '');
   printed = [];
@@ -36,7 +36,7 @@ function run(reporter: GivenReporter, fake: Partial<FakeTest> = {}, config = fak
 }
 
 const written = () => existsSync(join(dir, 'report', 'report.json'));
-const report = () => JSON.parse(readFileSync(join(dir, 'report', 'report.json'), 'utf8')) as Report;
+const report = () => readReport(join(dir, 'report'));
 const refusing = {
   results: [fakeResult({ errors: [{ message: 'GivenError: no step is open.' }] })],
 };

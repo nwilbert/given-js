@@ -4,6 +4,7 @@ import { stripVTControlCharacters } from 'node:util';
 import {
   GivenError,
   isRefusal,
+  posix,
   relPath,
   type RunnerError,
   type ScenarioResult,
@@ -112,7 +113,20 @@ interface Place {
   project: string;
 }
 
+// Read several times for each test, once the run has ended.
+const places = new WeakMap<TestCase, Place>();
+const givens = new WeakMap<TestCase, GivenAnnotation | null>();
+
 function placeOf(test: TestCase): Place {
+  let place = places.get(test);
+  if (!place) {
+    place = walkedPlace(test);
+    places.set(test, place);
+  }
+  return place;
+}
+
+function walkedPlace(test: TestCase): Place {
   const place: Place = { file: test.location.file, describes: [], project: '' };
   for (let suite: Suite | undefined = test.parent; suite; suite = suite.parent) {
     if (suite.type === 'describe' && suite.title) place.describes.unshift(suite.title);
@@ -155,7 +169,12 @@ function movesOf(tests: TestCase[]): (test: TestCase) => Move {
 }
 
 function givenOf(test: TestCase): GivenAnnotation | null {
-  return annotationOf(test.annotations, test.location);
+  let given = givens.get(test);
+  if (given === undefined) {
+    given = annotationOf(test.annotations, test.location);
+    givens.set(test, given);
+  }
+  return given;
 }
 
 /** What the paths of one file start with in two checkouts, up to where they read alike. */
@@ -204,7 +223,7 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
     row,
     status,
     reason: status === 'skipped' ? reasonOf(test) : null,
-    errors: errors.length > 0 ? errors : [unexplained(status)],
+    errors: errors.length > 0 || !FAILURES.has(status) ? errors : [unexplained(status)],
     durationMs: result?.duration ?? 0,
     recorded: (result && recordingOf(result)?.recorded) ?? null,
   };
@@ -299,6 +318,8 @@ function withInner(step: TestStep): TestStep[] {
   return [step, ...step.steps.flatMap(withInner)];
 }
 
+const FAILURES = new Set<Status>(['failed', 'error']);
+
 /** Playwright adds no error to an interrupted test, nor to a `test.fail` that passed. */
 function unexplained(status: Status): RunnerError {
   const message = status === 'error' ? 'Interrupted.' : 'Expected to fail, but passed.';
@@ -325,5 +346,6 @@ function named(error: TestError): { name: string; message: string } {
 }
 
 function byFile(a: ScenarioResult, b: ScenarioResult): number {
-  return a.file < b.file ? -1 : a.file > b.file ? 1 : 0;
+  const [x, y] = [posix(a.file), posix(b.file)];
+  return x < y ? -1 : x > y ? 1 : 0;
 }

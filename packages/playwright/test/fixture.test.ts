@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TestInfo } from '@playwright/test';
 import { attach, Given, scenario, Then, When } from '../src/index.ts';
 import { recordTest, type RecordedTest, stepMirror, test as givenTest } from '../src/fixture.ts';
-import type { Recording } from '../src/recording.ts';
+import type { GivenAnnotation, Recording } from '../src/recording.ts';
+import { rowOf } from '../src/scenario.ts';
 
 type Fixture = [(fixtures: object, use: () => Promise<void>, info?: TestInfo) => Promise<void>];
 interface Step {
@@ -135,6 +136,16 @@ describe('the test fixture', () => {
     expect(parts).toContainEqual(
       expect.objectContaining({ expression: 'euros', rowRendered: null }),
     );
+  });
+
+  test('a test of another file forgets the rows of the file before', async () => {
+    const keyOf = (details: ReturnType<typeof scenario>) =>
+      (JSON.parse(details.annotation.description) as GivenAnnotation).key;
+    const coffee = scenario({ row: { euros: 1 } });
+    await recordTest(testInfo(coffee), () => Promise.resolve());
+    const tea = scenario({ row: { euros: 2 } });
+    await recordTest({ ...testInfo(tea), file: 'C:/suite/tea.spec.ts' }, () => Promise.resolve());
+    expect([rowOf(keyOf(coffee)), rowOf(keyOf(tea))]).toEqual([undefined, { euros: 2 }]);
   });
 
   test('a failed test leaves out the result its step announced', async () => {
