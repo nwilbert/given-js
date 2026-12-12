@@ -4,6 +4,7 @@ import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts
 import { GivenError } from '../errors.ts';
 import { printValue } from '../printer.ts';
 import { shared } from '../shared.ts';
+import { withPlaceholders } from '../title-tokens.ts';
 
 // Symbol.for: rows go in through the test file's copy of Core and come out through the runner's.
 const CUSTOM_ID = Symbol.for('given-js.case-id');
@@ -84,9 +85,13 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   if (pending) s.rows.set(scenarioId, pending.rows);
   return {
     scenarioId,
-    // Vitest's titles hold placeholders, so one with a substitution is none it can read.
-    title: read?.title?.every((piece) => 'literal' in piece) ? read.title : null,
+    title: read?.title ? vitestTitle(read.title) : null,
   };
+}
+
+/** Vitest's titles hold placeholders, not substitutions: one with a substitution is none it can read. */
+function vitestTitle(pieces: TitlePiece[]): TitlePiece[] | null {
+  return pieces.every((piece) => 'literal' in piece) ? withPlaceholders(pieces) : null;
 }
 
 export function rowsFor(scenarioId: string): readonly object[] | undefined {

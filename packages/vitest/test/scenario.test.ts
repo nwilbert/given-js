@@ -22,7 +22,11 @@ describe('scenario', () => {
     (_row, { task }) => {
       expect(task.meta.given).toMatchObject({
         groupCases: false,
-        title: [{ literal: 'Paying $euros' }],
+        // Vitest fills $euros itself, so the title has it as a substitution.
+        title: [
+          { literal: 'Paying ' },
+          { substitution: '$euros', shape: { kind: 'name', text: 'euros' } },
+        ],
       });
     },
   );

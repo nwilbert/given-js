@@ -390,14 +390,13 @@ describe('grouping cases whose title holds substitutions', () => {
     { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
     { literal: ' euros' },
   ];
-  const substituting = { ...context, placeholders: false };
   const titled = (specs: CaseSpec[], scenarioId: string, title: TitlePiece[]) =>
     cases('', specs, scenarioId).map((c) => ({ ...c, meta: { ...c.meta, title } }));
 
   test('the scenario shows its column as a placeholder, a second one of its title a number', () => {
     const paying = (id: string) =>
       titled([{ cells: { euros: '1' } }, { cells: { euros: '2' } }], id, pieces);
-    const { report } = buildReport([...paying('a'), ...paying('b')], substituting);
+    const { report } = buildReport([...paying('a'), ...paying('b')], context);
     expect(report.scenarios.map((s) => s.narration.text)).toEqual([
       'Paying {euros} euros',
       'Paying {euros} euros (2)',
@@ -410,8 +409,8 @@ describe('grouping cases whose title holds substitutions', () => {
     const phrased: TitlePiece[] = [
       { substitution, shape: { kind: 'phrase', name: 'euros', whenTrue: 'a', whenFalse: 'b' } },
     ];
-    expect(() =>
-      buildReport(titled([{ cells: { euros: '1' } }], 'a', phrased), substituting),
-    ).toThrow(`${substitution} in the title of`);
+    expect(() => buildReport(titled([{ cells: { euros: '1' } }], 'a', phrased), context)).toThrow(
+      `${substitution} in the title of`,
+    );
   });
 });

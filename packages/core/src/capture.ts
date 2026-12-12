@@ -34,9 +34,9 @@ export function partText(part: CapturedPart): string {
       : part.display;
 }
 
-/** What a substitution's source says it is, beside its text. */
+/** What a substitution's source says it is, beside its text; `path` is a Vitest title's `$a.b`. */
 export type SubstitutionShape =
-  | { kind: 'name' | 'expression' | 'fmt' | 'literal'; text: string }
+  | { kind: 'name' | 'expression' | 'fmt' | 'literal' | 'path'; text: string }
   | { kind: 'phrase'; name: string; whenTrue: string; whenFalse: string };
 
 /** A piece of a title as its template literal declares it, a substitution as written. */

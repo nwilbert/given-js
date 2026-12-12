@@ -386,12 +386,12 @@ describe("an adapter's names", () => {
     );
   });
 
-  test("a per-case scenario reads a phrase token only where the runner's titles hold placeholders", () => {
+  test('a per-case scenario words a phrase token only where the runner prints it as written', () => {
     const one = caseResult({ served: true }, null);
     const title = 'It {served:is served|is refused}';
     const declared = { ...one, title, meta: { ...one.meta, title: [{ literal: title }] } };
-    const shown = (placeholders: boolean) =>
-      buildReport([declared], { ...context, placeholders }).report.scenarios[0]?.narration.text;
+    const shown = (phraseTokens: boolean) =>
+      buildReport([declared], { ...context, phraseTokens }).report.scenarios[0]?.narration.text;
     expect(shown(true)).toBe('It is served');
     expect(shown(false)).toBe(title);
   });

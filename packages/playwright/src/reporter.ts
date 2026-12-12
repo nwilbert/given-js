@@ -113,7 +113,7 @@ export default class GivenReporter implements Reporter {
         runner: { name: '@playwright/test', version },
         recorder: { name: '@given-js/playwright', version: VERSION },
         separator: SEPARATOR,
-        placeholders: false,
+        phraseTokens: false,
         internalPaths: [SOURCE_DIR],
         // Node.js loads the module as TypeScript or JavaScript alike.
         glossary: await loadGlossary(

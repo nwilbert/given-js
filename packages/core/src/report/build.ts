@@ -35,10 +35,10 @@ export interface BuildContext {
   /** What the runner joins a test's full name with. */
   separator: string;
   /**
-   * Whether the runner's titles hold placeholders for a row's values, as Vitest's `$name`, and
-   * Given.js's `{name:a|b}` beside them. Titles without them hold substitutions.
+   * Whether the runner prints Given.js's `{name:a|b}` as written, as Vitest does, for the report to
+   * word by each case's Boolean. A template literal's title words it itself.
    */
-  placeholders: boolean;
+  phraseTokens: boolean;
   /** The glossary term refs resolve against, and the report carries. */
   glossary?: Glossary | null;
 }
@@ -60,7 +60,7 @@ export function buildReport(
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
   const parts = new Map<Scenario, SlugParts>();
-  for (const entry of groupScenarios(inputs, warnings, resolveTerm, context.placeholders)) {
+  for (const entry of groupScenarios(inputs, warnings, resolveTerm)) {
     const grouped = 'kind' in entry;
     const scenario = grouped
       ? fromGroup(entry, context, resolveTerm)
@@ -214,7 +214,7 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
 
 /** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
 function shownTitle(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Narration {
-  const cells = context.placeholders ? (input.result.row?.cells ?? null) : null;
+  const cells = context.phraseTokens ? (input.result.row?.cells ?? null) : null;
   return templatizeTitle(parseShownTitle(input.shown, cells), resolveTerm, input.id);
 }
 

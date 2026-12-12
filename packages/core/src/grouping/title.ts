@@ -2,6 +2,7 @@ import { piecesText, type SubstitutionShape, type TitlePiece } from '../capture.
 import { lForm, sForm } from '../glossary/text.ts';
 import type { Phrases } from '../schema.ts';
 import { spanRefusal } from '../markdown/spans.ts';
+import { TITLE_TOKEN } from '../title-tokens.ts';
 import { GroupingError } from './errors.ts';
 
 interface LiteralPart {
@@ -22,28 +23,18 @@ interface SlotPart {
 }
 export type TitlePart = LiteralPart | SlotPart | TermPart;
 
-// `{{` and `}}` are braces, `$name` is Vitest's own placeholder, matched as Vitest's formatTitle
-// matches it, `{name:a|b}` words a Boolean, and `{@Term}`, `{@Term.l}`, `{@Term.s}` and
-// `{@Term:other form}` are term refs.
-const TOKEN =
-  /\{\{|\}\}|\$([$\p{ID_Continue}.]+)|\{([$_\p{ID_Start}][$\p{ID_Continue}]*):([^{}|]*)\|([^{}|]*)\}|\{@([^{}:.]+)((?:\.[ls])*)(?::([^{}]*))?\}/gu;
-
-/** A grouped scenario's declared title. Without `placeholders`, the runner prints `$name` as text. */
-export function parseTitle(
-  pieces: TitlePiece[],
-  rowKeys: string[],
-  placeholders: boolean,
-): TitlePart[] {
+/**
+ * A grouped scenario's declared title. Its text holds braces and term refs, and a placeholder only as
+ * text: a runner that fills one hands it as a substitution, as Vitest's are read.
+ */
+export function parseTitle(pieces: TitlePiece[], rowKeys: string[]): TitlePart[] {
   const title = piecesText(pieces);
-  const slot = (token: string, match: RegExpExecArray): SlotPart | LiteralPart =>
-    placeholders
-      ? placeholderSlot(token, match, title, rowKeys)
-      : { kind: 'literal', value: token };
+  const text = (token: string): LiteralPart => ({ kind: 'literal', value: token });
   return partsOf(
     title,
     pieces.flatMap((piece): Piece<SlotPart | LiteralPart>[] =>
       'literal' in piece
-        ? tokensOf(piece.literal, slot)
+        ? tokensOf(piece.literal, text)
         : [
             {
               piece: { substitution: piece.substitution },
@@ -54,39 +45,26 @@ export function parseTitle(
   );
 }
 
-function placeholderSlot(
-  token: string,
-  match: RegExpExecArray,
-  title: string,
-  rowKeys: string[],
-): SlotPart {
-  const [, dollarName, phraseName, whenTrue, whenFalse] = match;
-  if (dollarName?.includes('.')) {
-    throw new GroupingError(
-      `${token} in the title "${title}" reads a property path, as Vitest reads a dot right after a key, and a column of the parameter table holds one row key. Name the key alone, or give the value a row key of its own.`,
-    );
-  }
-  const name = dollarName ?? phraseName ?? '';
-  if (!rowKeys.includes(name)) {
-    throw new GroupingError(
-      `${token} in the title "${title}" names no row key (${rowKeys.join(', ')}).`,
-    );
-  }
-  const phrases = phraseName === undefined ? null : phrasesOf(token, whenTrue, whenFalse);
-  return { kind: 'slot', token, name, phrases };
-}
-
 function substitutionSlot(
   substitution: string,
   shape: SubstitutionShape,
   title: string,
   rowKeys: string[],
 ): SlotPart {
-  const name = shape.kind === 'phrase' ? shape.name : shape.kind === 'name' ? shape.text : null;
-  if (name === null || !rowKeys.includes(name)) {
+  const where = `${substitution} in the title "${title}"`;
+  if (shape.kind === 'path') {
     throw new GroupingError(
-      `${substitution} in the title "${title}" names no row key (${rowKeys.join(', ')}). A title's substitution is a row key as a bare name, or a conditional on one that words a Boolean; a title writes a term ref as {@Term}.`,
+      `${where} reads a property path, as Vitest reads a dot right after a key, and a column of the parameter table holds one row key. Name the key alone, or give the value a row key of its own.`,
     );
+  }
+  const name = shape.kind === 'phrase' ? shape.name : shape.kind === 'name' ? shape.text : null;
+  if (name === null) {
+    throw new GroupingError(
+      `${where} names no row key (${rowKeys.join(', ')}). A title's substitution is a row key as a bare name, or a conditional on one that words a Boolean; a title writes a term ref as {@Term}.`,
+    );
+  }
+  if (!rowKeys.includes(name)) {
+    throw new GroupingError(`${where} names no row key (${rowKeys.join(', ')}).`);
   }
   const phrases =
     shape.kind === 'phrase'
@@ -129,7 +107,7 @@ function tokensOf<P extends LiteralPart | SlotPart>(
 ): Piece<P>[] {
   const pieces: Piece<P>[] = [];
   let last = 0;
-  for (const match of title.matchAll(TOKEN)) {
+  for (const match of title.matchAll(TITLE_TOKEN)) {
     pieces.push({ piece: { literal: title.slice(last, match.index) } });
     last = match.index + match[0].length;
     pieces.push(pieceOf(match, slot));

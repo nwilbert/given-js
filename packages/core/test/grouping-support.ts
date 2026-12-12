@@ -5,6 +5,7 @@ import type { CapturedAttachment, CapturedPart, CapturedStep } from '../src/capt
 import type { ScenarioResult } from '../src/capture.ts';
 import type { BuildContext } from '../src/report/build.ts';
 import type { Phase, Status } from '../src/schema.ts';
+import { withPlaceholders } from '../src/title-tokens.ts';
 
 export const root = fileURLToPath(new URL('fixtures/report/', import.meta.url));
 const file = join(root, 'coffee.test.ts');
@@ -19,7 +20,7 @@ export const context: BuildContext = {
   reportUrl: null,
   internalPaths: [],
   separator: ' > ',
-  placeholders: true,
+  phraseTokens: true,
 };
 
 export function literal(value: string): CapturedPart {
@@ -81,7 +82,7 @@ export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): Sce
       scenarioId,
       tags: [],
       groupCases: true,
-      title: [{ literal: title }],
+      title: withPlaceholders([{ literal: title }]),
       site: { file, line: 3, column: 1 },
     },
     row: { cells: spec.cells, customId: spec.customId ?? null },

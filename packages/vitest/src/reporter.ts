@@ -140,7 +140,7 @@ export class GivenReporter implements Reporter {
           runner: { name: 'vitest', version: vitest.version },
           recorder: { name: '@given-js/vitest', version: VERSION },
           separator: SEPARATOR,
-          placeholders: true,
+          phraseTokens: true,
           internalPaths: [SOURCE_DIR],
           glossary,
         },

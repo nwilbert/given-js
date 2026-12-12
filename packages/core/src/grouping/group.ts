@@ -54,7 +54,6 @@ export function groupScenarios(
   inputs: CaseInput[],
   warnings: string[],
   resolveTerm: TermResolver,
-  placeholders: boolean,
 ): (CaseInput | GroupedScenario)[] {
   const groups = new Map<string, CaseInput[]>();
   const out: (CaseInput | GroupedScenario | string)[] = [];
@@ -80,15 +79,11 @@ export function groupScenarios(
     }
   }
   return out.map((entry) =>
-    typeof entry === 'string' ? grouped(groups.get(entry) ?? [], resolveTerm, placeholders) : entry,
+    typeof entry === 'string' ? grouped(groups.get(entry) ?? [], resolveTerm) : entry,
   );
 }
 
-function grouped(
-  inputs: CaseInput[],
-  resolveTerm: TermResolver,
-  placeholders: boolean,
-): GroupedScenario {
+function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenario {
   const anchor = inputs[0];
   invariant(anchor, 'a group without cases');
   const rowKeys = Object.keys(anchor.result.row?.cells ?? {});
@@ -103,7 +98,7 @@ function grouped(
   );
   checkSameTemplate(group);
   checkRowValues(group);
-  const title = parseTitle(anchor.title, rowKeys, placeholders);
+  const title = parseTitle(anchor.title, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
   const steps = templatizeSteps(group.baseline.result.recorded?.steps ?? [], '', builder);

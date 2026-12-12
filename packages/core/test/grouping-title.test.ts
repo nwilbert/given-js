@@ -3,10 +3,12 @@ import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { TitlePiece } from '../src/capture.ts';
 import { parseShownTitle, parseTitle } from '../src/grouping/title.ts';
+import { withPlaceholders } from '../src/title-tokens.ts';
 
+/** A Vitest title, read as Vitest's are. */
 const placeheld = (title: string, rowKeys: string[]) =>
-  parseTitle([{ literal: title }], rowKeys, true);
-const substituted = (pieces: TitlePiece[], rowKeys: string[]) => parseTitle(pieces, rowKeys, false);
+  parseTitle(withPlaceholders([{ literal: title }]), rowKeys);
+const substituted = (pieces: TitlePiece[], rowKeys: string[]) => parseTitle(pieces, rowKeys);
 
 describe('a title with placeholders', () => {
   test('reads $name as a slot', () => {

@@ -18,7 +18,7 @@ const run: ReportedRun = {
   runner: { name: 'vitest', version: '5.1.2' },
   recorder: { name: '@given-js/vitest', version: '0.0.0' },
   separator: ' > ',
-  placeholders: true,
+  phraseTokens: true,
   internalPaths: [],
 };
 
