@@ -34,7 +34,7 @@ test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2,
   Name the row's purpose, such as `touching-edges`, never a value the columns already show. Rows
   without one get generated IDs, which only repeat their values.
 
-`cases` and `named` return what they are given, so removing Given.js unwraps them.
+`cases` and `named` return what they are given, so to take Given.js out you unwrap them.
 
 ## Grouping
 

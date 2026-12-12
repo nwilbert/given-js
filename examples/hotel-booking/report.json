@@ -815,30 +815,14 @@
         {
           "phase": "given",
           "narration": {
-            "text": "our guest Alice",
+            "text": "a Guest has a confirmed Booking they paid for",
             "parts": [
               {
-                "value": "our guest "
+                "value": "a "
               },
               {
                 "term_id": "guest",
-                "display": "Alice"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "given",
-          "narration": {
-            "text": "Alice has a confirmed Booking she paid for",
-            "parts": [
-              {
-                "term_id": "guest",
-                "display": "Alice"
+                "display": "Guest"
               },
               {
                 "value": " has a confirmed "
@@ -848,7 +832,7 @@
                 "display": "Booking"
               },
               {
-                "value": " she paid for"
+                "value": " they paid for"
               }
             ]
           },
@@ -860,11 +844,14 @@
         {
           "phase": "when",
           "narration": {
-            "text": "Alice cancels the Booking",
+            "text": "the Guest cancels the Booking",
             "parts": [
               {
+                "value": "the "
+              },
+              {
                 "term_id": "guest",
-                "display": "Alice"
+                "display": "Guest"
               },
               {
                 "value": " "
@@ -930,7 +917,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the Booking System sends a Confirmation to Alice",
+            "text": "the Booking System sends a Confirmation to the Guest",
             "parts": [
               {
                 "value": "the "
@@ -947,11 +934,11 @@
                 "display": "Confirmation"
               },
               {
-                "value": " to "
+                "value": " to the "
               },
               {
                 "term_id": "guest",
-                "display": "Alice"
+                "display": "Guest"
               }
             ]
           },

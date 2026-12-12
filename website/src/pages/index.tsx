@@ -7,16 +7,15 @@ import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import styles from './index.module.css';
 
-const example = `test.for(
-  cases([
-    { euros: 1, served: false },
-    { euros: 2, served: true },
-  ]),
-)('Paying for a coffee', scenario(), ({ euros, served }) => {
-  When\`I pay \${euros} €\`;
-  const paid = machine.pay(euros);
-  Then\`the coffee \${served ? 'is served' : 'is refused'}\`;
-  expect(paid).toBe(served);
+const example = `test('Cancelling a paid booking refunds it and notifies the guest', scenario(), () => {
+  Given\`a \${Guest} has a confirmed \${Booking} they paid for\`;
+  const stay: Stay = { guest: 'Alice', status: 'confirmed', paid: true };
+  When\`the \${Guest} \${cancel.s} the \${Booking}\`;
+  cancelBeforeArrival(stay);
+  Then\`the \${BookingSystem} \${refund.s} the \${Payment} for the \${Booking}\`;
+  expect(stay.refunded).toBe(true);
+  Then\`the \${BookingSystem} sends a \${Confirmation} to the \${Guest}\`;
+  expect(stay.notified).toEqual(['Alice']);
 });`;
 
 const pytestGiven = 'https://nwilbert.github.io/pytest-given/latest';
@@ -73,9 +72,14 @@ export default function Home(): ReactNode {
       <main className="container margin-bottom--lg">
         <CodeBlock language="ts">{example}</CodeBlock>
         <p>
-          The tests stay plain Vitest or Playwright tests: removing Given.js deletes the step lines
-          and the <code>scenario()</code> argument, unwraps <code>cases(…)</code>, and nothing else
-          changes.
+          <code>Guest</code>, <code>Booking</code>, <code>cancel</code> and the rest are terms of
+          the example's glossary, which the report links wherever a step names them; <code>.s</code>{' '}
+          adds the -s ending.
+        </p>
+        <p>
+          The tests stay plain Vitest or Playwright tests. To take Given.js out of one, you delete
+          its step lines and the <code>scenario()</code> argument by hand, and unwrap{' '}
+          <code>cases(…)</code> in a parameterized one; nothing else in the test changes.
         </p>
         <figure className={styles.shot}>
           <a href={hotelReport} target="_blank" rel="noopener">

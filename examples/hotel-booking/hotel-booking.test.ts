@@ -165,14 +165,14 @@ function cancelBeforeArrival(stay: Stay): void {
   }
 }
 
-test('Cancelling a paid booking refunds it and notifies the guest', scenario(), ({ alice }) => {
-  Given`${Guest('Alice')} has a confirmed ${Booking} she paid for`;
-  const stay: Stay = { guest: alice.name, status: 'confirmed', paid: true };
-  When`${Guest('Alice')} ${cancel.s} the ${Booking}`;
+test('Cancelling a paid booking refunds it and notifies the guest', scenario(), () => {
+  Given`a ${Guest} has a confirmed ${Booking} they paid for`;
+  const stay: Stay = { guest: 'Alice', status: 'confirmed', paid: true };
+  When`the ${Guest} ${cancel.s} the ${Booking}`;
   cancelBeforeArrival(stay);
   Then`the ${BookingSystem} ${refund.s} the ${Payment} for the ${Booking}`;
   expect(stay.refunded).toBe(true);
-  Then`the ${BookingSystem} sends a ${Confirmation} to ${Guest('Alice')}`;
+  Then`the ${BookingSystem} sends a ${Confirmation} to the ${Guest}`;
   expect(stay.notified).toEqual(['Alice']);
 });
 

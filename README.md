@@ -9,21 +9,24 @@ a parameter table. It writes pytest-given's report JSON, which `pytest-given rep
 HTML or Markdown.
 
 ```ts
-test.for(
-  cases([
-    { euros: 1, served: false },
-    { euros: 2, served: true },
-  ]),
-)('Paying for a coffee', scenario(), ({ euros, served }) => {
-  When`I pay ${euros} €`;
-  const paid = machine.pay(euros);
-  Then`the coffee ${served ? 'is served' : 'is refused'}`;
-  expect(paid).toBe(served);
+test('Cancelling a paid booking refunds it and notifies the guest', scenario(), () => {
+  Given`a ${Guest} has a confirmed ${Booking} they paid for`;
+  const stay: Stay = { guest: 'Alice', status: 'confirmed', paid: true };
+  When`the ${Guest} ${cancel.s} the ${Booking}`;
+  cancelBeforeArrival(stay);
+  Then`the ${BookingSystem} ${refund.s} the ${Payment} for the ${Booking}`;
+  expect(stay.refunded).toBe(true);
+  Then`the ${BookingSystem} sends a ${Confirmation} to the ${Guest}`;
+  expect(stay.notified).toEqual(['Alice']);
 });
 ```
 
-The tests stay plain Vitest tests: removing Given.js deletes the step lines and the `scenario()`
-argument, unwraps `cases(…)`, and nothing else changes.
+`Guest`, `Booking`, `cancel` and the rest are terms of the example's glossary, which the report links
+wherever a step names them; `.s` adds the -s ending.
+
+The tests stay plain Vitest tests. To take Given.js out of one, you delete its step lines and the
+`scenario()` argument by hand, and unwrap `cases(…)` in a parameterized one; nothing else in the
+test changes.
 
 <p align="center">
   <a href="https://nwilbert.github.io/given-js/examples/hotel-booking.html#scenario=hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest">
@@ -33,7 +36,7 @@ argument, unwraps `cases(…)`, and nothing else changes.
     </picture>
   </a>
   <br>
-  <em>The report generated from the Hotel booking example's tests.</em>
+  <em>The report of the Hotel booking example, with the test above expanded.</em>
 </p>
 
 **Status:** in development. Nothing is published yet. Under Vitest and Playwright Test, recording,

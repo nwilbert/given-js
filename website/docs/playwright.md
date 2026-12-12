@@ -54,8 +54,8 @@ This `test` is Playwright's own with one automatic fixture added, so `test.exten
 scenario that passes under the `test` of `@playwright/test` fails the run, since nothing recorded
 its steps.
 
-Removing Given.js deletes the step lines and the `scenario()` argument, and imports `test` from
-`@playwright/test` again.
+To take Given.js out of a test, you delete its step lines and the `scenario()` argument, and import
+`test` from `@playwright/test` again.
 
 ### With details of your own
 

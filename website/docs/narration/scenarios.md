@@ -102,8 +102,8 @@ const insert = When.helper('I insert {amount} coins', (amount: number) => {
 ```
 
 `{amount}` names a parameter of the function, which must not be destructured. Called while a step of
-the same phase is open, the helper's step nests inside it. Removing Given.js unwraps it to the
-function.
+the same phase is open, the helper's step nests inside it. To take Given.js out, you unwrap it
+to the function.
 
 ## Expected errors
 
