@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { GivenError, invariant } from '../errors.ts';
+import { GivenError, invariant, messageOf } from '../errors.ts';
 import { syncGlossaryModule } from '../glossary/generate.ts';
 import { type GlossaryOption, isCodeGlossary } from '../glossary/option.ts';
 import type { GlossaryOptions } from '../glossary/read.ts';
@@ -200,12 +200,30 @@ async function resolved(known: KnownAdapter, cwd: string): Promise<CommandAdapte
   // adapter there is one the project need not install.
   for (let dir = cwd; ; dir = dirname(dir)) {
     const manifest = join(dir, 'node_modules', known.adapter, 'package.json');
-    if (existsSync(manifest)) {
-      // The package resolves its own name through its exports.
-      const entry = createRequire(manifest).resolve(`${known.adapter}/command`);
-      return (await import(pathToFileURL(entry).href)) as CommandAdapter;
-    }
+    if (existsSync(manifest)) return loaded(known, manifest);
     if (dirname(dir) === dir) return null;
+  }
+}
+
+/**
+ * The adapter's `command` entry. Where it fails to load, as from a release without one, an entry
+ * that fails only once the command reads a config with it.
+ */
+async function loaded(known: KnownAdapter, manifest: string): Promise<CommandAdapter> {
+  try {
+    // The package resolves its own name through its exports.
+    const entry = createRequire(manifest).resolve(`${known.adapter}/command`);
+    return (await import(pathToFileURL(entry).href)) as CommandAdapter;
+  } catch (error) {
+    const failure = new GivenError(
+      `${known.adapter} fails to load its command entry, which reads its runner's configs: ` +
+        `${messageOf(error).replace(/\.$/, '')}. Install the same release of every Given.js adapter.`,
+    );
+    return {
+      runner: known.adapter,
+      options: {},
+      readGlossaryConfig: () => Promise.reject(failure),
+    };
   }
 }
 

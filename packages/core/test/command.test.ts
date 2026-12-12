@@ -52,14 +52,18 @@ function reader(glossary: GlossaryOption | null | undefined, calls: unknown[][] 
 /**
  * A project in the temp directory with the glossary fixture and a config file for each runner in
  * `files`. A Playwright config comes with an installed @given-js/playwright whose `command` entry
- * reads `playwright`; `installed: false` leaves it out.
+ * reads `playwright`; `installed: false` leaves it out, and `'without command'` installs a release
+ * that has no such entry.
  */
 function project(
   files: string[],
   {
     playwright = null,
     installed = true,
-  }: { playwright?: GlossaryOption | null | undefined; installed?: boolean } = {},
+  }: {
+    playwright?: GlossaryOption | null | undefined;
+    installed?: boolean | 'without command';
+  } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), 'given-command-'));
   copyFileSync(glossaryFixture, join(root, 'GLOSSARY.md'));
@@ -67,9 +71,10 @@ function project(
   if (installed) {
     const adapter = join(root, 'node_modules', '@given-js', 'playwright');
     mkdirSync(adapter, { recursive: true });
+    const exports = installed === true ? { './command': './command.mjs' } : { '.': './index.mjs' };
     writeFileSync(
       join(adapter, 'package.json'),
-      JSON.stringify({ name: '@given-js/playwright', exports: { './command': './command.mjs' } }),
+      JSON.stringify({ name: '@given-js/playwright', exports }),
     );
     writeFileSync(
       join(adapter, 'command.mjs'),
@@ -254,6 +259,25 @@ describe('npx given glossary', () => {
     );
   });
 
+  test('reads the config it is given beside another adapter whose command entry fails to load', async () => {
+    const root = project([], { installed: 'without command' });
+    const args = ['glossary', '--config', 'vitest.config.ts'];
+    const result = await given(root, args, reader(generating('pg.ts')));
+    expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
+  });
+
+  test('fails where it needs another adapter whose command entry fails to load', async () => {
+    const root = project(['vitest.config.ts'], { installed: 'without command' });
+    const found = await given(root, ['glossary'], reader(generating('pg.ts')));
+    expect(found.code).toBe(2);
+    expect(found.stderr).toMatch(
+      /^Given\.js: @given-js\/playwright fails to load its command entry, which reads its runner's configs: .*\.\/command.*\. Install the same release of every Given\.js adapter\.\n$/,
+    );
+    expect(existsSync(join(root, 'pg.ts'))).toBe(false);
+    const named = await given(root, ['glossary', '--config', 'playwright.config.ts']);
+    expect(named.stderr).toBe(found.stderr);
+  });
+
   test('fails for a code glossary, which generates nothing', async () => {
     const run = await given(
       project(['vitest.config.ts']),
@@ -325,6 +349,11 @@ describe('npx given skills install', () => {
     const root = mkdtempSync(join(tmpdir(), 'given-command-'));
     expect((await given(root, ['skills', 'install'])).code).toBe(0);
     expect(existsSync(join(root, '.claude', 'skills', 'given-js-example', 'SKILL.md'))).toBe(true);
+  });
+
+  test('needs no other adapter, even one whose command entry fails to load', async () => {
+    const root = project([], { installed: 'without command' });
+    expect((await given(root, ['skills', 'install'])).code).toBe(0);
   });
 
   test('--check exits 1 on drift and 0 in sync', async () => {
