@@ -6,6 +6,7 @@ import {
   scenarioKey,
   type ScenarioResult,
   type TitlePiece,
+  UNNAMED_PROJECT,
 } from '../capture.ts';
 import { GroupingError } from './errors.ts';
 
@@ -45,8 +46,7 @@ function alignedRow(result: ScenarioResult, first: CaseRow | null): CaseRow | nu
 }
 
 function rowInProject(result: ScenarioResult, row: CaseRow | null): CaseRow {
-  // Playwright allows one project without a name.
-  const project = result.project === '' ? '(unnamed)' : (result.project ?? '');
+  const project = result.project === '' ? UNNAMED_PROJECT : (result.project ?? '');
   if (row && 'project' in row.cells) {
     throw new GroupingError(
       `a row of "${piecesText(declaredTitle(result))}" has the key project, which is the column of the project its tests ran in. Rename the row key.`,

@@ -120,7 +120,8 @@ export interface ScenarioResult {
   meta: ScenarioMeta;
   /**
    * The runner's project the test ran in, where it runs a test in several: it leads the case's node
-   * ID, and is the first parameter of a scenario that ran in more than one.
+   * ID, and is the first parameter of a scenario that ran in more than one. `''` is a project
+   * without a name, which the parameter shows as {@link UNNAMED_PROJECT}.
    */
   project?: string;
   row: CaseRow | null;
@@ -147,6 +148,9 @@ export interface CallSite {
   line: number;
   column: number;
 }
+
+/** How a message or a report names a runner's project that has no name. */
+export const UNNAMED_PROJECT = '(unnamed)';
 
 /** What tells one scenario(…) from another across the run: a scenarioId is unique per file only. */
 export function scenarioKey(result: ScenarioResult): string {

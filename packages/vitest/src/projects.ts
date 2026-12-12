@@ -2,7 +2,7 @@
 // through the environment, which every project's workers share.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GivenError } from '@given-js/core';
+import { GivenError, UNNAMED_PROJECT } from '@given-js/core';
 import type { TestProject } from 'vitest/node';
 
 // Under the source condition this module is .ts, after the build .js; the runner sits beside it.
@@ -23,7 +23,7 @@ export function recordingProjects(projects: readonly TestProject[]): TestProject
 
 export function oneProjectError(names: string[]): GivenError {
   return new GivenError(
-    `this config has the projects ${listed(names.map((name) => name || '(unnamed)'))}. ` +
+    `this config has the projects ${listed(names.map((name) => name || UNNAMED_PROJECT))}. ` +
       'Given.js records one project per run: pick one with vitest --project <name>.',
   );
 }
