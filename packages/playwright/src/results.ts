@@ -16,6 +16,7 @@ import {
   GIVEN_TAG,
   type GivenAnnotation,
   recordingOf,
+  rowOnDescribe,
   SEPARATOR,
   stepKey,
 } from './recording.ts';
@@ -24,10 +25,10 @@ import { withWorkerFixtures } from './worker-fixtures.ts';
 /** Every scenario's results, by test file and as the files declare them, project after project. */
 export function scenarioResults(suite: Suite, root: string): ScenarioResult[] {
   const tests = suite.allTests();
-  const scenarios = tests.filter((test) => annotationOf(test.annotations) !== null);
+  const scenarios = tests.filter((test) => givenOf(test) !== null);
   const move = movesOf(scenarios);
   const reported = oncePerTest(scenarios, supportProjects(tests), root).flatMap((test) => {
-    const given = annotationOf(test.annotations);
+    const given = givenOf(test);
     return given
       ? [{ scenario: toResult(test, given, move(test)), result: test.results.at(-1) }]
       : [];
@@ -43,10 +44,15 @@ export function refusalsIn(suite: Suite, root: string): string[] {
   const refusals = new Set<string>();
   for (const test of suite.allTests()) {
     const where = nameOf(test, root);
-    const scenario = annotationOf(test.annotations) !== null;
+    const scenario = givenOf(test) !== null;
     if (!scenario && test.tags.includes(GIVEN_TAG)) {
       refusals.add(
         `a test with scenario(…) lost its annotation, which its own annotation option replaced. Keep both: annotation: [scenario().annotation, { … }]. (${where})`,
+      );
+    }
+    if (rowOnDescribe(test.annotations, test.location)) {
+      refusals.add(
+        `a row on a test.describe's scenario(…), which only a test's own takes. Give each test in the describe a scenario({ row }) of its own. (${where})`,
       );
     }
     for (const result of test.results) {
@@ -146,6 +152,10 @@ function movesOf(tests: TestCase[]): (test: TestCase) => Move {
   const others: Move = (path) =>
     [...moves.values()].map((move) => move(path)).find((moved) => moved !== path) ?? path;
   return (test) => own.get(test) ?? others;
+}
+
+function givenOf(test: TestCase): GivenAnnotation | null {
+  return annotationOf(test.annotations, test.location);
 }
 
 /** What the paths of one file start with in two checkouts, up to where they read alike. */

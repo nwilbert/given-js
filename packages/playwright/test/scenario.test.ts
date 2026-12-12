@@ -3,9 +3,18 @@ import { piecesText } from '@given-js/core';
 import { annotationOf, type GivenAnnotation } from '../src/recording.ts';
 import { rowOf, scenario, type ScenarioDetails } from '../src/scenario.ts';
 
+const TEST = { line: 9, column: 3 };
+const DESCRIBE = { line: 1, column: 1 };
+
+/** A details annotation as Playwright gives it, with where the test or describe was declared. */
+const located = (details: ScenarioDetails, at: typeof TEST) => ({
+  ...details.annotation,
+  location: { file: 'coffee.spec.ts', ...at },
+});
+
 /** Stands in for Playwright's `test(title, details, body)`. */
 function declared(_title: string, details: ScenarioDetails): GivenAnnotation {
-  const given = annotationOf([details.annotation]);
+  const given = annotationOf([located(details, TEST)], TEST);
   if (!given) throw new Error('no annotation');
   return given;
 }
@@ -44,13 +53,20 @@ describe('scenario(…)', () => {
 });
 
 test('a test without scenario(…) has no annotation of ours', () => {
-  expect(annotationOf([{ type: 'skip', description: 'later' }])).toBeNull();
+  expect(annotationOf([{ type: 'skip', description: 'later' }], TEST)).toBeNull();
 });
 
 test("a describe's scenario(…) adds its tags to the test's own, which says the rest", () => {
-  const block = scenario({ tags: ['slow'], groupCases: false });
+  const block = scenario({ tags: ['slow'], groupCases: false, row: { cups: 2 } });
   const own = scenario({ tags: ['fast', 'slow'], row: { cups: 1 } });
-  const given = annotationOf([block.annotation, own.annotation]);
+  const given = annotationOf([located(block, DESCRIBE), located(own, TEST)], TEST);
   expect(given).toMatchObject({ tags: ['slow', 'fast'], groupCases: true });
   expect(given?.row?.cells).toEqual({ cups: '1' });
+});
+
+test('a test in a describe with scenario(…) takes its options, but not its row', () => {
+  const block = scenario({ tags: ['slow'], groupCases: false, row: { cups: 2 } });
+  const given = annotationOf([located(block, DESCRIBE)], TEST);
+  expect(given).toMatchObject({ tags: ['slow'], groupCases: false });
+  expect([given?.row, given?.title, given?.filledTitle]).toEqual([null, null, null]);
 });

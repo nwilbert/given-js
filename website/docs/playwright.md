@@ -186,7 +186,9 @@ The report shows one scenario, _Paying {euros} €_, with a column for `euros` a
   ```
 
 - **A loop around a `test.describe`** works too. If the describe has a title that names the row,
-  each row is a scenario of its own, under its own describe.
+  each row is a scenario of its own, under its own describe. The row goes on each test's
+  `scenario({ row })`: a row on the describe's `scenario()` fails the run, since a row is a test's
+  own.
 
 `cases(…)` is Vitest's alone.
 

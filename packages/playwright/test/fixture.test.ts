@@ -29,12 +29,19 @@ beforeEach(async () => {
   await fixtures._givenWorker[0]({}, () => Promise.resolve());
 });
 
-function testInfo(details?: ReturnType<typeof scenario>): RecordedTest {
+/** A test's info; Playwright gives its `scenario(…)` annotation, or a describe's, where it was declared. */
+function testInfo(
+  details?: ReturnType<typeof scenario>,
+  declared: { line: number; column: number } = { line: 9, column: 3 },
+): RecordedTest {
+  const file = 'C:/suite/coffee.spec.ts';
   return {
     testId: 'id',
-    file: 'C:/suite/coffee.spec.ts',
+    file,
+    line: 9,
+    column: 3,
     titlePath: ['coffee.spec.ts', 'Paying'],
-    annotations: details ? [details.annotation] : [],
+    annotations: details ? [{ ...details.annotation, location: { file, ...declared } }] : [],
     attachments: [],
     errors: [],
   };
@@ -114,6 +121,19 @@ describe('the test fixture', () => {
     const parts = recordingOf(info).recorded?.steps[0]?.narration.parts;
     expect(parts).toContainEqual(
       expect.objectContaining({ expression: 'euros', rowRendered: '1' }),
+    );
+  });
+
+  test("a describe's row is not the test's", async () => {
+    const euros = 1;
+    const info = testInfo(scenario({ row: { euros } }), { line: 1, column: 1 });
+    await recordTest(info, () => {
+      When`I pay ${euros} €`;
+      return Promise.resolve();
+    });
+    const parts = recordingOf(info).recorded?.steps[0]?.narration.parts;
+    expect(parts).toContainEqual(
+      expect.objectContaining({ expression: 'euros', rowRendered: null }),
     );
   });
 

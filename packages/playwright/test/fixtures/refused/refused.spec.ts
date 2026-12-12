@@ -39,3 +39,9 @@ test(
   { ...scenario(), annotation: [scenario().annotation, { type: 'issue', description: '7' }] },
   () => {},
 );
+
+for (const cups of [1]) {
+  test.describe(`rinsing ${String(cups)}`, scenario({ row: { cups } }), () => {
+    test('a row on its describe', () => {});
+  });
+}

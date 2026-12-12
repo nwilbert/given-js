@@ -228,6 +228,17 @@ describe('refusals', () => {
     ]);
   });
 
+  test("a row on a describe's scenario(…) is refused, in each test of the describe", () => {
+    const describeDetails = scenario({ row: { cups: 1 } });
+    const inBlock = { describes: ['Rinsing'], describeDetails, details: null };
+    expect(refusals({ title: 'pours', ...inBlock }, { title: 'dries', ...inBlock })).toEqual([
+      "a row on a test.describe's scenario(…), which only a test's own takes. Give each test in the describe a scenario({ row }) of its own. (coffee.spec.ts › Rinsing › pours)",
+      "a row on a test.describe's scenario(…), which only a test's own takes. Give each test in the describe a scenario({ row }) of its own. (coffee.spec.ts › Rinsing › dries)",
+    ]);
+    const own = { title: 'pours', describes: ['Rinsing'], describeDetails: scenario() };
+    expect(refusals(own)).toEqual([]);
+  });
+
   test('every attempt names its GivenErrors, each once, with where', () => {
     const errors = [{ message: 'GivenError: no step is open.' }];
     const attempts = [

@@ -84,7 +84,8 @@ for (const { euros, served } of [
   value a row key of its own. A title in a variable, as in a helper that declares tests, makes each
   row a scenario of its own, with a warning.
 - **A loop around a `test.describe`** works too. If the describe's title names the row, each row is
-  a scenario of its own.
+  a scenario of its own. The row goes on each test's `scenario({ row })`: one on the describe's
+  fails the run.
 
 ## Hooks, fixtures and helpers
 

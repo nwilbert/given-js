@@ -173,6 +173,9 @@ test('a refused run fails, names each refusal once and writes no report', TIMEOU
     expect.stringContaining("› on Playwright's own test)"),
     expect.stringContaining("› expected to fail on Playwright's own test)"),
     expect.stringMatching(/lost its annotation.*› lost\)/),
+    expect.stringMatching(
+      /a row on a test\.describe's scenario.*› rinsing 1 › a row on its describe\)/,
+    ),
   ]);
 });
 

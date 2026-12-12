@@ -15,6 +15,8 @@ export interface FakeTest {
   title: string;
   /** Null for a test without `scenario(…)`. */
   details?: ReturnType<typeof scenario> | null;
+  /** The `scenario(…)` of the describe around the test. */
+  describeDetails?: ReturnType<typeof scenario>;
   options?: ScenarioOptions;
   describes?: string[];
   file?: string;
@@ -37,13 +39,25 @@ export function fakeTest(fake: FakeTest): TestCase {
   const configured = { name: project, dependencies, teardown } as FullProject;
   const inProject = { project: () => configured };
   let parent = { ...inProject, type: 'project', title: project, parent: root } as Suite;
-  const location = { file, line: 1, column: 1 };
-  parent = { ...inProject, type: 'file', title: 'coffee.spec.ts', location, parent } as Suite;
+  const outer = { file, line: 1, column: 1 };
+  parent = {
+    ...inProject,
+    type: 'file',
+    title: 'coffee.spec.ts',
+    location: outer,
+    parent,
+  } as Suite;
   for (const describe of fake.describes ?? []) {
-    parent = { ...inProject, type: 'describe', title: describe, location, parent } as Suite;
+    parent = { ...inProject, type: 'describe', title: describe, location: outer, parent } as Suite;
   }
+  // Playwright gives a details annotation the location of the test or describe it declares.
+  const location = { file, line: 9, column: 3 };
   const details = fake.details === undefined ? scenario(fake.options) : fake.details;
-  const annotations = [...(details ? [details.annotation] : []), ...(fake.annotations ?? [])];
+  const annotations = [
+    ...(fake.describeDetails ? [{ ...fake.describeDetails.annotation, location: outer }] : []),
+    ...(details ? [{ ...details.annotation, location }] : []),
+    ...(fake.annotations ?? []),
+  ];
   return {
     title,
     parent,

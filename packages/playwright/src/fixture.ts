@@ -23,7 +23,7 @@ import { rowOf } from './scenario.ts';
 /** The parts of a TestInfo the recording takes. */
 export type RecordedTest = Pick<
   TestInfo,
-  'annotations' | 'attachments' | 'errors' | 'file' | 'testId' | 'titlePath'
+  'annotations' | 'attachments' | 'column' | 'errors' | 'file' | 'line' | 'testId' | 'titlePath'
 >;
 
 let mirrored: Recording['mirrored'] = {};
@@ -49,8 +49,9 @@ function located(phase: Phase, title: string, site: CallSite | null): { location
 
 /** Records the test while `use` runs it, and attaches the recording to its result. */
 export async function recordTest(testInfo: RecordedTest, use: () => Promise<void>): Promise<void> {
-  const given = annotationOf(testInfo.annotations);
-  const row = given ? rowOf(given.key) : undefined;
+  const given = annotationOf(testInfo.annotations, testInfo);
+  // A describe's scenario(…) has a row of its own, which the test does not take.
+  const row = given?.row ? rowOf(given.key) : undefined;
   mirrored = {};
   // A worker runs file after file, and would keep the sources of them all.
   if (testInfo.file !== lastFile) forgetFiles();

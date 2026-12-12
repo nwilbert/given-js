@@ -30,16 +30,54 @@ export interface GivenAnnotation {
   filledTitle: string | null;
 }
 
-/** The test's own scenario(…), with the tags of those on the describes around it. */
+/** Where Playwright declared a test or describe, which it gives the annotations of its details. */
+export interface Declared {
+  line: number;
+  column: number;
+}
+
+interface Annotation {
+  type: string;
+  description?: string;
+  location?: Declared;
+}
+
+/**
+ * The test's own scenario(…), with the tags of those on the describes around it. A test without
+ * one has the innermost describe's, but not its row: a row is a test's own.
+ */
 export function annotationOf(
-  annotations: readonly { type: string; description?: string }[],
+  annotations: readonly Annotation[],
+  test: Declared,
 ): GivenAnnotation | null {
+  const given = ours(annotations);
   // Playwright lists a describe's annotations before its tests'.
-  const given = annotations.flatMap(({ type, description }) =>
-    type === RESERVED && description ? [JSON.parse(description) as GivenAnnotation] : [],
+  const innermost = given.at(-1)?.given;
+  if (!innermost) return null;
+  const tags = [...new Set(given.flatMap((each) => each.given.tags))];
+  const own = given.find(({ location }) => declaredAt(location, test))?.given;
+  return own ? { ...own, tags } : { ...innermost, tags, row: null, title: null, filledTitle: null };
+}
+
+/** Whether a describe around the test has a scenario(…) with a row, which is a test's own. */
+export function rowOnDescribe(annotations: readonly Annotation[], test: Declared): boolean {
+  return ours(annotations).some(
+    ({ given, location }) => given.row !== null && !declaredAt(location, test),
   );
-  const own = given.at(-1);
-  return own ? { ...own, tags: [...new Set(given.flatMap((each) => each.tags))] } : null;
+}
+
+function ours(
+  annotations: readonly Annotation[],
+): { given: GivenAnnotation; location: Declared | undefined }[] {
+  return annotations.flatMap(({ type, description, location }) =>
+    type === RESERVED && description
+      ? [{ given: JSON.parse(description) as GivenAnnotation, location }]
+      : [],
+  );
+}
+
+function declaredAt(location: Declared | undefined, test: Declared): boolean {
+  return location?.line === test.line && location.column === test.column;
 }
 
 export interface Recording {
