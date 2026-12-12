@@ -59,8 +59,8 @@ so a helper's error points at the line that threw, as under Vitest.
 
 **Setup.** Test-scoped fixtures of Playwright's `test.extend` run while the test is current, so
 their `Given` steps record directly. A worker-scoped fixture is set up inside the first test that
-uses it, after the automatic fixture, so its step lands in that test, as a Vitest file fixture's
-does. An automatic worker fixture, or one a `beforeAll` hook uses, is set up before any test is current,
+uses it, after the automatic fixture, so its step is recorded in that test alone. The reporter
+gives it to every scenario that uses the fixture (see [Worker-scoped fixtures](#worker-scoped-fixtures)). An automatic worker fixture, or one a `beforeAll` hook uses, is set up before any test is current,
 and its step records nothing. A `beforeAll` hook runs before the test's fixtures, while `test.info()` already names the
 first test of the hook's block, and nothing public names the block itself. Its step records
 nothing and warns once, as does an `afterAll` step, so shared setup goes unnarrated under
@@ -190,15 +190,6 @@ when a reporter throws, so there the reporter throws once it has printed the ref
 projects that others name in `dependencies` or `teardown` in full. They are one case: the first run
 that failed, or else the first.
 
-**Worker-scoped fixtures.** Such a fixture is set up once per worker, so one case of a scenario can have
-its steps and the next lack them, whatever the distribution: keeping the cases on one worker, as
-`--dist loadfile` does for pytest-given, makes that certain. pytest-given grafts a wider-scoped
-fixture's steps into every test that uses it, and the reporter does so within a scenario. Its cases run
-the same code and so use the same fixtures, and the step tree shows what each set up. A case that lacks
-a fixture another one narrated, and whose worker had set it up before, gets the steps its worker
-recorded, or the other case's when a test without `scenario(…)` set it up. A loop that picks another
-test function for a row could get a step its row does not use.
-
 **The glossary.** Vitest's runner fails the step that names a term the glossary lacks. Here the
 reporter resolves every term as it builds the report, and the run fails then. It writes a Markdown
 glossary's generated module as Playwright constructs it, before any test file loads. The `given`
@@ -240,6 +231,71 @@ guessed. It reports hooks as steps of the category `hook`, which tells `error` f
 too, and a case's node ID puts its project first. A parameterized scenario's `id` takes the title
 as the source declares it, `Paying ${euros} euros`, so it stays the same when a row changes, and
 its cases' node IDs take the title Playwright formatted.
+
+### Worker-scoped fixtures
+
+Such a fixture is set up once per worker, inside the first test that uses it, so only that test
+records its steps, and which test that is depends on how the tests land on workers and shards. A
+report would change between runs that changed nothing. pytest-given grafts a wider-scoped fixture's
+steps into every test that uses it, as the test starts, since pytest names each test's fixtures. The
+reporter does the same: every scenario that uses a worker fixture, directly or through other
+fixtures, gets its steps before all of its own, whichever test set it up.
+
+- **One reading.** The reporter finds what each test uses by source reading alone, from the step
+  trees and test locations Playwright hands it; the workers record nothing new. It reads one thing,
+  for a function at a call site: the names its first parameter destructures, which Playwright
+  requires that parameter to do and parses itself. Where the call site holds a name, it reads the
+  function that the same file declares under that name at its top level.
+- **What a test uses directly.** What its function and its `beforeEach` and `afterEach` hooks
+  destructure: the function at the test's location, and each hook at the call that declared it,
+  where the hook's step in the test's step tree points. Every test-scoped fixture the test uses, an
+  automatic one or a hook's too, is set up in the test itself, so its step tree shows them all. A
+  case uses what the hooks its step tree shows use, and what its function uses once its hooks
+  passed: a case that failed or was skipped before then set none of that up, and gets no steps for
+  it.
+- **What a fixture uses.** The step tree shows each fixture Playwright sets up, titled
+  `Fixture "…"` with its `title` option or its name, at the `extend(…)` call that defined it.
+  The reporter reads that call's object literal: each fixture's name, its function (`fn`,
+  `[fn, options]` or a method) and its `title` option. A fixture's dependencies are what its
+  function destructures; a fixture that names itself overrides an earlier one, which it uses. Every
+  user fixture a test uses is set up in some test of the run, so every definition the graph needs
+  is found. A name without one is Playwright's own fixture, which narrates nothing, or one
+  Playwright shows without its place (below).
+- **Names, not test types.** The graph joins every definition of a name the run shows, so two test
+  types that define one name differently give the union of their dependencies.
+- **Where the steps go.** First in every case that uses the fixture, before its hooks' and other
+  fixtures' steps, the worker fixtures in the order a fresh worker would set them up: those of the
+  automatic fixtures, then of the `beforeEach` hooks, outermost first, then of the function, then
+  of the `afterEach` hooks, each in parameter order and each fixture's dependencies before it. The test that set a fixture up has its steps moved there too,
+  so every test that uses it reads alike, and the cases of a parameter table line up.
+- **Which steps.** Those of the first case, in report order, that recorded them as it set the
+  fixture up. A fixture that
+  only tests without `scenario(…)` set up has no steps to give. Where a fixture's steps hold a value
+  that differs between workers, a port say, every case shows the first case's, in a report that
+  would differ between runs anyway.
+- **What it cannot read.** A function the call site neither holds nor names in its own file, such
+  as an imported one, a fixtures object built elsewhere than in the `extend(…)` call, or source
+  that does not parse. A test or hook whose function it cannot read counts as using nothing, and a
+  fixture as depending on nothing, so a worker fixture reached only through it keeps its steps only
+  where it was set up. The reporter warns once for each, naming it and its place, when a scenario
+  uses it and the run has a worker fixture that recorded steps. A fixture with `box: 'self'` shows
+  no step, and one defined outside the project, under `node_modules` say, shows no place: their
+  dependencies go unread without a warning.
+
+An automatic worker fixture, and one only a `beforeAll` uses, still record nothing (see
+[Open questions](#open-questions)).
+
+**Alternatives.**
+
+- Wrapping `extend` on the exported `test` to note each fixture's dependencies. Playwright takes
+  the frame that calls `extend` as every fixture's location, so its step tree, HTML report and
+  fixture errors would point into Given.js.
+- Calling Playwright's private `_extend(location, fixtures)` from such a wrapper, with the caller's
+  location. Complete, but a private API that any release can change.
+- Only the fixtures a test names itself. A test that reaches a worker fixture through another
+  fixture would still depend on the distribution, without a warning.
+- A public list of a test's fixtures from Playwright. Worth proposing; it would retire the source
+  reading.
 
 ## The report
 
@@ -287,7 +343,8 @@ the wrong one, so two configs that generate the same module are refused.
 
 A small Playwright suite against a static page (`examples/coffee-kiosk/`) writes a golden report
 beside the Vitest ones, with a parameterized scenario, two projects and a retried test, and runs
-sharded and not.
+sharded and not. A fixture suite gives a worker fixture's steps to scenarios that use it directly
+and through a test-scoped fixture, under one worker and several, and warns of a definition it cannot read.
 
 ## Spikes
 
@@ -315,6 +372,3 @@ sharded and not.
 - **Shared setup.** A `beforeAll` step needs the hook's block, which no public API names.
   Source reading could find the `test.describe` call around the step's call site when the step
   is written in the hook itself, but not in a helper the hook calls.
-- **A worker-scoped fixture's step in a scenario without a table** is in the first test that uses the
-  fixture alone, where pytest-given grafts it into every one. Nothing public says which fixtures a
-  test uses.
