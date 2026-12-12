@@ -107,14 +107,16 @@
 - **then** the setup's «scenario» ran in one «project», so it has no «parameter table»
 - **then** the «parameter table» of every other «scenario» starts with the «project»
 
-## ✓ a worker fixture's step is in every case, however the workers share them
-`packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is in every case, however the workers share them`
+## ✓ a worker fixture's step is first in every scenario that uses it, however the workers share them
+`packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is first in every scenario that uses it, however the workers share them`
 
-- **given** a loop whose tests use a fixture that Playwright sets up once per «worker»
+- **given** «scenarios» that use a fixture Playwright sets up once per «worker», directly, through a hook or through another fixture
 - **when** it runs with --workers=1
-- **then** the «report» narrates the fixture's «step» once, for all «cases»
+- **then** each «scenario» narrates the fixture's «steps» before its own, in every «case»
+- **then** a test whose function is declared in another file is warned of
 - **when** it runs with --workers=4 --fully-parallel
-- **then** the «report» narrates the fixture's «step» once, for all «cases»
+- **then** each «scenario» narrates the fixture's «steps» before its own, in every «case»
+- **then** a test whose function is declared in another file is warned of
 
 ## ✓ merged Playwright shards write the report an unsharded run writes
 `packages/playwright/test/e2e.test.ts > shards > merged Playwright shards write the report an unsharded run writes`

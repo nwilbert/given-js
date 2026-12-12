@@ -20,6 +20,7 @@ const TIMEOUT = { timeout: 120_000 };
 interface Run {
   report: Report;
   stdout: string;
+  stderr: string;
 }
 
 const runs = new Map<string, Promise<Run>>();
@@ -41,7 +42,7 @@ async function runFixture(name: string, args: string[]): Promise<Run> {
   }
   const written = readReport(output);
   expect(validateReport(written)).toEqual([]);
-  return { report: written, stdout };
+  return { report: written, stdout, stderr };
 }
 
 function titled(report: Report, text: string): Scenario {
@@ -144,7 +145,7 @@ describe('a run of the outcomes suite', () => {
     expect(
       steps.map((s) => [s.narration.text, ...s.children.map((c) => c.narration.text)]),
     ).toEqual([
-      // A worker fixture's step lands in the first test that uses it; a beforeAll's nowhere.
+      // A beforeAll's step lands nowhere.
       ['a full tank'],
       ['I grind robusta', 'I tamp robusta'],
       ['I grind arabica', 'I tamp arabica'],
@@ -269,24 +270,31 @@ describe('projects', () => {
   );
 
   test(
-    "a worker fixture's step is in every case, however the workers share them",
+    "a worker fixture's step is first in every scenario that uses it, however the workers share them",
     NARRATED,
     async () => {
-      Given`a loop whose tests use a fixture that Playwright sets up once per ${Gj.Worker.l}`;
+      Given`${Gj.Scenario.l.s} that use a fixture Playwright sets up once per ${Gj.Worker.l}, directly, through a hook or through another fixture`;
       const runs = [['--workers=1'], ['--workers=4', '--fully-parallel']];
       for (const args of runs) {
         When`it runs with ${args.join(' ')}`;
-        const { report: written } = await report('worker-fixtures', ...args);
-        Then`the ${Gj.Report.l} narrates the fixture's ${Gj.Step.l} once, for all ${Gj.Case.l.s}`;
-        const paying = titled(written, 'Paying {euros}');
-        expect(paying.steps.map((s) => s.narration.text)).toEqual([
-          'a clean machine',
+        const { report: written, stderr } = await report('worker-fixtures', ...args);
+        const steps = (title: string) => titled(written, title).steps.map((s) => s.narration.text);
+        Then`each ${Gj.Scenario.l} narrates the fixture's ${Gj.Step.l.s} before its own, in every ${Gj.Case.l}`;
+        expect(steps('Paying {euros}')).toEqual([
           'a full tank',
           expect.stringContaining('beans in hopper'),
+          'a clean machine',
           'a cup',
           'I pay {euros}',
         ]);
-        expect(paying.parameters?.cases).toHaveLength(6);
+        expect(titled(written, 'Paying {euros}').parameters?.cases).toHaveLength(6);
+        expect(steps('Emptying')).toEqual(['a full tank', 'a clean machine', 'I empty it']);
+        expect(steps('Rinsing')).toEqual(['a full tank', 'a clean machine', 'I rinse it']);
+        Then`a test whose function is declared in another file is warned of`;
+        expect(steps('Descaling')).toEqual(['a clean machine', 'I descale it']);
+        expect(stderr.split('\n').filter((line) => line.startsWith('Given.js: '))).toEqual([
+          'Given.js: could not read which fixtures the test at test/fixtures/worker-fixtures/tank.spec.ts:36 uses (its function is not declared in its file), so the steps of a worker fixture it uses stay in the test that set it up.',
+        ]);
       }
     },
   );

@@ -8,7 +8,7 @@ import { type Recording, stepKey } from '../src/recording.ts';
 import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
 
 const results = (...tests: FakeTest[]) =>
-  scenarioResults(fakeSuite(...tests.map(fakeTest)), 'C:/suite');
+  scenarioResults(fakeSuite(...tests.map(fakeTest)), 'C:/suite', () => undefined);
 
 function only(fake: Omit<FakeTest, 'title'>) {
   const [result] = results({ title: 'Paying', ...fake });

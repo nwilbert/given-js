@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-12T15:08:58.470Z",
+    "timestamp": "2026-12-12T17:07:03.934Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.0.0"
       }
     ],
-    "commit_sha": "0bbd70cdc514c3249775eb24981937948b508375",
+    "commit_sha": "addd5c99e445bfcf8ab14170032db5dfe2fb774c",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 13,
+      "duration_ms": 19,
       "steps": [
         {
           "phase": "given",
@@ -245,7 +245,7 @@
       "slug": "command/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 81,
+      "duration_ms": 67,
       "steps": [
         {
           "phase": "given",
@@ -330,7 +330,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -445,7 +445,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -966,7 +966,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1098,7 +1098,7 @@
       "slug": "command/writes-the-module-the-playwright-reporter-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 87,
+      "duration_ms": 53,
       "steps": [
         {
           "phase": "given",
@@ -1212,7 +1212,7 @@
       "slug": "e2e/a-step-shows-in-playwright-s-step-tree-at-its-own-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1307,7 +1307,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 68
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -1329,7 +1329,7 @@
       "slug": "e2e/fmt-formats-in-the-locale-the-reporter-s-options-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1406,7 +1406,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 68
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -1428,7 +1428,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 769,
+      "duration_ms": 834,
       "steps": [
         {
           "phase": "given",
@@ -1516,7 +1516,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 68
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -1538,7 +1538,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 948,
+      "duration_ms": 1084,
       "steps": [
         {
           "phase": "given",
@@ -1649,15 +1649,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 68
+        "line": 69
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is in every case, however the workers share them",
+      "id": "packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is first in every scenario that uses it, however the workers share them",
       "narration": {
-        "text": "a worker fixture's step is in every case, however the workers share them",
+        "text": "a worker fixture's step is first in every scenario that uses it, however the workers share them",
         "parts": []
       },
       "suite": [
@@ -1668,22 +1668,29 @@
         "projects"
       ],
       "case_identity": null,
-      "slug": "e2e/a-worker-fixture-s-step-is-in-every-case-however-the-workers-share-them",
+      "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2525,
+      "duration_ms": 3167,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a loop whose tests use a fixture that Playwright sets up once per worker",
+            "text": "scenarios that use a fixture Playwright sets up once per worker, directly, through a hook or through another fixture",
             "parts": [
               {
-                "value": "a loop whose tests use a fixture that Playwright sets up once per "
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " that use a fixture Playwright sets up once per "
               },
               {
                 "term_id": "worker",
                 "display": "worker"
+              },
+              {
+                "value": ", directly, through a hook or through another fixture"
               }
             ]
           },
@@ -1713,30 +1720,41 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the report narrates the fixture's step once, for all cases",
+            "text": "each scenario narrates the fixture's steps before its own, in every case",
             "parts": [
               {
-                "value": "the "
+                "value": "each "
               },
               {
-                "term_id": "report",
-                "display": "report"
+                "term_id": "scenario",
+                "display": "scenario"
               },
               {
                 "value": " narrates the fixture's "
               },
               {
                 "term_id": "step",
-                "display": "step"
+                "display": "steps"
               },
               {
-                "value": " once, for all "
+                "value": " before its own, in every "
               },
               {
                 "term_id": "case",
-                "display": "cases"
+                "display": "case"
               }
             ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a test whose function is declared in another file is warned of",
+            "parts": []
           },
           "children": [],
           "attachments": [],
@@ -1764,30 +1782,41 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the report narrates the fixture's step once, for all cases",
+            "text": "each scenario narrates the fixture's steps before its own, in every case",
             "parts": [
               {
-                "value": "the "
+                "value": "each "
               },
               {
-                "term_id": "report",
-                "display": "report"
+                "term_id": "scenario",
+                "display": "scenario"
               },
               {
                 "value": " narrates the fixture's "
               },
               {
                 "term_id": "step",
-                "display": "step"
+                "display": "steps"
               },
               {
-                "value": " once, for all "
+                "value": " before its own, in every "
               },
               {
                 "term_id": "case",
-                "display": "cases"
+                "display": "case"
               }
             ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a test whose function is declared in another file is warned of",
+            "parts": []
           },
           "children": [],
           "attachments": [],
@@ -1800,7 +1829,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 68
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -1822,7 +1851,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1825,
+      "duration_ms": 1965,
       "steps": [
         {
           "phase": "given",
@@ -1874,7 +1903,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 68
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -2062,7 +2091,7 @@
       "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 346,
+      "duration_ms": 355,
       "steps": [
         {
           "phase": "given",
@@ -2173,7 +2202,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1081,
+      "duration_ms": 1172,
       "steps": [
         {
           "phase": "given",
@@ -2286,7 +2315,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1123,
+      "duration_ms": 870,
       "steps": [
         {
           "phase": "given",
@@ -2486,7 +2515,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 280,
+      "duration_ms": 296,
       "steps": [
         {
           "phase": "given",
@@ -2908,7 +2937,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3077,
+      "duration_ms": 3241,
       "steps": [
         {
           "phase": "given",

@@ -90,9 +90,12 @@ for (const { euros, served } of [
 ## Hooks, fixtures and helpers
 
 - A `Given` in a `beforeEach` hook or a fixture records in each test it runs for.
-- A worker-scoped fixture is set up once, inside the first test that uses it. In a scenario with a
-  parameter table its step is in every case. A scenario without one has the step only if it was that
-  first test, which changes with the number of workers: narrate it in a `beforeEach` hook instead.
+- A worker-scoped fixture is set up once per worker, inside the first test that uses it. The
+  reporter puts its steps first in every scenario that uses it, through a hook or another fixture
+  too, which it reads from the source. Declare a test's function in the test call or in the same
+  file, and fixtures in the `test.extend({ … })` call: the reporter warns of what it cannot read.
+- An automatic worker fixture, or one a `beforeAll` hook uses, is set up before any test, and its
+  step records nothing.
 - A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not
   say which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook.
 - A `When` or `Then` before the test body, or any step after it, fails the run.

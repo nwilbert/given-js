@@ -35,6 +35,12 @@ export {
 } from './record/cases.ts';
 export { captureCallSite, stackFrames } from './source/call-site.ts';
 export { readTitle } from './source/parse.ts';
+export {
+  type FixtureDefinition,
+  readFixtures,
+  readUses,
+  type UsesRead,
+} from './source/fixtures.ts';
 export { publishReport, type ReportOptions } from './report/publish.ts';
 export { findProjectRoot } from './report/metadata.ts';
 export { posix, relPath } from './paths.ts';

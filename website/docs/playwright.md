@@ -131,14 +131,19 @@ await insert(page, 2);
 ## Setup in hooks and fixtures
 
 A `Given` in a `beforeEach` hook or a fixture records in each test it runs for. A worker-scoped
-fixture is set up once, inside the first test that uses it:
+fixture is set up once per worker, inside the first test that uses it, and the reporter gives its
+steps to every scenario that uses it, as pytest-given does for a module-scoped fixture:
 
-- In a scenario with a parameter table, for a loop or for several projects, its step is in every case,
-  whichever of them set it up.
-- A scenario without a table has the step only if it was that first test, which can change with the
-  number of workers. Narrate it in a `beforeEach` hook if each scenario should say it.
-- An automatic fixture, or one a `beforeAll` hook uses, is set up before any test, and its step records
-  nothing.
+- **First, whichever test set it up.** Its steps come before the scenario's own, in every case, so
+  the report reads the same however the tests land on workers and shards.
+- **Used directly or not.** A scenario uses the fixture when its test or a `beforeEach` or
+  `afterEach` hook names it, or another fixture they use does. Playwright does not say which
+  fixtures a test uses, so the reporter reads it from the source: what each function's first
+  parameter destructures, and the fixtures that `test.extend({ … })` and `test.use({ … })` define.
+- **What it cannot read**, such as a test function imported from another file, it warns of, and a
+  worker fixture used only through it keeps its steps in the test that set it up.
+- **An automatic worker fixture**, or one a `beforeAll` hook uses, is set up before any test, and
+  its step records nothing.
 
 A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not say
 which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook instead.

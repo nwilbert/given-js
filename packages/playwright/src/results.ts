@@ -23,18 +23,27 @@ import {
 } from './recording.ts';
 import { withWorkerFixtures } from './worker-fixtures.ts';
 
-/** Every scenario's results, by test file and as the files declare them, project after project. */
-export function scenarioResults(suite: Suite, root: string): ScenarioResult[] {
+/**
+ * Every scenario's results, by test file and as the files declare them, project after project. Warns
+ * of what it could not read to find the fixtures a scenario uses.
+ */
+export function scenarioResults(
+  suite: Suite,
+  root: string,
+  warn: (message: string) => void,
+): ScenarioResult[] {
   const tests = suite.allTests();
   const scenarios = tests.filter((test) => givenOf(test) !== null);
   const move = movesOf(scenarios);
   const reported = oncePerTest(scenarios, supportProjects(tests), root).flatMap((test) => {
     const given = givenOf(test);
     return given
-      ? [{ scenario: toResult(test, given, move(test)), result: test.results.at(-1) }]
+      ? [{ test, scenario: toResult(test, given, move(test)), result: test.results.at(-1) }]
       : [];
   });
-  return withWorkerFixtures(reported, tests).sort(byFile);
+  // In report order, which says whose steps of a worker fixture every case shows.
+  reported.sort((a, b) => byFile(a.scenario, b.scenario));
+  return withWorkerFixtures(reported, tests, root, warn);
 }
 
 /**

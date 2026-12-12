@@ -259,8 +259,8 @@ fixtures, gets its steps before all of its own, whichever test set it up.
 - **What a fixture uses.** The step tree shows each fixture Playwright sets up, titled
   `Fixture "…"`, at the `extend(…)` or `use(…)` call that defined it. The reporter reads that
   call's object literal: each fixture's name, its function (`fn`, `[fn, options]` or a method) and
-  its `title` option, which the step's title shows in place of the name. An override without
-  options keeps the `title` of the definition it overrides. A fixture's dependencies are what its
+  its options: `scope` and `auto`, and `title`, which the step's title shows in place of the
+  name. An override without options keeps those of the definition it overrides. A fixture's dependencies are what its
   function destructures; a fixture that names itself uses the definition it overrides. Every user
   fixture a test uses is set up in some test of the run, so every definition the graph needs is
   found. A name without one is Playwright's own fixture, which shows no place and narrates

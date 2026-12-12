@@ -1,158 +1,264 @@
+import { readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { type CapturedStep, type Phase, type ScenarioResult, stepTitle } from '@given-js/core';
-import type { TestResult, TestStep } from '@playwright/test/reporter';
+import type { Location, TestResult, TestStep } from '@playwright/test/reporter';
 import { stepKey } from '../src/recording.ts';
 import { scenarioResults } from '../src/results.ts';
-import { scenario } from '../src/scenario.ts';
-import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
+import { type FakeTest, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
 
-/**
- * A given step, as recorded; `in` names the fixture that narrated it, and `inner` makes it a helper
- * that narrates a step of its own.
- */
-interface Narrated {
-  text: string;
-  in?: string;
-  inner?: string;
+// The fixtures, hooks and tests that the fake step trees point at.
+const source = fileURLToPath(new URL('fixtures/read/coffee.ts', import.meta.url));
+const text = readFileSync(source, 'utf8');
+const root = dirname(source);
+
+/** Where V8 places the call at the first occurrence of `needle`. */
+function at(needle: string): Location {
+  const offset = text.indexOf(needle);
+  if (offset < 0) throw new Error(`no ${needle} in ${source}`);
+  const before = text.slice(0, offset);
+  return {
+    file: source,
+    line: before.split('\n').length,
+    column: offset - before.lastIndexOf('\n'),
+  };
 }
 
-const given = (text: string, children: CapturedStep[] = []): CapturedStep => ({
+/**
+ * What a test's step tree holds: a given step by its text, the fixture Playwright titles so, a hook,
+ * a helper that narrates a step of its own, and a step of the suite's own.
+ */
+type Node =
+  | string
+  | { fixture: string; at: string; inside: Node[] }
+  | { hook: string; inside: Node[]; failed: boolean }
+  | { helper: string; inner: string }
+  | { own: string };
+
+const fx = (title: string, ...inside: Node[]): Node => ({ fixture: title, at: 'extend<', inside });
+const fxAt = (title: string, needle: string, ...inside: Node[]): Node => ({
+  fixture: title,
+  at: needle,
+  inside,
+});
+const hook = (needle: string, ...inside: Node[]): Node => ({ hook: needle, inside, failed: false });
+
+const given = (narration: string, children: CapturedStep[] = []): CapturedStep => ({
   phase: 'given',
-  narration: { parts: [{ kind: 'literal', value: text }] },
+  narration: { parts: [{ kind: 'literal', value: narration }] },
   children,
   attachments: [],
 });
 
-/** A result whose setup narrated `steps`, in `worker` as the `nth` test to start there. */
-function ran(worker: number, nth: number, steps: Narrated[], silent: string[] = []): TestResult {
-  // Each of Given.js's steps in Playwright's tree, at a line of its own, as the fixture mirrors it.
+let line = 1000;
+
+/** A result whose hooks hold `before` and `after`, and whose body narrated `body`, as recorded. */
+function ran(
+  before: Node[],
+  {
+    body = [],
+    after = [],
+    recorded = true,
+  }: { body?: string[]; after?: Node[]; recorded?: boolean } = {},
+): TestResult {
+  const steps: CapturedStep[] = [];
   const mirrored: Record<string, Phase> = {};
-  let line = 10;
+  // Each of Given.js's steps in Playwright's tree, at a line of its own, as the fixture mirrors it.
   const mirror = (step: CapturedStep, inner: TestStep[] = []): TestStep => {
     const title = stepTitle(step.phase, step.narration);
     line += 1;
     mirrored[stepKey(title, { line, column: 1 })] = step.phase;
-    return fakeStep('test.step', title, { steps: inner, line });
+    return treeStep('test.step', title, { file: source, line, column: 1 }, inner);
   };
-  const recorded = steps.map((step) => given(step.text, step.inner ? [given(step.inner)] : []));
-  const tree = steps.map((step, i): TestStep => {
-    const own = recorded[i] ?? given('');
-    const lines = mirror(
-      own,
-      own.children.map((child) => mirror(child)),
-    );
-    return step.in ? fakeStep('fixture', step.in, { steps: [lines], line: 1 }) : lines;
-  });
-  const unnarrated = silent.map((name) => fakeStep('fixture', name, { line: 1 }));
-  return fakeResult(
-    {
-      workerIndex: worker,
-      startTime: new Date(nth),
-      steps: [fakeStep('hook', 'Before Hooks', { steps: [...unnarrated, ...tree] })],
-    },
-    { file: 'C:/suite/coffee.spec.ts', recorded: { steps: recorded, unread: [] }, mirrored },
-  );
+  const tree = (node: Node): TestStep => {
+    if (typeof node === 'string') {
+      const step = given(node);
+      steps.push(step);
+      return mirror(step);
+    }
+    if ('helper' in node) {
+      const step = given(node.helper, [given(node.inner)]);
+      steps.push(step);
+      return mirror(
+        step,
+        step.children.map((child) => mirror(child)),
+      );
+    }
+    if ('own' in node) return treeStep('test.step', node.own, { file: source, line: 1, column: 1 });
+    if ('fixture' in node) {
+      const title = `Fixture ${JSON.stringify(node.fixture)}`;
+      const location = node.at ? at(node.at) : undefined;
+      return treeStep('fixture', title, location, node.inside.map(tree));
+    }
+    const step = treeStep('hook', 'a hook', at(node.hook), node.inside.map(tree));
+    return node.failed ? { ...step, error: { message: 'Error: broken' } } : step;
+  };
+  const hooks = [
+    treeStep('hook', 'Before Hooks', undefined, before.map(tree)),
+    treeStep('hook', 'After Hooks', undefined, after.map(tree)),
+  ];
+  for (const each of body) {
+    const step = given(each);
+    steps.push(step);
+    mirror(step);
+  }
+  const recording = { file: source, recorded: { steps, unread: [] }, mirrored };
+  return fakeResult({ steps: hooks }, recorded ? recording : null);
 }
 
-/** The tests of one loop, which share its scenario(…). */
-function loop(...results: TestResult[]): FakeTest[] {
-  return results.map((result, i) => ({
-    title: `Paying ${String(i)}`,
-    details: ((_title: string, details: ReturnType<typeof scenario>) => details)(
-      `Paying ${String(i)}`,
-      scenario({ row: { euros: i } }),
-    ),
-    results: [result],
-  }));
+function treeStep(
+  category: string,
+  title: string,
+  location: Location | undefined,
+  steps: TestStep[] = [],
+): TestStep {
+  return { category, title, location, steps } as unknown as TestStep;
 }
+
+/** The scenario test of `name` in the source, in `project` where one test runs twice. */
+const scenarioOf = (name: string, result: TestResult, project = ''): FakeTest => ({
+  title: name,
+  file: source,
+  location: at(`test('${name}'`),
+  project,
+  results: [result],
+});
 
 const texts = ({ recorded }: ScenarioResult) =>
   recorded?.steps.map((step) => stepTitle(step.phase, step.narration).replace('Given ', ''));
-const narrated = (tests: FakeTest[]) =>
-  scenarioResults(fakeSuite(...tests.map(fakeTest)), 'C:/suite').map(texts);
 
-const tank = { text: 'a full tank', in: 'tank' };
-const beans = { text: 'beans', in: 'beans' };
-const cup = { text: 'a cup', in: 'cup' };
-const clean = { text: 'a clean machine' };
+function narrated(tests: FakeTest[], warnings: string[] = []) {
+  const warn = (message: string) => warnings.push(message);
+  return scenarioResults(fakeSuite(...tests.map(fakeTest)), root, warn).map(texts);
+}
+
+const water = fx('water', 'water');
+const tank = fx('Fill the tank', 'a full tank');
+const beans = fx('beans', 'beans');
+// Playwright's own, which shows no place.
+const page: Node = { fixture: 'page', at: '', inside: [] };
 
 describe("a worker fixture's given steps", () => {
-  test('are in every case of a table, where the fixture narrated them', () => {
-    const cases = loop(ran(0, 1, [clean, tank, cup]), ran(0, 2, [clean, cup]));
-    const all = ['a clean machine', 'a full tank', 'a cup'];
-    expect(narrated(cases)).toEqual([all, all]);
-  });
-
-  test("are a case's own worker's, where another scenario was the first to use it there", () => {
-    const other = { title: 'Emptying', results: [ran(1, 1, [{ ...tank, text: 'tank 1' }])] };
-    const cases = loop(ran(0, 1, [{ ...tank, text: 'tank 0' }, cup]), ran(1, 2, [cup]));
-    expect(narrated([other, ...cases])).toEqual([
-      ['tank 1'],
-      ['tank 0', 'a cup'],
-      ['tank 1', 'a cup'],
+  test('come first in every scenario that uses the fixture, whichever set it up', () => {
+    expect(
+      narrated([
+        scenarioOf('beans', ran([beans], { body: ['I grind'] })),
+        scenarioOf('both', ran([page, water, tank], { body: ['I brew'] })),
+        scenarioOf('tank', ran([], { body: ['I pour'] })),
+      ]),
+    ).toEqual([
+      ['beans', 'I grind'],
+      ['beans', 'water', 'a full tank', 'I brew'],
+      ['water', 'a full tank', 'I pour'],
     ]);
   });
 
-  test("are another case's, where a test without scenario(…) was the first", () => {
-    const plain = { title: 'plain', details: null, results: [ran(1, 1, [], ['tank'])] };
-    const cases = loop(ran(0, 1, [tank, cup]), ran(1, 2, [cup]));
-    expect(narrated([plain, ...cases])).toEqual([
-      ['a full tank', 'a cup'],
-      ['a full tank', 'a cup'],
+  test('reach a scenario through its hooks and fixtures, an automatic one first', () => {
+    const cup = hook('beforeEach(({ cup', fx('cup', 'a cup'));
+    expect(
+      narrated([
+        scenarioOf('beans', ran([beans])),
+        scenarioOf('tank', ran([water, tank])),
+        scenarioOf('none', ran([fx('mug'), cup]), 'automatic'),
+        scenarioOf('none', ran([cup], { after: [hook('afterEach')] }), 'after'),
+      ]),
+    ).toEqual([
+      ['beans'],
+      ['water', 'a full tank'],
+      ['water', 'a full tank', 'beans', 'a cup'],
+      ['beans', 'water', 'a full tank', 'a cup'],
     ]);
   });
 
-  test('read in one order, whichever each worker set up first', () => {
-    const before = [ran(0, 1, [], ['beans']), ran(1, 1, [], ['tank'])].map((result, i) => ({
-      title: `plain ${String(i)}`,
-      details: null,
-      results: [result],
-    }));
-    const cases = loop(ran(0, 2, [tank, cup]), ran(1, 2, [beans, cup]));
-    const all = ['a full tank', 'beans', 'a cup'];
-    expect(narrated([...before, ...cases])).toEqual([all, all]);
+  test("are the first case's in every case that uses the fixture, the ones that set it up too", () => {
+    expect(
+      narrated([
+        scenarioOf('beans', ran([fx('beans', 'beans 0')])),
+        scenarioOf('both', ran([fx('beans', 'beans 1'), water, tank])),
+      ]),
+    ).toEqual([['beans 0'], ['beans 0', 'water', 'a full tank']]);
   });
 
-  test('stay out of a case whose worker had not set the fixture up', () => {
-    const cases = loop(ran(0, 1, [tank, cup]), ran(1, 1, [cup]), ran(0, 0, [cup]));
-    expect(narrated(cases)).toEqual([['a full tank', 'a cup'], ['a cup'], ['a cup']]);
+  test("stay out of a case whose hooks failed before its function, and of a beforeAll's", () => {
+    const failed: Node = { hook: 'beforeEach(() =>', inside: [], failed: true };
+    expect(
+      narrated([
+        scenarioOf('beans', ran([beans])),
+        scenarioOf('both', ran([failed])),
+        scenarioOf('none', ran([hook('beforeAll')])),
+      ]),
+    ).toEqual([['beans'], [], []]);
   });
 
-  test('are neither lost nor added where a case stopped before their place', () => {
-    const cases = loop(
-      ran(0, 1, [clean, tank, cup]),
-      ran(0, 2, [clean, cup]),
-      ran(0, 3, []),
-      ran(1, 1, [tank]),
-    );
-    expect(narrated(cases).slice(2)).toEqual([[], ['a full tank']]);
+  test('are none where only tests without scenario(…) set the fixture up', () => {
+    const plain = { ...scenarioOf('beans', ran([beans], { recorded: false })), details: null };
+    expect(narrated([plain, scenarioOf('both', ran([water, tank]))])).toEqual([
+      ['water', 'a full tank'],
+    ]);
+  });
+
+  test("are an override's too, found by the title it keeps, with what it destructures", () => {
+    const refilled = fxAt('Fill the tank', 'extend({ tank', 'refilled');
+    expect(
+      narrated([
+        scenarioOf('beans', ran([beans])),
+        scenarioOf('both', ran([water, tank, refilled])),
+        scenarioOf('tank', ran([])),
+      ]),
+    ).toEqual([
+      ['beans'],
+      ['beans', 'water', 'a full tank', 'refilled'],
+      ['water', 'beans', 'a full tank', 'refilled'],
+    ]);
   });
 
   test("keep a helper's own step, though the next step has its title", () => {
-    const filling = { ...tank, inner: 'a cup' };
-    const inMug = { text: 'a cup', in: 'mug' };
-    const cases = loop(ran(0, 1, [clean, filling, inMug]), ran(0, 2, [clean, inMug]));
-    const all = ['a clean machine', 'a full tank', 'a cup'];
-    expect(narrated(cases)).toEqual([all, all]);
+    const filling = fx('Fill the tank', { helper: 'a full tank', inner: 'a cup' });
+    expect(
+      narrated([
+        scenarioOf('both', ran([water, filling], { body: ['a cup'] })),
+        scenarioOf('tank', ran([], { body: ['I pour'] })),
+      ]),
+    ).toEqual([
+      ['water', 'a full tank', 'a cup'],
+      ['water', 'a full tank', 'I pour'],
+    ]);
   });
 
   test("are not a step of the suite's own that has the title of one", () => {
-    const own = fakeStep('test.step', 'Given a full tank', { line: 99 });
-    const result = ran(0, 1, [tank, cup]);
-    const [hooks] = result.steps;
-    hooks?.steps.unshift(fakeStep('fixture', 'beans', { steps: [own], line: 1 }));
-    const cases = loop(result, ran(0, 2, [], ['beans']));
-    expect(narrated(cases)).toEqual([
-      ['a full tank', 'a cup'],
-      ['a full tank', 'a cup'],
+    const own = fx('beans', { own: 'Given a full tank' });
+    expect(narrated([scenarioOf('both', ran([own, tank])), scenarioOf('tank', ran([]))])).toEqual([
+      ['a full tank'],
+      ['a full tank'],
+    ]);
+  });
+});
+
+describe('what the reporter cannot read', () => {
+  const unreadable = [
+    scenarioOf('imported', ran([hook('beforeAll(imported'), hook('beforeEach(imported')]), 'a'),
+    scenarioOf('imported', ran([hook('beforeEach(imported')]), 'b'),
+    scenarioOf('none', ran([fxAt('cup', 'extend(fixtures'), fx('kettle'), fx('grinder')])),
+  ];
+
+  test('is warned of once, where a scenario uses it and a worker fixture narrated steps', () => {
+    const warnings: string[] = [];
+    narrated([scenarioOf('beans', ran([beans])), ...unreadable], warnings);
+    const place = (needle: string) => `coffee.ts:${String(at(needle).line)}`;
+    const stay = 'so the steps of a worker fixture it uses stay in the test that set it up.';
+    expect(warnings).toEqual([
+      `could not read which fixtures the hook at ${place('beforeEach(imported')} uses (its function is not declared in its file), ${stay}`,
+      `could not read which fixtures the test at ${place("test('imported'")} uses (its function is not declared in its file), ${stay}`,
+      `could not read the fixtures at ${place('extend(fixtures')} (its fixtures are no object literal), ${stay}`,
+      `could not read Fixture "kettle" at ${place('extend<')} (it is defined by a computed name or a spread), ${stay}`,
+      `could not read which fixtures "grinder" at ${place('extend<')} uses (its function is not declared in its file), ${stay}`,
     ]);
   });
 
-  test('stay where they are while every case narrated them itself', () => {
-    const cases = loop(ran(0, 1, [tank, cup]), ran(1, 1, [tank, cup]));
-    expect(narrated(cases)).toEqual([
-      ['a full tank', 'a cup'],
-      ['a full tank', 'a cup'],
-    ]);
+  test('is not warned of while no worker fixture narrated steps', () => {
+    const warnings: string[] = [];
+    narrated(unreadable, warnings);
+    expect(warnings).toEqual([]);
   });
 });

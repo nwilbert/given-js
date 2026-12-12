@@ -95,7 +95,7 @@ export function functionParams(fn: (...args: never[]) => unknown): string[] | nu
   return names;
 }
 
-interface ParsedFile {
+export interface ParsedFile {
   source: string;
   lineStarts: number[];
   program: Program;
@@ -106,7 +106,7 @@ function files(): Map<string, ParsedFile | null> {
   return shared('given-js.sources', () => new Map<string, ParsedFile | null>());
 }
 
-function parsed(path: string): ParsedFile | null {
+export function parsed(path: string): ParsedFile | null {
   const cached = files().get(path);
   if (cached !== undefined) return cached;
   let file: ParsedFile | null;
@@ -123,11 +123,11 @@ function parsed(path: string): ParsedFile | null {
 }
 
 // V8 columns and oxc offsets both count UTF-16 code units.
-function offsetOf(file: ParsedFile, site: CallSite): number {
+export function offsetOf(file: ParsedFile, site: CallSite): number {
   return (file.lineStarts[site.line - 1] ?? Infinity) + site.column - 1;
 }
 
-function innermost<T extends Node>(
+export function innermost<T extends Node>(
   file: ParsedFile,
   offset: number,
   accept: (node: Node) => node is T,
@@ -244,7 +244,7 @@ function isCallTo(node: Node, name: string): node is CallExpression {
   return node.type === 'CallExpression' && calleeName(node) === name;
 }
 
-function calleeName(call: CallExpression): string | null {
+export function calleeName(call: CallExpression): string | null {
   const callee = unwrap(call.callee);
   if (callee.type === 'Identifier') return callee.name;
   if (callee.type === 'MemberExpression') {

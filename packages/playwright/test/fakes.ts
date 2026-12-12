@@ -30,6 +30,8 @@ export interface FakeTest {
   tags?: string[];
   outcome?: ReturnType<TestCase['outcome']>;
   results?: TestResult[];
+  /** Where the test was declared. */
+  location?: TestCase['location'];
 }
 
 export function fakeTest(fake: FakeTest): TestCase {
@@ -51,7 +53,7 @@ export function fakeTest(fake: FakeTest): TestCase {
     parent = { ...inProject, type: 'describe', title: describe, location: outer, parent } as Suite;
   }
   // Playwright gives a details annotation the location of the test or describe it declares.
-  const location = { file, line: 9, column: 3 };
+  const location = fake.location ?? { file, line: 9, column: 3 };
   const details = fake.details === undefined ? scenario(fake.options) : fake.details;
   const annotations = [
     ...(fake.describeDetails ? [{ ...fake.describeDetails.annotation, location: outer }] : []),
