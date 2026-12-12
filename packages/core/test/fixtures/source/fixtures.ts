@@ -25,6 +25,7 @@ const test = base.extend<{ cup: string }, { tank: number }>({
   ['quoted']: async ({ 'kettle': k }, use) => use(k),
   holey: [, { auto: true }],
   spreadArgs: async (...args) => {},
+  cast: [(async ({ cup }, use) => use(cup)) satisfies Fixture, { scope: 'worker' as const }],
   spreadOptions: [async ({}, use) => use(1), { ...defaults }],
   [computed]: async ({}, use) => use(1),
   ...spread,

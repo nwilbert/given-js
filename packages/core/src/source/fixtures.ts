@@ -10,7 +10,7 @@ import type {
   Program,
 } from 'oxc-parser';
 import type { CallSite } from '../capture.ts';
-import { calleeName, nodeAt } from './parse.ts';
+import { calleeName, nodeAt, unwrap } from './parse.ts';
 
 /** The names a function's first parameter destructures. */
 export type UsesRead = { uses: string[] } | { unread: string };
@@ -36,7 +36,7 @@ export function readFixtures(site: CallSite): FixturesRead {
   const { node: call, file } = found;
   const { program } = file;
   const [first] = call.arguments;
-  const literal = first && bare(first);
+  const literal = first && unwrap(first);
   if (literal?.type !== 'ObjectExpression') return { unread: 'its fixtures are no object literal' };
   return { fixtures: definitions(literal, program) };
 }
@@ -47,7 +47,7 @@ export function readUses(site: CallSite): CallRead {
   if ('unread' in found) return { callee: null, ...found };
   const { node: call, file } = found;
   const last = call.arguments.at(-1);
-  const fn = last && functionOf(bare(last), file.program);
+  const fn = last && functionOf(unwrap(last), file.program);
   return { callee: calleeName(call), ...(fn ? usesOf(fn) : NOT_DECLARED) };
 }
 
@@ -70,14 +70,14 @@ function definitions(literal: ObjectExpression, program: Program): FixtureDefini
     if (property.type !== 'Property') return [];
     const name = keyName(property);
     if (name === null) return [];
-    const value = bare(property.value);
+    const value = unwrap(property.value);
     const [fixture, given] =
       value.type === 'ArrayExpression' && value.elements.length === 2 ? value.elements : [value];
     if (!fixture || fixture.type === 'SpreadElement') return [];
     const options = given === undefined ? null : optionsOf(given);
     if (options === 'unread')
       return [{ name, options: null, unread: 'its options are not literals' }];
-    return [{ name, options, ...fixtureUses(bare(fixture), program) }];
+    return [{ name, options, ...fixtureUses(unwrap(fixture), program) }];
   });
 }
 
@@ -93,7 +93,7 @@ function optionsOf(given: Node | null): Record<string, OptionValue> | 'unread' {
   const options: Record<string, OptionValue> = {};
   for (const property of given.properties) {
     const name = property.type === 'Property' ? keyName(property) : null;
-    const value = property.type === 'Property' ? bare(property.value) : null;
+    const value = property.type === 'Property' ? unwrap(property.value) : null;
     const literal = value?.type === 'Literal' ? value.value : undefined;
     if (name === null || !isOptionValue(literal)) return 'unread';
     options[name] = literal;
@@ -118,7 +118,7 @@ function functionOf(value: Node, program: Program): FunctionLike | null {
     if (declaration?.type !== 'VariableDeclaration') continue;
     for (const { id, init } of declaration.declarations) {
       if (id.type !== 'Identifier' || id.name !== value.name || !init) continue;
-      const fn = bare(init);
+      const fn = unwrap(init);
       return fn.type === 'ArrowFunctionExpression' || fn.type === 'FunctionExpression' ? fn : null;
     }
   }
@@ -145,17 +145,4 @@ function usesOf(fn: FunctionLike): UsesRead {
 function keyName({ key, computed }: { key: PropertyKey; computed: boolean }): string | null {
   if (key.type === 'Identifier' && !computed) return key.name;
   return key.type === 'Literal' ? String(key.value) : null;
-}
-
-/** The expression inside parentheses and TypeScript's assertions. */
-function bare(node: Node): Node {
-  switch (node.type) {
-    case 'ParenthesizedExpression':
-    case 'TSAsExpression':
-    case 'TSSatisfiesExpression':
-    case 'TSNonNullExpression':
-      return bare(node.expression);
-    default:
-      return node;
-  }
 }

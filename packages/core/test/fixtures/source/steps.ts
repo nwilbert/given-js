@@ -3,6 +3,8 @@ interface Order { total: number }
 const order: Order = { total: 3 };
 When`I pay ${euros} €`;
 Then`the coffee ${served ? 'is served' : 'is refused'}`;
+When`I cast ${euros as number} € and ${(order.total satisfies number)}`;
+Then`the cast coffee ${served! ? 'is served' : ('is refused' as const)}`;
 Then`it costs ${order.total}`;
 Then`it shows ${fmt(price, { minimumFractionDigits: 2 })}`;
 Given`a guest named ${literal(name)}`;
@@ -26,6 +28,7 @@ for (const { euros, served } of rows) {
   test('A literal', scenario({ row: {} }), () => {});
   test(title, scenario({ row: rows[0] }), () => {});
   const options = scenario({ row: 1 });
+  test(`Cast ${euros as number} euros` as const, scenario({ row: { cast: 1 } }), () => {});
 }
 
 describe('Spread options', () => {

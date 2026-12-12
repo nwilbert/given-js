@@ -246,8 +246,17 @@ function stringValue(node: Argument): string | null {
   return n.type === 'Literal' && typeof n.value === 'string' ? n.value : null;
 }
 
-function unwrap(node: Argument): Argument {
-  return node.type === 'ParenthesizedExpression' ? unwrap(node.expression) : node;
+/** The expression inside parentheses and TypeScript's assertions, which change no value. */
+export function unwrap(node: Argument): Argument {
+  switch (node.type) {
+    case 'ParenthesizedExpression':
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+      return unwrap(node.expression);
+    default:
+      return node;
+  }
 }
 
 function isCallTo(node: Node, name: string): node is CallExpression {

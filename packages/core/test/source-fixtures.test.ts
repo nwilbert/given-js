@@ -33,6 +33,7 @@ describe('readFixtures', () => {
         { name: 'named', unread: notLiterals, options: null },
         { name: 'quoted', uses: ['kettle'], options: null },
         { name: 'spreadArgs', unread: 'its first parameter is not destructured', options: null },
+        { name: 'cast', uses: ['cup'], options: { scope: 'worker' } },
         { name: 'spreadOptions', unread: notLiterals, options: null },
       ],
     });

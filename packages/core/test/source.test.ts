@@ -96,6 +96,20 @@ describe('readTemplate', () => {
     });
   });
 
+  test("reads through TypeScript's assertions, which change no value", () => {
+    expect(readTemplate(siteOf('When`I cast'), ['I cast ', ' € and ', ''])).toEqual({
+      substitutions: [
+        { kind: 'name', text: 'euros' },
+        { kind: 'expression', text: 'order.total' },
+      ],
+    });
+    expect(readTemplate(siteOf('Then`the cast coffee'), ['the cast coffee ', ''])).toEqual({
+      substitutions: [
+        { kind: 'phrase', name: 'served', whenTrue: 'is served', whenFalse: 'is refused' },
+      ],
+    });
+  });
+
   test('reads a compound expression', () => {
     expect(readTemplate(siteOf('Then`it costs'), ['it costs ', ''])).toEqual({
       substitutions: [{ kind: 'expression', text: 'order.total' }],
@@ -240,6 +254,14 @@ describe('readTitle', () => {
       },
       { literal: ', ' },
       { substitution: '${fmt(euros)}', shape: { kind: 'fmt', text: 'euros' } },
+    ]);
+  });
+
+  test("reads a title through TypeScript's assertions, with its substitutions as written", () => {
+    expect(readTitle(siteOf('scenario({ row: { cast'))).toEqual([
+      { literal: 'Cast ' },
+      { substitution: '${euros as number}', shape: { kind: 'name', text: 'euros' } },
+      { literal: ' euros' },
     ]);
   });
 

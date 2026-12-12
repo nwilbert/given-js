@@ -39,6 +39,7 @@ A substitution in a step's template records:
   branches are string literals.
 - `${fmt(price, { minimumFractionDigits: 2 })}`: a formatted value.
 - `${literal(name)}`: a value shown with its exact characters.
+- A name in parentheses or under `as`, `satisfies` or `!` counts as bare: `${euros as number}`.
 - `${Pg.Guest}`, `${Pg.Guest.l}`, `${Pg.Guest.s}`, `${Pg.Guest('guests')}`: a term ref.
 
 Values render with one printer: strings as they are, numbers and Booleans as `String()` writes

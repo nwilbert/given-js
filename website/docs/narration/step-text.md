@@ -17,6 +17,9 @@ string, as in `#!ts When('I buy a coffee')`, is shown as written.
 | A literal value       | ``#!ts Given`a guest named ${literal(name)}`;``                                    | The value's exact characters, quotes included, so a padded or an empty string can be seen.                                                                               |
 | A term ref            | ``#!ts When`${Pg.Guest} ${Pg.book.s} a ${Pg.Room.l}`;``                            | The term, linked to its definition. See [Glossary](./glossary.md#term-refs).                                                                                             |
 
+A name in parentheses or under TypeScript's `as`, `satisfies` or `!` counts as bare: `${euros as number}` is
+the value of `euros`, and a column where `euros` is a row key.
+
 Values render with one printer: strings as they are, numbers and Booleans as `String()` writes
 them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
 `util.inspect`. `fmt`'s `Intl` options use the locale the plugin's or the Playwright reporter's `locale`
