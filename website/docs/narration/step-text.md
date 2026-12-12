@@ -19,8 +19,8 @@ string, as in `#!ts When('I buy a coffee')`, is shown as written.
 
 Values render with one printer: strings as they are, numbers and Booleans as `String()` writes
 them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
-`util.inspect`. `fmt`'s `Intl` options use the locale the plugin's `locale` option names, `en-US`
-by default.
+`util.inspect`. `fmt`'s `Intl` options use the locale the plugin's or the Playwright reporter's `locale`
+option names, `en-US` by default.
 
 ## Formatting
 

@@ -62,6 +62,14 @@ describe('the reporter', () => {
     expect(written()).toBe(false);
   });
 
+  test('hands the workers its locale, and no other reporter’s', () => {
+    vi.stubEnv('GIVEN_LOCALE', 'left over from another run');
+    reporterOf();
+    expect(process.env.GIVEN_LOCALE).toBeUndefined();
+    reporterOf({ locale: 'de-DE' });
+    expect(process.env.GIVEN_LOCALE).toBe('de-DE');
+  });
+
   test('a refusal fails the run and writes no report, in a shard too', async () => {
     const shard = fakeConfig({ shard: { current: 1, total: 2 } });
     expect(await run(reporterOf(), refusing)).toEqual({ status: 'failed' });

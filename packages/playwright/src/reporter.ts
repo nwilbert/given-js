@@ -52,6 +52,10 @@ export default class GivenReporter implements Reporter {
     this.configDir = options.configDir ?? process.cwd();
     this.merging = options._mode === 'merge';
     this.glossary = resolvedGlossary(options.glossary, this.configDir);
+    // Playwright starts its workers after it builds its reporters, and they inherit the environment.
+    // Always set or cleared, so a run in this process never takes another one's.
+    if (options.locale === undefined) Reflect.deleteProperty(process.env, 'GIVEN_LOCALE');
+    else process.env.GIVEN_LOCALE = options.locale;
     // Playwright builds its reporters before it loads the test files, which import the module.
     const { glossary } = options;
     if (generatesModule(glossary)) {

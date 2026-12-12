@@ -5,8 +5,8 @@ the rules of the other guides hold as they are. This guide covers what differs f
 
 ## Setup
 
-The reporter writes the report; it takes the Vitest plugin's options but `locale`, with paths
-relative to the Playwright config:
+The reporter writes the report; it takes the Vitest plugin's options, with paths relative to the
+Playwright config:
 
 ```ts
 // playwright.config.ts

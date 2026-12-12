@@ -85,6 +85,13 @@
 - **when** Playwright runs it
 - **then** its «step tree» holds every «step» in order, at its «call site», and nests the ones the «helper» ran
 
+## ✓ fmt formats in the locale the reporter's options name
+`packages/playwright/test/e2e.test.ts > a run of the outcomes suite > fmt formats in the locale the reporter's options name`
+
+- **given** a «reporter» with the locale de-DE, and a «step» that formats a price with fmt
+- **when** Playwright runs it
+- **then** the «step» reads the price as de-DE writes it, though a «worker» formatted it
+
 ## ✓ the tests a loop declares are one scenario with a parameter table
 `packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table`
 

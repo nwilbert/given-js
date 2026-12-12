@@ -1,5 +1,5 @@
 import { test as base } from '@playwright/test';
-import { Given, scenario, test as givenTest, Then, When } from '@given-js/playwright';
+import { fmt, Given, scenario, test as givenTest, Then, When } from '@given-js/playwright';
 
 const test = givenTest.extend<object, { tank: number }>({
   tank: [
@@ -30,3 +30,7 @@ test('helpers in parallel', scenario(), async ({ tank }) => {
 
 test('plain', () => {});
 base('untouched', () => {});
+
+test('a price', scenario(), () => {
+  Then`it costs ${fmt(1234.5, { style: 'currency', currency: 'EUR' })}`;
+});

@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-12T08:37:32.836Z",
+    "timestamp": "2026-12-12T15:08:58.470Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.0.0"
       }
     ],
-    "commit_sha": "51f2f65c6f55179132c5fa39fd15489c4e648144",
+    "commit_sha": "0bbd70cdc514c3249775eb24981937948b508375",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 18,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -149,7 +149,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 111
+        "line": 116
       },
       "story_ids": [],
       "pins": null
@@ -171,7 +171,7 @@
       "slug": "command/refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 12,
+      "duration_ms": 8,
       "steps": [
         {
           "phase": "given",
@@ -223,7 +223,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 171
+        "line": 186
       },
       "story_ids": [],
       "pins": null
@@ -245,7 +245,7 @@
       "slug": "command/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 66,
+      "duration_ms": 81,
       "steps": [
         {
           "phase": "given",
@@ -308,7 +308,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 348
+        "line": 387
       },
       "story_ids": [],
       "pins": null
@@ -330,7 +330,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 6,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -445,7 +445,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -562,7 +562,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/grouping-title.test.ts",
-        "line": 73
+        "line": 75
       },
       "story_ids": [],
       "pins": null
@@ -584,7 +584,7 @@
       "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 11,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -866,7 +866,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -966,7 +966,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 7,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -1098,7 +1098,7 @@
       "slug": "command/writes-the-module-the-playwright-reporter-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 101,
+      "duration_ms": 87,
       "steps": [
         {
           "phase": "given",
@@ -1212,7 +1212,7 @@
       "slug": "e2e/a-step-shows-in-playwright-s-step-tree-at-its-own-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1313,6 +1313,105 @@
       "pins": null
     },
     {
+      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > fmt formats in the locale the reporter's options name",
+      "narration": {
+        "text": "fmt formats in the locale the reporter's options name",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "a run of the outcomes suite"
+      ],
+      "case_identity": null,
+      "slug": "e2e/fmt-formats-in-the-locale-the-reporter-s-options-name",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a reporter with the locale de-DE, and a step that formats a price with fmt",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " with the locale de-DE, and a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " that formats a price with fmt"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Playwright runs it",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the step reads the price as de-DE writes it, though a worker formatted it",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " reads the price as de-DE writes it, though a "
+              },
+              {
+                "term_id": "worker",
+                "display": "worker"
+              },
+              {
+                "value": " formatted it"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 68
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table",
       "narration": {
         "text": "the tests a loop declares are one scenario with a parameter table",
@@ -1329,7 +1428,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 832,
+      "duration_ms": 769,
       "steps": [
         {
           "phase": "given",
@@ -1439,7 +1538,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1108,
+      "duration_ms": 948,
       "steps": [
         {
           "phase": "given",
@@ -1572,7 +1671,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-in-every-case-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2916,
+      "duration_ms": 2525,
       "steps": [
         {
           "phase": "given",
@@ -1723,7 +1822,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2050,
+      "duration_ms": 1825,
       "steps": [
         {
           "phase": "given",
@@ -1797,7 +1896,7 @@
       "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1860,7 +1959,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/results.test.ts",
-        "line": 243
+        "line": 254
       },
       "story_ids": [],
       "pins": null
@@ -1882,7 +1981,7 @@
       "slug": "results/a-scenario-under-playwright-s-own-test-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1941,7 +2040,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/results.test.ts",
-        "line": 271
+        "line": 282
       },
       "story_ids": [],
       "pins": null
@@ -1963,7 +2062,7 @@
       "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 425,
+      "duration_ms": 346,
       "steps": [
         {
           "phase": "given",
@@ -2074,7 +2173,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1172,
+      "duration_ms": 1081,
       "steps": [
         {
           "phase": "given",
@@ -2187,7 +2286,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 859,
+      "duration_ms": 1123,
       "steps": [
         {
           "phase": "given",
@@ -2387,7 +2486,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 292,
+      "duration_ms": 280,
       "steps": [
         {
           "phase": "given",
@@ -2479,7 +2578,7 @@
       "slug": "runner/records-nothing-for-a-test-without-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2561,7 +2660,7 @@
       "slug": "runner/a-failing-aftereach-after-a-passing-body-counts-as-a-teardown-error",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 0,
       "steps": [
         {
           "phase": "given",
@@ -2635,7 +2734,7 @@
       "slug": "runner/an-error-in-the-body-drops-the-then-of-a-when-then",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 0,
       "steps": [
         {
           "phase": "given",
@@ -2787,7 +2886,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 144
+        "line": 145
       },
       "story_ids": [],
       "pins": null
@@ -2809,7 +2908,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3162,
+      "duration_ms": 3077,
       "steps": [
         {
           "phase": "given",

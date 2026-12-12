@@ -28,10 +28,7 @@ import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
 import { GLOSSARY_KEY, type GivenResult, type ProvideGlossary } from './meta.ts';
 import { recordingProjects, reportDir } from './projects.ts';
 
-export interface GivenOptions extends ReportOptions {
-  /** The locale `fmt`'s Intl options use, `en-US` by default. */
-  locale?: string;
-}
+export type GivenOptions = ReportOptions;
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 /** What Vitest joins a test's full name with. */

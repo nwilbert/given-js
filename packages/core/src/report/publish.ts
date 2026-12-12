@@ -8,6 +8,8 @@ import { writeReport } from './write.ts';
 
 /** The options every adapter takes; each adds its own. */
 export interface ReportOptions {
+  /** The locale `fmt`'s Intl options use in the workers, `en-US` by default. */
+  locale?: string;
   /** The directory to write `report.json` into; `GIVEN_OUTPUT` otherwise. Without one, nothing is written. */
   output?: string;
   title?: string;

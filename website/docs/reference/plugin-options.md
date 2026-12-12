@@ -4,7 +4,7 @@ title: Plugin options
 
 # Plugin options
 
-The [Playwright reporter](../playwright.md#options) takes these options too, except `locale`.
+The [Playwright reporter](../playwright.md#options) takes these options too.
 
 ```ts
 // vitest.config.ts

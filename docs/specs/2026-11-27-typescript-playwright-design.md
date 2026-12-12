@@ -253,14 +253,15 @@ its cases' node IDs take the title Playwright formatted.
 reporter: [['list'], ['@given-js/playwright/reporter', { output: 'reports/given' }]],
 ```
 
-The options are the Vitest plugin's: `output`, `title`, `formats`, `reportUrl` and the glossary,
-with paths relative to the Playwright config. There is no `locale` yet: `fmt` uses it in the
-workers, so the reporter would have to hand it over (see [Open questions](#open-questions)).
+The options are the Vitest plugin's: `output`, `title`, `formats`, `reportUrl`, `locale` and the
+glossary, with paths relative to the Playwright config. `fmt` uses the locale in the workers, which
+Playwright starts after it builds its reporters, so the reporter hands it over as `GIVEN_LOCALE`
+in the environment they inherit, and the automatic worker fixture passes it to `configure(…)`.
 
 **Shared options live in Core**, as AGENTS.md's settings rule asks of whatever means the same in
-every adapter: `output`, `formats`, `title`, `reportUrl` and the glossary option with its
-code-glossary variant, which `checkGlossary` and `resolvedGlossary` follow. Each adapter's options
-extend `ReportOptions` with what is its own, such as Vitest's `locale`. The fallbacks to
+every adapter: `output`, `formats`, `title`, `reportUrl`, `locale` and the glossary option with
+its code-glossary variant, which `checkGlossary` and `resolvedGlossary` follow. An adapter's options
+would extend `ReportOptions` with what is its own; neither has any yet. The fallbacks to
 `GIVEN_OUTPUT`, `GIVEN_FORMATS` and `PYTEST_GIVEN_COMMAND` are Core's already (`requestedOutput`,
 `requestedFormats`, `pytestGivenCommand`), so this reporter reads them as the Vitest one does.
 
@@ -317,4 +318,3 @@ sharded and not.
 - **A worker-scoped fixture's step in a scenario without a table** is in the first test that uses the
   fixture alone, where pytest-given grafts it into every one. Nothing public says which fixtures a
   test uses.
-- **A `locale` option**, which `fmt` would need in the workers.

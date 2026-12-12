@@ -152,6 +152,16 @@ describe('a run of the outcomes suite', () => {
     ]);
   });
 
+  test("fmt formats in the locale the reporter's options name", NARRATED, async () => {
+    Given`a ${Gj.Reporter.l} with the locale de-DE, and a ${Gj.Step.l} that formats a price with fmt`;
+    When`Playwright runs it`;
+    const { report: written } = await report('steps');
+    Then`the ${Gj.Step.l} reads the price as de-DE writes it, though a ${Gj.Worker.l} formatted it`;
+    expect(titled(written, 'a price').steps.map((s) => s.narration.text)).toEqual([
+      'it costs 1.234,50\u00a0€',
+    ]);
+  });
+
   test('--list writes no report', TIMEOUT, async () => {
     const output = temp('list');
     expect((await runTests(fixture('outcomes'), output, '--list')).code).toBe(0);

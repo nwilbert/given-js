@@ -86,9 +86,9 @@ of its own adds its tags to the block's, and its other options stand.
 
 ## Options
 
-The reporter takes `output`, `title`, `formats`, `glossary` and `reportUrl`, as the Vitest plugin
-does, with the same environment variables; see [Plugin options](./reference/plugin-options.md).
-Paths are relative to the Playwright config. There is no `locale` option: `fmt` uses `en-US`.
+The reporter takes `output`, `title`, `formats`, `glossary`, `reportUrl` and `locale`, as the
+Vitest plugin does, with the same environment variables; see
+[Plugin options](./reference/plugin-options.md). Paths are relative to the Playwright config.
 
 The reporter rewrites a Markdown glossary's [generated module](./narration/glossary.md) as a run
 starts. Its module imports the term handles from `@given-js/playwright`, so a project that also

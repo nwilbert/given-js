@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TestInfo } from '@playwright/test';
-import { attach, Given, scenario, Then, When } from '../src/index.ts';
+import { attach, fmt, Given, scenario, Then, When } from '../src/index.ts';
 import { recordTest, type RecordedTest, stepMirror, test as givenTest } from '../src/fixture.ts';
 import type { GivenAnnotation, Recording } from '../src/recording.ts';
 import { rowOf } from '../src/scenario.ts';
@@ -156,5 +156,16 @@ describe('the test fixture', () => {
       return Promise.resolve();
     });
     expect(texts(recordingOf(info))).toEqual([['when', 0]]);
+  });
+});
+
+describe('the worker fixture', () => {
+  test('formats in the locale the reporter handed the worker, en-US without one', async () => {
+    vi.stubEnv('GIVEN_LOCALE', 'de-DE');
+    await fixtures._givenWorker[0]({}, () => Promise.resolve());
+    expect(fmt(1234.5, {}).text).toBe('1.234,5');
+    vi.unstubAllEnvs();
+    await fixtures._givenWorker[0]({}, () => Promise.resolve());
+    expect(fmt(1234.5, {}).text).toBe('1,234.5');
   });
 });

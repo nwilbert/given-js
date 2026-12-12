@@ -47,7 +47,7 @@ them, `null` and `undefined` by name, a `Date` as its ISO string, anything else 
 
 ## The plugin and the reporter
 
-The Playwright reporter takes the same options but `locale`, with paths relative to its config.
+The Playwright reporter takes the same options, with paths relative to its config.
 
 ```ts
 given({
