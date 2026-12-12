@@ -21,6 +21,7 @@ import { promisify } from 'node:util';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { pnpmCommand } from '../scripts/pnpm.ts';
 import { examples, expectGolden, repo, runForReport, runNode, writeJson } from './golden.ts';
 
 interface Manifest {
@@ -276,12 +277,7 @@ function peerVersion(adapter: string, runner: string, requested: string | undefi
 
 /** Runs the pnpm that runs this suite. `pnpm test:packed` names it in npm_execpath. */
 async function pnpm(args: string[], cwd: string): Promise<void> {
-  const pnpmPath = process.env.npm_execpath;
-  if (!pnpmPath) throw new Error('Run this suite through pnpm: pnpm test:packed');
-  // pnpm is either a script for Node or a standalone executable.
-  const [file, fileArgs] = /\.[cm]?js$/.test(pnpmPath)
-    ? [process.execPath, [pnpmPath, ...args]]
-    : [pnpmPath, args];
+  const [file, fileArgs] = pnpmCommand(args, 'pnpm test:packed');
   try {
     await promisify(execFile)(file, fileArgs, { cwd });
   } catch (error) {

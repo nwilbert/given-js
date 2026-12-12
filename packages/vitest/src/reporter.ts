@@ -34,6 +34,8 @@ export interface GivenOptions extends ReportOptions {
 }
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
+/** What Vitest joins a test's full name with. */
+const SEPARATOR = ' > ';
 // The adapter's own sources (src/ or dist/), whose frames a reader never needs.
 const SOURCE_DIR = fileURLToPath(new URL('.', import.meta.url));
 const VERSION = (
@@ -137,7 +139,7 @@ export class GivenReporter implements Reporter {
           testFiles: modules.map((m) => m.moduleId),
           runner: { name: 'vitest', version: vitest.version },
           recorder: { name: '@given-js/vitest', version: VERSION },
-          separator: ' > ',
+          separator: SEPARATOR,
           placeholders: true,
           internalPaths: [SOURCE_DIR],
           glossary,
@@ -180,10 +182,10 @@ function refusalsIn(modules: readonly TestModule[], root: string): string[] {
     const file = relPath(root, module.moduleId);
     refused(module.errors(), file);
     for (const suite of module.children.allSuites()) {
-      refused(suite.errors(), `${file} > ${suite.fullName}`);
+      refused(suite.errors(), `${file}${SEPARATOR}${suite.fullName}`);
     }
     for (const testCase of module.children.allTests()) {
-      const where = `${file} > ${testCase.fullName}`;
+      const where = `${file}${SEPARATOR}${testCase.fullName}`;
       for (const refusal of testCase.meta().givenResult?.refusals ?? []) {
         refusals.add(`${refusal} (${where})`);
       }

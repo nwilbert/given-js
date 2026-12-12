@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import console from 'node:console';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
+import { pnpmCommand } from './pnpm.ts';
 import { PYTEST_GIVEN_SCRIPT, PYTEST_GIVEN_VERSION } from './pytest-given.ts';
 
 const ROOT = new URL('../', import.meta.url);
@@ -116,12 +117,7 @@ function newestNpm(spec: string): string {
 
 /** Runs the pnpm that runs this script, for its output: `pnpm outdated` exits with 1 on updates. */
 function pnpm(args: string[]): string {
-  const pnpmPath = process.env.npm_execpath;
-  if (!pnpmPath) throw new Error('Run this script through pnpm: pnpm deps:outdated');
-  // pnpm is either a script for Node or a standalone executable.
-  const [file, fileArgs] = /\.[cm]?js$/.test(pnpmPath)
-    ? [process.execPath, [pnpmPath, ...args]]
-    : [pnpmPath, args];
+  const [file, fileArgs] = pnpmCommand(args, 'pnpm deps:outdated');
   const result = spawnSync(file, fileArgs, { cwd: ROOT, encoding: 'utf8' });
   if (result.error) throw result.error;
   if (!result.stdout) throw new Error(`pnpm ${args.join(' ')} failed:\n${result.stderr}`);
