@@ -194,6 +194,32 @@ says how to run the site, write its pages and cut a version of the docs.
 - **When the rendered report's look changes**, retake its screenshots, on the home page and the
   README, as website/AGENTS.md says.
 
+## Releasing
+
+The three packages share one version, which the adapters' dependency on Core pins exactly, and the
+`release.yml` workflow publishes them together when dispatched by hand:
+
+1. **The release commit.** On a branch, bump `version` in the three `packages/*/package.json`, date
+   CHANGELOG.md's `## [Unreleased]` as `## [x.y.z] - YYYY-MM-DD` with a new empty `Unreleased`
+   above it and a link reference below, and for a minor release cut the docs version as
+   website/AGENTS.md says. Run `pnpm check`.
+2. **The rehearsal.** `gh workflow run release.yml --ref <branch> -f target=next` publishes
+   `x.y.z-dev.<run number>` under npm's `next` tag, which `npm install` never picks by itself.
+   Install it in a scratch project (`npm install -D @given-js/vitest@next`) and try it. npm never
+   takes a version back, so a fix gets a new rehearsal, with its own number.
+3. **The release.** Fast-forward main to the release commit, which deploys its docs, and run
+   `gh workflow run release.yml --ref main -f target=latest`. It publishes `x.y.z` under `latest`,
+   tags `vx.y.z` and makes the GitHub Release from the changelog section, with the tarballs.
+
+The tarballs come from `pnpm pack`, which writes the version into `workspace:*` and applies
+`publishConfig`. Never run `npm publish` in a package's folder: it would ship both as they are.
+
+The publish job authenticates through npm's trusted publishing, with no token. Each package's
+settings on npmjs.com name a trusted publisher: GitHub Actions, `nwilbert/given-js`, `release.yml`,
+environment `npm`, with `npm publish` allowed (one created after 2026-09-03 allows only
+`npm stage publish` until that is ticked). Its Publishing access is "Require two-factor
+authentication and disallow tokens". npm signs provenance for each version it publishes this way.
+
 ## Dependencies
 
 - Versions are pinned exactly. Vitest's is in the `catalog:` of `pnpm-workspace.yaml`, since

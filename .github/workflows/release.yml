@@ -1,0 +1,257 @@
+name: Release
+
+# Manual dispatch. The version comes from the packages' package.json, which all three share, so the
+# release flow is: bump the version and date its CHANGELOG section, dispatch `next` from that commit,
+# install and eyeball the result, merge to main, then dispatch `latest` from main. AGENTS.md's
+# Releasing section has the steps.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: The npm dist-tag to publish under
+        type: choice
+        options:
+          - next
+          - latest
+        default: next
+
+permissions:
+  contents: read
+
+# Actions are pinned to commit SHAs, since a tag can be moved, with the version in a comment, which
+# scripts/outdated.ts reads.
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The coffee kiosk example runs in a browser.
+      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
+      - run: pnpm check
+
+  pack:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      # The release version, which is what gets tagged.
+      version: ${{ steps.version.outputs.base }}
+      # What is published: the release version, or `<version>-dev.<run number>` for a rehearsal.
+      effective: ${{ steps.version.outputs.effective }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The already-released guard below reads the full tag list.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Dispatch can target any ref, so pin the path to `latest` to main.
+      - name: Require main for a release
+        if: inputs.target == 'latest'
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::latest releases must be dispatched from main (got ${REF})"
+            exit 1
+          fi
+
+      # The adapters depend on the exact Core they were released with, so the three share a version.
+      - id: version
+        env:
+          TARGET: ${{ inputs.target }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          base=$(node -p "require('./packages/core/package.json').version")
+          for p in vitest playwright; do
+            v=$(node -p "require('./packages/$p/package.json').version")
+            if [ "$v" != "$base" ]; then
+              echo "::error::@given-js/$p is at $v, @given-js/core at $base: bump them together"
+              exit 1
+            fi
+          done
+          if [ "$TARGET" = "next" ]; then
+            # npm never lets a version be published twice, so each rehearsal gets its own number. A
+            # prerelease sorts before the release, so a rehearsal never shadows it.
+            effective="${base}-dev.${RUN_NUMBER}"
+          else
+            effective="$base"
+          fi
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+          echo "effective=${effective}" >> "$GITHUB_OUTPUT"
+          echo "Publishing ${effective} under ${TARGET}"
+
+      - name: Refuse to re-release an existing version
+        env:
+          BASE: ${{ steps.version.outputs.base }}
+          EFFECTIVE: ${{ steps.version.outputs.effective }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = "latest" ] && git rev-parse -q --verify "refs/tags/v${BASE}" >/dev/null; then
+            echo "::error::tag v${BASE} already exists: bump the version in the packages' package.json"
+            exit 1
+          fi
+          for p in core vitest playwright; do
+            if npm view "@given-js/$p@${EFFECTIVE}" version 2>/dev/null | grep -q .; then
+              echo "::error::@given-js/$p ${EFFECTIVE} is already on npm"
+              exit 1
+            fi
+          done
+
+      # The GitHub Release's body is this section, so a missing one fails before anything is published.
+      - name: Require a CHANGELOG section
+        env:
+          BASE: ${{ steps.version.outputs.base }}
+        run: |
+          if ! grep -q "^## \[${BASE}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [${BASE}]' section"
+            exit 1
+          fi
+
+      # The checkout is thrown away, so the rehearsal's version is never committed. pnpm pack writes
+      # it into each adapter's dependency on Core, in place of `workspace:*`.
+      - name: Set the published version
+        env:
+          EFFECTIVE: ${{ steps.version.outputs.effective }}
+        run: pnpm --filter "./packages/*" exec npm pkg set "version=${EFFECTIVE}"
+      - run: pnpm build
+      - name: Pack
+        run: |
+          set -euo pipefail
+          for p in core vitest playwright; do
+            pnpm --filter "@given-js/$p" pack --pack-destination "$RUNNER_TEMP/packed"
+          done
+      # `npm publish` would ship `workspace:*` and the `@given-js/source` condition as they are, which
+      # is why the tarballs come from pnpm pack: check that they did.
+      - name: Check the tarballs
+        env:
+          EFFECTIVE: ${{ steps.version.outputs.effective }}
+        run: |
+          set -euo pipefail
+          for f in "$RUNNER_TEMP"/packed/*.tgz; do
+            manifest=$(tar -xzOf "$f" package/package.json)
+            if grep -q -e 'workspace:' -e '@given-js/source' <<< "$manifest"; then
+              echo "::error::$(basename "$f") still names the workspace"
+              exit 1
+            fi
+            version=$(node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version' <<< "$manifest")
+            if [ "$version" != "$EFFECTIVE" ]; then
+              echo "::error::$(basename "$f") is $version, not $EFFECTIVE"
+              exit 1
+            fi
+          done
+          ls -l "$RUNNER_TEMP/packed"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packed/
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The environment each package's trusted publisher on npmjs.com names. Its protection rules, such
+    # as a required reviewer, apply before this job gets the token.
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      # No checkout and no install on purpose. This job holds a credential that can publish under your
+      # name, so no project or dependency code runs beside it, and it publishes the exact tarballs the
+      # pack job checked.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Require an npm that publishes through OIDC
+        run: |
+          npm --version
+          node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            const ok = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+            if (!ok) { console.error("::error::trusted publishing needs npm 11.5.1 or later"); process.exit(1); }
+          ' "$(npm --version)"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packed/
+      # Core first, which the adapters depend on. A package already at this version is skipped, so
+      # re-running a publish that failed partway publishes the rest.
+      - name: Publish to npm
+        env:
+          EFFECTIVE: ${{ needs.pack.outputs.effective }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          for p in core vitest playwright; do
+            if npm view "@given-js/$p@${EFFECTIVE}" version 2>/dev/null | grep -q .; then
+              echo "@given-js/$p ${EFFECTIVE} is already published"
+              continue
+            fi
+            npm publish "packed/given-js-$p-${EFFECTIVE}.tgz" --access public --tag "$TARGET"
+          done
+
+  # Named for what it produces, the GitHub Release, to keep it apart from the npm release that
+  # `publish` just made.
+  github-release:
+    # Rehearsals under `next` get no tag and no GitHub Release.
+    if: inputs.target == 'latest'
+    needs: [pack, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: packed/
+      - name: Extract the changelog section
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          # Stop at the next version heading, or at the link references below the last one.
+          awk -v heading="## [${VERSION}]" '
+            found && /^## \[/ { exit }
+            found && /^\[[^]]+\]: / { exit }
+            /^## \[/ && index($0, heading) == 1 { found = 1; next }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::extracted empty release notes for ${VERSION}"
+            exit 1
+          fi
+          cat release-notes.md
+      # `gh release create` creates the tag at the dispatched commit, so this is both the tagging and
+      # the announcement.
+      - name: Tag and publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          gh release create "v${VERSION}" \
+            --title "v${VERSION}" \
+            --notes-file release-notes.md \
+            --target "${COMMIT}" \
+            packed/*.tgz

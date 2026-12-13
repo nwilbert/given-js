@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Given.js are documented here. Its three packages, `@given-js/core`,
+`@given-js/vitest` and `@given-js/playwright`, are released together under one version.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+The release workflow reads the section matching the packages' version and uses it as the GitHub
+Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-DD`.
+
+## [Unreleased]
+
+The first release. Given.js narrates Vitest and Playwright Test suites the way
+[pytest-given](https://github.com/nwilbert/pytest-given) narrates pytest's, and writes the report
+JSON that pytest-given 0.7.0 and later render.
+
+### Added
+
+- `@given-js/vitest`: `scenario()` on Vitest's own `test`, the runner, the reporter and the Vite
+  plugin that configures them.
+- `@given-js/playwright`: `scenario()` on a `test` that is Playwright Test's own with one automatic
+  fixture added, and the reporter.
+- `Given`, `When` and `Then` steps as statements of their own, with typed values in the step text,
+  and shared `Given` steps from `beforeEach` hooks, and under Vitest from `beforeAll` hooks.
+- Parameter tables: a `test.for` (Vitest) or a loop of tests (Playwright) narrated with `cases(…)`
+  becomes one scenario with a table of its cases.
+- Term refs resolved against a Markdown glossary, with a typed module of term handles generated from
+  it, or against a glossary declared in code.
+- Reports merged across shards and, under Playwright, projects.
+- The `given` command: `report`, `citations` and `delta` run the pytest-given release Given.js was
+  tested with, locked by version and hash, `glossary` writes the term handles' module, and
+  `skills install` installs the bundled agent skills.
+- Agent skills for authoring, reviewing, navigating, citing and building delta reports.
