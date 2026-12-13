@@ -10,8 +10,7 @@ differs: setting it up, loops instead of `test.for`, projects, and shards.
 
 ## Setup
 
-It needs **Node.js 24** or later and **Playwright Test 1.65** or later. Nothing is published yet;
-once it is:
+It needs **Node.js 24** or later and **Playwright Test 1.65** or later.
 
 ```bash
 npm install --save-dev @given-js/playwright

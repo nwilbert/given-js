@@ -5,8 +5,7 @@ This page sets Given.js up for Vitest. For browser tests under Playwright Test, 
 
 Given.js needs **Node.js 24** or later and **Vitest 5.1** or later. Rendering its reports as HTML or
 Markdown also needs **[uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10** or later, which you
-install yourself; it fetches everything else the rendering needs, Python included. Nothing is
-published yet; once it is:
+install yourself; it fetches everything else the rendering needs, Python included.
 
 ```bash
 npm install --save-dev @given-js/vitest

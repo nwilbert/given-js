@@ -39,7 +39,7 @@ test changes.
   <em>The report of the Hotel booking example, with the test above expanded.</em>
 </p>
 
-**Status:** in development. Nothing is published yet. Under Vitest and Playwright Test, recording,
+**Status:** 0.x: the API may still change between minor releases. Under Vitest and Playwright Test, recording,
 parameter tables, merged shards, term refs resolved against a Markdown glossary, with a typed
 module of term handles generated from it, or against a glossary declared in code, the `given`
 command and the agent skills work. Under Vitest alone, so do shared `Given` steps from `beforeAll`
@@ -54,7 +54,7 @@ later, with [a spec of their own](docs/specs/proposed/2026-12-04-typescript-stor
 
 Given.js needs Node.js 24 or later and Vitest 5.1 or later. Rendering its reports as HTML or
 Markdown also needs [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10 or later, which runs
-pytest-given and fetches a Python for it if there is none. Once Given.js is published:
+pytest-given and fetches a Python for it if there is none.
 
 ```bash
 npm install --save-dev @given-js/vitest

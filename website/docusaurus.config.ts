@@ -34,8 +34,8 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl: `${repo}/edit/main/website/`,
-          // No banner while Next is the only version: an "unreleased" one would link to itself.
-          // Once a version is cut, Docusaurus puts that banner on Next by default.
+          // The latest release's docs are served at /docs/, and Next, under its "unreleased" banner,
+          // at /docs/next/.
           versions: { current: { label: 'Next' } },
         },
         blog: false,
@@ -51,8 +51,7 @@ const config: Config = {
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
         { to: '/examples', label: 'Examples', position: 'left' },
-        // The first release adds `{ type: 'docsVersionDropdown', position: 'right' }` here: until
-        // then it would offer Next alone.
+        { type: 'docsVersionDropdown', position: 'right' },
         { href: repo, label: 'GitHub', position: 'right' },
       ],
     },

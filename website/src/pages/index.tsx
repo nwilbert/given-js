@@ -163,8 +163,8 @@ export default function Home(): ReactNode {
 
         <Heading as="h2">Status and license</Heading>
         <p>
-          Given.js is in development, and nothing is published yet. It supports Vitest and
-          Playwright Test. See{' '}
+          Given.js is at 0.x, so its API may still change between minor releases. It supports Vitest
+          and Playwright Test. See{' '}
           <a href="https://github.com/nwilbert/given-js/blob/main/AGENTS.md">AGENTS.md</a> for
           development. Given.js is{' '}
           <a href="https://github.com/nwilbert/given-js/blob/main/LICENSE">MIT</a> licensed.

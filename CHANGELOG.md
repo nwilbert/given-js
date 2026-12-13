@@ -11,6 +11,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
 The first release. Given.js narrates Vitest and Playwright Test suites the way
 [pytest-given](https://github.com/nwilbert/pytest-given) narrates pytest's, and writes the report
 JSON that pytest-given 0.7.0 and later render.
@@ -32,3 +34,6 @@ JSON that pytest-given 0.7.0 and later render.
   tested with, locked by version and hash, `glossary` writes the term handles' module, and
   `skills install` installs the bundled agent skills.
 - Agent skills for authoring, reviewing, navigating, citing and building delta reports.
+
+[Unreleased]: https://github.com/nwilbert/given-js/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nwilbert/given-js/releases/tag/v0.1.0
