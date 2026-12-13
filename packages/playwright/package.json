@@ -2,6 +2,16 @@
   "name": "@given-js/playwright",
   "version": "0.0.0",
   "description": "Given.js for Playwright Test: scenario, test and reporter.",
+  "keywords": [
+    "playwright",
+    "playwright-test",
+    "testing",
+    "bdd",
+    "given-when-then",
+    "scenario",
+    "living-documentation",
+    "pytest-given"
+  ],
   "license": "MIT",
   "homepage": "https://nwilbert.github.io/given-js/",
   "repository": {
@@ -34,6 +44,7 @@
     }
   },
   "publishConfig": {
+    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",

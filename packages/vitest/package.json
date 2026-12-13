@@ -2,6 +2,15 @@
   "name": "@given-js/vitest",
   "version": "0.0.0",
   "description": "Given.js for Vitest: scenario, runner, reporter and Vite plugin.",
+  "keywords": [
+    "vitest",
+    "testing",
+    "bdd",
+    "given-when-then",
+    "scenario",
+    "living-documentation",
+    "pytest-given"
+  ],
   "license": "MIT",
   "homepage": "https://nwilbert.github.io/given-js/",
   "repository": {
@@ -44,6 +53,7 @@
     }
   },
   "publishConfig": {
+    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",

@@ -95,6 +95,8 @@ tables, glossaries, producing reports and the agent skills, with
 | `@given-js/vitest`     | The Vitest adapter: `scenario`, runner, reporter, Vite plugin, `given` command. |
 | `@given-js/playwright` | The Playwright Test adapter: `scenario`, `test` and the reporter.               |
 
+Each package has a README of its own, under `packages/`, which npm shows on its page.
+
 ## Contributing
 
 See [AGENTS.md](AGENTS.md).

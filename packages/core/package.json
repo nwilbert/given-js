@@ -2,6 +2,14 @@
   "name": "@given-js/core",
   "version": "0.0.0",
   "description": "Runner-independent core of Given.js: steps, recorder, grouping, glossary and the report writer.",
+  "keywords": [
+    "testing",
+    "bdd",
+    "given-when-then",
+    "scenario",
+    "living-documentation",
+    "pytest-given"
+  ],
   "license": "MIT",
   "homepage": "https://nwilbert.github.io/given-js/",
   "repository": {
@@ -21,6 +29,7 @@
     }
   },
   "publishConfig": {
+    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
