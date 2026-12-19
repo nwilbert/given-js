@@ -29,9 +29,11 @@ import {
 } from 'vitest';
 import { GLOSSARY_KEY, type GivenResult, type InjectGlossary } from './meta.ts';
 
-// What the plugin hands this worker through the environment: the locale Core's steps use, and
-// the file of a runner the project configured, which Given.js's runner extends.
+// What the plugin hands this worker through the environment: the locale Core's steps use, whether
+// they keep their call sites for the narration lint, and the file of a runner the project
+// configured, which Given.js's runner extends.
 const locale = process.env.GIVEN_LOCALE;
+const sites = process.env.GIVEN_STEP_SITES === '1';
 const configured = process.env.GIVEN_BASE_RUNNER;
 const Base = configured
   ? ((await import(pathToFileURL(configured).href)) as { default: typeof TestRunner }).default
@@ -65,6 +67,7 @@ export default class GivenRunner extends Base {
     // context, so a watch rerun's steps check the glossary as the reporter read it for that run.
     configure({
       ...(locale ? { locale } : {}),
+      sites,
       glossary: (inject as InjectGlossary)(GLOSSARY_KEY) ?? null,
     });
     // TestRunner sets trace as a property, not a method, so it is wrapped here, not overridden.

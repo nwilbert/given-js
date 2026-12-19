@@ -1,7 +1,9 @@
 import { resolve } from 'node:path';
 import {
   checkGlossary,
+  checkLint,
   generatesModule,
+  lintEnabled,
   messageOf,
   prefixed,
   resolvedGlossary,
@@ -18,6 +20,7 @@ interface ConfigWithTest {
 /** Installs Given.js's runner and reporter: `plugins: [given({ output: 'reports/given' })]`. */
 export function given(options: GivenOptions = {}): Plugin {
   checkGlossary(options.glossary);
+  checkLint(options.lint);
   let reporter: GivenReporter | undefined;
   return {
     name: 'given-js',
@@ -68,6 +71,7 @@ export function given(options: GivenOptions = {}): Plugin {
       const glossary = resolvedGlossary(options.glossary, config.root);
       setEnv('GIVEN_BASE_RUNNER', base);
       setEnv('GIVEN_LOCALE', options.locale);
+      setEnv('GIVEN_STEP_SITES', lintEnabled(options.lint) ? '1' : undefined);
       // After the CLI's options are applied and before Vitest builds its reporters, so a
       // --reporter flag, which replaces the configured ones, keeps Given.js's.
       reporter ??= new GivenReporter(glossary ? { ...options, glossary } : options);

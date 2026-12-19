@@ -4,11 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import {
   checkGlossary,
+  checkLint,
   findProjectRoot,
   GivenError,
   type GlossaryOption,
   isCodeGlossary,
   isRefusal,
+  lintSummary,
   loadGlossary,
   posix,
   prefixed,
@@ -51,6 +53,7 @@ export class GivenReporter implements Reporter {
 
   constructor(options: GivenOptions = {}) {
     checkGlossary(options.glossary);
+    checkLint(options.lint);
     this.options = options;
   }
 
@@ -129,7 +132,7 @@ export class GivenReporter implements Reporter {
         (path) => vitest.import(posix(path)),
         markdownGlossary,
       );
-      const { path } = await publishReport(
+      const { path, lint } = await publishReport(
         results,
         {
           root,
@@ -146,6 +149,13 @@ export class GivenReporter implements Reporter {
         warn,
       );
       this.written = path;
+      if (lint) {
+        const summary = lintSummary(lint);
+        vitest.logger.log(prefixed(summary.title));
+        for (const row of summary.rows) vitest.logger.log(row);
+        // After the report is written, as pytest-given's --given-lint fails the run.
+        if (summary.errors > 0) process.exitCode = 1;
+      }
     } catch (error) {
       if (!(error instanceof GivenError)) throw error;
       // A report the recorder knows to be false is never written, and the run fails.

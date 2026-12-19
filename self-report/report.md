@@ -232,6 +232,13 @@
 - **when** vitest runs them both
 - **then** the run passes, and the project with the «plugin» alone writes a «report»
 
+## ✓ an error finding fails the run after the report is written
+`packages/vitest/test/reporter.test.ts > the narration lint > an error finding fails the run after the report is written`
+
+- **given** a passed «scenario» without a When «step», and missing-phase set to error
+- **when** the «reporter» ends the run
+- **then** it prints the «lint finding», writes the «report» and fails the run
+
 ## ✓ maps each outcome to a status
 `packages/vitest/test/reporter.test.ts > the reporter > maps each outcome to a status`
 

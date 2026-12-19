@@ -41,13 +41,18 @@ async function report(files: string[]): Promise<Report> {
 async function endRun(reporter: GivenReporter, modules: TestModule[]) {
   const errors: string[] = [];
   const warnings: string[] = [];
+  const logs: string[] = [];
   const root = fileURLToPath(new URL('fixtures/runner/', import.meta.url));
-  const logger = { error: (m: string) => errors.push(m), warn: (m: string) => warnings.push(m) };
+  const logger = {
+    error: (m: string) => errors.push(m),
+    warn: (m: string) => warnings.push(m),
+    log: (m: string) => logs.push(m),
+  };
   const projects = [...new Set(modules.map((m) => m.project))];
   const config = { root, config: undefined, browser: {} };
   reporter.onInit({ config, projects, version: '5.1.2', logger } as never);
   await reporter.onTestRunEnd(modules);
-  return { errors, warnings };
+  return { errors, warnings, logs };
 }
 
 /** Ends a run that must fail without a report, returning what the reporter logged as errors. */
@@ -68,6 +73,62 @@ async function refusedRun(modules: TestModule[]): Promise<string> {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe('the narration lint', () => {
+  let modules: TestModule[];
+
+  beforeAll(async () => {
+    vi.stubEnv('GIVEN_STEP_SITES', '1');
+    modules = await runFixtures('runner', ['lint.test.ts'], { runner });
+    vi.unstubAllEnvs();
+  });
+
+  /** Ends the run on a reporter with `lint`, keeping the exit code it set. */
+  async function linted(lint: GivenOptions['lint']) {
+    const reporter = new GivenReporter({ output: outputDir(), ...(lint ? { lint } : {}) });
+    const previous = process.exitCode;
+    process.exitCode = undefined;
+    try {
+      const { logs } = await endRun(reporter, modules);
+      return { logs, exitCode: process.exitCode, written: reporter.written };
+    } finally {
+      process.exitCode = previous;
+    }
+  }
+
+  test('an error finding fails the run after the report is written', scenario(), async () => {
+    Given`a passed ${Gj.Scenario.l} without a When ${Gj.Step.l}, and missing-phase set to error`;
+    const lint = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
+    When`the ${Gj.Reporter.l} ends the run`;
+    const { logs, exitCode, written } = await linted(lint);
+    Then`it prints the ${Gj['Lint finding'].l}, writes the ${Gj.Report.l} and fails the run`;
+    expect(logs).toEqual([
+      'Given.js: narration lint (1 finding, 1 error)',
+      'ERROR missing-phase  lint.test.ts > serves without being asked  missing: When (lint.test.ts:4)',
+    ]);
+    expect(written).not.toBeNull();
+    expect(exitCode).toBe(1);
+  });
+
+  test('a warning prints and leaves the run passing; off, nothing prints', async () => {
+    const warned = await linted({ enabled: true });
+    expect(warned.logs[0]).toBe('Given.js: narration lint (1 finding, 0 errors)');
+    expect(warned.exitCode).toBeUndefined();
+    expect((await linted(undefined)).logs).toEqual([]);
+  });
+
+  test('the workers keep each step’s call site while it is on', () => {
+    const [testCase] = modules[0]?.children.allTests() ?? [];
+    const steps = testCase?.meta().givenResult?.recorded?.steps ?? [];
+    expect(steps.map((step) => step.site?.line)).toEqual([5, 6]);
+  });
+
+  test('an unknown rule fails as the reporter is built', () => {
+    expect(() => new GivenReporter({ lint: { rules: { nope: 'warn' } as never } })).toThrow(
+      "unknown rule 'nope'",
+    );
+  });
 });
 
 describe('the reporter', () => {
@@ -362,7 +423,7 @@ describe('the plugin', () => {
   const root = resolve('project-root');
 
   afterEach(() => {
-    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE']) {
+    for (const name of ['GIVEN_BASE_RUNNER', 'GIVEN_LOCALE', 'GIVEN_STEP_SITES']) {
       Reflect.deleteProperty(process.env, name);
     }
   });
@@ -393,6 +454,16 @@ describe('the plugin', () => {
 
   test('has Vite process its own package, so its runner shares the worker’s Vitest', () => {
     expect(install({ root }).user.test?.server?.deps?.inline).toEqual(['@given-js/vitest']);
+  });
+
+  test('has the workers keep step call sites while the lint is on, and clears it after', () => {
+    install({ root }, { lint: { enabled: true } });
+    expect(process.env.GIVEN_STEP_SITES).toBe('1');
+    install({ root }, { lint: { enabled: false } });
+    expect(process.env.GIVEN_STEP_SITES).toBeUndefined();
+    vi.stubEnv('GIVEN_LINT', 'true');
+    install({ root });
+    expect(process.env.GIVEN_STEP_SITES).toBe('1');
   });
 
   test('hands the workers the locale', () => {
