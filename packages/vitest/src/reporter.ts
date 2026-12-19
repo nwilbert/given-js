@@ -129,7 +129,7 @@ export class GivenReporter implements Reporter {
         (path) => vitest.import(posix(path)),
         markdownGlossary,
       );
-      this.written = await publishReport(
+      const { path } = await publishReport(
         results,
         {
           root,
@@ -145,6 +145,7 @@ export class GivenReporter implements Reporter {
         output === null ? null : resolve(config.root, output, reportDir(config, project.name)),
         warn,
       );
+      this.written = path;
     } catch (error) {
       if (!(error instanceof GivenError)) throw error;
       // A report the recorder knows to be false is never written, and the run fails.

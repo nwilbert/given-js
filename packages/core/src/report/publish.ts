@@ -1,5 +1,8 @@
 import type { ScenarioResult } from '../capture.ts';
 import type { GlossaryOption } from '../glossary/option.ts';
+import type { LintFinding } from '../lint/catalog.ts';
+import { lintEnabled, type LintOption } from '../lint/config.ts';
+import { lintReport } from '../lint/lint.ts';
 import { type BuildContext, buildReport } from './build.ts';
 import { collectMetadata, type NamedVersion } from './metadata.ts';
 import { pytestGivenCommand } from './pytest-given.ts';
@@ -21,6 +24,8 @@ export interface ReportOptions {
    * with the module of term handles to `generate` from it, or a `module` that declares it in code.
    */
   glossary?: GlossaryOption;
+  /** The narration lint, which `GIVEN_LINT` turns on or off for one run. */
+  lint?: LintOption;
 }
 
 /** What an adapter knows of the run it reports. */
@@ -35,8 +40,9 @@ export interface ReportedRun extends Pick<
 }
 
 /**
- * Writes the report and its renderings into `dir` and returns its path. Without a `dir` it is built
- * all the same, so that a refusal, which this throws, fails a run that writes nothing.
+ * Writes the report and its renderings into `dir`, and returns its path and, with the lint on, its
+ * findings. Without a `dir` it is built and linted all the same, so that a refusal, which this
+ * throws, fails a run that writes nothing.
  */
 export async function publishReport(
   results: ScenarioResult[],
@@ -44,10 +50,10 @@ export async function publishReport(
   options: ReportOptions,
   dir: string | null,
   warn: (message: string) => void,
-): Promise<string | null> {
+): Promise<{ path: string | null; lint: LintFinding[] | null }> {
   const formats = requestedFormats(options.formats);
   const { root, testFiles, runner, recorder, ...names } = run;
-  const { report, warnings } = buildReport(results, {
+  const { report, warnings, sources } = buildReport(results, {
     ...names,
     ...collectMetadata(root, testFiles, { runner, recorder }),
     root,
@@ -56,8 +62,9 @@ export async function publishReport(
     reportUrl: options.reportUrl ?? null,
   });
   for (const warning of warnings) warn(warning);
-  if (dir === null) return null;
-  const written = writeReport(report, dir);
-  for (const warning of await renderFormats(written, formats, pytestGivenCommand())) warn(warning);
-  return written;
+  const lint = lintEnabled(options.lint) ? lintReport(report, sources, options.lint) : null;
+  if (dir === null) return { path: null, lint };
+  const path = writeReport(report, dir);
+  for (const warning of await renderFormats(path, formats, pytestGivenCommand())) warn(warning);
+  return { path, lint };
 }

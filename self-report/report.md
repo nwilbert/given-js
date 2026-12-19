@@ -120,6 +120,13 @@
 - **when** the «reporter» asks where the «report» goes
 - **then** it goes into the directory GIVEN_OUTPUT names
 
+## ✓ runs on the report it builds
+`packages/core/test/report-publish.test.ts > the narration lint > runs on the report it builds`
+
+- **given** a «scenario» with only a Given «step», and the lint on
+- **when** the «report» is published
+- **then** it holds the «lint finding» for the missing «phases»
+
 ## ✓ colliding names take their tails, then their parents
 `packages/core/test/report-slugs.test.ts > uniqueSlugs > colliding names take their tails, then their parents`
 
