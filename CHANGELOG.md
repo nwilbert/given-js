@@ -13,11 +13,9 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ### Added
 
-- The narration lint's runtime rules, `missing-phase`, `tag-shadows-term`, `avoided-word`,
-  `unresolved-definition-ref` and the opt-in `dead-term`, with pytest-given's names, defaults and
-  messages. The `lint` option of the Vitest plugin and the Playwright reporter, or `GIVEN_LINT` for
-  one run, turns it on; its findings print in one summary at the end of the run, and an `error`
-  finding fails the run once the report is written.
+- The narration lint, turned on by the `lint` option or `GIVEN_LINT`, checks a run's report and
+  glossary with pytest-given's runtime rules, `missing-phase`, `tag-shadows-term`, `avoided-word`,
+  `unresolved-definition-ref` and `dead-term`.
 
 ### Fixed
 
