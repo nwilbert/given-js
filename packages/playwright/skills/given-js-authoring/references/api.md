@@ -59,6 +59,7 @@ given({
   formats: ['html'], // also rendered next to report.json, through uv, which has to be installed
   glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
   // or a code glossary: glossary: { module: 'tests/language.ts' }
+  lint: { enabled: true, rules: { 'dead-term': 'warn' }, ignore: [] }, // or GIVEN_LINT; see lint.md
 });
 ```
 

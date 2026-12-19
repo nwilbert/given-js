@@ -1,7 +1,8 @@
 # Writing scenarios
 
 When you mark a test with `scenario()`, the goal is a report that reads as a truthful behavioral
-spec. Given.js has no narration lint yet, so nothing checks these rules for you.
+spec. The narration lint (`references/lint.md`) checks the structural part of these rules, such as a
+scenario without a `When`; the rules about a step's code have no check yet.
 
 ```ts
 test('Buying a coffee takes one from the machine', scenario({ tags: ['checkout'] }), () => {

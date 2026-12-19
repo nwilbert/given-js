@@ -33,6 +33,7 @@ Read the guide for what you are about to change, not all of them:
 | A suite under Playwright Test: setup, loops as tables, hooks         | `references/playwright.md`       |
 | Adding, renaming, or reorganizing glossary terms, or the `Pg` module | `references/glossaries.md`       |
 | Exact exports, signatures, step-text forms and plugin options        | `references/api.md`              |
+| Turning on the narration lint, or acting on a lint finding           | `references/lint.md`             |
 
 `references/api.md` matches the installed package version, so prefer it to external docs for
 syntax questions.

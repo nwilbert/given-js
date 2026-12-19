@@ -16,14 +16,15 @@ export default defineConfig({
 });
 ```
 
-| Option      | Environment variable        | Default                  |                                                                                                                                                       |
-| ----------- | --------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `output`    | `GIVEN_OUTPUT`              | none: nothing is written | The directory `report.json` goes in. See [Producing reports](../reports/producing-reports.md).                                                        |
-| `title`     |                             | none                     | The report's title.                                                                                                                                   |
-| `formats`   | `GIVEN_FORMATS` (`html,md`) | none                     | Also render the report as `'html'` or `'md'` next to `report.json`, through pytest-given. See [Rendering](../reports/producing-reports.md#rendering). |
-| `glossary`  |                             | none                     | The glossary term refs resolve against (below).                                                                                                       |
-| `reportUrl` |                             | none                     | Where the published report lives, which pytest-given's citations recognize links by.                                                                  |
-| `locale`    |                             | `en-US`                  | The locale `fmt`'s `Intl` options use.                                                                                                                |
+| Option      | Environment variable           | Default                  |                                                                                                                                                       |
+| ----------- | ------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `output`    | `GIVEN_OUTPUT`                 | none: nothing is written | The directory `report.json` goes in. See [Producing reports](../reports/producing-reports.md).                                                        |
+| `title`     |                                | none                     | The report's title.                                                                                                                                   |
+| `formats`   | `GIVEN_FORMATS` (`html,md`)    | none                     | Also render the report as `'html'` or `'md'` next to `report.json`, through pytest-given. See [Rendering](../reports/producing-reports.md#rendering). |
+| `glossary`  |                                | none                     | The glossary term refs resolve against (below).                                                                                                       |
+| `reportUrl` |                                | none                     | Where the published report lives, which pytest-given's citations recognize links by.                                                                  |
+| `locale`    |                                | `en-US`                  | The locale `fmt`'s `Intl` options use.                                                                                                                |
+| `lint`      | `GIVEN_LINT` (`true`, `false`) | off                      | The narration lint: `{ enabled, rules, ignore }`. See [Narration lint](./narration-lint.md).                                                          |
 
 An environment variable sets its option for one run: when it is set, it takes the option's place.
 

@@ -85,7 +85,7 @@ of its own adds its tags to the block's, and its other options stand.
 
 ## Options
 
-The reporter takes `output`, `title`, `formats`, `glossary`, `reportUrl` and `locale`, as the
+The reporter takes `output`, `title`, `formats`, `glossary`, `reportUrl`, `locale` and `lint`, as the
 Vitest plugin does, with the same environment variables; see
 [Plugin options](./reference/plugin-options.md). Paths are relative to the Playwright config.
 

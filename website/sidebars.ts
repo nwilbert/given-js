@@ -34,6 +34,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'reference/authoring-api',
         'reference/plugin-options',
+        'reference/narration-lint',
         'reference/given-command',
         'reference/coming-from-pytest-given',
       ],

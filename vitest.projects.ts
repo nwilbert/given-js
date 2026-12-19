@@ -34,7 +34,8 @@ export const SELF_REPORT: GivenOptions = {
     generate: 'glossary.generated.ts',
     handle: 'Gj',
   },
-  ...(output ? { output } : {}),
+  // The self-report runs the narration lint, as pytest-given's self-report session does.
+  ...(output ? { output, lint: { enabled: true } } : {}),
 };
 
 /** The narrated project, `include` less the worker-state tests, and a project of those it holds. */

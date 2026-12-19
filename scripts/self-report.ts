@@ -27,6 +27,7 @@ function writeSelfReport(dir: string): string | null {
   try {
     const result = runSelfReport(run);
     if ('why' in result) return result.why;
+    for (const line of result.lint) console.log(line);
     mkdirSync(dir, { recursive: true });
     const json = join(dir, 'report.json');
     copyFileSync(result.report, json);
@@ -40,7 +41,7 @@ function writeSelfReport(dir: string): string | null {
 }
 
 /** Runs the narrated project into `dir`: the report's path, or why there is none. */
-function runSelfReport(dir: string): { report: string } | { why: string } {
+function runSelfReport(dir: string): { report: string; lint: string[] } | { why: string } {
   const vitest = join(
     dirname(createRequire(join(repo, 'package.json')).resolve('vitest/package.json')),
     'vitest.mjs',
@@ -53,6 +54,17 @@ function runSelfReport(dir: string): { report: string } | { why: string } {
     env: { ...process.env, GIVEN_SELF_REPORT: dir, NO_COLOR: '1' },
   });
   const report = join(dir, 'narrated', 'report.json');
-  if (result.status === 0 && existsSync(report)) return { report };
+  if (result.status === 0 && existsSync(report))
+    return { report, lint: lintSummary(result.stdout) };
   return { why: result.error?.message ?? `${result.stdout}${result.stderr}`.trim() };
+}
+
+/** The narration lint's summary in the run's output: its title and a row per finding. */
+function lintSummary(stdout: string): string[] {
+  const lines = stdout.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.startsWith('Given.js: narration lint'));
+  if (start < 0) return [];
+  const rows = lines.slice(start + 1);
+  const end = rows.findIndex((line) => !/^(WARN |ERROR)/.test(line));
+  return [lines[start] ?? '', ...(end < 0 ? rows : rows.slice(0, end))];
 }

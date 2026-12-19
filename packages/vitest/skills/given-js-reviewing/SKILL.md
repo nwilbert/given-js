@@ -12,7 +12,9 @@ so a passing suite says nothing about whether the narration is true. Review in t
 2. A completeness audit asks what the report leaves out.
 3. A last pass checks the glossary and tags.
 
-Given.js has no narration lint yet, so layer 1 also carries what a lint would catch: a step line
+Turn on the narration lint (`lint: { enabled: true }`, or `GIVEN_LINT=true` for one run) and act on its
+lint findings first: a scenario missing a phase, an avoided word, a tag that duplicates a term. Its
+rules read the report, not a step's code, so layer 1 also carries what they can't catch: a step line
 with no code after it, a `Then` that asserts nothing, a `When` before its arrangement.
 
 Run the tests the way the project does, under Vitest or Playwright Test.
