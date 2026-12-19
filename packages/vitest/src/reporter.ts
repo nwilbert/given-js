@@ -34,7 +34,7 @@ export type GivenOptions = ReportOptions;
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 /** What Vitest joins a test's full name with. */
-const SEPARATOR = ' > ';
+export const SEPARATOR = ' > ';
 // The adapter's own sources (src/ or dist/), whose frames a reader never needs.
 const SOURCE_DIR = fileURLToPath(new URL('.', import.meta.url));
 const VERSION = (
@@ -53,7 +53,7 @@ export class GivenReporter implements Reporter {
 
   constructor(options: GivenOptions = {}) {
     checkGlossary(options.glossary);
-    checkLint(options.lint);
+    checkLint(options.lint, SEPARATOR);
     this.options = options;
   }
 

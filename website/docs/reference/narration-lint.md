@@ -42,13 +42,14 @@ in a later release.
 ## Configuration
 
 `rules` sets a rule's severity: `'off'`, `'warn'` or `'error'`. An unknown rule or severity fails
-the run before any test runs.
+the run before any test runs, and so does an `ignore` entry's prefix that names no rule.
 
 Each `ignore` entry is a pattern, with `*` for any run of characters and `?` for one, optionally
 limited to one rule by a `rule:` prefix. It matches a finding's subject:
 
 - a scenario's ID, as the report shows it (`test/kiosk.test.ts > refunds > pays back`), or a case's
   node ID for a case of its own. Brackets match themselves, so `… > pays [1]` names one case.
+  Playwright joins an ID's parts with `›`, not `>`: `tests/kiosk.spec.ts › refunds › pays back`.
 - the tag, for `tag-shadows-term`, as its derived ID (`glossary`).
 - the term's ID, for `dead-term` and `unresolved-definition-ref` (`dead-term: legacy-*`).
 

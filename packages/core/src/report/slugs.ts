@@ -1,5 +1,6 @@
 // A port of pytest-given's report/slugs.py, which stays the authority, except that letters and
 // digits of every script survive folding, as the TypeScript integration's slugs keep them.
+import { compare } from '../strings.ts';
 
 /**
  * `name` is the short slug, `tail` what tells a scenario from siblings of the same name,
@@ -92,8 +93,4 @@ function countBy(values: string[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
   return counts;
-}
-
-function compare(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }

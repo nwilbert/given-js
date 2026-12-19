@@ -68,7 +68,9 @@ instead, where it names the directories for every project on the machine. See pn
 ## Reviewing what an agent wrote
 
 The agent writes both the code and the claim about it, and nothing checks that a step's text matches
-its code: Given.js has no narration lint yet. So the report is a review aid, not evidence. Read the
+its code. The [narration lint](./reference/narration-lint.md) catches part of what doesn't fit, such
+as a scenario without a `When`, but not whether a step's text is true. So the report is a review
+aid, not evidence. Read the
 step text against the code it narrates, as the `given-js-reviewing` skill does: asking whether the
 code after ``#!ts When`I insert ${euros} euros`;`` inserts that amount is quicker than reading the test
 cold.

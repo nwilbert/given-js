@@ -1,7 +1,7 @@
 // The baseline walk: what every comparable case shares stays inline, and anything that varies
 // becomes a column plus a placeholder pointing at it. A port of pytest-given's
 // grouping/templatize.py.
-import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
+import { builtFrom, type CapturedPart, type CapturedStep, type CapturedValue } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
   Narration,
@@ -24,14 +24,17 @@ export function templatizeSteps(
   return steps.map((step, index) => {
     const path = childPath(prefix, index);
     checkAttachmentLabels(step, path, builder.group);
-    return {
-      phase: step.phase,
-      narration: templatizeNarration(step, path, builder),
-      children: templatizeSteps(step.children, path, builder),
-      attachments: templatizeAttachments(step, path, builder),
-      pins: null,
-      fixture_name: null,
-    };
+    return builtFrom(
+      {
+        phase: step.phase,
+        narration: templatizeNarration(step, path, builder),
+        children: templatizeSteps(step.children, path, builder),
+        attachments: templatizeAttachments(step, path, builder),
+        pins: null,
+        fixture_name: null,
+      },
+      step,
+    );
   });
 }
 

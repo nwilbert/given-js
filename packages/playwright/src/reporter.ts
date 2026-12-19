@@ -52,17 +52,15 @@ export default class GivenReporter implements Reporter {
 
   constructor(options: GivenOptions & PlaywrightOptions = {}) {
     checkGlossary(options.glossary);
-    checkLint(options.lint);
+    checkLint(options.lint, SEPARATOR);
     this.options = options;
     this.configDir = options.configDir ?? process.cwd();
     this.merging = options._mode === 'merge';
     this.glossary = resolvedGlossary(options.glossary, this.configDir);
     // Playwright starts its workers after it builds its reporters, and they inherit the environment.
     // Always set or cleared, so a run in this process never takes another one's.
-    if (options.locale === undefined) Reflect.deleteProperty(process.env, 'GIVEN_LOCALE');
-    else process.env.GIVEN_LOCALE = options.locale;
-    if (lintEnabled(options.lint)) process.env.GIVEN_STEP_SITES = '1';
-    else Reflect.deleteProperty(process.env, 'GIVEN_STEP_SITES');
+    setEnv('GIVEN_LOCALE', options.locale);
+    setEnv('GIVEN_STEP_SITES', lintEnabled(options.lint) ? '1' : undefined);
     // Playwright builds its reporters before it loads the test files, which import the module.
     const { glossary } = options;
     if (generatesModule(glossary)) {
@@ -159,4 +157,9 @@ export default class GivenReporter implements Reporter {
 
 function print(message: string): void {
   process.stderr.write(`${prefixed(message)}\n`);
+}
+
+function setEnv(name: string, value: string | undefined): void {
+  if (value === undefined) Reflect.deleteProperty(process.env, name);
+  else process.env[name] = value;
 }

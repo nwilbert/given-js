@@ -2,6 +2,7 @@ import type { ScenarioResult } from '../capture.ts';
 import type { GlossaryOption } from '../glossary/option.ts';
 import type { LintFinding } from '../lint/catalog.ts';
 import { lintEnabled, type LintOption } from '../lint/config.ts';
+import { narrationFacts } from '../lint/facts.ts';
 import { lintReport } from '../lint/lint.ts';
 import { type BuildContext, buildReport } from './build.ts';
 import { collectMetadata, type NamedVersion } from './metadata.ts';
@@ -53,7 +54,7 @@ export async function publishReport(
 ): Promise<{ path: string | null; lint: LintFinding[] | null }> {
   const formats = requestedFormats(options.formats);
   const { root, testFiles, runner, recorder, ...names } = run;
-  const { report, warnings, sources } = buildReport(results, {
+  const { report, warnings } = buildReport(results, {
     ...names,
     ...collectMetadata(root, testFiles, { runner, recorder }),
     root,
@@ -62,7 +63,9 @@ export async function publishReport(
     reportUrl: options.reportUrl ?? null,
   });
   for (const warning of warnings) warn(warning);
-  const lint = lintEnabled(options.lint) ? lintReport(report, sources, options.lint) : null;
+  const lint = lintEnabled(options.lint)
+    ? lintReport(report, narrationFacts(report, root), options.lint, run.separator)
+    : null;
   if (dir === null) return { path: null, lint };
   const path = writeReport(report, dir);
   for (const warning of await renderFormats(path, formats, pytestGivenCommand())) warn(warning);

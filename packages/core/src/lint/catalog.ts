@@ -1,31 +1,22 @@
 // The narration lint's vocabulary: its rules, their default severities and its findings, with
 // pytest-given's names and defaults (lint/catalog.py).
-import type { SourceLocation, Step } from '../schema.ts';
+import type { SourceLocation } from '../schema.ts';
 
 export type Severity = 'off' | 'warn' | 'error';
 
-/** Where each step of a report was written, which the report itself never carries. */
-export type StepSources = ReadonlyMap<Step, SourceLocation>;
-
-export const RULES = [
-  'missing-phase',
-  'tag-shadows-term',
-  'avoided-word',
-  'unresolved-definition-ref',
-  'dead-term',
-] as const;
-
-export type RuleId = (typeof RULES)[number];
-
 export const SEVERITIES: readonly Severity[] = ['off', 'warn', 'error'];
 
-export const DEFAULTS: Readonly<Record<RuleId, Severity>> = {
+export const DEFAULTS = {
   'missing-phase': 'warn',
   'tag-shadows-term': 'warn',
   'avoided-word': 'warn',
   'unresolved-definition-ref': 'warn',
   'dead-term': 'off',
-};
+} as const satisfies Record<string, Severity>;
+
+export type RuleId = keyof typeof DEFAULTS;
+
+export const RULES: readonly RuleId[] = Object.keys(DEFAULTS) as RuleId[];
 
 /** What a rule finds, before the configured severities and ignore entries apply. */
 export interface RawFinding {

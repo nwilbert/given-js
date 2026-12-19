@@ -1,4 +1,6 @@
 // How a run's findings print: pytest-given's lint/summary.py, its order as applyConfig gave it.
+import { posix } from 'node:path';
+import { plural } from '../strings.ts';
 import type { LintFinding } from './catalog.ts';
 
 export function lintSummary(findings: LintFinding[]): {
@@ -24,11 +26,5 @@ export function lintSummary(findings: LintFinding[]): {
 }
 
 function locationSuffix({ location }: LintFinding): string {
-  if (!location) return '';
-  const name = location.relpath.slice(location.relpath.lastIndexOf('/') + 1);
-  return ` (${name}:${String(location.line)})`;
-}
-
-function plural(count: number, noun: string): string {
-  return `${String(count)} ${noun}${count === 1 ? '' : 's'}`;
+  return location ? ` (${posix.basename(location.relpath)}:${String(location.line)})` : '';
 }

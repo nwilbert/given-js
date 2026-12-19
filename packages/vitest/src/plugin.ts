@@ -11,7 +11,7 @@ import {
 } from '@given-js/core';
 import type { Plugin } from 'vitest/config';
 import { oneProjectError, recordingProjects, RUNNER } from './projects.ts';
-import { type GivenOptions, GivenReporter } from './reporter.ts';
+import { type GivenOptions, GivenReporter, SEPARATOR } from './reporter.ts';
 
 interface ConfigWithTest {
   test?: { server?: { deps?: { inline?: (string | RegExp)[] | true } } };
@@ -20,7 +20,7 @@ interface ConfigWithTest {
 /** Installs Given.js's runner and reporter: `plugins: [given({ output: 'reports/given' })]`. */
 export function given(options: GivenOptions = {}): Plugin {
   checkGlossary(options.glossary);
-  checkLint(options.lint);
+  checkLint(options.lint, SEPARATOR);
   let reporter: GivenReporter | undefined;
   return {
     name: 'given-js',

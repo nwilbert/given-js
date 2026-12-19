@@ -76,18 +76,18 @@ function stepTag(phase: Phase, chains: boolean) {
     const recorder = stepTarget();
     if (recorder) {
       const opened = narration(strings, values, recorder, tag);
-      const site = lineSite(strings, tag);
-      recorder.openLine(phase, opened, kept(site));
-      mirrorLine(phase, opened, site);
+      recordLine(phase, opened, strings, tag, (site) => {
+        recorder.openLine(phase, opened, site);
+      });
     }
     if (!chains) return undefined;
     const then: Narrate = (s, ...v) => {
       const r = stepTarget();
       if (r) {
         const chained = narration(s, v, r, then);
-        const site = lineSite(s, then);
-        r.chainThen(chained, kept(site));
-        mirrorLine('then', chained, site);
+        recordLine('then', chained, s, then, (site) => {
+          r.chainThen(chained, site);
+        });
       }
     };
     return { Then: then };
@@ -98,22 +98,22 @@ function stepTag(phase: Phase, chains: boolean) {
   }) as StepTag<never>;
 }
 
-function mirrorLine(phase: Phase, narration: CapturedNarration, site: CallSite | null): void {
-  const mirror = stepMirror();
-  if (mirror) mirror.line(phase, stepTitle(phase, narration), site);
-}
-
-/** Where the caller of the tag `below` wrote the line, when the lint or a mirror needs it. */
-function lineSite(
+/**
+ * Hands `record` where the caller of the tag `below` wrote the line, while the lint keeps sites,
+ * and shows the line in the mirror. Without the lint a step keeps none, so it records as it did.
+ */
+function recordLine(
+  phase: Phase,
+  narration: CapturedNarration,
   strings: TemplateStringsArray | string,
   below: (...args: never[]) => unknown,
-): CallSite | null {
-  return keepsSites() || stepMirror() ? siteOf(strings, below) : null;
-}
-
-/** The site a step keeps: none while the lint is off, so the recording stays as it was. */
-function kept(site: CallSite | null): CallSite | null {
-  return keepsSites() ? site : null;
+  record: (site: CallSite | null) => void,
+): void {
+  const keeps = keepsSites();
+  const mirror = stepMirror();
+  const site = keeps || mirror ? siteOf(strings, below) : null;
+  record(keeps ? site : null);
+  mirror?.line(phase, stepTitle(phase, narration), site);
 }
 
 // A template's strings are one object for each place in the source, which never moves.
@@ -135,7 +135,8 @@ function siteOf(
 
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
   const template = helperTemplate(phase, text, fn);
-  const run = (args: A, site: CallSite | null, within?: (title: string, body: () => T) => T): T => {
+  // `kept` is the site the step keeps, none while the lint is off.
+  const run = (args: A, kept: CallSite | null, within?: (title: string, body: () => T) => T): T => {
     const recorder = stepTarget();
     if (!recorder) return fn(...args);
     const parts: CapturedPart[] = template.map((piece) => {
@@ -150,16 +151,18 @@ function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args
       phase,
       called,
       () => (within ? within(stepTitle(phase, called), body) : body()),
-      kept(site),
+      kept,
     );
   };
   const call = (...args: A): T => {
     const mirror = stepMirror();
-    const site = mirror || keepsSites() ? captureCallSite(call) : null;
-    if (!mirror) return run(args, site);
+    const keeps = keepsSites();
+    const site = mirror || keeps ? captureCallSite(call) : null;
+    const kept = keeps ? site : null;
+    if (!mirror) return run(args, kept);
     // Async, so that a refusal and what `fn` throws reject as the runner's own step does.
     const mirrored = async () =>
-      await run(args, site, (title, body) => mirror.helper(phase, title, site, body) as T);
+      await run(args, kept, (title, body) => mirror.helper(phase, title, site, body) as T);
     return mirrored() as T;
   };
   return call;

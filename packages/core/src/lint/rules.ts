@@ -1,34 +1,38 @@
 // The runtime rules, over the built report: a port of pytest-given's lint/runtime_rules.py.
 import { tagOf } from '../capture.ts';
 import { avoidedWord } from '../glossary/avoid.ts';
-import { resolveName } from '../glossary/read.ts';
+import { definitionRefText, resolveName } from '../glossary/read.ts';
 import { derivedId, nameKey, nameKeys } from '../glossary/text.ts';
-import { locatedSpans, spanText, unwrappedText } from '../markdown/markdown.ts';
-import type {
-  Glossary,
-  GlossaryTerm,
-  Narration,
-  Phase,
-  Report,
-  Scenario,
-  SourceLocation,
-  Step,
+import { locatedSpans, unwrappedText } from '../markdown/markdown.ts';
+import {
+  type Glossary,
+  type GlossaryTerm,
+  type Narration,
+  type Phase,
+  type Phrases,
+  type Report,
+  type Scenario,
+  scenarioName,
+  type SourceLocation,
+  type Step,
 } from '../schema.ts';
-import type { RawFinding, RuleId, StepSources } from './catalog.ts';
+import { escapedRegExp, plural } from '../strings.ts';
+import type { RawFinding, RuleId } from './catalog.ts';
+import type { NarrationFacts } from './facts.ts';
 
-/** Every rule in `enabled`, once per report scenario. */
+/** Every rule in `enabled`, so that a rule set off is never walked. */
 export function runRules(
   report: Report,
-  sources: StepSources,
+  facts: NarrationFacts,
   enabled: ReadonlySet<RuleId>,
 ): RawFinding[] {
-  const context: Context = { report, sources, glossary: report.glossary };
-  return RUNS.filter(([rule]) => enabled.has(rule)).flatMap(([, rule]) => rule(context));
+  const context: Context = { report, facts, glossary: report.glossary };
+  return [...enabled].flatMap((rule) => RUNS[rule](context));
 }
 
 interface Context {
   report: Report;
-  sources: StepSources;
+  facts: NarrationFacts;
   /** Null when the run has none, which the term rules take as nothing to say. */
   glossary: Glossary | null;
 }
@@ -45,7 +49,7 @@ function missingPhase({ report }: Context): RawFinding[] {
     return [
       {
         rule: 'missing-phase',
-        subject: subjectOf(scenario),
+        subject: scenarioName(scenario),
         location: scenario.source,
         message: `missing: ${missing.map(tagOf).join(', ')}`,
       },
@@ -61,24 +65,24 @@ function tagShadowsTerm({ report, glossary }: Context): RawFinding[] {
   for (const scenario of report.scenarios) {
     for (const tag of scenario.tags) {
       const slug = derivedId(tag);
-      const term = slug === null ? undefined : terms.get(slug);
-      if (slug === null || !term) continue;
+      if (slug === null) continue;
+      const term = terms.get(slug);
+      if (!term) continue;
       let shadow = shadowing.get(slug);
       if (!shadow) {
         shadow = { tag, term, scenarios: new Set() };
         shadowing.set(slug, shadow);
       }
-      shadow.scenarios.add(subjectOf(scenario));
+      shadow.scenarios.add(scenarioName(scenario));
     }
   }
   return [...shadowing].map(([slug, { tag, term, scenarios }]) => {
     const [example] = scenarios;
-    const count = `${String(scenarios.size)} ${scenarios.size === 1 ? 'scenario' : 'scenarios'}`;
     return {
       rule: 'tag-shadows-term',
       subject: slug,
       location: null,
-      message: `tag '${tag}' duplicates glossary term '${term.canonical}' (${count}, e.g. ${example ?? ''})`,
+      message: `tag '${tag}' duplicates glossary term '${term.canonical}' (${plural(scenarios.size, 'scenario')}, e.g. ${example ?? ''})`,
     };
   });
 }
@@ -107,10 +111,8 @@ function unresolvedDefinitionRef({ glossary }: Context): RawFinding[] {
   return glossary.terms.flatMap((term) => {
     const unresolved = new Set<string>();
     for (const { span } of locatedSpans(term.definition?.text ?? '')) {
-      if (span.kind !== 'emphasis' || !span.strong) continue;
-      if (span.content.some((part) => part.kind !== 'plain')) continue;
-      const text = spanText(span);
-      if (!resolveName(glossary, text)) unresolved.add(text);
+      const text = definitionRefText(span);
+      if (text !== null && !resolveName(glossary, text)) unresolved.add(text);
     }
     return [...unresolved].map((text) => ({
       rule: 'unresolved-definition-ref' as const,
@@ -122,11 +124,12 @@ function unresolvedDefinitionRef({ glossary }: Context): RawFinding[] {
 }
 
 /** One finding per scenario and word, for its first use. */
-function avoidedWords({ report, sources, glossary }: Context): RawFinding[] {
+function avoidedWords({ report, facts, glossary }: Context): RawFinding[] {
   if (!glossary) return [];
   const words = avoided(glossary);
+  if (words.length === 0) return [];
   return report.scenarios.flatMap((scenario) => {
-    const texts = textsOf(scenario, sources);
+    const texts = textsOf(scenario, facts);
     return words.flatMap((word) => {
       const hit = texts.find((text) => word.pattern.test(text.text));
       if (!hit) return [];
@@ -134,7 +137,7 @@ function avoidedWords({ report, sources, glossary }: Context): RawFinding[] {
       return [
         {
           rule: 'avoided-word' as const,
-          subject: subjectOf(scenario),
+          subject: scenarioName(scenario),
           location: hit.location,
           message: `${hit.kind} uses '${word.spelling}', which the glossary avoids in favour of ${preferred}`,
         },
@@ -171,13 +174,9 @@ function avoided(glossary: Glossary): AvoidedWord[] {
 function wordPattern(spelling: string): RegExp {
   const spellings = [...nameKeys(spelling)]
     .sort()
-    .map((key) => key.split(' ').map(escaped).join('[\\s-]+'))
+    .map((key) => key.split(' ').map(escapedRegExp).join('[\\s-]+'))
     .join('|');
   return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${spellings})(?![\\p{L}\\p{N}_])`, 'iu');
-}
-
-function escaped(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 interface Text {
@@ -186,32 +185,32 @@ interface Text {
   text: string;
 }
 
-/** The prose a reader reads: literal parts without code spans, and both phrases of a token. */
-function textsOf(scenario: Scenario, sources: StepSources): Text[] {
-  const texts = narrationTexts('scenario title', scenario.source, scenario.narration);
-  for (const step of allSteps(scenario.steps)) {
-    const location = sources.get(step) ?? scenario.source;
-    texts.push(...narrationTexts('step text', location, step.narration));
-  }
-  return texts;
+/**
+ * The prose a reader reads, title first: literal parts without code spans, and both phrases of each
+ * phrase token, which the facts hold since the report may show only the one a case took.
+ */
+function textsOf(scenario: Scenario, facts: NarrationFacts): Text[] {
+  return [scenario, ...allSteps(scenario.steps)].flatMap((owner) => {
+    const fact = facts.get(owner);
+    const kind = owner === scenario ? 'scenario title' : 'step text';
+    return proseOf(kind, fact?.source ?? scenario.source, owner.narration, fact?.phrases ?? []);
+  });
 }
 
-function narrationTexts(
+function proseOf(
   kind: Text['kind'],
   location: SourceLocation | null,
   narration: Narration,
+  phrases: Phrases[],
 ): Text[] {
-  if (narration.parts.length === 0) {
-    return [{ kind, location, text: unwrappedText(narration.text, { code: false }) }];
-  }
-  return narration.parts.flatMap((part): Text[] => {
-    if ('value' in part)
-      return [{ kind, location, text: unwrappedText(part.value, { code: false }) }];
-    if ('phrases' in part && part.phrases) {
-      return [part.phrases.true, part.phrases.false].map((text) => ({ kind, location, text }));
-    }
-    return [];
-  });
+  const literals =
+    narration.parts.length === 0
+      ? [narration.text]
+      : narration.parts.flatMap((part) => ('value' in part ? [part.value] : []));
+  return [
+    ...literals.map((text) => unwrappedText(text, { code: false })),
+    ...phrases.flatMap((both) => [both.true, both.false]),
+  ].map((text) => ({ kind, location, text }));
 }
 
 function narrationsOf(scenario: Scenario): Narration[] {
@@ -223,16 +222,10 @@ function allSteps(steps: Step[]): Step[] {
   return steps.flatMap((step) => [step, ...allSteps(step.children)]);
 }
 
-/** What names a scenario across reports: a case's node ID, else the scenario's ID. */
-function subjectOf(scenario: Scenario): string {
-  return scenario.case_identity?.node_id ?? scenario.id;
-}
-
-// In rule order, so that a disabled rule is never walked.
-const RUNS: readonly [RuleId, (context: Context) => RawFinding[]][] = [
-  ['missing-phase', missingPhase],
-  ['tag-shadows-term', tagShadowsTerm],
-  ['dead-term', deadTerm],
-  ['unresolved-definition-ref', unresolvedDefinitionRef],
-  ['avoided-word', avoidedWords],
-];
+const RUNS: Readonly<Record<RuleId, (context: Context) => RawFinding[]>> = {
+  'missing-phase': missingPhase,
+  'tag-shadows-term': tagShadowsTerm,
+  'avoided-word': avoidedWords,
+  'unresolved-definition-ref': unresolvedDefinitionRef,
+  'dead-term': deadTerm,
+};

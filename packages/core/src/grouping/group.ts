@@ -1,6 +1,6 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
-import type { CapturedStep, ScenarioResult, TitlePiece } from '../capture.ts';
+import type { ScenarioResult, TitlePiece } from '../capture.ts';
 import { invariant } from '../errors.ts';
 import { scenarioKey } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
@@ -44,8 +44,6 @@ export interface GroupedScenario {
   anchor: CaseInput;
   narration: Narration;
   steps: Step[];
-  /** The baseline case's steps, which `steps` templatize one for one. */
-  recorded: CapturedStep[];
   table: ParameterTable;
   status: Status;
   durationMs: number;
@@ -103,8 +101,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   const title = parseTitle(anchor.title, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
-  const recorded = group.baseline.result.recorded?.steps ?? [];
-  const steps = templatizeSteps(recorded, '', builder);
+  const steps = templatizeSteps(group.baseline.result.recorded?.steps ?? [], '', builder);
   const narration = templatizeTitle(title, group.resolveTerm, group.id);
   const table = builder.table(narratedOrder(narration, steps));
   return {
@@ -112,7 +109,6 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
     anchor,
     narration,
     steps,
-    recorded,
     table,
     status: rolledUp(table.cases.map((c) => c.status)),
     durationMs: inputs.reduce((sum, input) => sum + input.result.durationMs, 0),

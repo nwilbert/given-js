@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { RuleId, StepSources } from '../src/lint/catalog.ts';
+import type { RuleId } from '../src/lint/catalog.ts';
 import { RULES } from '../src/lint/catalog.ts';
+import type { NarrationFacts } from '../src/lint/facts.ts';
+import type { LintOption } from '../src/lint/config.ts';
 import { lintReport } from '../src/lint/lint.ts';
 import { runRules } from '../src/lint/rules.ts';
 import type {
@@ -16,6 +18,7 @@ import type {
 } from '../src/schema.ts';
 
 const SOURCE = { relpath: 'test/kiosk.test.ts', line: 4 };
+const NO_FACTS: NarrationFacts = new Map();
 
 function stepOf(phase: Phase, parts: NarrationPart[] | string, children: Step[] = []): Step {
   const list = typeof parts === 'string' ? [{ value: parts }] : parts;
@@ -91,8 +94,8 @@ function reportOf(scenarios: Scenario[], glossary: Glossary | null = null): Repo
 
 /** Runs one rule, as `describe` names it. */
 function runner(rule: RuleId) {
-  return (report: Report, sources: StepSources = new Map()) =>
-    runRules(report, sources, new Set([rule]));
+  return (report: Report, facts: NarrationFacts = NO_FACTS) =>
+    runRules(report, facts, new Set([rule]));
 }
 
 describe('missing-phase', () => {
@@ -260,9 +263,11 @@ describe('avoided-word', () => {
     Given`a ${Gj.Term.l} with the ${Gj['Avoided word'].l} "client"`;
     const step = stepOf('when', 'two Clients check in');
     const report = reportOf([scenarioOf({ steps: [stepOf('given', 'a kiosk'), step] })], glossary);
-    const sources = new Map([[step, { relpath: 'test/kiosk.test.ts', line: 9 }]]);
+    const facts = new Map([
+      [step, { source: { relpath: 'test/kiosk.test.ts', line: 9 }, phrases: [] }],
+    ]);
     When`the ${Gj['Narration lint'].l} runs over a ${Gj.Step.l} that says "Clients"`;
-    const findings = run(report, sources);
+    const findings = run(report, facts);
     Then`a ${Gj['Lint finding'].l} points at the step's ${Gj['Call site'].l}`;
     expect(findings).toEqual([
       {
@@ -290,7 +295,7 @@ describe('avoided-word', () => {
     ]);
   });
 
-  test('code spans, term refs and values are not read, but both phrases are', () => {
+  test('code spans, term refs, values and placeholders are not read', () => {
     const parts: NarrationPart[] = [
       { value: 'a `client` and ' },
       { term_id: 'guest', display: 'client' },
@@ -302,8 +307,32 @@ describe('avoided-word', () => {
         phrases: { true: 'a VIP', false: 'a customer' },
       },
     ];
-    const report = reportOf([scenarioOf({ steps: [stepOf('given', parts)] })], glossary);
-    expect(run(report).map((f) => f.message)).toEqual([
+    const narration = { text: parts.map(partText).join(''), parts };
+    const report = reportOf([scenarioOf({ narration, steps: [stepOf('given', parts)] })], glossary);
+    expect(run(report)).toEqual([]);
+  });
+
+  test("both phrases of a title's phrase token are read from its facts", () => {
+    const scenario = scenarioOf({
+      narration: { text: 'pays as a VIP', parts: [{ value: 'pays as a VIP' }] },
+      steps: [],
+    });
+    const report = reportOf([scenario], { terms: [termOf('Guest', { avoid: ['client'] })] });
+    const facts = new Map([
+      [scenario, { source: null, phrases: [{ true: 'as a VIP', false: 'as a client' }] }],
+    ]);
+    expect(run(report, facts).map((f) => [f.message, f.location])).toEqual([
+      ["scenario title uses 'client', which the glossary avoids in favour of 'Guest'", SOURCE],
+    ]);
+  });
+
+  test("both phrases of a step's phrase token are read from what it was captured with", () => {
+    const step = stepOf('when', [{ value: 'a ' }, { rendered: 'member' }, { value: ' pays' }]);
+    const report = reportOf([scenarioOf({ steps: [step] })], glossary);
+    const facts = new Map([
+      [step, { source: null, phrases: [{ true: 'member', false: 'customer' }] }],
+    ]);
+    expect(run(report, facts).map((f) => f.message)).toEqual([
       "step text uses 'customer', which the glossary avoids in favour of 'Guest'",
     ]);
   });
@@ -335,22 +364,21 @@ describe('avoided-word', () => {
 describe('runRules', () => {
   test('runs only the rules enabled', () => {
     const report = reportOf([scenarioOf({ steps: [] })]);
-    expect(runRules(report, new Map(), new Set())).toEqual([]);
+    expect(runRules(report, NO_FACTS, new Set())).toEqual([]);
   });
 
   test('without a glossary, the term rules find nothing', () => {
     const report = reportOf([scenarioOf({ tags: ['guest'] })]);
-    expect(runRules(report, new Map(), new Set(RULES))).toEqual([]);
+    expect(runRules(report, NO_FACTS, new Set(RULES))).toEqual([]);
   });
 });
 
 describe('lintReport', () => {
   test('runs the rules not set off and applies the option', () => {
     const report = reportOf([scenarioOf({ steps: [] })], { terms: [termOf('Guest')] });
-    expect(lintReport(report, new Map(), undefined).map((f) => f.rule)).toEqual(['missing-phase']);
+    const lint = (option?: LintOption) => lintReport(report, NO_FACTS, option, ' > ');
+    expect(lint().map((f) => f.rule)).toEqual(['missing-phase']);
     const option = { rules: { 'dead-term': 'error', 'missing-phase': 'off' } } as const;
-    expect(lintReport(report, new Map(), option).map((f) => [f.rule, f.severity])).toEqual([
-      ['dead-term', 'error'],
-    ]);
+    expect(lint(option).map((f) => [f.rule, f.severity])).toEqual([['dead-term', 'error']]);
   });
 });

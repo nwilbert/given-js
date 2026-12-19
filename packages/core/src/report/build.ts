@@ -1,20 +1,25 @@
-import { type CapturedStep, piecesText, scenarioKey, type ScenarioResult } from '../capture.ts';
+import {
+  builtFrom,
+  type CapturedStep,
+  piecesText,
+  scenarioKey,
+  type ScenarioResult,
+  shownWith,
+} from '../capture.ts';
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
 import { declaredTitle, withSharedColumns } from '../grouping/rows.ts';
 import { parseShownTitle } from '../grouping/title.ts';
-import { invariant } from '../errors.ts';
-import type { StepSources } from '../lint/catalog.ts';
 import { forgetPaths, relPath } from '../paths.ts';
 import {
   REPORT_SCHEMA_URL,
+  scenarioName,
   type Glossary,
   type Narration,
   type NarrationPart,
   type Report,
   type Scenario,
-  type SourceLocation,
   type Status,
   type Step,
   type Tool,
@@ -49,7 +54,7 @@ export interface BuildContext {
 export function buildReport(
   reported: ScenarioResult[],
   context: BuildContext,
-): { report: Report; warnings: string[]; sources: StepSources } {
+): { report: Report; warnings: string[] } {
   forgetPaths();
   const warnings: string[] = [];
   const results = withSharedColumns(reported);
@@ -63,15 +68,12 @@ export function buildReport(
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
   const parts = new Map<Scenario, SlugParts>();
-  const sources = new Map<Step, SourceLocation>();
   for (const entry of groupScenarios(inputs, warnings, resolveTerm)) {
     const grouped = 'kind' in entry;
     const scenario = grouped
       ? fromGroup(entry, context, resolveTerm)
       : toScenario(entry, context, resolveTerm);
     scenarios.push(scenario);
-    const recorded = grouped ? entry.recorded : (entry.result.recorded?.steps ?? []);
-    noteSources(scenario.steps, recorded, context.root, sources);
     parts.set(scenario, slugParts(scenario, grouped ? entry.anchor : entry));
   }
   for (const [scenario, slug] of uniqueSlugs(parts)) scenario.slug = slug;
@@ -93,24 +95,7 @@ export function buildReport(
       stories: [],
     },
     warnings,
-    sources,
   };
-}
-
-/** Each report step's call site, from the captured step it was built from, one for one. */
-function noteSources(
-  steps: Step[],
-  recorded: CapturedStep[],
-  root: string,
-  sources: Map<Step, SourceLocation>,
-): void {
-  steps.forEach((step, i) => {
-    const captured = recorded[i];
-    invariant(captured, 'a report step was built from a captured one');
-    const location = sourceLocation(root, captured.site ?? null);
-    if (location) sources.set(step, location);
-    noteSources(step.children, captured.children, root, sources);
-  });
 }
 
 /** Each result's ordinal among the scenarios declaring the same `id`: 1 for the first. */
@@ -231,31 +216,35 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
     name: slugName(input.relpath, piecesText(input.title)),
     tail: scenario.case_identity ? `[${scenario.case_identity.id}]` : '',
     parents: slugParents(input.relpath),
-    fallback: scenario.case_identity?.node_id ?? scenario.id,
+    fallback: scenarioName(scenario),
   };
 }
 
 /** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
 function shownTitle(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Narration {
   const cells = context.phraseTokens ? (input.result.row?.cells ?? null) : null;
-  return templatizeTitle(parseShownTitle(input.shown, cells), resolveTerm, input.id);
+  const { parts, phrases } = parseShownTitle(input.shown, cells);
+  return shownWith(templatizeTitle(parts, resolveTerm, input.id), phrases);
 }
 
 function toStep(step: CapturedStep, resolveTerm: TermResolver, where: string): Step {
-  return {
-    phase: step.phase,
-    narration: narrationOf(
-      step.narration.parts.map((p): NarrationPart =>
-        p.kind === 'term'
-          ? resolveTerm(p.name, p.display, where)
-          : p.kind === 'literal'
-            ? { value: p.value }
-            : { rendered: p.rendered },
+  return builtFrom(
+    {
+      phase: step.phase,
+      narration: narrationOf(
+        step.narration.parts.map((p): NarrationPart =>
+          p.kind === 'term'
+            ? resolveTerm(p.name, p.display, where)
+            : p.kind === 'literal'
+              ? { value: p.value }
+              : { rendered: p.rendered },
+        ),
       ),
-    ),
-    children: step.children.map((child) => toStep(child, resolveTerm, where)),
-    attachments: step.attachments.map(toAttachment),
-    pins: null,
-    fixture_name: null,
-  };
+      children: step.children.map((child) => toStep(child, resolveTerm, where)),
+      attachments: step.attachments.map(toAttachment),
+      pins: null,
+      fixture_name: null,
+    },
+    step,
+  );
 }

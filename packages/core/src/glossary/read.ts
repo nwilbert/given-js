@@ -10,6 +10,7 @@ import {
   type DocumentBlock,
   documentBlocks,
   type Heading,
+  type InlineSpan,
   locatedSpans,
   spanText,
   unwrappedText,
@@ -132,6 +133,13 @@ export function resolveName(glossary: Glossary, name: string): GlossaryTerm | nu
   return byKey.get(nameKey(name)) ?? null;
 }
 
+/** A bold span's text, if it could be a definition ref: one holding a code span formats a word. */
+export function definitionRefText(span: InlineSpan): string | null {
+  if (span.kind !== 'emphasis' || !span.strong) return null;
+  if (span.content.some((part) => part.kind !== 'plain')) return null;
+  return spanText(span);
+}
+
 // Every step's term ref resolves through here.
 const termsByKey = new WeakMap<Glossary, Map<string, GlossaryTerm>>();
 
@@ -140,9 +148,8 @@ function resolvedDefinition(text: string, glossary: Glossary): Definition {
   const parts: Definition['parts'] = [];
   let end = 0;
   for (const { span, start, end: stop } of locatedSpans(text)) {
-    if (span.kind !== 'emphasis' || !span.strong || span.content.some((p) => p.kind !== 'plain'))
-      continue;
-    const display = spanText(span);
+    const display = definitionRefText(span);
+    if (display === null) continue;
     const target = resolveName(glossary, display);
     if (!target) continue;
     if (end < start) parts.push({ value: text.slice(end, start) });

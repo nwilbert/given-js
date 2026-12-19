@@ -53,7 +53,6 @@ describe('sharded runs', () => {
       When`vitest --merge-reports merges the blobs`;
       const merged = temp();
       const stdout = await run(merged, 'run', '--merge-reports', blobs, '--reporter=dot');
-      expect(stdout).toContain('Given.js: narration lint');
       Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
       const unsharded = temp();
       await run(unsharded, 'run', '--reporter=dot');
@@ -61,6 +60,8 @@ describe('sharded runs', () => {
       expect(validateReport(report)).toEqual([]);
       expect(normalized(report)).toEqual(normalized(readReport(unsharded)));
       expect(report.scenarios.length).toBe(2);
+      Then`the ${Gj['Narration lint'].l} runs on the merged ${Gj.Report.l}`;
+      expect(stdout).toContain('Given.js: narration lint');
     },
   );
 });

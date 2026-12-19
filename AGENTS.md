@@ -106,7 +106,7 @@ website/           The documentation site: a Docusaurus workspace of its own (Do
 Core's sources have a strict dependency direction, held by `packages/core/test/architecture.test.ts`:
 
 ```
-(root)       what everything shares: errors, the schema's types, paths, what an adapter
+(root)       what everything shares: errors, the schema's types, paths, strings, what an adapter
              hands Core (capture.ts), the worker's settings, the printer. Imports no folder.
 markdown/    reading Markdown, and the rule against a span around a substitution: on the root only
 source/      reading a test file's source at a call site: on the root only

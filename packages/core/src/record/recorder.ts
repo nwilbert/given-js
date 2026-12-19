@@ -204,7 +204,7 @@ export class Recorder {
   /** The `.Then` of a `When` line: a `then` follows the `when` once it closes without an error. */
   chainThen(narration: CapturedNarration, site: CallSite | null = null): void {
     const open = this.frame().open;
-    if (open?.step.phase === 'when') open.pendingThen = { narration, site };
+    if (open?.step.phase === 'when') open.pendingThen = newStep('then', narration, site);
   }
 
   runHelper<R>(
@@ -349,7 +349,7 @@ function concurrent(block: Block): void {
 
 interface OpenStep {
   step: CapturedStep;
-  pendingThen: { narration: CapturedNarration; site: CallSite | null } | null;
+  pendingThen: CapturedStep | null;
 }
 
 interface Frame {
@@ -371,15 +371,10 @@ function close(frame: Frame, errored: boolean): void {
   frame.open = null;
   if (!open?.pendingThen || errored) return;
   const index = frame.list.indexOf(open.step);
-  const { narration, site } = open.pendingThen;
-  frame.list.splice(index + 1, 0, newStep('then', narration, site));
+  frame.list.splice(index + 1, 0, open.pendingThen);
 }
 
-function newStep(
-  phase: Phase,
-  narration: CapturedNarration,
-  site: CallSite | null = null,
-): CapturedStep {
+function newStep(phase: Phase, narration: CapturedNarration, site: CallSite | null): CapturedStep {
   const step: CapturedStep = { phase, narration, children: [], attachments: [] };
   if (site) step.site = site;
   return step;

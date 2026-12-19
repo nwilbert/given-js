@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-19T11:11:44.146Z",
+    "timestamp": "2026-12-19T13:20:11.227Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "83815a548d323756545e50f54976126af7bfcdf5",
+    "commit_sha": "120ce0226dd8dde7be14d81a5d774a7ec5fee39b",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 15,
+      "duration_ms": 14,
       "steps": [
         {
           "phase": "given",
@@ -171,7 +171,7 @@
       "slug": "command/passes-over-a-config-it-finds-that-uses-no-given-js-beside-one-that-does",
       "tags": [],
       "status": "passed",
-      "duration_ms": 11,
+      "duration_ms": 10,
       "steps": [
         {
           "phase": "given",
@@ -364,7 +364,7 @@
       "slug": "command/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 81,
+      "duration_ms": 76,
       "steps": [
         {
           "phase": "given",
@@ -703,7 +703,7 @@
       "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 9,
+      "duration_ms": 8,
       "steps": [
         {
           "phase": "given",
@@ -937,7 +937,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-config.test.ts",
-        "line": 19
+        "line": 21
       },
       "story_ids": [],
       "pins": null
@@ -1030,7 +1030,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-config.test.ts",
-        "line": 41
+        "line": 43
       },
       "story_ids": [],
       "pins": null
@@ -1052,7 +1052,7 @@
       "slug": "lint-rules/a-passed-scenario-without-a-when-is-missing-a-phase",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1137,7 +1137,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-rules.test.ts",
-        "line": 101
+        "line": 104
       },
       "story_ids": [],
       "pins": null
@@ -1247,7 +1247,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-rules.test.ts",
-        "line": 142
+        "line": 145
       },
       "story_ids": [],
       "pins": null
@@ -1364,7 +1364,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-rules.test.ts",
-        "line": 178
+        "line": 181
       },
       "story_ids": [],
       "pins": null
@@ -1386,7 +1386,7 @@
       "slug": "lint-rules/a-bold-span-naming-no-term-is-an-unresolved-definition-ref",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1474,7 +1474,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-rules.test.ts",
-        "line": 217
+        "line": 220
       },
       "story_ids": [],
       "pins": null
@@ -1588,7 +1588,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-rules.test.ts",
-        "line": 259
+        "line": 262
       },
       "story_ids": [],
       "pins": null
@@ -1610,7 +1610,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 6,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1695,7 +1695,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-build.test.ts",
-        "line": 145
+        "line": 146
       },
       "story_ids": [],
       "pins": null
@@ -1820,7 +1820,7 @@
       "slug": "report-publish/runs-on-the-report-it-builds",
       "tags": [],
       "status": "passed",
-      "duration_ms": 34,
+      "duration_ms": 21,
       "steps": [
         {
           "phase": "given",
@@ -2159,7 +2159,7 @@
       "slug": "command/writes-the-module-the-playwright-reporter-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 72,
+      "duration_ms": 58,
       "steps": [
         {
           "phase": "given",
@@ -2489,7 +2489,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 867,
+      "duration_ms": 753,
       "steps": [
         {
           "phase": "given",
@@ -2599,7 +2599,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1164,
+      "duration_ms": 928,
       "steps": [
         {
           "phase": "given",
@@ -2732,7 +2732,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2848,
+      "duration_ms": 2432,
       "steps": [
         {
           "phase": "given",
@@ -2912,7 +2912,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2103,
+      "duration_ms": 1744,
       "steps": [
         {
           "phase": "given",
@@ -2986,7 +2986,7 @@
       "slug": "reporter/an-error-finding-fails-the-run-and-a-merge-by-throwing",
       "tags": [],
       "status": "passed",
-      "duration_ms": 85,
+      "duration_ms": 68,
       "steps": [
         {
           "phase": "given",
@@ -3255,7 +3255,7 @@
       "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 335,
+      "duration_ms": 302,
       "steps": [
         {
           "phase": "given",
@@ -3366,7 +3366,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1145,
+      "duration_ms": 1148,
       "steps": [
         {
           "phase": "given",
@@ -3479,7 +3479,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1085,
+      "duration_ms": 911,
       "steps": [
         {
           "phase": "given",
@@ -3568,7 +3568,7 @@
       "slug": "reporter/an-error-finding-fails-the-run-after-the-report-is-written",
       "tags": [],
       "status": "passed",
-      "duration_ms": 79,
+      "duration_ms": 59,
       "steps": [
         {
           "phase": "given",
@@ -3678,7 +3678,7 @@
       "slug": "reporter/maps-each-outcome-to-a-status",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -3789,7 +3789,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 304,
+      "duration_ms": 277,
       "steps": [
         {
           "phase": "given",
@@ -4211,7 +4211,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3462,
+      "duration_ms": 3410,
       "steps": [
         {
           "phase": "given",
@@ -4260,6 +4260,32 @@
               },
               {
                 "value": " an unsharded run of the suite writes"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the narration lint runs on the merged report",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " runs on the merged "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
               }
             ]
           },

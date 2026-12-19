@@ -295,3 +295,4 @@
 - **given** a suite of two «scenarios» run as two shards, each writing a blob
 - **when** vitest --merge-reports merges the blobs
 - **then** it writes the «report» an unsharded run of the suite writes
+- **then** the «narration lint» runs on the merged «report»

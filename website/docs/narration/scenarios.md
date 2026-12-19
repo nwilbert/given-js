@@ -58,8 +58,9 @@ Choose the phase by what the code does:
 - `When` performs the one action under test.
 - `Then` only checks the outcome.
 
-Given.js has no narration lint yet, so nothing checks these rules for you. The
-[agent skills](../ai-agents.md) teach them to an agent.
+The [narration lint](../reference/narration-lint.md) reports a passed scenario that is missing one
+of the phases. The rest of these rules nothing checks for you yet; the [agent skills](../ai-agents.md)
+teach them to an agent.
 
 ### Steps outside a scenario
 

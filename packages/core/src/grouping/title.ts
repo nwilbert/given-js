@@ -76,18 +76,22 @@ function substitutionSlot(
 /**
  * A title one scenario shows: a plain test's, or a case's as the runner formatted it. Term tokens
  * become term refs and a phrase token reads the case's Boolean; anything else stays as written.
+ * `phrases` holds both phrases of each phrase token read, which the parts show one of.
  */
 export function parseShownTitle(
   title: string,
   cells: Record<string, string | boolean> | null,
-): (LiteralPart | TermPart)[] {
-  return tokenize(title, (token, match) => {
+): { parts: (LiteralPart | TermPart)[]; phrases: Phrases[] } {
+  const phrases: Phrases[] = [];
+  const parts = tokenize(title, (token, match) => {
     const [, , phraseName, whenTrue, whenFalse] = match;
     const value = phraseName === undefined ? undefined : cells?.[phraseName];
     if (typeof value !== 'boolean') return { kind: 'literal', value: token };
-    const phrases = phrasesOf(token, whenTrue, whenFalse);
-    return { kind: 'literal', value: value ? phrases.true : phrases.false };
+    const both = phrasesOf(token, whenTrue, whenFalse);
+    phrases.push(both);
+    return { kind: 'literal', value: value ? both.true : both.false };
   });
+  return { parts, phrases };
 }
 
 /** One stretch of a title: text as it reads, or a token that becomes a part of its own. */

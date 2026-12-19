@@ -101,10 +101,14 @@ describe('a title with placeholders', () => {
 describe('parseShownTitle', () => {
   test("reads a phrase token by the case's Boolean, and leaves it as written otherwise", () => {
     const title = 'The coffee {served:is served|is refused}';
-    expect(parseShownTitle(title, { served: false })).toEqual([
-      { kind: 'literal', value: 'The coffee is refused' },
-    ]);
-    expect(parseShownTitle(title, { served: 'yes' })).toEqual([{ kind: 'literal', value: title }]);
+    expect(parseShownTitle(title, { served: false })).toEqual({
+      parts: [{ kind: 'literal', value: 'The coffee is refused' }],
+      phrases: [{ true: 'is served', false: 'is refused' }],
+    });
+    expect(parseShownTitle(title, { served: 'yes' })).toEqual({
+      parts: [{ kind: 'literal', value: title }],
+      phrases: [],
+    });
   });
 });
 
@@ -141,7 +145,7 @@ describe('a span around a token', () => {
   });
 
   test('is fine within the text beside a token', () => {
-    expect(parseShownTitle('A {@Guest} books a **room**', null)).toEqual([
+    expect(parseShownTitle('A {@Guest} books a **room**', null).parts).toEqual([
       { kind: 'literal', value: 'A ' },
       { kind: 'term', name: 'Guest', display: 'Guest' },
       { kind: 'literal', value: ' books a **room**' },

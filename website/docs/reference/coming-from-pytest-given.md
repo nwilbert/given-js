@@ -23,5 +23,7 @@ JavaScript and Vitest differ:
 | `#!py attach(label, content)`                              | `#!ts attach(label, content)`                                       | [Attachments](../narration/attachments.md)                                         |
 | `#!py @pytest.mark.xfail(strict=True)`                     | `#!ts test.fails`                                                   | [Expected failures](../narration/scenarios.md#skipped-tests-and-expected-failures) |
 | `pytest-given skills install`                              | `npx given skills install`                                          | [The `given` command](./given-command.md)                                          |
+| `--given-lint`, `given_lint_rules`, `given_lint_ignore`    | `GIVEN_LINT`, the `lint` option's `rules` and `ignore`              | [Narration lint](./narration-lint.md)                                              |
 
-Not in Given.js yet: domain stories and pins, the narration lint, and image attachments.
+Not in Given.js yet: domain stories and pins, the narration lint's rules that read a step's code,
+and image attachments.

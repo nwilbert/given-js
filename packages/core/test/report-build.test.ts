@@ -2,11 +2,12 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { CapturedCase, CapturedStep } from '../src/capture.ts';
+import type { CapturedCase, CapturedStep, TitlePiece } from '../src/capture.ts';
 import type { Step } from '../src/schema.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
 import { type BuildContext, buildReport } from '../src/report/build.ts';
 import { toErrorInfo } from '../src/report/errors.ts';
+import { narrationFacts } from '../src/lint/facts.ts';
 import {
   cases,
   context as groupingContext,
@@ -399,7 +400,17 @@ describe("an adapter's names", () => {
   });
 });
 
-describe('step sources', () => {
+describe('the narration facts the lint reads', () => {
+  const factsOf = (results: ScenarioResult[], phraseTokens = context.phraseTokens) => {
+    const { report } = buildReport(results, { ...context, phraseTokens });
+    const facts = narrationFacts(report, context.root);
+    return {
+      report,
+      facts,
+      sourceOf: (s: Step | undefined) => (s ? facts.get(s)?.source : undefined),
+    };
+  };
+
   const at = (line: number) => ({ file, line, column: 5 });
   const sited = (line: number, children: CapturedStep[] = []): CapturedStep => ({
     ...step('when', [literal(`step ${String(line)}`)], { children }),
@@ -408,12 +419,11 @@ describe('step sources', () => {
 
   test('map each step of a plain scenario, nested ones too, to where it was written', () => {
     const recorded = { steps: [sited(10, [sited(11)]), sited(12)], unread: [] };
-    const { report, sources } = buildReport([result({ recorded })], context);
+    const { report, sourceOf } = factsOf([result({ recorded })]);
     const [outer, last] = report.scenarios[0]?.steps ?? [];
-    const lineOf = (s: Step | undefined) => (s ? sources.get(s) : undefined);
-    expect(lineOf(outer)).toEqual({ relpath: 'tests/coffee.test.ts', line: 10 });
-    expect(lineOf(outer?.children[0])).toEqual({ relpath: 'tests/coffee.test.ts', line: 11 });
-    expect(lineOf(last)).toEqual({ relpath: 'tests/coffee.test.ts', line: 12 });
+    expect(sourceOf(outer)).toEqual({ relpath: 'tests/coffee.test.ts', line: 10 });
+    expect(sourceOf(outer?.children[0])).toEqual({ relpath: 'tests/coffee.test.ts', line: 11 });
+    expect(sourceOf(last)).toEqual({ relpath: 'tests/coffee.test.ts', line: 12 });
   });
 
   test("map a grouped scenario's steps to its baseline case's", () => {
@@ -425,19 +435,70 @@ describe('step sources', () => {
       { cells: { euros: '1' }, steps: [paid('1', 20)] },
       { cells: { euros: '2' }, steps: [paid('2', 20)] },
     ]);
-    const { report, sources } = buildReport(results, context);
+    const { report, sourceOf } = factsOf(results);
     expect(report.scenarios).toHaveLength(1);
+    expect(sourceOf(report.scenarios[0]?.steps[0])).toEqual({
+      relpath: 'tests/coffee.test.ts',
+      line: 20,
+    });
+  });
+
+  test("keep the phrases of a step's phrase tokens, which the report shows one of", () => {
+    const phrase = substitution('member', 'member', {
+      phrases: { true: 'member', false: 'customer' },
+    });
+    const recorded = { steps: [step('when', [literal('a '), phrase])], unread: [] };
+    const { report, facts } = factsOf([result({ recorded })]);
     const first = report.scenarios[0]?.steps[0];
-    expect(first && sources.get(first)).toEqual({ relpath: 'tests/coffee.test.ts', line: 20 });
+    expect(first && facts.get(first)).toEqual({
+      source: null,
+      phrases: [{ true: 'member', false: 'customer' }],
+    });
+  });
+
+  test('keep both phrases of a title shown on its own, which reads as the one its case took', () => {
+    const one = caseResult({ served: true }, null);
+    const title = 'It {served:is served|is refused}';
+    const shown = { ...one, title, meta: { ...one.meta, title: [{ literal: title }] } };
+    const { report, facts } = factsOf([shown], true);
+    const [scenario] = report.scenarios;
+    expect(scenario?.narration.text).toBe('It is served');
+    expect(scenario && facts.get(scenario)).toEqual({
+      source: null,
+      phrases: [{ true: 'is served', false: 'is refused' }],
+    });
+  });
+
+  test("read a grouped title's phrases from its placeholders", () => {
+    const vip = "${vip ? 'as a VIP' : 'as a client'}";
+    const title: TitlePiece[] = [
+      { literal: 'Pays ' },
+      {
+        substitution: vip,
+        shape: { kind: 'phrase', name: 'vip', whenTrue: 'as a VIP', whenFalse: 'as a client' },
+      },
+    ];
+    const results = cases('Pays $vip', [{ cells: { vip: true } }, { cells: { vip: false } }]).map(
+      (r) => ({ ...r, meta: { ...r.meta, title } }),
+    );
+    const { report, facts } = factsOf(results);
+    const [scenario] = report.scenarios;
+    expect(scenario?.parameters).not.toBeNull();
+    expect(scenario && facts.get(scenario)?.phrases).toEqual([
+      { true: 'as a VIP', false: 'as a client' },
+    ]);
   });
 
   test('never reach the report', () => {
     const plainSteps = { steps: [step('when', [literal('step')])], unread: [] };
     const sitedSteps = { steps: [{ ...step('when', [literal('step')]), site: at(3) }], unread: [] };
-    const without = buildReport([result({ recorded: plainSteps })], context);
-    const withSites = buildReport([result({ recorded: sitedSteps })], context);
-    expect(without.sources.size).toBe(0);
-    expect(withSites.sources.size).toBe(1);
+    const without = factsOf([result({ recorded: plainSteps })]);
+    const withSites = factsOf([result({ recorded: sitedSteps })]);
+    expect(without.sourceOf(without.report.scenarios[0]?.steps[0])).toBeNull();
+    expect(withSites.sourceOf(withSites.report.scenarios[0]?.steps[0])).toEqual({
+      relpath: 'tests/coffee.test.ts',
+      line: 3,
+    });
     expect(withSites.report).toEqual(without.report);
   });
 });

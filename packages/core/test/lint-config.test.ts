@@ -1,9 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { GivenError } from '../src/errors.ts';
 import type { RawFinding } from '../src/lint/catalog.ts';
 import { applyConfig, checkLint, lintConfig, lintEnabled } from '../src/lint/config.ts';
+
+const VITEST = ' > ';
 
 function finding(overrides: Partial<RawFinding> = {}): RawFinding {
   return {
@@ -20,19 +22,19 @@ describe('severities', () => {
     Given`a ${Gj['Lint rule'].l} set to warn where its default ${Gj.Severity.l} is off`;
     const option = { rules: { 'dead-term': 'warn' } } as const;
     When`the lint option is read`;
-    const config = lintConfig(option);
+    const config = lintConfig(option, VITEST);
     Then`the rule fires at warn, and the other rules keep their defaults`;
     expect(config.severities['dead-term']).toBe('warn');
     expect(config.severities['missing-phase']).toBe('warn');
   });
 
   test('a finding of a rule set off is dropped', () => {
-    const config = lintConfig({ rules: { 'missing-phase': 'off' } });
+    const config = lintConfig({ rules: { 'missing-phase': 'off' } }, VITEST);
     expect(applyConfig([finding()], config)).toEqual([]);
   });
 
   test('a finding takes its rule severity', () => {
-    const config = lintConfig({ rules: { 'missing-phase': 'error' } });
+    const config = lintConfig({ rules: { 'missing-phase': 'error' } }, VITEST);
     expect(applyConfig([finding()], config)).toEqual([{ ...finding(), severity: 'error' }]);
   });
 });
@@ -40,7 +42,7 @@ describe('severities', () => {
 describe('ignore entries', () => {
   test('an ignore entry that suppresses nothing is a stale-ignore error', scenario(), () => {
     Given`an ignore entry for ${Gj['Lint finding'].l.s} of the dead-term rule`;
-    const config = lintConfig({ ignore: ['dead-term: legacy-*'] });
+    const config = lintConfig({ ignore: ['dead-term: legacy-*'] }, VITEST);
     When`the ${Gj['Narration lint'].l} finds nothing`;
     const findings = applyConfig([], config);
     Then`the entry is itself an error ${Gj['Lint finding'].l}`;
@@ -57,9 +59,12 @@ describe('ignore entries', () => {
 
   test('a bare entry suppresses any rule, a scoped one only its own', () => {
     const tag = finding({ rule: 'tag-shadows-term', subject: 'glossary', location: null });
-    const config = lintConfig({
-      ignore: ['test/a.test.ts > *', 'dead-term: glossary'],
-    });
+    const config = lintConfig(
+      {
+        ignore: ['test/a.test.ts > *', 'dead-term: glossary'],
+      },
+      VITEST,
+    );
     expect(applyConfig([finding(), tag], config)).toEqual([
       { ...tag, severity: 'warn' },
       {
@@ -73,26 +78,40 @@ describe('ignore entries', () => {
   });
 
   test('an entry scoped to a rule set off is stale', () => {
-    const config = lintConfig({
-      rules: { 'missing-phase': 'off' },
-      ignore: ['missing-phase: *'],
-    });
+    const config = lintConfig(
+      {
+        rules: { 'missing-phase': 'off' },
+        ignore: ['missing-phase: *'],
+      },
+      VITEST,
+    );
     expect(applyConfig([finding()], config).map((f) => f.rule)).toEqual(['stale-ignore']);
   });
 
-  test('a scenario ID with a colon is a bare pattern', () => {
+  test("a scenario ID with a colon, in the runner's separator, is a bare pattern", () => {
     const subject = 'test/a.test.ts > refunds: partial > pays back';
-    for (const entry of ['test/a.test.ts > refunds: partial > *', 'kiosk: a > b']) {
-      expect(lintConfig({ ignore: [entry] }).ignores).toEqual([
+    const entries = [
+      ['test/a.test.ts > refunds: partial > *', ' > '],
+      ['kiosk: a > b', ' > '],
+      ['e2e:chromium › a.spec.ts › x', ' › '],
+    ];
+    for (const [entry = '', separator = ''] of entries) {
+      expect(lintConfig({ ignore: [entry] }, separator).ignores).toEqual([
         { raw: entry, rule: null, pattern: entry },
       ]);
     }
-    const config = lintConfig({ ignore: ['test/a.test.ts > refunds: partial > *'] });
+    const config = lintConfig({ ignore: ['test/a.test.ts > refunds: partial > *'] }, VITEST);
     expect(applyConfig([finding({ subject })], config)).toEqual([]);
   });
 
+  test("another runner's separator leaves the colon a rule prefix's", () => {
+    expect(() => lintConfig({ ignore: ['e2e:chromium › a.spec.ts › x'] }, VITEST)).toThrow(
+      "unknown rule prefix 'e2e'",
+    );
+  });
+
   test('a rule prefix is trimmed off the pattern', () => {
-    expect(lintConfig({ ignore: ['dead-term:  legacy-*'] }).ignores).toEqual([
+    expect(lintConfig({ ignore: ['dead-term:  legacy-*'] }, VITEST).ignores).toEqual([
       { raw: 'dead-term:  legacy-*', rule: 'dead-term', pattern: 'legacy-*' },
     ]);
   });
@@ -100,7 +119,7 @@ describe('ignore entries', () => {
   test('* matches any run, ? one character, and brackets only themselves', () => {
     const subject = 'test/a.test.ts > adds [water]';
     const matches = (pattern: string) =>
-      applyConfig([finding({ subject })], lintConfig({ ignore: [pattern] })).length === 0;
+      applyConfig([finding({ subject })], lintConfig({ ignore: [pattern] }, VITEST)).length === 0;
     expect(matches('test/*.test.ts > adds [water]')).toBe(true);
     expect(matches('test/?.test.ts > adds [water]')).toBe(true);
     expect(matches('test/a.test.ts > adds [w]')).toBe(false);
@@ -112,10 +131,13 @@ describe('ignore entries', () => {
 
 describe('order', () => {
   test('errors come first, then by file, line, rule and subject, and stale entries last', () => {
-    const config = lintConfig({
-      rules: { 'dead-term': 'error' },
-      ignore: ['nothing'],
-    });
+    const config = lintConfig(
+      {
+        rules: { 'dead-term': 'error' },
+        ignore: ['nothing'],
+      },
+      VITEST,
+    );
     const later = finding({ location: { relpath: 'test/b.test.ts', line: 1 } });
     const lower = finding({ location: { relpath: 'test/a.test.ts', line: 9 } });
     const dead = finding({ rule: 'dead-term', subject: 'guest', location: null });
@@ -139,7 +161,7 @@ describe('order', () => {
 describe('checkLint', () => {
   test('an unknown rule fails', () => {
     expect(() => {
-      checkLint({ rules: { nope: 'warn' } as never });
+      checkLint({ rules: { nope: 'warn' } as never }, VITEST);
     }).toThrow(
       new GivenError(
         "unknown rule 'nope' in the lint option's rules (known: avoided-word, dead-term, missing-phase, tag-shadows-term, unresolved-definition-ref).",
@@ -149,7 +171,7 @@ describe('checkLint', () => {
 
   test('an unknown severity fails', () => {
     expect(() => {
-      checkLint({ rules: { 'dead-term': 'loud' as never } });
+      checkLint({ rules: { 'dead-term': 'loud' as never } }, VITEST);
     }).toThrow(
       new GivenError(
         "unknown severity 'loud' for rule 'dead-term' in the lint option's rules; expected one of off, warn, error.",
@@ -159,7 +181,7 @@ describe('checkLint', () => {
 
   test('an unknown rule prefix fails', () => {
     expect(() => {
-      checkLint({ ignore: ['nope: *'] });
+      checkLint({ ignore: ['nope: *'] }, VITEST);
     }).toThrow(
       new GivenError(
         "unknown rule prefix 'nope' in the lint option's ignore entry 'nope: *' (known: avoided-word, dead-term, missing-phase, tag-shadows-term, unresolved-definition-ref).",
@@ -169,21 +191,18 @@ describe('checkLint', () => {
 
   test('no option and a valid one pass', () => {
     expect(() => {
-      checkLint(undefined);
-      checkLint({ enabled: true, rules: { 'dead-term': 'warn' }, ignore: ['*'] });
+      checkLint(undefined, VITEST);
+      checkLint({ enabled: true, rules: { 'dead-term': 'warn' }, ignore: ['*'] }, VITEST);
     }).not.toThrow();
   });
 });
 
 describe('lintEnabled', () => {
-  let saved: string | undefined;
   beforeEach(() => {
-    saved = process.env.GIVEN_LINT;
-    Reflect.deleteProperty(process.env, 'GIVEN_LINT');
+    vi.stubEnv('GIVEN_LINT', undefined);
   });
   afterEach(() => {
-    if (saved === undefined) Reflect.deleteProperty(process.env, 'GIVEN_LINT');
-    else process.env.GIVEN_LINT = saved;
+    vi.unstubAllEnvs();
   });
 
   test('the option decides, off by default', () => {
@@ -193,14 +212,14 @@ describe('lintEnabled', () => {
   });
 
   test('GIVEN_LINT sets it for one run over the option', () => {
-    process.env.GIVEN_LINT = 'true';
+    vi.stubEnv('GIVEN_LINT', 'true');
     expect(lintEnabled({ enabled: false })).toBe(true);
-    process.env.GIVEN_LINT = 'false';
+    vi.stubEnv('GIVEN_LINT', 'false');
     expect(lintEnabled({ enabled: true })).toBe(false);
   });
 
   test('any other GIVEN_LINT fails', () => {
-    process.env.GIVEN_LINT = 'yes';
+    vi.stubEnv('GIVEN_LINT', 'yes');
     expect(() => lintEnabled(undefined)).toThrow(
       new GivenError("GIVEN_LINT must be 'true' or 'false', not 'yes'."),
     );
