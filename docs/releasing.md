@@ -38,11 +38,10 @@ taken back, so a mistake published under `latest` stays: its fix is a new versio
       the same.
 - [ ] When the `publish` job waits, approve it in the browser: the run's page → **Review
       deployments** → `npm`.
-- [ ] When `publish` has staged the three packages, approve them from a terminal of your own,
-      Core first, which the adapters depend on: `npm stage list @given-js/<name>` shows each one's
-      stage ID, `npm stage download <stage-id>` fetches its tarball to inspect, and
-      `npm stage approve <stage-id>` publishes it, asking for the second factor. The run's summary
-      lists the commands.
+- [ ] When `publish` has staged the three packages, approve them on npmjs.com: the Staged
+      Packages tab → **Approve**, which asks for the second factor. From a terminal,
+      `npm stage list @given-js/<name>` shows each one's stage ID, `npm stage download <stage-id>`
+      fetches its tarball to inspect, and `npm stage approve <stage-id>` publishes it.
 - [ ] Wait for the `published` job to go green. It waits up to two hours for npm to serve the
       version, which takes a few minutes after the approval, then installs each adapter with npm
       in a project of its own, runs the getting-started projects and renders their reports.
@@ -65,7 +64,7 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
       Playwright the peer ranges allow, pytest-given's rendering of the golden reports, and the
       self-report check.
 - [ ] Run the Release workflow from `main` with target `latest`, approve the `npm` environment,
-      and approve the three staged packages on npm, Core first, as for the rehearsal.
+      and approve the three staged packages on npm, as for the rehearsal.
 - [ ] Confirm that the `published` job went green against `x.y.z`, and that the run made the
       `vx.y.z` tag and a GitHub Release carrying the changelog section and the three tarballs.
 - [ ] `npm view @given-js/<name> dist-tags` shows `latest: x.y.z` for each package.

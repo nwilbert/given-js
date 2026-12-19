@@ -225,7 +225,7 @@ jobs:
             npm stage publish "./packed/given-js-$p-${EFFECTIVE}.tgz" --access public --tag "$TARGET"
           done
           {
-            echo "### Approve on npm, Core first"
+            echo "### Approve on npmjs.com (Staged Packages), or from a terminal"
             echo '```'
             echo 'npm stage list @given-js/core'
             echo 'npm stage approve <stage-id>   # then @given-js/vitest, @given-js/playwright'
