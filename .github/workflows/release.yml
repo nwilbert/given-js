@@ -3,7 +3,7 @@ name: Release
 # Manual dispatch. The version comes from the packages' package.json, which all three share, so the
 # release flow is: bump the version and date its CHANGELOG section, dispatch `next` from that commit,
 # which installs the result from npm and runs it, merge to main, then dispatch `latest` from main.
-# AGENTS.md's Releasing section has the steps.
+# docs/releasing.md has the steps.
 on:
   workflow_dispatch:
     inputs:

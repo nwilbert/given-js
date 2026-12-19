@@ -202,31 +202,14 @@ says how to run the site, write its pages and cut a version of the docs.
 
 ## Releasing
 
-The three packages share one version, which the adapters' dependency on Core pins exactly, and the
-`release.yml` workflow publishes them together when dispatched by hand:
-
-1. **The release commit.** On a branch, bump `version` in the three `packages/*/package.json`, date
-   CHANGELOG.md's `## [Unreleased]` as `## [x.y.z] - YYYY-MM-DD` with a new empty `Unreleased`
-   above it and a link reference below, and for a minor release cut the docs version as
-   website/AGENTS.md says. Run `pnpm check`.
-2. **The rehearsal.** `gh workflow run release.yml --ref <branch> -f target=next` publishes
-   `x.y.z-dev.<run number>` under npm's `next` tag, which `npm install` never picks by itself,
-   once you approve the `npm` environment. Its `published` job then installs it from npm and runs
-   the getting-started projects (`pnpm test:published <version>` runs them locally). npm never takes a
-   version back, so a fix gets a new rehearsal, with its own number.
-3. **The release.** Fast-forward main to the release commit, which deploys its docs, and run
-   `gh workflow run release.yml --ref main -f target=latest`. It publishes `x.y.z` under `latest`,
-   and once its `published` job passes, tags `vx.y.z` and makes the GitHub Release from the
-   changelog section, with the tarballs.
+The three packages share one version, which the adapters' dependency on Core pins exactly. The
+`release.yml` workflow, dispatched by hand, publishes them together through npm's trusted publishing,
+with no token, always rehearsed under npm's `next` tag first. **Follow
+[docs/releasing.md](docs/releasing.md)**: the checklist, from the release commit to the checks after
+publishing, what each job does, and the one-time setup a new package needs.
 
 The tarballs come from `pnpm pack`, which writes the version into `workspace:*` and applies
 `publishConfig`. Never run `npm publish` in a package's folder: it would ship both as they are.
-
-The publish job authenticates through npm's trusted publishing, with no token. Each package's
-settings on npmjs.com name a trusted publisher: GitHub Actions, `nwilbert/given-js`, `release.yml`,
-environment `npm`, with `npm publish` allowed (one created after 2026-09-03 allows only
-`npm stage publish` until that is ticked). Its Publishing access is "Require two-factor
-authentication and disallow tokens". npm signs provenance for each version it publishes this way.
 
 ## Dependencies
 
