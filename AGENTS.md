@@ -178,6 +178,15 @@ and `report.md` into `self-report/`, and the docs build renders the JSON on the 
   one; the Markdown holds no time, commit, duration or line, so only narration changes it. Its
   diff is how a commit shows what it changed in the narration. The JSON changes on every run
   (time, commit, durations) and is only checked through the Markdown written with it.
+- **Commit the JSON only when its content changed**: read the Markdown's diff first. A run your
+  change did not touch still rewrites the JSON's time, commit and durations; `git checkout` that
+  noise. An unchanged Markdown does not prove the JSON is noise, since the glossary's terms and
+  definitions never show in it.
+- **The narration lint gates the self-report.** It runs with the lint on (`vitest.projects.ts`),
+  and a lint error fails `pnpm self-report` and the CI job, so keep the narrated tests lint-clean.
+  A step the lint mis-flags goes into that `lint` option's `ignore`, where an entry that no longer
+  matches fails too. When an ignored `missing-phase` is justified is in the authoring skill's
+  `references/lint.md`.
 - **Delta reports.** On a pull request, the job also comments pytest-given's delta of the
   self-report against the base's, and keeps its HTML as the `self-report-delta` artifact.
 - Steps name the terms of [GLOSSARY.md](GLOSSARY.md) through `Gj`, from `glossary.generated.ts`,
@@ -185,7 +194,10 @@ and `report.md` into `self-report/`, and the docs build renders the JSON on the 
   the steps that name it in the same commit.
 - **New or changed user-facing behavior needs a scenario, not only a test.** Narrate the test that
   best states the rule, one per rule; the edge cases around it stay plain. A step says what the
-  test checks, in order: a `Then` before the assertions it states.
+  test checks, in order: a `Then` before the assertions it states. Two gaps to check for: a rule
+  the [CHANGELOG](CHANGELOG.md) announces that no scenario names, and a [GLOSSARY.md](GLOSSARY.md)
+  row asserting behavior that no scenario shows.
+- **Before merging changes to narrated tests, run the `given-js-reviewing` skill.**
 - The tests that drive the worker's recorder, rows or settings themselves run without Given.js,
   in the `worker-state` project (`WORKER_STATE_TESTS` in `vitest.projects.ts`), and are never
   narrated: Given.js keeps that state on the worker's global object. A new test file of that kind
@@ -199,6 +211,12 @@ workspace of its own that `pnpm check` only checks the formatting of.
 says how to run the site, write its pages and cut a version of the docs.
 
 - **A feature's commit updates its page** under `website/docs/`, as it updates its tests.
+- **The skills are documentation with the same duty as the site**: an agent in a user's project
+  reads them instead of the site, matched to the installed version. A change to the API or its
+  rules updates the authoring skill's `references/` too, and no check catches prose that drifts
+  between the site and a skill, so ask "does the skill need this too?" on every user-facing
+  change. The reviewing skill restates the authoring skill's rules as rubrics: change one, change
+  both.
 - **The code on Getting started and Playwright** is a project's under `test/getting-started/`: change
   both together, or `test:packed` fails.
 - **When the rendered report's look changes**, retake its screenshots, on the home page and the
@@ -274,12 +292,17 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   separator. Paths stored in a report are POSIX and relative to the project root.
 - Commit messages: single line, no co-author trailers, no leading file or area labels. Scope
   prefixes like `docs:` or `core:` are fine when they add information.
-- Keep commits coherent: one logical change each, with its tests.
+- Keep commits coherent: one logical change each, with its tests. Never split "do X", "tests for
+  X" and "review fixup for X" into separate commits: squash them before pushing. Never bundle
+  unrelated changes either.
 - **A user-facing change adds its `CHANGELOG.md` entry in the same commit**, under
   `## [Unreleased]`, in the fitting Keep a Changelog category, each category at most once per
   version. User-facing means what a user of the published packages meets: the API, options and
   environment variables, the `given` command, the report, lint rules, messages and the bundled
   skills. Refactors, tests, CI and contributor docs get no entry.
+- **One sentence per changelog entry**, written for someone upgrading: name the option, command or
+  surface and say what changed, with no rationale, measurements or before-and-after detail. Only a
+  breaking change earns more: the migration it needs. When in doubt, the shorter entry is right.
 - New specs land under `docs/specs/proposed/`. When a spec's implementation lands, `git mv` it up
   one level into `docs/specs/` in the same commit and fix its relative links.
 - Specs link into pytest-given by GitHub URL on its `main`
