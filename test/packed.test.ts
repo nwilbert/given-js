@@ -22,7 +22,16 @@ import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { pnpmCommand } from '../scripts/pnpm.ts';
-import { examples, expectGolden, repo, runForReport, runNode, writeJson } from './golden.ts';
+import { codeBlocks, gettingStarted, projects, reportProblems } from './getting-started.ts';
+import {
+  examples,
+  expectGolden,
+  readReport,
+  repo,
+  runForReport,
+  runNode,
+  writeJson,
+} from './golden.ts';
 
 interface Manifest {
   name: string;
@@ -138,6 +147,30 @@ describe.for(examples.playwright)(
     });
   },
 );
+
+describe('the getting-started projects', () => {
+  test.for(
+    Object.entries(projects).flatMap(([adapter, { page, files }]) =>
+      files.map((file) => [adapter, file, page] as const),
+    ),
+  )('%s/%s is the code %s shows', ([adapter, file, page]) => {
+    expect(codeBlocks(page)).toContain(readFileSync(join(gettingStarted, adapter, file), 'utf8'));
+  });
+
+  // Each writes its report where its config says, as the docs' page has it.
+  test('the Vitest one passes against the packed packages', { timeout: 120_000 }, async () => {
+    const dir = copyGettingStarted('vitest');
+    const vitest = join(project, 'node_modules', 'vitest', 'vitest.mjs');
+    expect(await runNode(dir, [vitest, 'run'], {})).toMatchObject({ code: 0 });
+    expect(reportProblems('vitest', readReport(join(dir, 'reports', 'given')))).toEqual([]);
+  });
+
+  test('the Playwright one passes against the packed packages', { timeout: 120_000 }, async () => {
+    const dir = copyGettingStarted('playwright');
+    expect(await runNode(dir, [playwrightCli, 'test'], {})).toMatchObject({ code: 0 });
+    expect(reportProblems('playwright', readReport(join(dir, 'reports', 'given')))).toEqual([]);
+  });
+});
 
 // Playwright compiles a suite without "type": "module" to CommonJS, which requires our ES modules.
 test('a CommonJS Playwright suite reports a loop', { timeout: 120_000 }, async () => {
@@ -256,6 +289,16 @@ function copyExample(name: string): void {
     private: true,
     type: 'module',
   });
+}
+
+/** Copies a getting-started project into the project, whose dependencies it resolves to. */
+function copyGettingStarted(adapter: keyof typeof projects): string {
+  const dir = join(project, `getting-started-${adapter}`);
+  cpSync(join(gettingStarted, adapter), dir, {
+    recursive: true,
+    filter: (source) => !/[\\/](node_modules|reports|test-results)$/.test(source),
+  });
+  return dir;
 }
 
 /**

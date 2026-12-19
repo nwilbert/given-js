@@ -23,12 +23,15 @@
     "schema:types": "node packages/core/scripts/schema-types.ts",
     "schema:drift": "node packages/core/scripts/schema-drift.ts",
     "test:render": "node scripts/render-examples.ts",
-    "self-report": "node scripts/self-report.ts"
+    "self-report": "node scripts/self-report.ts",
+    "test:published": "node scripts/test-published.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@eslint/js": "10.0.1",
+    "@given-js/playwright": "workspace:*",
     "@given-js/vitest": "workspace:*",
+    "@playwright/test": "catalog:",
     "@types/node": "24.19.4",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/istanbul-lib-coverage": "2.1.1",

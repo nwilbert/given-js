@@ -158,6 +158,10 @@ only through `@given-js/core`.
   directory and runs the examples there against the same golden reports. It is the only test that
   sees `dist/` and `publishConfig`. `GIVEN_PACKED_VITEST=minimum` and
   `GIVEN_PACKED_PLAYWRIGHT=minimum` install the peer ranges' lower bounds instead.
+- **Getting-started projects.** `test/getting-started/` holds a project per adapter whose files are
+  the code of its docs page, Getting started or Playwright, word for word. `test:packed` holds them
+  to the pages and runs them against the tarballs; the release workflow runs them against the
+  registry (`scripts/test-published.ts`).
 
 ## Self-report
 
@@ -191,6 +195,8 @@ workspace of its own that `pnpm check` only checks the formatting of.
 says how to run the site, write its pages and cut a version of the docs.
 
 - **A feature's commit updates its page** under `website/docs/`, as it updates its tests.
+- **The code on Getting started and Playwright** is a project's under `test/getting-started/`: change
+  both together, or `test:packed` fails.
 - **When the rendered report's look changes**, retake its screenshots, on the home page and the
   README, as website/AGENTS.md says.
 
@@ -204,12 +210,14 @@ The three packages share one version, which the adapters' dependency on Core pin
    above it and a link reference below, and for a minor release cut the docs version as
    website/AGENTS.md says. Run `pnpm check`.
 2. **The rehearsal.** `gh workflow run release.yml --ref <branch> -f target=next` publishes
-   `x.y.z-dev.<run number>` under npm's `next` tag, which `npm install` never picks by itself.
-   Install it in a scratch project (`npm install -D @given-js/vitest@next`) and try it. npm never
-   takes a version back, so a fix gets a new rehearsal, with its own number.
+   `x.y.z-dev.<run number>` under npm's `next` tag, which `npm install` never picks by itself,
+   once you approve the `npm` environment. Its `published` job then installs it from npm and runs
+   the getting-started projects (`pnpm test:published <version>` runs them locally). npm never takes a
+   version back, so a fix gets a new rehearsal, with its own number.
 3. **The release.** Fast-forward main to the release commit, which deploys its docs, and run
    `gh workflow run release.yml --ref main -f target=latest`. It publishes `x.y.z` under `latest`,
-   tags `vx.y.z` and makes the GitHub Release from the changelog section, with the tarballs.
+   and once its `published` job passes, tags `vx.y.z` and makes the GitHub Release from the
+   changelog section, with the tarballs.
 
 The tarballs come from `pnpm pack`, which writes the version into `workspace:*` and applies
 `publishConfig`. Never run `npm publish` in a package's folder: it would ship both as they are.
