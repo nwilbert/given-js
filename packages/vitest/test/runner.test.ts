@@ -249,6 +249,22 @@ describe('concurrent tests', () => {
   });
 });
 
+test("A `scenario()` outside a test's options fails its file", scenario(), async () => {
+  Given`a \`scenario()\` bound to a variable that two tests take as their options`;
+  const file = 'shared-scenario.test.ts';
+  When`the file runs`;
+  const modules = await runFixtures('runner', [file], { runner });
+  Then`its file fails, naming the line of the call and saying to call it in each test's options`;
+  expect(moduleErrors(modules, file)).toEqual([
+    expect.stringContaining(
+      "shared-scenario.test.ts:5 is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).",
+    ),
+  ]);
+  Then`neither test runs`;
+  const tests = modules.flatMap((m) => [...m.children.allTests()]);
+  expect(tests).toEqual([]);
+});
+
 describe('rows no scenario(…) takes', () => {
   test('fail their file once it is collected', async () => {
     const modules = await runFixtures('runner', ['unclaimed.test.ts'], { runner });

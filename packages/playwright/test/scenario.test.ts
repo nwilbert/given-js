@@ -21,9 +21,8 @@ function declared(_title: string, details: ScenarioDetails): GivenAnnotation {
 
 describe('scenario(…)', () => {
   test("marks the test with Playwright's own tag and annotation", () => {
-    const details = scenario({ tags: ['checkout', '@slow'] });
-    expect(details.tag).toEqual(['@checkout', '@slow', '@given']);
-    expect(declared('Paying', details)).toMatchObject({
+    expect(scenario({ tags: ['checkout', '@slow'] }).tag).toEqual(['@checkout', '@slow', '@given']);
+    expect(declared('Paying', scenario({ tags: ['checkout', '@slow'] }))).toMatchObject({
       tags: ['checkout', 'slow'],
       groupCases: true,
       title: null,
@@ -47,8 +46,19 @@ describe('scenario(…)', () => {
     expect(one?.key).not.toBe(two?.key);
   });
 
+  test("a scenario(…) outside a test's options is refused, naming its line", () => {
+    expect(() => {
+      const shared = scenario();
+      return shared;
+    }).toThrow(
+      /^scenario\(…\) at packages[\\/]playwright[\\/]test[\\/]scenario\.test\.ts:\d+ is not in a test's options/,
+    );
+  });
+
   test.each([[[1, 2]], [null], [2]])('a row that is no object is refused: %j', (row) => {
-    expect(() => scenario({ row: row as unknown as object })).toThrow('a row is an object');
+    expect(() => declared('Paying', scenario({ row: row as unknown as object }))).toThrow(
+      'a row is an object',
+    );
   });
 });
 
@@ -57,16 +67,22 @@ test('a test without scenario(…) has no annotation of ours', () => {
 });
 
 test("a describe's scenario(…) adds its tags to the test's own, which says the rest", () => {
-  const block = scenario({ tags: ['slow'], groupCases: false, row: { cups: 2 } });
-  const own = scenario({ tags: ['fast', 'slow'], row: { cups: 1 } });
-  const given = annotationOf([located(block, DESCRIBE), located(own, TEST)], TEST);
+  const given = annotationOf(
+    [
+      located(scenario({ tags: ['slow'], groupCases: false, row: { cups: 2 } }), DESCRIBE),
+      located(scenario({ tags: ['fast', 'slow'], row: { cups: 1 } }), TEST),
+    ],
+    TEST,
+  );
   expect(given).toMatchObject({ tags: ['slow', 'fast'], groupCases: true });
   expect(given?.row?.cells).toEqual({ cups: '1' });
 });
 
 test('a test in a describe with scenario(…) takes its options, but not its row', () => {
-  const block = scenario({ tags: ['slow'], groupCases: false, row: { cups: 2 } });
-  const given = annotationOf([located(block, DESCRIBE)], TEST);
+  const given = annotationOf(
+    [located(scenario({ tags: ['slow'], groupCases: false, row: { cups: 2 } }), DESCRIBE)],
+    TEST,
+  );
   expect(given).toMatchObject({ tags: ['slow'], groupCases: false });
   expect([given?.row, given?.title, given?.filledTitle]).toEqual([null, null, null]);
 });

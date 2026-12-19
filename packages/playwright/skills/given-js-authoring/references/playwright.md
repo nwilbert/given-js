@@ -44,7 +44,9 @@ test(
 ```
 
 A test that loses the scenario's annotation fails the run. Give extra tags to `scenario({ tags })`,
-since a `tag` option would replace them. `scenario()` on a `test.describe` marks each test in it; a
+since a `tag` option would replace them. Call `scenario()` in each test's own details: one that no
+test call takes, such as one bound to a variable, fails its file, since the report would show every
+test it marks at its line. `scenario()` on a `test.describe` marks each test in it; a
 test there with a `scenario()` of its own adds its tags to the block's.
 
 A scenario's tags are Playwright tags too, and every scenario also gets `@given`:

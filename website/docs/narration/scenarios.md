@@ -23,6 +23,10 @@ test('Brewing takes a minute', { ...scenario(), timeout: 10_000 }, () => {
 });
 ```
 
+Call `scenario()` in each test's own options. The report shows a scenario at the line of its
+`scenario()` call, so one that no test call takes, such as one bound to a variable that several
+tests share, fails its file.
+
 - `tags` takes any strings. Use `/` to nest tags in the report's Tags sidebar: `ticket/ABC-123`
   appears under a `ticket` heading. Tags only affect the report; they are not Vitest's own `tags`
   option.

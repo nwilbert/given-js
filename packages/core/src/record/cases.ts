@@ -1,6 +1,11 @@
 import type { CallSite, CaseRow, TitlePiece } from '../capture.ts';
 import { captureCallSite, describeSite } from '../source/call-site.ts';
-import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts';
+import {
+  checkScenarioSite,
+  forgetSources,
+  nodeStartAt,
+  readScenarioCall,
+} from '../source/parse.ts';
 import { GivenError } from '../errors.ts';
 import { printValue } from '../printer.ts';
 import { shared } from '../shared.ts';
@@ -55,7 +60,8 @@ export interface ClaimedScenario {
 
 /**
  * Called by an adapter's `scenario(…)` with its own call site: takes the pending rows and
- * throws, while the runner collects the file, where `cases(…)` is missing or misplaced.
+ * throws, while the runner collects the file, where `cases(…)` is missing or misplaced or no
+ * test takes the `scenario(…)` among its options.
  */
 export function claimScenario(site: CallSite | null): ClaimedScenario {
   const s = state();
@@ -64,6 +70,7 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const scenarioId = `scenario-${String(s.nextId++)}`;
   const attempted = site ? readScenarioCall(site) : null;
   const read = attempted && !('unread' in attempted) ? attempted : null;
+  checkScenarioSite(site);
   if (read && site) {
     if (read.table && !read.casesArgument) {
       throw new GivenError(

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TestInfo } from '@playwright/test';
 import { attach, fmt, Given, scenario, Then, When } from '../src/index.ts';
+import { declared } from './fakes.ts';
 import { recordTest, type RecordedTest, stepMirror, test as givenTest } from '../src/fixture.ts';
 import type { Recording } from '../src/recording.ts';
 
@@ -139,9 +140,9 @@ describe('the test fixture', () => {
 
   test('a test of a file the worker returns to, which Playwright does not load again, has its row', async () => {
     const euros = 1;
-    const coffee = scenario({ row: { euros } });
+    const coffee = declared(scenario({ row: { euros } }));
     await recordTest(testInfo(coffee), () => Promise.resolve());
-    const tea = scenario({ row: { euros: 2 } });
+    const tea = declared(scenario({ row: { euros: 2 } }));
     await recordTest({ ...testInfo(tea), file: 'C:/suite/tea.spec.ts' }, () => Promise.resolve());
     const info = testInfo(coffee);
     await recordTest(info, () => {

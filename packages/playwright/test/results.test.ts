@@ -5,7 +5,7 @@ import type { TestError } from '@playwright/test/reporter';
 import { scenario } from '../src/scenario.ts';
 import { refusalOf, refusalsIn, scenarioResults } from '../src/results.ts';
 import { type Recording, stepKey } from '../src/recording.ts';
-import { type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
+import { declared, type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
 
 const results = (...tests: FakeTest[]) =>
   scenarioResults(fakeSuite(...tests.map(fakeTest)), 'C:/suite', () => undefined);
@@ -229,13 +229,13 @@ describe('refusals', () => {
   });
 
   test("a row on a describe's scenario(…) is refused, in each test of the describe", () => {
-    const describeDetails = scenario({ row: { cups: 1 } });
+    const describeDetails = declared(scenario({ row: { cups: 1 } }));
     const inBlock = { describes: ['Rinsing'], describeDetails, details: null };
     expect(refusals({ title: 'pours', ...inBlock }, { title: 'dries', ...inBlock })).toEqual([
       "a row on a test.describe's scenario(…), which only a test's own takes. Give each test in the describe a scenario({ row }) of its own. (coffee.spec.ts › Rinsing › pours)",
       "a row on a test.describe's scenario(…), which only a test's own takes. Give each test in the describe a scenario({ row }) of its own. (coffee.spec.ts › Rinsing › dries)",
     ]);
-    const own = { title: 'pours', describes: ['Rinsing'], describeDetails: scenario() };
+    const own = { title: 'pours', describes: ['Rinsing'], describeDetails: declared(scenario()) };
     expect(refusals(own)).toEqual([]);
   });
 

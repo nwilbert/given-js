@@ -17,6 +17,11 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   glossary with pytest-given's runtime rules, `missing-phase`, `tag-shadows-term`, `avoided-word`,
   `unresolved-definition-ref` and `dead-term`.
 
+### Changed
+
+- A `scenario()` that no test call takes among its options, such as one bound to a variable that
+  several tests share, fails its file, naming its line.
+
 ### Fixed
 
 - A Markdown glossary's avoid entry that is only a note, such as `(legacy screens only)`, fails the

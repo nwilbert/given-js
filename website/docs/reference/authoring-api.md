@@ -24,7 +24,9 @@ A step line: a tagged template (``#!ts Given`a printed receipt`;``) or a call wi
 ## `scenario(options?)`
 
 Returns Vitest test options that make the test a scenario: `#!ts test('…', scenario(), () => …)`.
-Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`.
+Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`. Call it in each
+test's own options: a `scenario()` that no test call takes, such as one bound to a variable, fails
+its file.
 
 | Option       | Type       | Default |                                                                                     |
 | ------------ | ---------- | ------- | ----------------------------------------------------------------------------------- |

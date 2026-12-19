@@ -6,7 +6,10 @@ import { describe, expect, test } from 'vitest';
 import { forgetFiles } from '../src/record/cases.ts';
 import type { CallSite } from '../src/capture.ts';
 import { captureCallSite, parseCallSiteLine, stackFrames } from '../src/source/call-site.ts';
+import { GivenError } from '../src/errors.ts';
+import { describeSite } from '../src/source/call-site.ts';
 import {
+  checkScenarioSite,
   functionParams,
   nodeStartAt,
   readScenarioCall,
@@ -201,6 +204,34 @@ describe('readScenarioCall', () => {
       table: 'each',
       casesArgument: null,
     });
+  });
+});
+
+describe('checkScenarioSite', () => {
+  test("refuses a scenario(…) that no call takes, naming its line and the test's options", () => {
+    const site = siteOf('scenario({ row: 1 })');
+    expect(() => {
+      checkScenarioSite(site);
+    }).toThrow(
+      new GivenError(
+        `scenario(…) at ${describeSite(site)} is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).`,
+      ),
+    );
+  });
+
+  test('passes one in the options, spread into them or among the details a test takes', () => {
+    for (const needle of ['scenario({ tags', 'scenario(), timeout', 'scenario({ row: { noted']) {
+      expect(() => {
+        checkScenarioSite(siteOf(needle));
+      }).not.toThrow();
+    }
+  });
+
+  test('passes a call it cannot read', () => {
+    expect(() => {
+      checkScenarioSite(null);
+      checkScenarioSite({ file: fixture + '.missing', line: 1, column: 1 });
+    }).not.toThrow();
   });
 });
 

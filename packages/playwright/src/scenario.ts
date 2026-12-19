@@ -1,6 +1,7 @@
 import {
   captureCallSite,
   caseRow,
+  checkScenarioSite,
   GivenError,
   isObjectRow,
   readTitle,
@@ -30,6 +31,7 @@ let calls = 0;
 /** Playwright test details that make the test a scenario: `test('…', scenario(), async () => …)`. */
 export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
   const site = captureCallSite(scenario);
+  checkScenarioSite(site);
   const { row } = options;
   const key = calls++;
   if (row !== undefined) {

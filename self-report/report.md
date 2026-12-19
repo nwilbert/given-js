@@ -387,6 +387,14 @@
 - **when** a «scenario» in that file runs
 - **then** its «steps» start with that «shared step», before its own
 
+## ✓ A `scenario()` outside a test's options fails its file
+`packages/vitest/test/runner.test.ts > A `scenario()` outside a test's options fails its file`
+
+- **given** a `scenario()` bound to a variable that two tests take as their options
+- **when** the file runs
+- **then** its file fails, naming the line of the call and saying to call it in each test's options
+- **then** neither test runs
+
 ## ✓ Merged Vitest shards write the report an unsharded run writes
 `packages/vitest/test/shards.test.ts > sharded runs > Merged Vitest shards write the report an unsharded run writes`
 

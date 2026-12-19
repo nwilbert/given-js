@@ -11,6 +11,7 @@ import {
   type TaggedTemplateExpression,
   visitorKeys,
 } from 'oxc-parser';
+import { GivenError } from '../errors.ts';
 import { shared } from '../shared.ts';
 import type { CallSite, SubstitutionShape, TitlePiece } from '../capture.ts';
 import { describeSite as where } from './call-site.ts';
@@ -23,6 +24,8 @@ export type ScenarioCallRead =
       title: TitlePiece[] | null;
       table: 'for' | 'each' | null;
       casesArgument: { start: number } | null;
+      /** Whether a call takes it among its arguments, as a test takes its options. */
+      inCall: boolean;
     }
   | { unread: string };
 
@@ -54,7 +57,20 @@ export function readScenarioCall(site: CallSite): ScenarioCallRead {
     title: args[0] ? titlePieces(args[0], file.source) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
+    inCall: enclosing !== undefined,
   };
+}
+
+/**
+ * Refuses a `scenario(…)` that no call takes, such as one bound to a variable: a scenario's
+ * source is its `scenario(…)` call, so every test it marks would show at that line.
+ */
+export function checkScenarioSite(site: CallSite | null): void {
+  const read = site && readScenarioCall(site);
+  if (!site || !read || 'unread' in read || read.inCall) return;
+  throw new GivenError(
+    `scenario(…) at ${where(site)} is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).`,
+  );
 }
 
 /** The title of the test whose arguments hold the `scenario(…)` at `site`, when it is a literal. */

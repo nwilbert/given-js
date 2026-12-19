@@ -78,7 +78,9 @@ test(
 ```
 
 A test that loses the scenario's annotation to its own fails the run. Give extra tags to
-`scenario({ tags })`, since a `tag` option would replace them.
+`scenario({ tags })`, since a `tag` option would replace them. Call `scenario()` in each test's
+own details: the report shows a scenario at the line of its `scenario()` call, so one that no test
+call takes, such as one bound to a variable, fails its file.
 
 `scenario()` on a `test.describe` makes each test in it a scenario. A test there with a `scenario()`
 of its own adds its tags to the block's, and its other options stand.

@@ -8,7 +8,7 @@ import type {
   TestResult,
   TestStep,
 } from '@playwright/test/reporter';
-import { scenario, type ScenarioOptions } from '../src/scenario.ts';
+import { scenario, type ScenarioDetails, type ScenarioOptions } from '../src/scenario.ts';
 import { type Recording, RESERVED } from '../src/recording.ts';
 
 export interface FakeTest {
@@ -34,6 +34,14 @@ export interface FakeTest {
   location?: TestCase['location'];
 }
 
+/**
+ * Stands in for the `test(…)` or `test.describe(…)` call that takes `details`, since `scenario(…)`
+ * refuses a call no other call takes.
+ */
+export function declared(details: ScenarioDetails): ScenarioDetails {
+  return details;
+}
+
 export function fakeTest(fake: FakeTest): TestCase {
   const { title, project = '', file = 'C:/suite/coffee.spec.ts' } = fake;
   const root = { type: 'root', title: '' } as Suite;
@@ -54,7 +62,7 @@ export function fakeTest(fake: FakeTest): TestCase {
   }
   // Playwright gives a details annotation the location of the test or describe it declares.
   const location = fake.location ?? { file, line: 9, column: 3 };
-  const details = fake.details === undefined ? scenario(fake.options) : fake.details;
+  const details = fake.details === undefined ? declared(scenario(fake.options)) : fake.details;
   const annotations = [
     ...(fake.describeDetails ? [{ ...fake.describeDetails.annotation, location: outer }] : []),
     ...(details ? [{ ...details.annotation, location }] : []),
