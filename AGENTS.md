@@ -91,7 +91,9 @@ packages/core/     @given-js/core: steps, the tag, source reading, recorder, gro
 packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. Depends on Core,
                    has Vitest as a peer dependency, re-exports Core's authoring API. Its skills/
                    holds the agent skills both adapters ship, which `pnpm install` links into
-                   .claude/skills/: edit them there, then run `pnpm skills:copy`.
+                   .claude/skills/, an agent skill directory since its .gitignore is committed
+                   (`permissions` in pnpm-workspace.yaml approves them): edit them in skills/,
+                   then run `pnpm skills:copy`.
 packages/playwright/ @given-js/playwright: scenario, the test fixture and the reporter. Depends on
                    Core, has @playwright/test as a peer dependency, re-exports Core's authoring API.
                    Its skills/ is the copy `pnpm skills:copy` writes; a test fails until it does.
@@ -217,9 +219,6 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   several packages need the same one.
 - pnpm refuses a version published too recently. Pin an older release instead of adding a
   `minimumReleaseAgeExclude` entry.
-- pnpm stays below 12.30, which ignores the `skills.dirs` of a project's `pnpm-workspace.yaml`:
-  `pnpm install` would stop linking the agent skills into `.claude/skills/`. Moving on means
-  choosing how a contributor's checkout links them instead.
 - TypeScript stays on 6.0 until typescript-eslint supports TypeScript 7. The code stays valid
   under 7 (`erasableSyntaxOnly`, no deprecated options), so the upgrade is a version bump.
 - Every package a package's `src/` imports is declared in its own `package.json`. pnpm's
