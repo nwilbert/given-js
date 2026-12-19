@@ -16,6 +16,7 @@ const WORKFLOWS = '.github/workflows/';
 const HELD_BACK = new Map([
   ['typescript', '<7'],
   ['@types/node', '<25'],
+  ['pnpm', '<12.30'],
 ]);
 
 export interface Pin {

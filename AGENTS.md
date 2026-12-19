@@ -217,6 +217,9 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   several packages need the same one.
 - pnpm refuses a version published too recently. Pin an older release instead of adding a
   `minimumReleaseAgeExclude` entry.
+- pnpm stays below 12.30, which ignores the `skills.dirs` of a project's `pnpm-workspace.yaml`:
+  `pnpm install` would stop linking the agent skills into `.claude/skills/`. Moving on means
+  choosing how a contributor's checkout links them instead.
 - TypeScript stays on 6.0 until typescript-eslint supports TypeScript 7. The code stays valid
   under 7 (`erasableSyntaxOnly`, no deprecated options), so the upgrade is a version bump.
 - Every package a package's `src/` imports is declared in its own `package.json`. pnpm's
