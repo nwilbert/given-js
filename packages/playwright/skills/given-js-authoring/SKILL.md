@@ -30,6 +30,7 @@ Read the guide for what you are about to change, not all of them:
 | -------------------------------------------------------------------- | -------------------------------- |
 | Marking tests with `scenario()`, writing or editing steps            | `references/scenarios.md`        |
 | A `test.for` scenario, or merging sibling scenarios into one         | `references/parameter-tables.md` |
+| A suite under Vitest: setup, hooks, projects and shards              | `references/vitest.md`           |
 | A suite under Playwright Test: setup, loops as tables, hooks         | `references/playwright.md`       |
 | Adding, renaming, or reorganizing glossary terms, or the `Pg` module | `references/glossaries.md`       |
 | Exact exports, signatures, step-text forms and plugin options        | `references/api.md`              |
@@ -65,30 +66,10 @@ Markdown glossary, or collect terms in a code glossary as you go.
 
 ## Writing the report
 
-Under Vitest, the plugin writes the report when it has an output directory:
-
-```ts
-// vitest.config.ts
-import { given } from '@given-js/vitest/plugin';
-import { defineConfig } from 'vitest/config';
-
-export default defineConfig({ plugins: [given({ output: 'reports/given' })] });
-```
-
-Under Playwright Test, the reporter does, with the same options and paths relative to its config
-(`references/playwright.md`):
-
-```ts
-// playwright.config.ts
-reporter: [['list'], ['@given-js/playwright/reporter', { output: 'reports/given' }]],
-```
-
-`GIVEN_OUTPUT=<dir>` sets the directory for one run instead. A config with several Vitest projects
-records one per run (`vitest --project <name>`), into `<output>/<project>/report.json`. Only a
-project that installs the plugin counts, so a plain project beside it runs along. Sharded runs
-write no report until `vitest --merge-reports <dir>` merges their blobs; with several projects,
-the merge takes `--project <name>` too and writes that project's report. Under Playwright, one run
-writes one report for all its projects, and `npx playwright merge-reports` merges shards.
+The Vitest plugin or the Playwright reporter writes `report.json` into the directory its `output`
+option names, and `GIVEN_OUTPUT=<dir>` names one for a single run instead. The runner's guide,
+`references/vitest.md` or `references/playwright.md`, shows the setup, and where a run with several
+projects or shards writes its report.
 
 `npx given report <report.json>` renders it. To answer questions from a report, cite it from a
 document or compare two, use the `given-js-navigating`, `given-js-citing` and `given-js-delta`

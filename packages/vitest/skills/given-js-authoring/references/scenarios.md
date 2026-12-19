@@ -121,11 +121,9 @@ a diff.
     scenario with two `When` steps usually hides an arrangement in the first one.
 - **Setup in hooks and fixtures narrates too.** A `Given` in a `beforeEach` hook or a `test.extend`
   fixture records in each test it runs for, and lasts until the next step or the end of the hook or
-  fixture setup. A `Given` in a `beforeAll` hook is recorded once and leads every scenario of its
-  `describe` block, outermost block first. Only `Given` steps are allowed before the body. A step in
-  `afterEach`, `afterAll`, `onTestFinished` or a fixture's teardown throws, and one in an
-  `aroundEach` hook records nothing and warns. Playwright differs in its hooks and worker
-  fixtures; see `playwright.md`.
+  fixture setup. Only `Given` steps are allowed before the body, and a step after it, in an
+  `afterEach` hook or a fixture's teardown, fails the run. `beforeAll` hooks and the rest differ by
+  runner: see `vitest.md` or `playwright.md`.
 - **Decide a fixture's `Given` by what it holds.** Ask: would you write a `Given` for this value if
   you built it inline? A domain value the scenario is about, such as an actor or a document it acts
   on, is arrangement: put a `Given` line in the fixture or hook that builds it. Infrastructure (a

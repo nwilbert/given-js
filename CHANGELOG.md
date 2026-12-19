@@ -19,6 +19,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ### Changed
 
+- The `given-js-authoring` skill keeps what only Vitest has in `references/vitest.md`, beside
+  `references/playwright.md`, and says that scenarios cannot run concurrently under Vitest.
 - `@given-js/core` exports only the authoring API that the adapters re-export, and what the
   adapters use moves to `@given-js/core/adapter`.
 - A `scenario()` that no test call takes among its options, such as one bound to a variable that

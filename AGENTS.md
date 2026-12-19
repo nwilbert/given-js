@@ -226,6 +226,11 @@ says how to run the site, write its pages and cut a version of the docs.
   between the site and a skill, so ask "does the skill need this too?" on every user-facing
   change. The reviewing skill restates the authoring skill's rules as rubrics: change one, change
   both.
+- **One set of skills for both runners**, since a project may install both adapters. A skill states
+  what both share; what only one runner has goes into the authoring skill's `references/vitest.md`
+  or `references/playwright.md`, which an agent reads only under that runner. A one-line command
+  alternative (`npx vitest run`, or `npx playwright test`) stays inline. The set ships in each
+  adapter, not in Core: pnpm links the skills of a project's direct dependencies only.
 - **The code on Getting started and Playwright** is a project's under `test/getting-started/`: change
   both together, or `test:packed` fails.
 - **When the rendered report's look changes**, retake its screenshots, on the home page and the

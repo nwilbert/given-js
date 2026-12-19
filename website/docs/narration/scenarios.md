@@ -92,6 +92,9 @@ Only `Given` steps are allowed before the body. A step in `afterEach`, `afterAll
 `onTestFinished` or a fixture's teardown throws, and one in an `aroundEach` hook records nothing and
 warns.
 
+Given.js records one test at a time per worker: a scenario that runs at once with another test,
+under `test.concurrent` or in a `describe.concurrent` block, fails the run.
+
 ### On helper functions
 
 A step line inside a helper is a statement like any other: it follows the caller's step as a

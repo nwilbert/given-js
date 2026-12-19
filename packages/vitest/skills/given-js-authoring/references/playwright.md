@@ -1,11 +1,11 @@
 # Under Playwright Test
 
 `@given-js/playwright` narrates Playwright Test suites. Steps, term refs, tags, `attach`, `fmt` and
-the rules of the other guides hold as they are. This guide covers what differs from Vitest.
+the rules of the other guides hold as they are. This guide covers what only Playwright has.
 
 ## Setup
 
-The reporter writes the report; it takes the Vitest plugin's options, with paths relative to the
+The reporter writes the report; it takes the options `api.md` lists, with paths relative to the
 Playwright config:
 
 ```ts
