@@ -11,7 +11,7 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-13
+## [0.1.0] - 2026-12-19
 
 The first release. Given.js narrates Vitest and Playwright Test suites the way
 [pytest-given](https://github.com/nwilbert/pytest-given) narrates pytest's, and writes the report
