@@ -1,5 +1,6 @@
 // What a worker's steps take from the adapter's options. The adapter sets them in each worker before
-// its tests run, however it carries them there, so Core reads no adapter's transport.
+// its tests run. Both adapters hand the locale and the call sites over through the environment
+// their workers inherit, spelled here once; the glossary and the mirror each carries its own way.
 import { GivenError } from './errors.ts';
 import type { CallSite } from './capture.ts';
 import type { Glossary, Phase } from './schema.ts';
@@ -35,6 +36,30 @@ export function configure(settings: WorkerSettings): void {
   s.sites = settings.sites ?? DEFAULTS.sites;
 }
 
+/** The settings the main process hands its workers through the environment. */
+export interface WorkerEnv {
+  locale?: string | undefined;
+  sites: boolean;
+}
+
+/** Hands `settings` to the workers this process starts next, which inherit its environment. */
+export function setWorkerEnv(settings: WorkerEnv): void {
+  setEnv(LOCALE, settings.locale);
+  setEnv(SITES, settings.sites ? '1' : undefined);
+}
+
+/** What setWorkerEnv handed this worker, ready for configure(…). */
+export function workerEnv(): Pick<WorkerSettings, 'locale' | 'sites'> {
+  const locale = process.env[LOCALE];
+  return { ...(locale ? { locale } : {}), sites: process.env[SITES] === '1' };
+}
+
+/** Always set or cleared, so that one run in a process never hands its settings to the next. */
+export function setEnv(name: string, value: string | undefined): void {
+  if (value === undefined) Reflect.deleteProperty(process.env, name);
+  else process.env[name] = value;
+}
+
 export function workerLocale(): string {
   return state().locale;
 }
@@ -59,6 +84,9 @@ interface State {
   mirror: StepMirror | null;
   sites: boolean;
 }
+
+const LOCALE = 'GIVEN_LOCALE';
+const SITES = 'GIVEN_STEP_SITES';
 
 const DEFAULTS: Readonly<State> = { locale: 'en-US', glossary: null, mirror: null, sites: false };
 

@@ -7,6 +7,8 @@ import {
   messageOf,
   prefixed,
   resolvedGlossary,
+  setEnv,
+  setWorkerEnv,
   syncGlossaryModule,
 } from '@given-js/core';
 import type { Plugin } from 'vitest/config';
@@ -70,8 +72,7 @@ export function given(options: GivenOptions = {}): Plugin {
       if (recording.length > 1) throw oneProjectError(recording.map((p) => p.name));
       const glossary = resolvedGlossary(options.glossary, config.root);
       setEnv('GIVEN_BASE_RUNNER', base);
-      setEnv('GIVEN_LOCALE', options.locale);
-      setEnv('GIVEN_STEP_SITES', lintEnabled(options.lint) ? '1' : undefined);
+      setWorkerEnv({ locale: options.locale, sites: lintEnabled(options.lint) });
       // After the CLI's options are applied and before Vitest builds its reporters, so a
       // --reporter flag, which replaces the configured ones, keeps Given.js's.
       reporter ??= new GivenReporter(glossary ? { ...options, glossary } : options);
@@ -79,10 +80,4 @@ export function given(options: GivenOptions = {}): Plugin {
       if (!reporters.some((r) => r instanceof GivenReporter)) reporters.push(reporter);
     },
   };
-}
-
-// Always set or cleared, so one Vitest in a process cannot hand its options to the next.
-function setEnv(name: string, value: string | undefined): void {
-  if (value === undefined) Reflect.deleteProperty(process.env, name);
-  else process.env[name] = value;
 }

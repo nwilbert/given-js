@@ -18,6 +18,7 @@ import {
   startBlock,
   startTest,
   takeUnclaimedRows,
+  workerEnv,
 } from '@given-js/core';
 import {
   inject,
@@ -29,11 +30,8 @@ import {
 } from 'vitest';
 import { GLOSSARY_KEY, type GivenResult, type InjectGlossary } from './meta.ts';
 
-// What the plugin hands this worker through the environment: the locale Core's steps use, whether
-// they keep their call sites for the narration lint, and the file of a runner the project
-// configured, which Given.js's runner extends.
-const locale = process.env.GIVEN_LOCALE;
-const sites = process.env.GIVEN_STEP_SITES === '1';
+// What the plugin hands this worker through the environment, besides Core's settings: the file of a
+// runner the project configured, which Given.js's runner extends.
 const configured = process.env.GIVEN_BASE_RUNNER;
 const Base = configured
   ? ((await import(pathToFileURL(configured).href)) as { default: typeof TestRunner }).default
@@ -65,11 +63,7 @@ export default class GivenRunner extends Base {
     super(...args);
     // Vitest builds a runner for each batch of files it hands a worker, with that run's provided
     // context, so a watch rerun's steps check the glossary as the reporter read it for that run.
-    configure({
-      ...(locale ? { locale } : {}),
-      sites,
-      glossary: (inject as InjectGlossary)(GLOSSARY_KEY) ?? null,
-    });
+    configure({ ...workerEnv(), glossary: (inject as InjectGlossary)(GLOSSARY_KEY) ?? null });
     // TestRunner sets trace as a property, not a method, so it is wrapped here, not overridden.
     const base = this.trace;
     this.trace = <T>(

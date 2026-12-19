@@ -138,8 +138,10 @@ only through `@given-js/core`.
 - **Settings across adapters.** A setting a user sets, which means the same in every adapter, is
   resolved in Core: the report's `output` and `formats`, which `GIVEN_OUTPUT` and `GIVEN_FORMATS`
   set for one run over the options, as pytest-given's flags beat its ini, and `PYTEST_GIVEN_COMMAND`.
-  How an adapter carries settings to its own workers (`GIVEN_LOCALE`, `GIVEN_BASE_RUNNER`, Vitest's
-  `provide`) stays in the adapter, and Core's steps take them through `configure(…)`.
+  Core's steps take their settings through `configure(…)`. The locale and the lint's call sites,
+  which both adapters hand their workers through the environment, go through Core's
+  `setWorkerEnv(…)` and `workerEnv()`, so the variables are spelled once. What only one adapter
+  carries (`GIVEN_BASE_RUNNER`, Vitest's `provide`) stays in the adapter.
 - **Sources without a build.** Each package's `exports` has a `@given-js/source` condition pointing
   at `src/index.ts`. The root `tsconfig.json` (typecheck, editor, ESLint) and `vitest.config.ts`
   resolve through it, so tests and the type checker see the sources directly. `publishConfig`

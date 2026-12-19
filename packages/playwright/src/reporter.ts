@@ -18,6 +18,7 @@ import {
   type ReportOptions,
   requestedOutput,
   resolvedGlossary,
+  setWorkerEnv,
   syncGlossaryModule,
 } from '@given-js/core';
 import type { FullConfig, Reporter, Suite, TestError } from '@playwright/test/reporter';
@@ -58,9 +59,7 @@ export default class GivenReporter implements Reporter {
     this.merging = options._mode === 'merge';
     this.glossary = resolvedGlossary(options.glossary, this.configDir);
     // Playwright starts its workers after it builds its reporters, and they inherit the environment.
-    // Always set or cleared, so a run in this process never takes another one's.
-    setEnv('GIVEN_LOCALE', options.locale);
-    setEnv('GIVEN_STEP_SITES', lintEnabled(options.lint) ? '1' : undefined);
+    setWorkerEnv({ locale: options.locale, sites: lintEnabled(options.lint) });
     // Playwright builds its reporters before it loads the test files, which import the module.
     const { glossary } = options;
     if (generatesModule(glossary)) {
@@ -157,9 +156,4 @@ export default class GivenReporter implements Reporter {
 
 function print(message: string): void {
   process.stderr.write(`${prefixed(message)}\n`);
-}
-
-function setEnv(name: string, value: string | undefined): void {
-  if (value === undefined) Reflect.deleteProperty(process.env, name);
-  else process.env[name] = value;
 }

@@ -17,6 +17,9 @@ export {
 } from './record/recorder.ts';
 export {
   configure,
+  setEnv,
+  setWorkerEnv,
+  workerEnv,
   type StepMirror,
   type WorkerGlossary,
   type WorkerSettings,

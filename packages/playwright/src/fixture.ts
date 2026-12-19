@@ -7,6 +7,7 @@ import {
   type Phase,
   startTest,
   type StepMirror,
+  workerEnv,
 } from '@given-js/core';
 import {
   type PlaywrightTestArgs,
@@ -89,11 +90,8 @@ export const test: TestType<
   _givenWorker: [
     // eslint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from its first parameter
     async ({}, use) => {
-      // What the reporter handed the workers through the environment: the locale, and whether
-      // the steps keep their call sites for the narration lint.
-      const locale = process.env.GIVEN_LOCALE;
-      const sites = process.env.GIVEN_STEP_SITES === '1';
-      configure({ mirror: stepMirror, sites, ...(locale ? { locale } : {}) });
+      // With what the reporter handed the workers through the environment.
+      configure({ mirror: stepMirror, ...workerEnv() });
       await use(undefined);
     },
     { scope: 'worker', auto: true, box: true },
