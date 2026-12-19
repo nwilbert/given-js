@@ -275,6 +275,11 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 - Commit messages: single line, no co-author trailers, no leading file or area labels. Scope
   prefixes like `docs:` or `core:` are fine when they add information.
 - Keep commits coherent: one logical change each, with its tests.
+- **A user-facing change adds its `CHANGELOG.md` entry in the same commit**, under
+  `## [Unreleased]`, in the fitting Keep a Changelog category, each category at most once per
+  version. User-facing means what a user of the published packages meets: the API, options and
+  environment variables, the `given` command, the report, lint rules, messages and the bundled
+  skills. Refactors, tests, CI and contributor docs get no entry.
 - New specs land under `docs/specs/proposed/`. When a spec's implementation lands, `git mv` it up
   one level into `docs/specs/` in the same commit and fix its relative links.
 - Specs link into pytest-given by GitHub URL on its `main`
