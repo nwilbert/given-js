@@ -2,7 +2,9 @@
 
 Releases are cut by dispatching the [Release workflow](../.github/workflows/release.yml) by hand.
 There is no npm token anywhere: npm authenticates the workflow through trusted publishing (OIDC),
-and signs provenance for each version it publishes that way.
+and signs provenance for each version it publishes that way. The workflow only stages each version:
+it goes live when you approve it on npm with your second factor, so neither the workflow's
+credential nor your GitHub account alone can publish.
 
 The three packages, `@given-js/core`, `@given-js/vitest` and `@given-js/playwright`, share one
 version, which the adapters' dependency on Core pins exactly, so they are always released together.
@@ -31,11 +33,19 @@ taken back, so a mistake published under `latest` stays: its fix is a new versio
 
 ### 2. Rehearse under `next`
 
-- [ ] `gh workflow run release.yml --ref <branch> -f target=next`.
-- [ ] When the `publish` job waits, approve it: the run's page → **Review deployments** → `npm`.
-- [ ] Wait for the `published` job to go green. It waits until npm serves the version, which takes
-      a few minutes after publishing, then installs each adapter with npm in a project of its own,
-      runs the getting-started projects and renders their reports.
+- [ ] Actions → **Release** → Run workflow, from the branch, with target `next`. With a token
+      that may start workflows, `gh workflow run release.yml --ref <branch> -f target=next` does
+      the same.
+- [ ] When the `publish` job waits, approve it in the browser: the run's page → **Review
+      deployments** → `npm`.
+- [ ] When `publish` has staged the three packages, approve them from a terminal of your own,
+      Core first, which the adapters depend on: `npm stage list @given-js/<name>` shows each one's
+      stage ID, `npm stage download <stage-id>` fetches its tarball to inspect, and
+      `npm stage approve <stage-id>` publishes it, asking for the second factor. The run's summary
+      lists the commands.
+- [ ] Wait for the `published` job to go green. It waits up to two hours for npm to serve the
+      version, which takes a few minutes after the approval, then installs each adapter with npm
+      in a project of its own, runs the getting-started projects and renders their reports.
       `pnpm test:published <x.y.z-dev.N>` runs the same check locally, with uv.
 - [ ] Open `https://www.npmjs.com/package/@given-js/<name>/v/<x.y.z-dev.N>` for each package and
       check that its README renders, its links resolve, and the sidebar shows the repository,
@@ -54,8 +64,8 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
       and one Node.js only. CI also runs Windows, the current Node.js, the lowest Vitest and
       Playwright the peer ranges allow, pytest-given's rendering of the golden reports, and the
       self-report check.
-- [ ] `gh workflow run release.yml --ref main -f target=latest`, and approve the `npm` environment
-      again.
+- [ ] Run the Release workflow from `main` with target `latest`, approve the `npm` environment,
+      and approve the three staged packages on npm, Core first, as for the rehearsal.
 - [ ] Confirm that the `published` job went green against `x.y.z`, and that the run made the
       `vx.y.z` tag and a GitHub Release carrying the changelog section and the three tarballs.
 - [ ] `npm view @given-js/<name> dist-tags` shows `latest: x.y.z` for each package.
@@ -72,8 +82,8 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
 | ---------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `verify`         | `pnpm check`, then `uv audit` of the pytest-given lock    | Re-run rather than trusted from CI, since a dispatch can name any ref.                    |
 | `pack`           | guards, then `pnpm build` and `pnpm pack` of each package | Sets the version first, never committed, and uploads the tarballs as an artifact.         |
-| `publish`        | `npm publish` of each tarball, Core first                 | In the `npm` environment, with `id-token: write`. Skips a package already at the version. |
-| `published`      | `pnpm test:published <version>`                           | Installs the version from npm, its dependencies a day old, and runs the projects.         |
+| `publish`        | `npm stage publish` of each tarball, Core first           | In the `npm` environment, with `id-token: write`. Skips a package already at the version. |
+| `published`      | `pnpm test:published <version>`                           | Waits for the approvals, installs the version, its dependencies a day old, and runs it.   |
 | `github-release` | `gh release create`                                       | Tags `vx.y.z` at the dispatched commit and makes the GitHub Release. Skipped for `next`.  |
 
 `pack` refuses to go on when the three packages' versions differ, when a `latest` release was not
@@ -87,7 +97,7 @@ workspace (`workspace:*`, the `@given-js/source` condition).
 GitHub repository.
 
 **The `publish` job runs no project code.** It checks nothing out and installs nothing: it downloads
-the tarballs `pack` checked and publishes them, so the one job that can publish under your name never
+the tarballs `pack` checked and stages them, so the one job that can publish under your name never
 runs the dependency tree beside it.
 
 **No job restores a cache**, nor does the Docs workflow's build on main. Any job that runs code on
@@ -111,15 +121,17 @@ Done for the three packages. A new package needs all of it.
   placeholder first, and the first real version takes the `latest` tag from it until a release
   moves it.
 - **The trusted publisher.** With npm 11.15 or later, and the second factor:
-  `npm trust github @given-js/<name> --file release.yml --repo nwilbert/given-js --env npm --allow-publish`.
-  One created after 2026-09-03 allows only `npm stage publish` without `--allow-publish`. It
-  expires unless it publishes within two days, so rehearse right away.
-  `npm trust list @given-js/<name>` shows it.
+  `npm trust github @given-js/<name> --file release.yml --repo nwilbert/given-js --env npm --allow-stage-publish`.
+  It allows `npm stage publish` only, never `npm publish`: don't add `--allow-publish`. It
+  expires unless it stages within two days, so rehearse right away.
+  `npm trust list @given-js/<name>` shows it, and `npm trust revoke @given-js/<name> --id=<id>`
+  removes one.
 - **Publishing access.** Once a rehearsal has published through the trusted publisher, set the
   package's Settings → Publishing access on npmjs.com to "Require two-factor authentication and
   disallow tokens".
 - **The `npm` environment** on GitHub requires its owner's review before the `publish` job gets its
-  credential, and allows any branch, since rehearsals run from one.
+  credential, and allows any branch, since rehearsals run from one. That review is no second
+  factor: a token that can approve deployments approves it too. The approval on npm is.
 
 ### The repository's settings
 

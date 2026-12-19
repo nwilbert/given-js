@@ -14,8 +14,8 @@ import type { Report } from '../packages/core/src/schema.ts';
 import { type Adapter, gettingStarted, projects, reportProblems } from '../test/getting-started.ts';
 
 const PACKAGES = ['core', 'vitest', 'playwright'];
-// npm serves a version a few minutes after publishing it.
-const WAIT_MINUTES = 15;
+// npm serves a version a few minutes after publishing it, and a staged one only once it is approved.
+const WAIT_MINUTES = 120;
 // The install has no lockfile, and the release workflow runs it on main, where its code can write
 // the caches: what it pulls in must be a day old, as pnpm holds the workspace to an age. Only the
 // packages under test are new. In the environment, since the glob must not meet a shell.

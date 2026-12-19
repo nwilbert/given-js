@@ -194,22 +194,24 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - name: Require an npm that publishes through OIDC
+      - name: Require an npm that stages through OIDC
         run: |
           npm --version
-          node -e '
-            const [major, minor, patch] = process.argv[1].split(".").map(Number);
-            const ok = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
-            if (!ok) { console.error("::error::trusted publishing needs npm 11.5.1 or later"); process.exit(1); }
-          ' "$(npm --version)"
+          # `npm stage` came after trusted publishing: an npm without it rejects the command.
+          npm stage --help > /dev/null || {
+            echo "::error::staged publishing needs an npm with \`npm stage\`"
+            exit 1
+          }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: packages
           path: packed/
-      # Core first, which the adapters depend on. A package already at this version is skipped, so
-      # re-running a publish that failed partway publishes the rest. The tarball's path starts with
-      # `./`, without which npm reads `packed/…` as a GitHub repository's `owner/name`.
-      - name: Publish to npm
+      # Stages each tarball: nothing goes live until its owner runs `npm stage approve` with npm's
+      # second factor, so neither this job's credential nor a GitHub account alone can publish. Core
+      # first, which the adapters depend on and which is approved first. A package npm already
+      # serves at this version is skipped. The tarball's path starts with `./`, without which npm
+      # reads `packed/…` as a GitHub repository's `owner/name`.
+      - name: Stage on npm
         env:
           EFFECTIVE: ${{ needs.pack.outputs.effective }}
           TARGET: ${{ inputs.target }}
@@ -220,16 +222,24 @@ jobs:
               echo "@given-js/$p ${EFFECTIVE} is already published"
               continue
             fi
-            npm publish "./packed/given-js-$p-${EFFECTIVE}.tgz" --access public --tag "$TARGET"
+            npm stage publish "./packed/given-js-$p-${EFFECTIVE}.tgz" --access public --tag "$TARGET"
           done
+          {
+            echo "### Approve on npm, Core first"
+            echo '```'
+            echo 'npm stage list @given-js/core'
+            echo 'npm stage approve <stage-id>   # then @given-js/vitest, @given-js/playwright'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-  # What `publish` just made, installed from npm with npm as a user installs it, runs the projects
-  # the docs' first pages set up. npm never takes a version back, so a failure here only holds back
-  # the tag and the GitHub Release: the fix is a new version.
+  # What `publish` staged, once approved and installed from npm with npm as a user installs it, runs
+  # the projects the docs' first pages set up. It waits for the approvals. npm never takes a version
+  # back, so a failure here only holds back the tag and the GitHub Release: the fix is a new version.
   published:
     needs: [pack, publish]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Two hours for the approvals, then the projects.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

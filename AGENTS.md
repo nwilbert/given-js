@@ -239,8 +239,9 @@ says how to run the site, write its pages and cut a version of the docs.
 ## Releasing
 
 The three packages share one version, which the adapters' dependency on Core pins exactly. The
-`release.yml` workflow, dispatched by hand, publishes them together through npm's trusted publishing,
-with no token, always rehearsed under npm's `next` tag first. **Follow
+`release.yml` workflow, dispatched by hand, stages them together through npm's trusted publishing,
+with no token, and each goes live when its owner approves it on npm with the second factor. A
+release is always rehearsed under npm's `next` tag first. **Follow
 [docs/releasing.md](docs/releasing.md)**: the checklist, from the release commit to the checks after
 publishing, what each job does, and the one-time setup a new package needs.
 
