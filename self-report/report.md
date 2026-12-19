@@ -164,6 +164,13 @@
 - **when** Playwright runs it
 - **then** the «step» reads the price as de-DE writes it, though a «worker» formatted it
 
+## ✓ a lint finding points at the line a worker recorded its step at
+`packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a lint finding points at the line a worker recorded its step at`
+
+- **given** a «glossary» that avoids "client", and a «step» that says it
+- **when** Playwright runs it with the «narration lint» on
+- **then** the «lint finding» names the «step»'s line, which the «worker» kept
+
 ## ✓ the tests a loop declares are one scenario with a parameter table
 `packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table`
 

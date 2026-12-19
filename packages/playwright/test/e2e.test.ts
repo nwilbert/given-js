@@ -164,6 +164,17 @@ describe('a run of the outcomes suite', () => {
     ]);
   });
 
+  test('a lint finding points at the line a worker recorded its step at', NARRATED, async () => {
+    Given`a ${Gj.Glossary.l} that avoids "client", and a ${Gj.Step.l} that says it`;
+    When`Playwright runs it with the ${Gj['Narration lint'].l} on`;
+    const { stderr } = await report('lint');
+    Then`the ${Gj['Lint finding'].l} names the ${Gj.Step.l}'s line, which the ${Gj.Worker.l} kept`;
+    expect(stderr).toContain('Given.js: narration lint (1 finding, 0 errors)');
+    expect(stderr).toMatch(
+      /WARN {2}avoided-word .* step text uses 'client', .* \(lint\.spec\.ts:6\)/,
+    );
+  });
+
   test('--list writes no report', TIMEOUT, async () => {
     const output = temp('list');
     expect((await runTests(fixture('outcomes'), output, '--list')).code).toBe(0);
