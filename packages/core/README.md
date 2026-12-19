@@ -1,7 +1,8 @@
 # @given-js/core
 
-The runner-independent core of [Given.js](https://nwilbert.github.io/given-js/): steps, the recorder,
-grouping, glossaries and the report writer.
+The core of [Given.js](https://nwilbert.github.io/given-js/) that its adapters share: steps, the
+recorder, grouping, glossaries and the report writer. It imports no test runner, but reads the
+source shapes of both: Vitest's `test.for` rows and Playwright's fixture definitions.
 
 Install an adapter instead, which depends on this package and re-exports its authoring API:
 

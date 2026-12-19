@@ -1,7 +1,7 @@
 {
   "name": "@given-js/core",
   "version": "0.1.0",
-  "description": "Runner-independent core of Given.js: steps, recorder, grouping, glossary and the report writer.",
+  "description": "The core the Given.js adapters share: steps, recorder, grouping, glossary and the report writer.",
   "keywords": [
     "testing",
     "bdd",

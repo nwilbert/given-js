@@ -87,7 +87,10 @@ A pnpm workspace with one package per box of the spec's architecture:
 
 ```
 packages/core/     @given-js/core: steps, the tag, source reading, recorder, grouping,
-                   glossary, slugs, report writer, the `given` command. Imports no test runner.
+                   glossary, slugs, report writer, the `given` command. Imports no test runner,
+                   but reads both runners' source shapes, since source/ owns the parser:
+                   Vitest's test.for rows (record/cases.ts) and Playwright's fixture
+                   definitions (source/fixtures.ts).
 packages/vitest/   @given-js/vitest: scenario, runner, reporter, Vite plugin. Depends on Core,
                    has Vitest as a peer dependency, re-exports Core's authoring API. Its skills/
                    holds the agent skills both adapters ship, which `pnpm install` links into
@@ -116,8 +119,8 @@ grouping/    a test.for's cases collapsed into one scenario: on markdown/ + glos
 lint/        the narration lint's runtime rules over a built report: on markdown/ + glossary/
 report/      building and writing the report, and linting it: on grouping/ + glossary/ +
              source/ + markdown/ + lint/
-record/      the steps, the recorder and cases(…), which run in the workers: on markdown/ +
-             glossary/ + source/
+record/      the steps, the recorder, a case's row and Vitest's cases(…), which run in the
+             workers: on markdown/ + glossary/ + source/
 command/     the `given` command, which each adapter's bin runs: on glossary/ + report/
 ```
 

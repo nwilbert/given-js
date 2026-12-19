@@ -1,4 +1,7 @@
-import type { CallSite, CaseRow, TitlePiece } from '../capture.ts';
+// Vitest's test.for and test.each: cases(…) hands their rows to the scenario(…) among their
+// options, which claims them while Vitest collects the file, and the runner finds each case's row.
+// Core holds it, not the adapter, since it reads the source through source/.
+import type { CallSite, TitlePiece } from '../capture.ts';
 import { captureCallSite, describeSite } from '../source/call-site.ts';
 import {
   checkScenarioSite,
@@ -7,12 +10,9 @@ import {
   readScenarioCall,
 } from '../source/parse.ts';
 import { GivenError } from '../errors.ts';
-import { printValue } from '../printer.ts';
 import { shared } from '../shared.ts';
 import { withPlaceholders } from '../title-tokens.ts';
-
-// Symbol.for: rows go in through the test file's copy of Core and come out through the runner's.
-const CUSTOM_ID = Symbol.for('given-js.case-id');
+import { isObjectRow } from './case-row.ts';
 
 /** Hands a `test.for` or `test.each`'s rows to the `scenario(…)` that JavaScript evaluates next. */
 export function cases<T extends object>(rows: readonly T[]): T[] {
@@ -29,28 +29,6 @@ export function cases<T extends object>(rows: readonly T[]): T[] {
   }
   s.pending = { rows, site: captureCallSite(cases) };
   return rows as T[];
-}
-
-/** Gives a row a custom case ID. Returns the row itself, so removing Given.js unwraps the call. */
-export function named<T extends object>(id: string, row: T): T {
-  Object.defineProperty(row, CUSTOM_ID, { value: id, enumerable: false, configurable: true });
-  return row;
-}
-
-export function customIdOf(row: object): string | null {
-  const id = (row as Record<symbol, unknown>)[CUSTOM_ID];
-  return typeof id === 'string' ? id : null;
-}
-
-/** A case's row as the report takes it: its cells in the order of `keys`, the first row's. */
-export function caseRow(row: object, keys: string[]): CaseRow {
-  const values = row as Record<string, unknown>;
-  const cells: Record<string, string | boolean> = {};
-  for (const key of keys) {
-    const value = values[key];
-    cells[key] = typeof value === 'boolean' ? value : printValue(value);
-  }
-  return { cells, customId: customIdOf(row) };
 }
 
 export interface ClaimedScenario {
@@ -106,8 +84,9 @@ export function rowsFor(scenarioId: string): readonly object[] | undefined {
 }
 
 /**
- * Forgets the rows and sources of the files the worker ran. Under `isolate: false` one worker
- * runs file after file, and both would grow with every file and go stale in watch mode.
+ * Forgets the rows and sources of the files the worker ran, under either runner. Under
+ * `isolate: false` one worker runs file after file, and both would grow with every file and go
+ * stale in watch mode.
  */
 export function forgetFiles(): void {
   state().rows.clear();
@@ -150,9 +129,4 @@ function where(pending: Pending): string {
 /** The first row's order sets the columns', so another row may list its keys in any order. */
 function sameKeys(keys: string[], first: Set<string>): boolean {
   return keys.length === first.size && keys.every((key) => first.has(key));
-}
-
-/** Types hold a row to an object, which an array is too, and JavaScript to nothing. */
-export function isObjectRow(row: unknown): row is object {
-  return typeof row === 'object' && row !== null && !Array.isArray(row);
 }

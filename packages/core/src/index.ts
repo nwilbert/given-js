@@ -23,16 +23,14 @@ export {
 } from './settings.ts';
 export { attach, Given, Then, When, type StepTag, type ThenChain } from './record/steps.ts';
 export {
-  caseRow,
   cases,
   claimScenario,
   forgetFiles,
-  isObjectRow,
-  named,
   rowsFor,
   takeUnclaimedRows,
   type ClaimedScenario,
 } from './record/cases.ts';
+export { caseRow, isObjectRow, named } from './record/case-row.ts';
 export { captureCallSite, stackFrames } from './source/call-site.ts';
 export { checkScenarioSite, readTitle } from './source/parse.ts';
 export { type FixtureDefinition, readFixtures, readUses } from './source/fixtures.ts';
