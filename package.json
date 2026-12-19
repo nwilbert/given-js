@@ -2,7 +2,7 @@
   "name": "given-js",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24"
   },
@@ -27,22 +27,22 @@
     "test:published": "node scripts/test-published.ts"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "@eslint/js": "10.0.1",
     "@given-js/playwright": "workspace:*",
     "@given-js/vitest": "workspace:*",
     "@playwright/test": "catalog:",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "@vitest/coverage-v8": "catalog:",
-    "@vitest/istanbul-lib-coverage": "2.1.1",
-    "@vitest/istanbul-lib-report": "2.1.1",
+    "@vitest/istanbul-lib-coverage": "2.2.0",
+    "@vitest/istanbul-lib-report": "2.2.0",
     "ajv": "8.20.0",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
-    "prettier": "3.10.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
     "publint": "0.3.25",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.76.0",
     "vitest": "catalog:"
   }
 }
