@@ -2,7 +2,8 @@
 // the inline subset itself (underscores never format); blocks read markdown-it's tokens, as
 // pytest-given's markdown/blocks.py reads markdown-it-py's.
 import { createRequire } from 'node:module';
-import type MarkdownIt from 'markdown-it';
+import type markdownit from 'markdown-it';
+import type { MarkdownIt, StateBlock, Token } from 'markdown-it';
 import { invariant } from '../errors.ts';
 
 export type InlineSpan =
@@ -168,9 +169,7 @@ function locatedPlain(text: string, start: number, end: number): LocatedSpan[] {
 
 let parser: MarkdownIt | undefined;
 
-type Token = ReturnType<MarkdownIt['parse']>[number];
-type RuleBlock = Parameters<MarkdownIt['block']['ruler']['at']>[1];
-type StateBlock = Parameters<RuleBlock>[0];
+type RuleBlock = (state: StateBlock, start: number, end: number, silent: boolean) => boolean;
 
 // Where each table row's text starts in its line, past any block quote and list markers.
 const rowColumns = new WeakMap<Token, number>();
@@ -179,7 +178,7 @@ const rowColumns = new WeakMap<Token, number>();
 // markdown-it takes tens of milliseconds to load where only a Markdown glossary needs it.
 function blockParser(): MarkdownIt {
   if (!parser) {
-    const Parser = createRequire(import.meta.url)('markdown-it') as typeof MarkdownIt;
+    const Parser = createRequire(import.meta.url)('markdown-it') as typeof markdownit;
     parser = new Parser('commonmark').enable('table');
     const table = parser.block.ruler.getRules('').find((rule) => rule.name === 'table');
     invariant(table, 'markdown-it has no table rule.');
