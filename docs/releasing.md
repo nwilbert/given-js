@@ -125,8 +125,8 @@ Done for the three packages. A new package needs all of it.
 
 What the release relies on beyond the workflow, set once for the repository:
 
-- **Rulesets.** `main` refuses force pushes and deletion, and tags `v*` refuse updates and
-  deletion. Creating a tag stays open: `github-release` creates them.
+- **Rulesets.** `main` refuses deletion, and tags `v*` refuse updates and deletion. Creating a
+  tag stays open: `github-release` creates them.
 - **Immutable releases.** Once published, a GitHub Release's tag and tarballs cannot change.
 - **Actions.** Only GitHub's own actions, `pnpm/action-setup` and `astral-sh/setup-uv` run, each
   pinned to a full commit SHA. Any other action needs adding under Settings → Actions first.
