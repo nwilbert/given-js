@@ -75,10 +75,11 @@ function outcome(): { state: string | undefined; errors: string[] } {
 }
 
 describe('a Markdown glossary', () => {
-  test('fails the step that names a term it lacks', scenario(), async () => {
+  test('A step that names a term the Markdown glossary lacks fails', scenario(), async () => {
     Given`a ${Gj['Markdown glossary']} with the ${Gj.Term.l} Guest`;
-    When`a ${Gj.Step.l} names Guestt through term('Guestt')`;
-    await run(project(glossary(''), steps('Guestt')));
+    const glossaryText = glossary('');
+    When`a ${Gj.Step.l} names Guestt through \`term('Guestt')\``;
+    await run(project(glossaryText, steps('Guestt')));
     Then`that ${Gj.Step.l}'s test fails, saying the ${Gj.Glossary.l} has no such ${Gj.Term.l}`;
     expect(outcome()).toEqual({
       state: 'failed',

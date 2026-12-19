@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { startVitest, type Vitest } from 'vitest/node';
 import { nestedCoverage } from './nested-coverage.ts';
 import { given } from '../src/plugin.ts';
@@ -99,42 +101,52 @@ function options(root: string): GivenOptions {
 }
 
 describe('a code glossary', () => {
-  test('is in the report, with its kinds, definitions and sources', async () => {
-    const root = project(language(`export const Room = pg.section('Booking').workObject('Room');`));
-    await run(root, new GivenReporter(options(root)));
-    const report = readReport(join(root, 'reports'));
-    expect(report.glossary?.terms).toEqual([
-      {
-        id: 'guest',
-        kind: 'actor',
-        canonical: 'Guest',
-        definition: {
-          text: 'Person booking a **room**.',
-          parts: [
-            { value: 'Person booking a ' },
-            { term_id: 'room', display: 'room' },
-            { value: '.' },
-          ],
+  test(
+    'A code glossary is in the report, with its kinds, definitions, sections and sources',
+    scenario(),
+    async () => {
+      Given`a ${Gj['Code glossary'].l} declaring the actor Guest, and the work object Room in the ${Gj['Glossary section'].l} Booking`;
+      const root = project(
+        language(`export const Room = pg.section('Booking').workObject('Room');`),
+      );
+      When`a run whose ${Gj.Step.l} names Guest writes its ${Gj.Report.l}`;
+      await run(root, new GivenReporter(options(root)));
+      const report = readReport(join(root, 'reports'));
+      Then`the ${Gj.Report.l} holds each ${Gj.Term.l} with its kind, definition, section and the line that declared it`;
+      expect(report.glossary?.terms).toEqual([
+        {
+          id: 'guest',
+          kind: 'actor',
+          canonical: 'Guest',
+          definition: {
+            text: 'Person booking a **room**.',
+            parts: [
+              { value: 'Person booking a ' },
+              { term_id: 'room', display: 'room' },
+              { value: '.' },
+            ],
+          },
+          source: { relpath: 'language.ts', line: 4 },
+          section: null,
+          avoid: [],
         },
-        source: { relpath: 'language.ts', line: 4 },
-        section: null,
-        avoid: [],
-      },
-      {
-        id: 'room',
-        kind: 'object',
-        canonical: 'Room',
-        definition: null,
-        source: { relpath: 'language.ts', line: 5 },
-        section: 'Booking',
-        avoid: [],
-      },
-    ]);
-    expect(report.scenarios[0]?.steps[0]?.narration.parts[0]).toEqual({
-      term_id: 'guest',
-      display: 'Guest',
-    });
-  });
+        {
+          id: 'room',
+          kind: 'object',
+          canonical: 'Room',
+          definition: null,
+          source: { relpath: 'language.ts', line: 5 },
+          section: 'Booking',
+          avoid: [],
+        },
+      ]);
+      Then`the ${Gj.Step.l}'s ${Gj['Term ref'].l} resolves to Guest`;
+      expect(report.scenarios[0]?.steps[0]?.narration.parts[0]).toEqual({
+        term_id: 'guest',
+        display: 'Guest',
+      });
+    },
+  );
 
   test('is read afresh when watch mode reruns after the module changes', async () => {
     const root = project(language(''));

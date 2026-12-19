@@ -5,7 +5,7 @@ import { Gj } from '../../../glossary.generated.ts';
 import type { TestModule } from 'vitest/node';
 import type { GivenResult } from '../src/meta.ts';
 import { given } from '../src/plugin.ts';
-import { moduleErrors, runFixtures, runner } from './run-fixtures.ts';
+import { moduleErrors, runFixtures, runner, sharedRuns } from './run-fixtures.ts';
 
 // This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:
 // 5 seconds for a test, 10 for a hook.
@@ -26,11 +26,15 @@ function stepTexts(meta: Record<string, unknown> | undefined): string[] {
   return (result?.recorded?.steps ?? []).map((s) => `${s.phase} ${narrationText(s.narration)}`);
 }
 
+/** A run of runner fixture files, started once however many tests read it. */
+const run = sharedRuns((files) => runFixtures('runner', files, { runner }));
+
 describe('the runner', () => {
+  const files = ['outcomes.test.ts'];
   let byName: Map<string, Record<string, unknown>>;
 
   beforeAll(async () => {
-    byName = results(await runFixtures('runner', ['outcomes.test.ts'], { runner }));
+    byName = results(await run(files));
   });
 
   test('records a passing scenario with its body started', () => {
@@ -42,10 +46,7 @@ describe('the runner', () => {
     expect(stepTexts(byName.get('passes'))).toEqual(['when I buy a coffee', 'then it is served']);
   });
 
-  test('records nothing for a test without scenario', scenario(), () => {
-    Given`a test with ${Gj['Step line'].l.s}, but without scenario() among its options`;
-    When`the test runs`;
-    Then`nothing is recorded for it, so it stays out of the ${Gj.Report.l}`;
+  test('records nothing for a test without scenario', () => {
     expect(byName.get('not a scenario')?.givenResult).toMatchObject({ recorded: null });
   });
 
@@ -54,22 +55,30 @@ describe('the runner', () => {
     expect(stepTexts(byName.get('never starts'))).toEqual(['given a broken machine']);
   });
 
-  test('a failing afterEach after a passing body counts as a teardown error', scenario(), () => {
-    Given`a ${Gj.Scenario.l} whose body passes, and whose afterEach hook throws`;
-    When`the test runs`;
-    Then`the failure is recorded as its teardown's, after a body that started and passed`;
-    expect(byName.get('passes, then its teardown fails')?.givenResult).toMatchObject({
-      bodyStarted: true,
-      errorsBeforeTeardown: 0,
-    });
-  });
+  test(
+    'The runner tells a failing afterEach after a passing body from a failing body',
+    scenario(),
+    async () => {
+      Given`a ${Gj.Scenario.l} whose body passes, and whose afterEach hook throws`;
+      const name = 'passes, then its teardown fails';
+      When`the test runs`;
+      const ran = outcome(await run(files), name);
+      Then`the test fails with the hook's error`;
+      expect(ran.errors).toEqual(['teardown broke']);
+      Then`its record shows a body that started and threw nothing, so the failure is the teardown's`;
+      expect(ran.result).toMatchObject({ bodyStarted: true, errorsBeforeTeardown: 0 });
+    },
+  );
 
-  test('an error in the body drops the then of a When…Then', scenario(), () => {
-    Given`a ${Gj.Scenario.l} whose ${Gj.when_then} wraps a purchase that throws`;
+  test('An error in the body drops the then of a {@when_then}', scenario(), async () => {
+    Given`a ${Gj.Scenario.l} whose body throws after its ${Gj.when_then}`;
+    const name = 'fails in its body';
     When`the test runs`;
-    Then`only its when is recorded, and the error counts as the body's`;
-    expect(byName.get('fails in its body')?.givenResult).toMatchObject({ errorsBeforeTeardown: 1 });
-    expect(stepTexts(byName.get('fails in its body'))).toEqual(['when a customer tries to buy']);
+    const ran = outcome(await run(files), name);
+    Then`only its when is recorded`;
+    expect(ran.steps).toEqual(['when a customer tries to buy']);
+    Then`the error counts as the body's`;
+    expect(ran.result).toMatchObject({ errorsBeforeTeardown: 1 });
   });
 
   test('a retried test records its last attempt', () => {
@@ -95,26 +104,28 @@ describe('the runner', () => {
   });
 });
 
-/** The steps a test recorded and the errors it failed with. */
+/** What Given.js recorded of a test, its steps' texts and the errors it failed with. */
 function outcome(modules: TestModule[], name: string) {
   const testCase = modules.flatMap((m) => [...m.children.allTests()]).find((t) => t.name === name);
+  const meta = testCase?.meta() as Record<string, unknown> | undefined;
   return {
-    steps: stepTexts(testCase?.meta() as Record<string, unknown> | undefined),
+    result: meta?.givenResult as GivenResult | undefined,
+    steps: stepTexts(meta),
     errors: (testCase?.result().errors ?? []).map((e) => e.message),
   };
 }
 
 // One Vitest run for the fixtures of hooks and blocks, whose test names differ.
 describe('hooks and blocks', () => {
+  const files = ['hooks.test.ts', 'shared.test.ts', 'skipped-blocks.test.ts', 'only.test.ts'];
   let modules: TestModule[];
-  const of = (name: string) => outcome(modules, name);
+  const of = (name: string) => {
+    const { steps, errors } = outcome(modules, name);
+    return { steps, errors };
+  };
 
   beforeAll(async () => {
-    modules = await runFixtures(
-      'runner',
-      ['hooks.test.ts', 'shared.test.ts', 'skipped-blocks.test.ts', 'only.test.ts'],
-      { runner },
-    );
+    modules = await run(files);
   });
 
   describe('hooks', () => {
@@ -142,14 +153,13 @@ describe('hooks and blocks', () => {
   });
 
   describe('shared steps', () => {
-    test('a beforeAll in the file leads its scenarios', scenario(), () => {
+    test('A beforeAll at the top of a file leads its scenarios', scenario(), async () => {
       Given`a beforeAll at a test file's top level that records "a coffee machine"`;
+      const name = 'at the top level';
       When`a ${Gj.Scenario.l} in that file runs`;
+      const ran = outcome(await run(files), name);
       Then`its ${Gj.Step.l.s} start with that ${Gj['Shared step'].l}, before its own`;
-      expect(of('at the top level').steps).toEqual([
-        'given a coffee machine',
-        'when I buy a coffee',
-      ]);
+      expect(ran.steps).toEqual(['given a coffee machine', 'when I buy a coffee']);
     });
 
     test('a retried test starts each attempt with the shared steps, once', () => {

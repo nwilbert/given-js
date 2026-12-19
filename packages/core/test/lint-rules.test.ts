@@ -101,7 +101,7 @@ function runner(rule: RuleId) {
 describe('missing-phase', () => {
   const run = runner('missing-phase');
 
-  test('a passed scenario without a When is missing a phase', scenario(), () => {
+  test('A passed scenario without a When is missing a phase', scenario(), () => {
     Given`a passed ${Gj.Scenario.l} whose ${Gj.Step.l.s} have no When ${Gj.Phase.l}`;
     const report = reportOf([
       scenarioOf({ steps: [stepOf('given', 'a kiosk'), stepOf('then', 'it pours')] }),
@@ -142,7 +142,7 @@ describe('missing-phase', () => {
 describe('tag-shadows-term', () => {
   const run = runner('tag-shadows-term');
 
-  test('a tag that derives a term id shadows the term', scenario(), () => {
+  test('A tag that derives a term id shadows the term', scenario(), () => {
     Given`two ${Gj.Scenario.l.s} with the ${Gj.Tag.l} "Glossary", which a ${Gj.Term.l} is named`;
     const glossary = { terms: [termOf('Glossary')] };
     const report = reportOf(
@@ -178,7 +178,7 @@ describe('tag-shadows-term', () => {
 describe('dead-term', () => {
   const run = runner('dead-term');
 
-  test('a term no title and no step refers to is dead', scenario(), () => {
+  test('A term no title and no step refers to is dead', scenario(), () => {
     Given`a ${Gj.Glossary.l} of two ${Gj.Term.l.s}, one of which a ${Gj.Step.l} refers to`;
     const glossary = { terms: [termOf('Guest'), termOf('Booking')] };
     const ref = { term_id: 'guest', display: 'guest' };
@@ -186,7 +186,7 @@ describe('dead-term', () => {
       [scenarioOf({ steps: [stepOf('given', [{ value: 'a ' }, ref])] })],
       glossary,
     );
-    When`the ${Gj['Narration lint'].l} runs with the dead-term rule on`;
+    When`the ${Gj['Narration lint'].l} runs with the \`dead-term\` rule on`;
     const findings = run(report);
     Then`the other ${Gj.Term.l} is a ${Gj['Lint finding'].l} at its line in the glossary`;
     expect(findings).toEqual([
@@ -217,8 +217,8 @@ describe('dead-term', () => {
 describe('unresolved-definition-ref', () => {
   const run = runner('unresolved-definition-ref');
 
-  test('a bold span naming no term is an unresolved definition ref', scenario(), () => {
-    Given`a ${Gj.Term.l} whose definition bolds a name no ${Gj.Term.l} has`;
+  test('A bold span naming no term is an unresolved definition ref', scenario(), () => {
+    Given`a ${Gj.Term.l} whose definition bolds Guest, a ${Gj.Term.l}, and twice Gest, which no ${Gj.Term.l} is named`;
     const glossary = {
       terms: [
         termOf('Guest'),
@@ -232,7 +232,7 @@ describe('unresolved-definition-ref', () => {
     };
     When`the ${Gj['Narration lint'].l} runs`;
     const findings = run(reportOf([], glossary));
-    Then`one ${Gj['Lint finding'].l} names the span, where a ${Gj['Definition ref'].l} resolves`;
+    Then`one ${Gj['Lint finding'].l} names Gest, and none the ${Gj['Definition ref'].l} to Guest`;
     expect(findings).toEqual([
       {
         rule: 'unresolved-definition-ref',
@@ -259,7 +259,7 @@ describe('avoided-word', () => {
     terms: [termOf('Guest', { avoid: ['client (the CRM word)', 'customer'] }), termOf('Visitor')],
   };
 
-  test("step text that uses an avoided word is reported at the step's line", scenario(), () => {
+  test("Step text that uses an avoided word is reported at the step's line", scenario(), () => {
     Given`a ${Gj.Term.l} with the ${Gj['Avoided word'].l} "client"`;
     const step = stepOf('when', 'two Clients check in');
     const report = reportOf([scenarioOf({ steps: [stepOf('given', 'a kiosk'), step] })], glossary);

@@ -16,25 +16,21 @@ describe('uniqueSlugs', () => {
     );
   });
 
-  test('colliding names take their tails, then their parents', scenario(), () => {
+  test('Colliding names take their tails, then their parents', scenario(), () => {
     Given`three ${Gj.Scenario.l.s} whose titles fold to the ${Gj.Slug.l} cart/adds`;
-    Given`two of them sit under web with the tails [a] and [b], and the third under api`;
+    const name = 'cart/adds';
+    Given`two of them sit under web, with the tails [a] and [b], and the third under api, with the tail [a]`;
+    const colliding = new Map([
+      [1, parts(name, ['web'], '[a]', '1')],
+      [2, parts(name, ['web'], '[b]', '2')],
+      [3, parts(name, ['api'], '[a]', '3')],
+    ]);
     When`each gets its ${Gj.Slug.l}`;
-    Then`the two under web take their tails, and the third keeps cart/adds`;
-    const slugs = uniqueSlugs(
-      new Map([
-        [1, parts('cart/adds', ['web'], '[a]', '1')],
-        [2, parts('cart/adds', ['web'], '[b]', '2')],
-        [3, parts('cart/adds', ['api'], '', '3')],
-      ]),
-    );
-    expect(slugs).toEqual(
-      new Map([
-        [1, 'cart/adds[a]'],
-        [2, 'cart/adds[b]'],
-        [3, 'cart/adds'],
-      ]),
-    );
+    const slugs = uniqueSlugs(colliding);
+    Then`the tail [b] alone tells its ${Gj.Scenario.l} apart`;
+    expect(slugs.get(2)).toBe('cart/adds[b]');
+    Then`the two with the tail [a] take their parents too`;
+    expect([slugs.get(1), slugs.get(3)]).toEqual(['web/cart/adds[a]', 'api/cart/adds[a]']);
   });
 
   test('colliding names with equal tails take their parents, innermost first', () => {

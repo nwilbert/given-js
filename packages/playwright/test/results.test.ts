@@ -251,36 +251,40 @@ describe('refusals', () => {
     ]);
   });
 
-  test('a when or then before the test body, and any step after it, is refused', narrated(), () => {
-    Given`a test with a given and a when ${Gj.Step.l} in a beforeEach hook, and a then in an afterEach hook`;
-    const titles = ['Given a cup', 'When I pay', 'Then I leave'];
-    const phases = ['given', 'when', 'then'] as const;
-    const mirrored = Object.fromEntries(
-      titles.map((title, i) => [stepKey(title, { line: 3, column: 1 }), phases[i] ?? 'given']),
-    );
-    const steps = [
-      fakeStep('hook', 'Before Hooks', {
-        steps: [step('Given a cup'), step('When I pay'), step("When the suite's own step")],
-      }),
-      step('When I pay'),
-      fakeStep('hook', 'After Hooks', { steps: [step('Then I leave'), fakeStep('hook', 'x')] }),
-    ];
-    When`the run ends`;
-    const found = refusals({
-      title: 'Paying',
-      results: [
-        fakeResult({ steps }, { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored }),
-      ],
-    });
-    Then`the when and the then are refused: setup narrates given ${Gj.Step.l.s} only, and teardown none`;
-    expect(found).toEqual([
-      expect.stringContaining('a step ("When I pay") before the test body'),
-      expect.stringContaining('a step ("Then I leave") after the test body'),
-    ]);
-  });
+  test(
+    'A when or a then before the test body, and any step after it, is refused',
+    narrated(),
+    () => {
+      Given`a test with a given and a when ${Gj.Step.l} in a beforeEach hook, and a then in an afterEach hook`;
+      const titles = ['Given a cup', 'When I pay', 'Then I leave'];
+      const phases = ['given', 'when', 'then'] as const;
+      const mirrored = Object.fromEntries(
+        titles.map((title, i) => [stepKey(title, { line: 3, column: 1 }), phases[i] ?? 'given']),
+      );
+      const steps = [
+        fakeStep('hook', 'Before Hooks', {
+          steps: [step('Given a cup'), step('When I pay'), step("When the suite's own step")],
+        }),
+        step('When I pay'),
+        fakeStep('hook', 'After Hooks', { steps: [step('Then I leave'), fakeStep('hook', 'x')] }),
+      ];
+      When`the run ends`;
+      const found = refusals({
+        title: 'Paying',
+        results: [
+          fakeResult({ steps }, { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored }),
+        ],
+      });
+      Then`the when and the then are refused: setup narrates given ${Gj.Step.l.s} only, and teardown none`;
+      expect(found).toEqual([
+        expect.stringContaining('a step ("When I pay") before the test body'),
+        expect.stringContaining('a step ("Then I leave") after the test body'),
+      ]);
+    },
+  );
 
-  test("a scenario under Playwright's own test is refused", narrated(), () => {
-    Given`a ${Gj.Scenario.l} whose test comes from @playwright/test, so no ${Gj['Automatic fixture'].l} recorded it`;
+  test("A scenario under Playwright's own `test` is refused", narrated(), () => {
+    Given`a ${Gj.Scenario.l} whose test comes from \`@playwright/test\`, so no ${Gj['Automatic fixture'].l} recorded it`;
     const unrecorded = (status: 'passed' | 'failed') => [fakeResult({ status }, null)];
     When`it passes`.Then`the run is refused, naming the import it needs`;
     expect(refusals({ title: 'Paying', results: unrecorded('passed') })).toEqual([

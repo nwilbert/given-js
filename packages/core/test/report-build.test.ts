@@ -143,58 +143,84 @@ describe('buildReport', () => {
     });
   });
 
-  test('a title declared twice in one block gets (2), with a warning', scenario(), () => {
+  test('A title declared twice in one block gets (2), with a warning', scenario(), () => {
     Given`two ${Gj.Scenario.l.s} declared with the ${Gj['Scenario title'].l} "Buying a coffee" in one ${Gj.Block.l}`;
     const twice = [result(), result({ meta: { ...result().meta, scenarioId: 's2' } })];
     When`the ${Gj.Report.l} is built`;
     const { report, warnings } = buildReport(twice, context);
     Then`the later one reports as "Buying a coffee (2)"`;
-    Then`the run warns about the repeat`;
     expect(report.scenarios.map((s) => s.id)).toEqual([
       'tests/coffee.test.ts > Coffee machine > Buying a coffee',
       'tests/coffee.test.ts > Coffee machine > Buying a coffee (2)',
     ]);
     expect(report.scenarios[1]?.narration.text).toBe('Buying a coffee (2)');
-    expect(warnings.join('\n')).toContain('Buying a coffee');
     expect(validateReport(report)).toEqual([]);
+    Then`the run warns about the repeat`;
+    expect(warnings).toEqual([
+      '"tests/coffee.test.ts > Coffee machine > Buying a coffee" is declared 2 times in one block; the later one reports as "Buying a coffee (2)".',
+    ]);
   });
 
-  test('reports each test.for case as a per-case scenario', () => {
-    const { report } = buildReport(
-      [
+  test(
+    'A `test.for` that declines the group reports each case as a per-case scenario',
+    scenario(),
+    () => {
+      Given`three ${Gj.Case.l.s} of a ${Gj['Parameterized scenario'].l} with \`groupCases: false\`, the last two with one ${Gj.Row.l}`;
+      const results = [
         caseResult({ euros: '1', served: false }, 'a-euro-short'),
         caseResult({ euros: '2', served: true }, null),
         caseResult({ euros: '2', served: true }, null),
-      ],
-      context,
-    );
-    expect(report.scenarios.map((s) => [s.id, s.narration.text, s.case_identity, s.slug])).toEqual([
-      [
-        'tests/coffee.test.ts > Coffee machine > Paying $euros',
-        'Paying 1',
-        {
-          id: 'a-euro-short',
-          node_id: 'tests/coffee.test.ts > Coffee machine > Paying 1 [a-euro-short]',
-        },
-        'coffee/paying-euros[a-euro-short]',
-      ],
-      [
-        'tests/coffee.test.ts > Coffee machine > Paying $euros',
-        'Paying 2',
-        { id: '2, true', node_id: 'tests/coffee.test.ts > Coffee machine > Paying 2 [2, true]' },
-        'coffee/paying-euros[2,-true]',
-      ],
-      [
-        'tests/coffee.test.ts > Coffee machine > Paying $euros',
-        'Paying 2',
-        {
-          id: '2, true (2)',
-          node_id: 'tests/coffee.test.ts > Coffee machine > Paying 2 [2, true (2)]',
-        },
-        'coffee/paying-euros[2,-true-(2)]',
-      ],
+      ];
+      When`the ${Gj.Report.l} is built`;
+      const { report } = buildReport(results, context);
+      Then`each ${Gj.Case.l} is a ${Gj['Per-case scenario'].l} without a ${Gj['Parameter table'].l}, titled with its own values`;
+      expect(report.scenarios.map((s) => [s.narration.text, s.parameters])).toEqual([
+        ['Paying 1', null],
+        ['Paying 2', null],
+        ['Paying 2', null],
+      ]);
+      expect(validateReport(report)).toEqual([]);
+      Then`each carries its ${Gj['Case ID'].l}, custom or the runner's, and a repeat takes (2)`;
+      expect(report.scenarios.map((s) => [s.id, s.case_identity, s.slug])).toEqual([
+        [
+          'tests/coffee.test.ts > Coffee machine > Paying $euros',
+          {
+            id: 'a-euro-short',
+            node_id: 'tests/coffee.test.ts > Coffee machine > Paying 1 [a-euro-short]',
+          },
+          'coffee/paying-euros[a-euro-short]',
+        ],
+        [
+          'tests/coffee.test.ts > Coffee machine > Paying $euros',
+          { id: '2, true', node_id: 'tests/coffee.test.ts > Coffee machine > Paying 2 [2, true]' },
+          'coffee/paying-euros[2,-true]',
+        ],
+        [
+          'tests/coffee.test.ts > Coffee machine > Paying $euros',
+          {
+            id: '2, true (2)',
+            node_id: 'tests/coffee.test.ts > Coffee machine > Paying 2 [2, true (2)]',
+          },
+          'coffee/paying-euros[2,-true-(2)]',
+        ],
+      ]);
+    },
+  );
+
+  test("A step's attachment and substitutions reach the report with it", scenario(), () => {
+    Given`a ${Gj.Scenario.l} whose when ${Gj.Step.l} carries the ${Gj.Attachment.l} State, and whose then ${Gj.Step.l} substitutes 2 euros`;
+    const recordedScenario = result();
+    When`the ${Gj.Report.l} is built`;
+    const { report } = buildReport([recordedScenario], context);
+    const [when, then] = report.scenarios[0]?.steps ?? [];
+    Then`the when ${Gj.Step.l} holds the ${Gj.Attachment.l}, as JSON`;
+    expect(when?.attachments).toEqual([{ label: 'State', content: '{}', content_type: 'json' }]);
+    Then`the then ${Gj.Step.l} shows 2 as a value of its own, between its texts`;
+    expect(then?.narration.parts).toEqual([
+      { value: 'I pay ' },
+      { rendered: '2' },
+      { value: ' €' },
     ]);
-    expect(validateReport(report)).toEqual([]);
   });
 
   test('folds titles to slugs keeping letters of every script', () => {

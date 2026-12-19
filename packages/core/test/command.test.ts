@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { Given, scenario, Then, When } from '@given-js/vitest';
+import { cases, Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { CommandAdapter, GlossaryConfig } from '../src/command/glossary.ts';
 import type { GlossaryOption } from '../src/glossary/option.ts';
@@ -121,13 +121,13 @@ describe('npx given glossary', () => {
   });
 
   test(
-    'reads a Playwright config through the Playwright adapter the project installs',
+    '`given glossary` reads a Playwright config through the Playwright adapter the project installs',
     scenario(),
     async () => {
       Given`a project with both adapters, run through the ${Gj['Given command'].l} of the Vitest one`;
       Given`only a Playwright config, whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s}`;
       const root = project(['playwright.config.ts'], { playwright: generating('pg.ts') });
-      When`the ${Gj['Given command'].l} runs as given glossary`;
+      When`the ${Gj['Given command'].l} runs as \`given glossary\``;
       const result = await given(root, ['glossary']);
       Then`it writes the module the ${Gj.Reporter.l} would, importing from the Playwright adapter`;
       expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
@@ -172,7 +172,7 @@ describe('npx given glossary', () => {
   });
 
   test(
-    'passes over a config it finds that uses no Given.js, beside one that does',
+    '`given glossary` passes over a config that uses no Given.js, beside one that does',
     scenario(),
     async () => {
       Given`a project with both adapters, and a Vitest config without the ${Gj.Plugin.l}`;
@@ -180,7 +180,7 @@ describe('npx given glossary', () => {
       const root = project(['vitest.config.ts', 'playwright.config.ts'], {
         playwright: generating('pg.ts'),
       });
-      When`the ${Gj['Given command'].l} runs as given glossary`;
+      When`the ${Gj['Given command'].l} runs as \`given glossary\``;
       const result = await given(root, ['glossary'], reader(WITHOUT_GIVEN));
       Then`it writes the module the ${Gj.Reporter.l} would`;
       expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
@@ -229,12 +229,12 @@ describe('npx given glossary', () => {
   });
 
   test(
-    "refuses a runner's option where it reads no config of that runner",
+    "`given glossary` refuses a runner's option where it reads no config of that runner",
     scenario(),
     async () => {
       Given`a project with both adapters, and only a Playwright config`;
       const root = project(['playwright.config.ts'], { playwright: generating('pg.ts') });
-      When`the ${Gj['Given command'].l} runs as given glossary with Vitest's --configLoader`;
+      When`the ${Gj['Given command'].l} runs as \`given glossary\` with Vitest's \`--configLoader\``;
       const result = await given(root, ['glossary', '--configLoader', 'native']);
       Then`it fails, naming the runner the option is for, and writes nothing`;
       expect(result).toEqual({
@@ -392,11 +392,21 @@ describe('npx given skills install', () => {
     });
   });
 
-  test('installs into .claude/skills by default', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'given-command-'));
-    expect((await given(root, ['skills', 'install'])).code).toBe(0);
-    expect(existsSync(join(root, '.claude', 'skills', 'given-js-example', 'SKILL.md'))).toBe(true);
-  });
+  test(
+    '`given skills install` copies the bundled skills into `.claude/skills`',
+    scenario(),
+    async () => {
+      Given`a project without the bundled skills`;
+      const root = mkdtempSync(join(tmpdir(), 'given-command-'));
+      When`the ${Gj['Given command'].l} runs as \`given skills install\``;
+      const result = await given(root, ['skills', 'install']);
+      Then`it writes each bundled skill into \`.claude/skills\``;
+      expect(result.code).toBe(0);
+      expect(existsSync(join(root, '.claude', 'skills', 'given-js-example', 'SKILL.md'))).toBe(
+        true,
+      );
+    },
+  );
 
   test('needs no other adapter, even one whose command entry fails to load', async () => {
     const root = project([], { installed: 'without command' });
@@ -431,17 +441,21 @@ describe('npx given skills install', () => {
 });
 
 describe('npx given report, citations and delta', () => {
-  test('given report has pytest-given render the report', scenario(), async () => {
-    Given`a ${Gj.Report.l} that Given.js wrote`;
-    vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" "${fakePytestGiven}"`);
-    const root = mkdtempSync(join(tmpdir(), 'given-command-'));
-    When`the ${Gj['Given command'].l} runs as given report, with options of pytest-given's`;
-    const args = ['report', 'report.json', '--theme', 'dark', '-o', 'report.html'];
-    const result = await given(root, args);
-    Then`pytest-given's report command gets every argument as written`;
-    expect(result).toEqual({ code: 0, stdout: '', stderr: '' });
-    expect(readFileSync(join(root, 'report.html'), 'utf8')).toBe(args.join(' '));
-  });
+  test.for(cases([{ command: 'report' }, { command: 'citations' }, { command: 'delta' }]))(
+    'The {@Given command.l} hands $command to pytest-given with every argument as written',
+    scenario(),
+    async ({ command }) => {
+      Given`a pytest-given that writes out the arguments it gets`;
+      vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" "${fakePytestGiven}"`);
+      const root = mkdtempSync(join(tmpdir(), 'given-command-'));
+      When`the ${Gj['Given command'].l} runs as given ${command}, with arguments for pytest-given`;
+      const args = [command, 'report.json', '--theme', 'dark', '-o', 'out.txt'];
+      const result = await given(root, args);
+      Then`pytest-given's command of that name gets every argument as written`;
+      expect(result).toEqual({ code: 0, stdout: '', stderr: '' });
+      expect(readFileSync(join(root, 'out.txt'), 'utf8')).toBe(args.join(' '));
+    },
+  );
 
   test.for(['report', 'citations', 'delta'])('%s exits as pytest-given does', async (command) => {
     vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" -e "process.exit(3)"`);

@@ -97,15 +97,16 @@ describe('writeReport', () => {
 
 describe('requestedOutput', () => {
   test(
-    'GIVEN_OUTPUT moves the report of one run away from the configured output',
+    '`GIVEN_OUTPUT` moves the report of one run away from the configured output',
     scenario(),
     () => {
-      Given`a ${Gj.Reporter.l} whose output option is reports/given`;
-      Given`a run with GIVEN_OUTPUT naming another directory`;
-      When`the ${Gj.Reporter.l} asks where the ${Gj.Report.l} goes`;
+      Given`a ${Gj.Reporter.l} whose output option is \`reports/given\``;
+      const configured = 'reports/given';
+      Given`a run with \`GIVEN_OUTPUT\` naming another directory`;
       vi.stubEnv('GIVEN_OUTPUT', 'from-env');
-      const output = requestedOutput('reports/given');
-      Then`it goes into the directory GIVEN_OUTPUT names`;
+      When`the ${Gj.Reporter.l} asks where the ${Gj.Report.l} goes`;
+      const output = requestedOutput(configured);
+      Then`it goes into the directory \`GIVEN_OUTPUT\` names`;
       expect(output).toBe('from-env');
     },
   );

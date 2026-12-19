@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { GivenError } from '../src/errors.ts';
-import type { RawFinding } from '../src/lint/catalog.ts';
+import { DEFAULTS, type RawFinding, RULES } from '../src/lint/catalog.ts';
 import { applyConfig, checkLint, lintConfig, lintEnabled } from '../src/lint/config.ts';
 
 const VITEST = ' > ';
@@ -18,14 +18,18 @@ function finding(overrides: Partial<RawFinding> = {}): RawFinding {
 }
 
 describe('severities', () => {
-  test("a rule's severity overrides its default", scenario(), () => {
+  test("A lint rule's configured severity overrides its default", scenario(), () => {
     Given`a ${Gj['Lint rule'].l} set to warn where its default ${Gj.Severity.l} is off`;
     const option = { rules: { 'dead-term': 'warn' } } as const;
     When`the lint option is read`;
     const config = lintConfig(option, VITEST);
-    Then`the rule fires at warn, and the other rules keep their defaults`;
+    Then`the rule runs at warn`;
     expect(config.severities['dead-term']).toBe('warn');
-    expect(config.severities['missing-phase']).toBe('warn');
+    Then`every other rule keeps its default`;
+    const others = RULES.filter((rule) => rule !== 'dead-term');
+    expect(others.map((rule) => config.severities[rule])).toEqual(
+      others.map((rule) => DEFAULTS[rule]),
+    );
   });
 
   test('a finding of a rule set off is dropped', () => {
@@ -40,8 +44,8 @@ describe('severities', () => {
 });
 
 describe('ignore entries', () => {
-  test('an ignore entry that suppresses nothing is a stale-ignore error', scenario(), () => {
-    Given`an ignore entry for ${Gj['Lint finding'].l.s} of the dead-term rule`;
+  test('An ignore entry that suppresses nothing is a `stale-ignore` error', scenario(), () => {
+    Given`an ignore entry for ${Gj['Lint finding'].l.s} of the \`dead-term\` rule`;
     const config = lintConfig({ ignore: ['dead-term: legacy-*'] }, VITEST);
     When`the ${Gj['Narration lint'].l} finds nothing`;
     const findings = applyConfig([], config);

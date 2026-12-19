@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Given, scenario, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { TitlePiece } from '../src/capture.ts';
 import { parseShownTitle, parseTitle } from '../src/grouping/title.ts';
@@ -72,14 +72,17 @@ describe('a title with placeholders', () => {
     );
   });
 
-  test('a token naming no row key fails the run', scenario(), () => {
+  test('A title token that names no row key fails the run', scenario(), () => {
     Given`a ${Gj['Parameterized scenario'].l} whose only ${Gj['Row key'].l} is euros`;
-    When`its ${Gj['Scenario title'].l} holds the ${Gj['Title token'].l} $cents`;
-    Then`the run fails, naming the token and the ${Gj['Row key'].l.s} there are`;
-    expect(() => placeheld('Paying $cents', ['euros'])).toThrow(
+    const rowKeys = ['euros'];
+    When`its ${Gj['Scenario title'].l}, "Paying $cents", is read`
+      .Then`the run fails, naming the ${Gj['Title token'].l} and the ${Gj['Row key'].l.s} there are`;
+    expect(() => placeheld('Paying $cents', rowKeys)).toThrow(
       '$cents in the title "Paying $cents" names no row key (euros).',
     );
-    Then`a ${Gj['Boolean phrase']} token naming no ${Gj['Row key'].l} fails the run alike`;
+  });
+
+  test('a phrase token naming no row key fails the run alike', () => {
     expect(() => placeheld('the coffee {hot:hot|iced}', ['served'])).toThrow(
       '{hot:hot|iced} in the title "the coffee {hot:hot|iced}" names no row key (served).',
     );

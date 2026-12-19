@@ -72,18 +72,20 @@ describe('a config with several projects', () => {
 });
 
 test(
-  'a project without the plugin runs beside the one with it, which alone records',
+  'A Vitest project without the plugin runs beside one with it, which alone records',
   { timeout: 60_000, ...scenario() },
   async () => {
-    Given`a config with two Vitest projects, the ${Gj.Plugin.l} in only one of them`;
+    Given`a config with two Vitest ${Gj.Project.l.s}, the ${Gj.Plugin.l} in only one of them`;
+    const config = oneRecording;
     const output = temp();
-    When`vitest runs them both`;
-    const { code, stderr } = await runNode(oneRecording, vitestCli('run', '--reporter=dot'), {
+    When`\`vitest run\` runs them both`;
+    const { code, stderr } = await runNode(config, vitestCli('run', '--reporter=dot'), {
       GIVEN_OUTPUT: output,
     });
-    Then`the run passes, and the project with the ${Gj.Plugin.l} alone writes a ${Gj.Report.l}`;
+    Then`the run passes`;
     expect(stderr).not.toContain('Given.js');
     expect(code).toBe(0);
+    Then`the ${Gj.Project.l} with the ${Gj.Plugin.l} alone writes a ${Gj.Report.l}`;
     expect(scenarioIds(join(output, 'narrated', 'report.json'))).toEqual([
       'test/fixtures/one-recording/narrated.test.ts > Buying a coffee',
     ]);

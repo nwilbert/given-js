@@ -107,20 +107,26 @@ describe('the reporter', () => {
 describe('the narration lint', () => {
   const failing = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
 
-  test('an error finding fails the run, and a merge by throwing', scenario(), async () => {
-    Given`a passed ${Gj.Scenario.l} without ${Gj.Step.l.s}, and missing-phase set to error`;
-    When`the ${Gj.Reporter.l} ends the run, and a merge of shards`;
-    const status = await run(reporterOf({ lint: failing }));
-    const merge = await run(reporterOf({ lint: failing, _mode: 'merge' })).then(
-      () => null,
-      (error: unknown) => error,
-    );
-    Then`the run fails after the ${Gj.Report.l} is written, and the merge throws`;
-    expect(status).toEqual({ status: 'failed' });
-    expect(written()).toBe(true);
-    expect(merge).toBeInstanceOf(Error);
-    expect((merge as Error).message).toBe('the narration lint found errors.');
-  });
+  test(
+    'An error finding fails the Playwright run, and a merge by throwing',
+    scenario(),
+    async () => {
+      Given`a passed ${Gj.Scenario.l} without ${Gj.Step.l.s}, and \`missing-phase\` set to error`;
+      When`the ${Gj.Reporter.l} ends the run, and a merge of ${Gj.Shard.l.s}`;
+      const status = await run(reporterOf({ lint: failing }));
+      const merge = await run(reporterOf({ lint: failing, _mode: 'merge' })).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      Then`the run fails`;
+      expect(status).toEqual({ status: 'failed' });
+      Then`the ${Gj.Report.l} is still written`;
+      expect(written()).toBe(true);
+      Then`the merge throws, saying the lint found errors`;
+      expect(merge).toBeInstanceOf(Error);
+      expect((merge as Error).message).toBe('the narration lint found errors.');
+    },
+  );
 
   test('a warning prints the summary and leaves the run passing', async () => {
     expect(await run(reporterOf({ lint: { enabled: true } }))).toBeUndefined();

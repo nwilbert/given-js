@@ -21,7 +21,7 @@ import { given } from '../src/plugin.ts';
 import { RUNNER } from '../src/projects.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
 import { readReport } from '../../../test/golden.ts';
-import { runFixtures, runner } from './run-fixtures.ts';
+import { runFixtures, runner, sharedRuns } from './run-fixtures.ts';
 
 // This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:
 // 5 seconds for a test, 10 for a hook.
@@ -97,19 +97,25 @@ describe('the narration lint', () => {
     }
   }
 
-  test('an error finding fails the run after the report is written', scenario(), async () => {
-    Given`a passed ${Gj.Scenario.l} without a When ${Gj.Step.l}, and missing-phase set to error`;
-    const lint = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
-    When`the ${Gj.Reporter.l} ends the run`;
-    const { logs, exitCode, written } = await linted(lint);
-    Then`it prints the ${Gj['Lint finding'].l}, writes the ${Gj.Report.l} and fails the run`;
-    expect(logs).toEqual([
-      'Given.js: narration lint (1 finding, 1 error)',
-      'ERROR missing-phase  lint.test.ts > serves without being asked  missing: When (lint.test.ts:4)',
-    ]);
-    expect(written).not.toBeNull();
-    expect(exitCode).toBe(1);
-  });
+  test(
+    'An error finding fails the Vitest run, which still writes its report',
+    scenario(),
+    async () => {
+      Given`a passed ${Gj.Scenario.l} without a When ${Gj.Step.l}, and \`missing-phase\` set to error`;
+      const lint = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
+      When`the ${Gj.Reporter.l} ends the run`;
+      const { logs, exitCode, written } = await linted(lint);
+      Then`it prints the ${Gj['Lint finding'].l}`;
+      expect(logs).toEqual([
+        'Given.js: narration lint (1 finding, 1 error)',
+        'ERROR missing-phase  lint.test.ts > serves without being asked  missing: When (lint.test.ts:4)',
+      ]);
+      Then`it writes the ${Gj.Report.l}`;
+      expect(written).not.toBeNull();
+      Then`the run fails`;
+      expect(exitCode).toBe(1);
+    },
+  );
 
   test('a warning prints and leaves the run passing; off, nothing prints', async () => {
     const warned = await linted({ enabled: true });
@@ -132,24 +138,27 @@ describe('the narration lint', () => {
 });
 
 describe('the reporter', () => {
+  /** The report of a run of runner fixture files, written once however many tests read it. */
+  const reported = sharedRuns(report);
   let written: Report;
 
   beforeAll(async () => {
-    written = await report(['outcomes.test.ts', 'statuses.test.ts']);
+    written = await reported(['outcomes.test.ts', 'statuses.test.ts']);
   });
 
   test('writes a schema-valid report', () => {
     expect(validateReport(written)).toEqual([]);
   });
 
-  test('maps each outcome to a status', scenario(), () => {
-    Given`${Gj.Scenario.l.s} that pass, fail, fail in a hook, are skipped, to do, or test.fails`;
+  test('The reporter gives each outcome the status pytest-given names', scenario(), async () => {
+    Given`${Gj.Scenario.l.s} that pass, fail, fail in a hook, are skipped, to do, or \`test.fails\``;
+    const files = ['outcomes.test.ts', 'statuses.test.ts'];
     When`the ${Gj.Reporter.l} has built the ${Gj.Report.l} of their run`;
-    Then`each has the ${Gj.Status.l} pytest-given names: passed, failed, error, skipped or xfailed`;
-    Then`a test.fails that passes is failed, and a todo or a skip with a note keeps its reason`;
+    const report = await reported(files);
     const status = Object.fromEntries(
-      written.scenarios.map((s) => [s.case_identity?.node_id ?? s.id, [s.status, s.reason]]),
+      report.scenarios.map((s) => [s.case_identity?.node_id ?? s.id, [s.status, s.reason]]),
     );
+    Then`each has the ${Gj.Status.l} pytest-given names: passed, failed, error, skipped or xfailed`;
     expect(status).toMatchObject({
       'outcomes.test.ts > passes': ['passed', null],
       'outcomes.test.ts > a failing beforeEach > never starts': ['error', null],
@@ -158,11 +167,15 @@ describe('the reporter', () => {
       'outcomes.test.ts > passes on its retry': ['passed', null],
       'outcomes.test.ts > rows > Paying $euros': ['passed', null],
       'statuses.test.ts > expected to fail, and fails': ['xfailed', null],
-      'statuses.test.ts > expected to fail, but passes': ['failed', null],
       'statuses.test.ts > skipped': ['skipped', null],
+      'statuses.test.ts > a failing beforeAll > never runs': ['error', null],
+    });
+    Then`a \`test.fails\` that passes is failed`;
+    expect(status['statuses.test.ts > expected to fail, but passes']).toEqual(['failed', null]);
+    Then`a todo, and a skip with a note, keep their reason`;
+    expect(status).toMatchObject({
       'statuses.test.ts > to do': ['skipped', 'todo'],
       'statuses.test.ts > skips itself': ['skipped', 'not today'],
-      'statuses.test.ts > a failing beforeAll > never runs': ['error', null],
     });
   });
 
@@ -189,8 +202,15 @@ describe('the reporter', () => {
     expect(cyclic.scenarios[0]?.error?.message).toBe('sold out');
   });
 
-  test('leaves out tests without scenario', () => {
-    expect(written.scenarios.map((s) => s.id)).not.toContain('outcomes.test.ts > not a scenario');
+  test('A test without `scenario()` stays out of the report', scenario(), async () => {
+    Given`a test with ${Gj['Step line'].l.s}, but without \`scenario()\` among its options`;
+    const files = ['outcomes.test.ts', 'statuses.test.ts'];
+    When`the ${Gj.Reporter.l} has built the ${Gj.Report.l} of its run`;
+    const report = await reported(files);
+    Then`the ${Gj.Report.l} holds no ${Gj.Scenario.l} of it, beside the ones of the tests with \`scenario()\``;
+    const ids = report.scenarios.map((s) => s.id);
+    expect(ids).not.toContain('outcomes.test.ts > not a scenario');
+    expect(ids).toContain('outcomes.test.ts > passes');
   });
 
   test('records the error of a failed scenario', () => {
@@ -317,21 +337,25 @@ describe('the reporter at the edges of a run', () => {
     ]);
   });
 
-  test('orders the scenarios by test file, whichever file finished first', scenario(), async () => {
-    Given`two test files, outcomes.test.ts and statuses.test.ts`;
-    const modules = await runFixtures('runner', ['outcomes.test.ts', 'statuses.test.ts'], {
-      runner,
-    });
-    When`Vitest hands them to the ${Gj.Reporter.l} with statuses.test.ts first`;
-    const reversed = [...modules].sort((a, b) => b.moduleId.localeCompare(a.moduleId));
-    const output = outputDir();
-    await endRun(new GivenReporter({ output }), reversed);
-    Then`the ${Gj.Report.l} holds the ${Gj.Scenario.l.s} of outcomes.test.ts first`;
-    const files = readReport(output).scenarios.map((s) => s.id.split(' > ')[0]);
-    expect(files.indexOf('statuses.test.ts')).toBeGreaterThan(
-      files.lastIndexOf('outcomes.test.ts'),
-    );
-  });
+  test(
+    'The report orders its scenarios by test file, whichever finished first',
+    scenario(),
+    async () => {
+      Given`two test files, \`outcomes.test.ts\` and \`statuses.test.ts\``;
+      const modules = await runFixtures('runner', ['outcomes.test.ts', 'statuses.test.ts'], {
+        runner,
+      });
+      When`Vitest hands them to the ${Gj.Reporter.l} with \`statuses.test.ts\` first`;
+      const reversed = [...modules].sort((a, b) => b.moduleId.localeCompare(a.moduleId));
+      const output = outputDir();
+      await endRun(new GivenReporter({ output }), reversed);
+      Then`the ${Gj.Report.l} holds the ${Gj.Scenario.l.s} of \`outcomes.test.ts\` first`;
+      const files = readReport(output).scenarios.map((s) => s.id.split(' > ')[0]);
+      expect(files.indexOf('statuses.test.ts')).toBeGreaterThan(
+        files.lastIndexOf('outcomes.test.ts'),
+      );
+    },
+  );
 
   test("logs the report's warnings", async () => {
     const modules = await runFixtures('runner', ['twice.test.ts'], { runner });

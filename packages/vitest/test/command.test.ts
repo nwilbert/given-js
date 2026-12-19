@@ -53,21 +53,25 @@ const withModule: GivenOptions = {
 const glossaryArgs = ['glossary', '--configLoader', 'native'];
 
 describe('npx given glossary', () => {
-  test('writes the module', scenario(), async () => {
-    Given`a Vitest config whose ${Gj.Plugin.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
-    const root = project(withModule);
-    When`the ${Gj['Given command'].l} runs as given glossary`;
-    const result = await given(root, glossaryArgs);
-    Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}`;
-    expect(result).toEqual({
-      code: 0,
-      stdout: 'Given.js: wrote tests/pg.generated.ts.\n',
-      stderr: '',
-    });
-    expect(readFileSync(join(root, 'tests', 'pg.generated.ts'), 'utf8')).toContain(
-      "  Guest: term('Guest'),\n",
-    );
-  });
+  test(
+    '`given glossary` writes the module of term handles a Vitest config generates',
+    scenario(),
+    async () => {
+      Given`a Vitest config whose ${Gj.Plugin.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
+      const root = project(withModule);
+      When`the ${Gj['Given command'].l} runs as \`given glossary\``;
+      const result = await given(root, glossaryArgs);
+      Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}`;
+      expect(result).toEqual({
+        code: 0,
+        stdout: 'Given.js: wrote tests/pg.generated.ts.\n',
+        stderr: '',
+      });
+      expect(readFileSync(join(root, 'tests', 'pg.generated.ts'), 'utf8')).toContain(
+        "  Guest: term('Guest'),\n",
+      );
+    },
+  );
 
   test('--config names another config file', async () => {
     const root = project(null);

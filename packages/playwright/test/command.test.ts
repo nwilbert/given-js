@@ -38,21 +38,25 @@ const withModule: GivenOptions = {
 };
 
 describe('npx given glossary', () => {
-  test('writes the module the Playwright reporter generates', scenario(), async () => {
-    Given`a Playwright config whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
-    const root = project(withReporter(withModule));
-    When`the ${Gj['Given command'].l} that @given-js/playwright installs runs as given glossary`;
-    const result = await given(root, ['glossary']);
-    Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}, imported from @given-js/playwright`;
-    expect(result).toEqual({
-      code: 0,
-      stdout: 'Given.js: wrote tests/pg.generated.ts.\n',
-      stderr: '',
-    });
-    const module = readFileSync(join(root, 'tests', 'pg.generated.ts'), 'utf8');
-    expect(module).toContain("import { term } from '@given-js/playwright';");
-    expect(module).toContain("  Guest: term('Guest'),\n");
-  });
+  test(
+    '`given glossary` writes the module of term handles a Playwright config generates',
+    scenario(),
+    async () => {
+      Given`a Playwright config whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
+      const root = project(withReporter(withModule));
+      When`the ${Gj['Given command'].l} that \`@given-js/playwright\` installs runs as \`given glossary\``;
+      const result = await given(root, ['glossary']);
+      Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}, imported from \`@given-js/playwright\``;
+      expect(result).toEqual({
+        code: 0,
+        stdout: 'Given.js: wrote tests/pg.generated.ts.\n',
+        stderr: '',
+      });
+      const module = readFileSync(join(root, 'tests', 'pg.generated.ts'), 'utf8');
+      expect(module).toContain("import { term } from '@given-js/playwright';");
+      expect(module).toContain("  Guest: term('Guest'),\n");
+    },
+  );
 
   test('resolves the glossary against the directory of the config --config names', async () => {
     const root = temp('command');

@@ -50,6 +50,22 @@ export async function runFixtures(
   return modules;
 }
 
+/**
+ * `start` run once per list of fixture files, however many tests ask for it: a scenario's `When`
+ * awaits the run it narrates, and the plain tests beside it read the same one.
+ */
+export function sharedRuns<T>(
+  start: (files: string[]) => Promise<T>,
+): (files: string[]) => Promise<T> {
+  const runs = new Map<string, Promise<T>>();
+  return (files) => {
+    const key = files.join('\n');
+    const run = runs.get(key) ?? start(files);
+    runs.set(key, run);
+    return run;
+  };
+}
+
 export function moduleErrors(modules: TestModule[], file: string): string[] {
   const module = modules.find((m) => m.moduleId.replaceAll('\\', '/').endsWith(file));
   return (module?.errors() ?? []).map((e) => e.message);

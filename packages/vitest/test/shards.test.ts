@@ -43,14 +43,14 @@ describe('sharded runs', () => {
   });
 
   test(
-    'merged shards write the report an unsharded run writes',
+    'Merged Vitest shards write the report an unsharded run writes',
     { timeout: 120_000, ...scenario() },
     async () => {
-      Given`a suite of two ${Gj.Scenario.l.s} run as two shards, each writing a blob`;
+      Given`a suite of two ${Gj.Scenario.l.s} run as two ${Gj.Shard.l.s}, each writing a blob`;
       const blobs = temp();
       await shard(1, blobs, temp());
       await shard(2, blobs, temp());
-      When`vitest --merge-reports merges the blobs`;
+      When`\`vitest --merge-reports\` merges the blobs`;
       const merged = temp();
       const stdout = await run(merged, 'run', '--merge-reports', blobs, '--reporter=dot');
       Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;

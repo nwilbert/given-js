@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-19T13:21:08.395Z",
+    "timestamp": "2026-12-19T14:18:23.755Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "c15ac97318b0febfb8edff67433cc5a512a36cd6",
+    "commit_sha": "fdb3ec9165c0a9cf9cb9d127f0c782724bbbfced",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -33,9 +33,9 @@
   },
   "scenarios": [
     {
-      "id": "packages/core/test/command.test.ts > npx given glossary > reads a Playwright config through the Playwright adapter the project installs",
+      "id": "packages/core/test/command.test.ts > npx given glossary > `given glossary` reads a Playwright config through the Playwright adapter the project installs",
       "narration": {
-        "text": "reads a Playwright config through the Playwright adapter the project installs",
+        "text": "`given glossary` reads a Playwright config through the Playwright adapter the project installs",
         "parts": []
       },
       "suite": [
@@ -46,10 +46,10 @@
         "npx given glossary"
       ],
       "case_identity": null,
-      "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
+      "slug": "command/given-glossary-reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 13,
+      "duration_ms": 14,
       "steps": [
         {
           "phase": "given",
@@ -102,7 +102,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the given command runs as given glossary",
+            "text": "the given command runs as `given glossary`",
             "parts": [
               {
                 "value": "the "
@@ -112,7 +112,7 @@
                 "display": "given command"
               },
               {
-                "value": " runs as given glossary"
+                "value": " runs as `given glossary`"
               }
             ]
           },
@@ -155,9 +155,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/command.test.ts > npx given glossary > passes over a config it finds that uses no Given.js, beside one that does",
+      "id": "packages/core/test/command.test.ts > npx given glossary > `given glossary` passes over a config that uses no Given.js, beside one that does",
       "narration": {
-        "text": "passes over a config it finds that uses no Given.js, beside one that does",
+        "text": "`given glossary` passes over a config that uses no Given.js, beside one that does",
         "parts": []
       },
       "suite": [
@@ -168,10 +168,10 @@
         "npx given glossary"
       ],
       "case_identity": null,
-      "slug": "command/passes-over-a-config-it-finds-that-uses-no-given-js-beside-one-that-does",
+      "slug": "command/given-glossary-passes-over-a-config-that-uses-no-given-js-beside-one-that-does",
       "tags": [],
       "status": "passed",
-      "duration_ms": 10,
+      "duration_ms": 11,
       "steps": [
         {
           "phase": "given",
@@ -221,7 +221,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the given command runs as given glossary",
+            "text": "the given command runs as `given glossary`",
             "parts": [
               {
                 "value": "the "
@@ -231,7 +231,7 @@
                 "display": "given command"
               },
               {
-                "value": " runs as given glossary"
+                "value": " runs as `given glossary`"
               }
             ]
           },
@@ -274,9 +274,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/command.test.ts > npx given glossary > refuses a runner's option where it reads no config of that runner",
+      "id": "packages/core/test/command.test.ts > npx given glossary > `given glossary` refuses a runner's option where it reads no config of that runner",
       "narration": {
-        "text": "refuses a runner's option where it reads no config of that runner",
+        "text": "`given glossary` refuses a runner's option where it reads no config of that runner",
         "parts": []
       },
       "suite": [
@@ -287,10 +287,10 @@
         "npx given glossary"
       ],
       "case_identity": null,
-      "slug": "command/refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
+      "slug": "command/given-glossary-refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 11,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -306,7 +306,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the given command runs as given glossary with Vitest's --configLoader",
+            "text": "the given command runs as `given glossary` with Vitest's `--configLoader`",
             "parts": [
               {
                 "value": "the "
@@ -316,7 +316,7 @@
                 "display": "given command"
               },
               {
-                "value": " runs as given glossary with Vitest's --configLoader"
+                "value": " runs as `given glossary` with Vitest's `--configLoader`"
               }
             ]
           },
@@ -348,9 +348,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/command.test.ts > npx given report, citations and delta > given report has pytest-given render the report",
+      "id": "packages/core/test/command.test.ts > npx given skills install > `given skills install` copies the bundled skills into `.claude/skills`",
       "narration": {
-        "text": "given report has pytest-given render the report",
+        "text": "`given skills install` copies the bundled skills into `.claude/skills`",
         "parts": []
       },
       "suite": [
@@ -358,30 +358,19 @@
         "core",
         "test",
         "command.test.ts",
-        "npx given report, citations and delta"
+        "npx given skills install"
       ],
       "case_identity": null,
-      "slug": "command/given-report-has-pytest-given-render-the-report",
+      "slug": "command/given-skills-install-copies-the-bundled-skills-into-claude-skills",
       "tags": [],
       "status": "passed",
-      "duration_ms": 80,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a report that Given.js wrote",
-            "parts": [
-              {
-                "value": "a "
-              },
-              {
-                "term_id": "report",
-                "display": "report"
-              },
-              {
-                "value": " that Given.js wrote"
-              }
-            ]
+            "text": "a project without the bundled skills",
+            "parts": []
           },
           "children": [],
           "attachments": [],
@@ -391,7 +380,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the given command runs as given report, with options of pytest-given's",
+            "text": "the given command runs as `given skills install`",
             "parts": [
               {
                 "value": "the "
@@ -401,7 +390,7 @@
                 "display": "given command"
               },
               {
-                "value": " runs as given report, with options of pytest-given's"
+                "value": " runs as `given skills install`"
               }
             ]
           },
@@ -413,7 +402,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "pytest-given's report command gets every argument as written",
+            "text": "it writes each bundled skill into `.claude/skills`",
             "parts": []
           },
           "children": [],
@@ -427,15 +416,518 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/command.test.ts",
-        "line": 434
+        "line": 397
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/core/test/grouping-checks.test.ts > the rejected forms > rule 2: a varying substitution whose expression is not a bare name",
+      "id": "packages/core/test/command.test.ts > npx given report, citations and delta > The {@Given command.l} hands $command to pytest-given with every argument as written",
       "narration": {
-        "text": "rule 2: a varying substitution whose expression is not a bare name",
+        "text": "The given command hands {command} to pytest-given with every argument as written",
+        "parts": [
+          {
+            "value": "The "
+          },
+          {
+            "term_id": "given-command",
+            "display": "given command"
+          },
+          {
+            "value": " hands "
+          },
+          {
+            "name": "command",
+            "column_id": "command",
+            "literal": false,
+            "phrases": null
+          },
+          {
+            "value": " to pytest-given with every argument as written"
+          }
+        ]
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "command.test.ts",
+        "npx given report, citations and delta"
+      ],
+      "case_identity": null,
+      "slug": "command/the-given-command-l-hands-command-to-pytest-given-with-every-argument-as-written",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 188,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a pytest-given that writes out the arguments it gets",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the given command runs as given {command}, with arguments for pytest-given",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "given-command",
+                "display": "given command"
+              },
+              {
+                "value": " runs as given "
+              },
+              {
+                "name": "command",
+                "column_id": "command",
+                "literal": false,
+                "phrases": null
+              },
+              {
+                "value": ", with arguments for pytest-given"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "pytest-given's command of that name gets every argument as written",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "command",
+            "name": "command",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "report",
+            "node_id": "packages/core/test/command.test.ts > npx given report, citations and delta > The {@Given command.l} hands report to pytest-given with every argument as written [report]",
+            "values": [
+              "report"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "citations",
+            "node_id": "packages/core/test/command.test.ts > npx given report, citations and delta > The {@Given command.l} hands citations to pytest-given with every argument as written [citations]",
+            "values": [
+              "citations"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "delta",
+            "node_id": "packages/core/test/command.test.ts > npx given report, citations and delta > The {@Given command.l} hands delta to pytest-given with every argument as written [delta]",
+            "values": [
+              "delta"
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/command.test.ts",
+        "line": 446
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/glossary-read.test.ts > readGlossary > A Markdown glossary reads each term paragraph as a term of its section",
+      "narration": {
+        "text": "A Markdown glossary reads each term paragraph as a term of its section",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "glossary-read.test.ts",
+        "readGlossary"
+      ],
+      "case_identity": null,
+      "slug": "glossary-read/a-markdown-glossary-reads-each-term-paragraph-as-a-term-of-its-section",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 7,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a Markdown glossary of term paragraphs under the headings Lending, Penalties and Q&A",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "markdown-glossary",
+                "display": "Markdown glossary"
+              },
+              {
+                "value": " of "
+              },
+              {
+                "term_id": "term-paragraph",
+                "display": "term paragraphs"
+              },
+              {
+                "value": " under the headings Lending, Penalties and Q&A"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "it is read",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each term paragraph is a term, in the glossary section of its heading",
+            "parts": [
+              {
+                "value": "each "
+              },
+              {
+                "term_id": "term-paragraph",
+                "display": "term paragraph"
+              },
+              {
+                "value": " is a "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": ", in the "
+              },
+              {
+                "term_id": "glossary-section",
+                "display": "glossary section"
+              },
+              {
+                "value": " of its heading"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each keeps its definition, its definition refs and its avoided words",
+            "parts": [
+              {
+                "value": "each keeps its definition, its "
+              },
+              {
+                "term_id": "definition-ref",
+                "display": "definition refs"
+              },
+              {
+                "value": " and its "
+              },
+              {
+                "term_id": "avoided-word",
+                "display": "avoided words"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/glossary-read.test.ts",
+        "line": 36
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/glossary-read.test.ts > avoided words > An avoid entry that is only a note fails the run",
+      "narration": {
+        "text": "An avoid entry that is only a note fails the run",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "glossary-read.test.ts",
+        "avoided words"
+      ],
+      "case_identity": null,
+      "slug": "glossary-read/an-avoid-entry-that-is-only-a-note-fails-the-run",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 3,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a Markdown glossary whose term Guest avoids \"Client, (legacy screens only)\"",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "markdown-glossary",
+                "display": "Markdown glossary"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " Guest avoids \"Client, (legacy screens only)\""
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the glossary is read",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              },
+              {
+                "value": " is read"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run fails, naming the entry and its line, which holds no avoided word",
+            "parts": [
+              {
+                "value": "the run fails, naming the entry and its line, which holds no "
+              },
+              {
+                "term_id": "avoided-word",
+                "display": "avoided word"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/glossary-read.test.ts",
+        "line": 264
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/glossary-term.test.ts > term handles > A term handle reads its term lowercased with `.l` and in its S-form with `.s`",
+      "narration": {
+        "text": "A term handle reads its term lowercased with `.l` and in its S-form with `.s`",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "glossary-term.test.ts",
+        "term handles"
+      ],
+      "case_identity": null,
+      "slug": "glossary-term/a-term-handle-reads-its-term-lowercased-with-l-and-in-its-s-form-with-s",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 4,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "the term handle of the term Guest",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "term-handle",
+                "display": "term handle"
+              },
+              {
+                "value": " of the "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " Guest"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "a step names it as `.l`, `.s` and `.l.s`",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " names it as `.l`, `.s` and `.l.s`"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "they read guest, Guests and guests, the S-form adding the -s",
+            "parts": [
+              {
+                "value": "they read guest, Guests and guests, the "
+              },
+              {
+                "term_id": "s-form",
+                "display": "S-form"
+              },
+              {
+                "value": " adding the -s"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each still refers to the term Guest",
+            "parts": [
+              {
+                "value": "each still refers to the "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " Guest"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/glossary-term.test.ts",
+        "line": 65
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/grouping-checks.test.ts > the rejected forms > A substitution that varies across cases must be a bare name",
+      "narration": {
+        "text": "A substitution that varies across cases must be a bare name",
         "parts": []
       },
       "suite": [
@@ -446,15 +938,15 @@
         "the rejected forms"
       ],
       "case_identity": null,
-      "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
+      "slug": "grouping-checks/a-substitution-that-varies-across-cases-must-be-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a substitution whose source text is order.total",
+            "text": "a substitution whose source text, `order.total`, varies across the cases",
             "parts": [
               {
                 "value": "a "
@@ -471,22 +963,7 @@
                 "display": "source text"
               },
               {
-                "value": " is order.total"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "given",
-          "narration": {
-            "text": "its value varies across the cases",
-            "parts": [
-              {
-                "value": "its value varies across the "
+                "value": ", `order.total`, varies across the "
               },
               {
                 "term_id": "case",
@@ -528,7 +1005,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the run fails, saying to bind it to a local and narrate that, since no column is named order.total",
+            "text": "the run fails, saying to bind it to a local and narrate that",
             "parts": []
           },
           "children": [],
@@ -548,9 +1025,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/grouping-title.test.ts > a title with placeholders > a token naming no row key fails the run",
+      "id": "packages/core/test/grouping-title.test.ts > a title with placeholders > A title token that names no row key fails the run",
       "narration": {
-        "text": "a token naming no row key fails the run",
+        "text": "A title token that names no row key fails the run",
         "parts": []
       },
       "suite": [
@@ -561,7 +1038,7 @@
         "a title with placeholders"
       ],
       "case_identity": null,
-      "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
+      "slug": "grouping-title/a-title-token-that-names-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
       "duration_ms": 2,
@@ -598,7 +1075,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "its scenario title holds the title token $cents",
+            "text": "its scenario title, \"Paying $cents\", is read",
             "parts": [
               {
                 "value": "its "
@@ -608,14 +1085,7 @@
                 "display": "scenario title"
               },
               {
-                "value": " holds the "
-              },
-              {
-                "term_id": "title-token",
-                "display": "title token"
-              },
-              {
-                "value": " $cents"
+                "value": ", \"Paying $cents\", is read"
               }
             ]
           },
@@ -627,10 +1097,17 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the run fails, naming the token and the row keys there are",
+            "text": "the run fails, naming the title token and the row keys there are",
             "parts": [
               {
-                "value": "the run fails, naming the token and the "
+                "value": "the run fails, naming the "
+              },
+              {
+                "term_id": "title-token",
+                "display": "title token"
+              },
+              {
+                "value": " and the "
               },
               {
                 "term_id": "row-key",
@@ -638,35 +1115,6 @@
               },
               {
                 "value": " there are"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "a Boolean phrase token naming no row key fails the run alike",
-            "parts": [
-              {
-                "value": "a "
-              },
-              {
-                "term_id": "boolean-phrase",
-                "display": "Boolean phrase"
-              },
-              {
-                "value": " token naming no "
-              },
-              {
-                "term_id": "row-key",
-                "display": "row key"
-              },
-              {
-                "value": " fails the run alike"
               }
             ]
           },
@@ -687,9 +1135,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/grouping.test.ts > grouping a test.for > merges the cases into one scenario with a parameter table",
+      "id": "packages/core/test/grouping.test.ts > grouping a test.for > The cases of a parameterized scenario group into one with a parameter table",
       "narration": {
-        "text": "merges the cases into one scenario with a parameter table",
+        "text": "The cases of a parameterized scenario group into one with a parameter table",
         "parts": []
       },
       "suite": [
@@ -700,10 +1148,10 @@
         "grouping a test.for"
       ],
       "case_identity": null,
-      "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
+      "slug": "grouping/the-cases-of-a-parameterized-scenario-group-into-one-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 8,
+      "duration_ms": 9,
       "steps": [
         {
           "phase": "given",
@@ -817,6 +1265,25 @@
         {
           "phase": "then",
           "narration": {
+            "text": "the placeholder of served keeps both its Boolean phrases",
+            "parts": [
+              {
+                "value": "the placeholder of served keeps both its "
+              },
+              {
+                "term_id": "boolean-phrase",
+                "display": "Boolean phrases"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
             "text": "its parameter table holds each case by its case ID and values",
             "parts": [
               {
@@ -856,15 +1323,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/grouping.test.ts",
-        "line": 73
+        "line": 75
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-config.test.ts > severities > a rule's severity overrides its default",
+      "id": "packages/core/test/lint-config.test.ts > severities > A lint rule's configured severity overrides its default",
       "narration": {
-        "text": "a rule's severity overrides its default",
+        "text": "A lint rule's configured severity overrides its default",
         "parts": []
       },
       "suite": [
@@ -875,7 +1342,7 @@
         "severities"
       ],
       "case_identity": null,
-      "slug": "lint-config/a-rule-s-severity-overrides-its-default",
+      "slug": "lint-config/a-lint-rule-s-configured-severity-overrides-its-default",
       "tags": [],
       "status": "passed",
       "duration_ms": 4,
@@ -923,7 +1390,18 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the rule fires at warn, and the other rules keep their defaults",
+            "text": "the rule runs at warn",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "every other rule keeps its default",
             "parts": []
           },
           "children": [],
@@ -943,9 +1421,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-config.test.ts > ignore entries > an ignore entry that suppresses nothing is a stale-ignore error",
+      "id": "packages/core/test/lint-config.test.ts > ignore entries > An ignore entry that suppresses nothing is a `stale-ignore` error",
       "narration": {
-        "text": "an ignore entry that suppresses nothing is a stale-ignore error",
+        "text": "An ignore entry that suppresses nothing is a `stale-ignore` error",
         "parts": []
       },
       "suite": [
@@ -959,12 +1437,12 @@
       "slug": "lint-config/an-ignore-entry-that-suppresses-nothing-is-a-stale-ignore-error",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "an ignore entry for lint findings of the dead-term rule",
+            "text": "an ignore entry for lint findings of the `dead-term` rule",
             "parts": [
               {
                 "value": "an ignore entry for "
@@ -974,7 +1452,7 @@
                 "display": "lint findings"
               },
               {
-                "value": " of the dead-term rule"
+                "value": " of the `dead-term` rule"
               }
             ]
           },
@@ -1030,15 +1508,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/lint-config.test.ts",
-        "line": 43
+        "line": 47
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-rules.test.ts > missing-phase > a passed scenario without a When is missing a phase",
+      "id": "packages/core/test/lint-rules.test.ts > missing-phase > A passed scenario without a When is missing a phase",
       "narration": {
-        "text": "a passed scenario without a When is missing a phase",
+        "text": "A passed scenario without a When is missing a phase",
         "parts": []
       },
       "suite": [
@@ -1052,7 +1530,7 @@
       "slug": "lint-rules/a-passed-scenario-without-a-when-is-missing-a-phase",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1143,9 +1621,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-rules.test.ts > tag-shadows-term > a tag that derives a term id shadows the term",
+      "id": "packages/core/test/lint-rules.test.ts > tag-shadows-term > A tag that derives a term id shadows the term",
       "narration": {
-        "text": "a tag that derives a term id shadows the term",
+        "text": "A tag that derives a term id shadows the term",
         "parts": []
       },
       "suite": [
@@ -1253,9 +1731,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-rules.test.ts > dead-term > a term no title and no step refers to is dead",
+      "id": "packages/core/test/lint-rules.test.ts > dead-term > A term no title and no step refers to is dead",
       "narration": {
-        "text": "a term no title and no step refers to is dead",
+        "text": "A term no title and no step refers to is dead",
         "parts": []
       },
       "suite": [
@@ -1269,7 +1747,7 @@
       "slug": "lint-rules/a-term-no-title-and-no-step-refers-to-is-dead",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1310,7 +1788,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the narration lint runs with the dead-term rule on",
+            "text": "the narration lint runs with the `dead-term` rule on",
             "parts": [
               {
                 "value": "the "
@@ -1320,7 +1798,7 @@
                 "display": "narration lint"
               },
               {
-                "value": " runs with the dead-term rule on"
+                "value": " runs with the `dead-term` rule on"
               }
             ]
           },
@@ -1370,9 +1848,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-rules.test.ts > unresolved-definition-ref > a bold span naming no term is an unresolved definition ref",
+      "id": "packages/core/test/lint-rules.test.ts > unresolved-definition-ref > A bold span naming no term is an unresolved definition ref",
       "narration": {
-        "text": "a bold span naming no term is an unresolved definition ref",
+        "text": "A bold span naming no term is an unresolved definition ref",
         "parts": []
       },
       "suite": [
@@ -1386,12 +1864,12 @@
       "slug": "lint-rules/a-bold-span-naming-no-term-is-an-unresolved-definition-ref",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a term whose definition bolds a name no term has",
+            "text": "a term whose definition bolds Guest, a term, and twice Gest, which no term is named",
             "parts": [
               {
                 "value": "a "
@@ -1401,14 +1879,21 @@
                 "display": "term"
               },
               {
-                "value": " whose definition bolds a name no "
+                "value": " whose definition bolds Guest, a "
               },
               {
                 "term_id": "term",
                 "display": "term"
               },
               {
-                "value": " has"
+                "value": ", and twice Gest, which no "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " is named"
               }
             ]
           },
@@ -1442,7 +1927,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "one lint finding names the span, where a definition ref resolves",
+            "text": "one lint finding names Gest, and none the definition ref to Guest",
             "parts": [
               {
                 "value": "one "
@@ -1452,14 +1937,14 @@
                 "display": "lint finding"
               },
               {
-                "value": " names the span, where a "
+                "value": " names Gest, and none the "
               },
               {
                 "term_id": "definition-ref",
                 "display": "definition ref"
               },
               {
-                "value": " resolves"
+                "value": " to Guest"
               }
             ]
           },
@@ -1480,9 +1965,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/lint-rules.test.ts > avoided-word > step text that uses an avoided word is reported at the step's line",
+      "id": "packages/core/test/lint-rules.test.ts > avoided-word > Step text that uses an avoided word is reported at the step's line",
       "narration": {
-        "text": "step text that uses an avoided word is reported at the step's line",
+        "text": "Step text that uses an avoided word is reported at the step's line",
         "parts": []
       },
       "suite": [
@@ -1496,7 +1981,7 @@
       "slug": "lint-rules/step-text-that-uses-an-avoided-word-is-reported-at-the-step-s-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1594,9 +2079,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning",
+      "id": "packages/core/test/report-build.test.ts > buildReport > A title declared twice in one block gets (2), with a warning",
       "narration": {
-        "text": "a title declared twice in one block gets (2), with a warning",
+        "text": "A title declared twice in one block gets (2), with a warning",
         "parts": []
       },
       "suite": [
@@ -1610,7 +2095,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1701,9 +2186,298 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/report-metadata.test.ts > requestedOutput > GIVEN_OUTPUT moves the report of one run away from the configured output",
+      "id": "packages/core/test/report-build.test.ts > buildReport > A `test.for` that declines the group reports each case as a per-case scenario",
       "narration": {
-        "text": "GIVEN_OUTPUT moves the report of one run away from the configured output",
+        "text": "A `test.for` that declines the group reports each case as a per-case scenario",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-build.test.ts",
+        "buildReport"
+      ],
+      "case_identity": null,
+      "slug": "report-build/a-test-for-that-declines-the-group-reports-each-case-as-a-per-case-scenario",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 4,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "three cases of a parameterized scenario with `groupCases: false`, the last two with one row",
+            "parts": [
+              {
+                "value": "three "
+              },
+              {
+                "term_id": "case",
+                "display": "cases"
+              },
+              {
+                "value": " of a "
+              },
+              {
+                "term_id": "parameterized-scenario",
+                "display": "parameterized scenario"
+              },
+              {
+                "value": " with `groupCases: false`, the last two with one "
+              },
+              {
+                "term_id": "row",
+                "display": "row"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is built",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is built"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each case is a per-case scenario without a parameter table, titled with its own values",
+            "parts": [
+              {
+                "value": "each "
+              },
+              {
+                "term_id": "case",
+                "display": "case"
+              },
+              {
+                "value": " is a "
+              },
+              {
+                "term_id": "per-case-scenario",
+                "display": "per-case scenario"
+              },
+              {
+                "value": " without a "
+              },
+              {
+                "term_id": "parameter-table",
+                "display": "parameter table"
+              },
+              {
+                "value": ", titled with its own values"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each carries its case ID, custom or the runner's, and a repeat takes (2)",
+            "parts": [
+              {
+                "value": "each carries its "
+              },
+              {
+                "term_id": "case-id",
+                "display": "case ID"
+              },
+              {
+                "value": ", custom or the runner's, and a repeat takes (2)"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-build.test.ts",
+        "line": 166
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-build.test.ts > buildReport > A step's attachment and substitutions reach the report with it",
+      "narration": {
+        "text": "A step's attachment and substitutions reach the report with it",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-build.test.ts",
+        "buildReport"
+      ],
+      "case_identity": null,
+      "slug": "report-build/a-step-s-attachment-and-substitutions-reach-the-report-with-it",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 1,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario whose when step carries the attachment State, and whose then step substitutes 2 euros",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " whose when "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " carries the "
+              },
+              {
+                "term_id": "attachment",
+                "display": "attachment"
+              },
+              {
+                "value": " State, and whose then "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " substitutes 2 euros"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is built",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is built"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the when step holds the attachment, as JSON",
+            "parts": [
+              {
+                "value": "the when "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " holds the "
+              },
+              {
+                "term_id": "attachment",
+                "display": "attachment"
+              },
+              {
+                "value": ", as JSON"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the then step shows 2 as a value of its own, between its texts",
+            "parts": [
+              {
+                "value": "the then "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " shows 2 as a value of its own, between its texts"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-build.test.ts",
+        "line": 210
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-metadata.test.ts > requestedOutput > `GIVEN_OUTPUT` moves the report of one run away from the configured output",
+      "narration": {
+        "text": "`GIVEN_OUTPUT` moves the report of one run away from the configured output",
         "parts": []
       },
       "suite": [
@@ -1717,12 +2491,12 @@
       "slug": "report-metadata/given-output-moves-the-report-of-one-run-away-from-the-configured-output",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a reporter whose output option is reports/given",
+            "text": "a reporter whose output option is `reports/given`",
             "parts": [
               {
                 "value": "a "
@@ -1732,7 +2506,7 @@
                 "display": "reporter"
               },
               {
-                "value": " whose output option is reports/given"
+                "value": " whose output option is `reports/given`"
               }
             ]
           },
@@ -1744,7 +2518,7 @@
         {
           "phase": "given",
           "narration": {
-            "text": "a run with GIVEN_OUTPUT naming another directory",
+            "text": "a run with `GIVEN_OUTPUT` naming another directory",
             "parts": []
           },
           "children": [],
@@ -1784,7 +2558,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "it goes into the directory GIVEN_OUTPUT names",
+            "text": "it goes into the directory `GIVEN_OUTPUT` names",
             "parts": []
           },
           "children": [],
@@ -1804,9 +2578,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/report-publish.test.ts > the narration lint > runs on the report it builds",
+      "id": "packages/core/test/report-publish.test.ts > the narration lint > The narration lint runs on the report it is published with",
       "narration": {
-        "text": "runs on the report it builds",
+        "text": "The narration lint runs on the report it is published with",
         "parts": []
       },
       "suite": [
@@ -1817,10 +2591,10 @@
         "the narration lint"
       ],
       "case_identity": null,
-      "slug": "report-publish/runs-on-the-report-it-builds",
+      "slug": "report-publish/the-narration-lint-runs-on-the-report-it-is-published-with",
       "tags": [],
       "status": "passed",
-      "duration_ms": 21,
+      "duration_ms": 42,
       "steps": [
         {
           "phase": "given",
@@ -1911,9 +2685,197 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/report-slugs.test.ts > uniqueSlugs > colliding names take their tails, then their parents",
+      "id": "packages/core/test/report-publish.test.ts > the narration lint > `GIVEN_LINT` turns the narration lint on or off for one run, over the option",
       "narration": {
-        "text": "colliding names take their tails, then their parents",
+        "text": "`GIVEN_LINT` turns the narration lint on or off for one run, over the option",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-publish.test.ts",
+        "the narration lint"
+      ],
+      "case_identity": null,
+      "slug": "report-publish/given-lint-turns-the-narration-lint-on-or-off-for-one-run-over-the-option",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 72,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario with only a Given step, and the lint option {on / off}",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " with only a Given "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": ", and the lint option "
+              },
+              {
+                "name": "lintOption",
+                "column_id": "lintOption",
+                "literal": false,
+                "phrases": {
+                  "true": "on",
+                  "false": "off"
+                }
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "`GIVEN_LINT` set to {GIVEN_LINT}",
+            "parts": [
+              {
+                "value": "`GIVEN_LINT` set to "
+              },
+              {
+                "name": "GIVEN_LINT",
+                "column_id": "GIVEN_LINT",
+                "literal": false,
+                "phrases": null
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is published",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is published"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the narration lint {runs / does not run}",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " "
+              },
+              {
+                "name": "runs",
+                "column_id": "runs",
+                "literal": false,
+                "phrases": {
+                  "true": "runs",
+                  "false": "does not run"
+                }
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": {
+        "columns": [
+          {
+            "id": "lintOption",
+            "name": "lintOption",
+            "kind": "param"
+          },
+          {
+            "id": "GIVEN_LINT",
+            "name": "GIVEN_LINT",
+            "kind": "param"
+          },
+          {
+            "id": "runs",
+            "name": "runs",
+            "kind": "param"
+          }
+        ],
+        "cases": [
+          {
+            "id": "false, true, true",
+            "node_id": "packages/core/test/report-publish.test.ts > the narration lint > `GIVEN_LINT` turns the narration lint on or off for one run, over the option [false, true, true]",
+            "values": [
+              false,
+              "true",
+              true
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          },
+          {
+            "id": "true, false, false",
+            "node_id": "packages/core/test/report-publish.test.ts > the narration lint > `GIVEN_LINT` turns the narration lint on or off for one run, over the option [true, false, false]",
+            "values": [
+              true,
+              "false",
+              false
+            ],
+            "status": "passed",
+            "error": null,
+            "custom_id": false,
+            "reason": null
+          }
+        ]
+      },
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-publish.test.ts",
+        "line": 100
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-slugs.test.ts > uniqueSlugs > Colliding names take their tails, then their parents",
+      "narration": {
+        "text": "Colliding names take their tails, then their parents",
         "parts": []
       },
       "suite": [
@@ -1927,7 +2889,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1961,7 +2923,7 @@
         {
           "phase": "given",
           "narration": {
-            "text": "two of them sit under web with the tails [a] and [b], and the third under api",
+            "text": "two of them sit under web, with the tails [a] and [b], and the third under api, with the tail [a]",
             "parts": []
           },
           "children": [],
@@ -1991,7 +2953,29 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the two under web take their tails, and the third keeps cart/adds",
+            "text": "the tail [b] alone tells its scenario apart",
+            "parts": [
+              {
+                "value": "the tail [b] alone tells its "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " apart"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the two with the tail [a] take their parents too",
             "parts": []
           },
           "children": [],
@@ -2011,9 +2995,9 @@
       "pins": null
     },
     {
-      "id": "packages/core/test/report-terms.test.ts > term refs in the report > a term the glossary lacks fails the run",
+      "id": "packages/core/test/report-terms.test.ts > term refs in the report > A step's term refs resolve against the glossary, which the report carries",
       "narration": {
-        "text": "a term the glossary lacks fails the run",
+        "text": "A step's term refs resolve against the glossary, which the report carries",
         "parts": []
       },
       "suite": [
@@ -2024,10 +3008,182 @@
         "term refs in the report"
       ],
       "case_identity": null,
-      "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
+      "slug": "report-terms/a-step-s-term-refs-resolve-against-the-glossary-which-the-report-carries",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 10,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a glossary with the terms Guest and Room",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              },
+              {
+                "value": " with the "
+              },
+              {
+                "term_id": "term",
+                "display": "terms"
+              },
+              {
+                "value": " Guest and Room"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a step whose term refs name Guest, and Room as room",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "term-ref",
+                "display": "term refs"
+              },
+              {
+                "value": " name Guest, and Room as room"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is built",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is built"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report carries the glossary",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " carries the "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each term ref points at its term, in the form the step wrote",
+            "parts": [
+              {
+                "value": "each "
+              },
+              {
+                "term_id": "term-ref",
+                "display": "term ref"
+              },
+              {
+                "value": " points at its "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": ", in the form the "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " wrote"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-terms.test.ts",
+        "line": 31
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-terms.test.ts > term refs in the report > A term ref to a term the glossary lacks fails the run",
+      "narration": {
+        "text": "A term ref to a term the glossary lacks fails the run",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-terms.test.ts",
+        "term refs in the report"
+      ],
+      "case_identity": null,
+      "slug": "report-terms/a-term-ref-to-a-term-the-glossary-lacks-fails-the-run",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2137,15 +3293,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-terms.test.ts",
-        "line": 78
+        "line": 88
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/command.test.ts > npx given glossary > writes the module the Playwright reporter generates",
+      "id": "packages/playwright/test/command.test.ts > npx given glossary > `given glossary` writes the module of term handles a Playwright config generates",
       "narration": {
-        "text": "writes the module the Playwright reporter generates",
+        "text": "`given glossary` writes the module of term handles a Playwright config generates",
         "parts": []
       },
       "suite": [
@@ -2156,10 +3312,10 @@
         "npx given glossary"
       ],
       "case_identity": null,
-      "slug": "command/writes-the-module-the-playwright-reporter-generates",
+      "slug": "command/given-glossary-writes-the-module-of-term-handles-a-playwright-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 62,
+      "duration_ms": 97,
       "steps": [
         {
           "phase": "given",
@@ -2197,7 +3353,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the given command that @given-js/playwright installs runs as given glossary",
+            "text": "the given command that `@given-js/playwright` installs runs as `given glossary`",
             "parts": [
               {
                 "value": "the "
@@ -2207,7 +3363,7 @@
                 "display": "given command"
               },
               {
-                "value": " that @given-js/playwright installs runs as given glossary"
+                "value": " that `@given-js/playwright` installs runs as `given glossary`"
               }
             ]
           },
@@ -2219,7 +3375,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "it writes the module, with a term handle for each term, imported from @given-js/playwright",
+            "text": "it writes the module, with a term handle for each term, imported from `@given-js/playwright`",
             "parts": [
               {
                 "value": "it writes the module, with a "
@@ -2236,7 +3392,7 @@
                 "display": "term"
               },
               {
-                "value": ", imported from @given-js/playwright"
+                "value": ", imported from `@given-js/playwright`"
               }
             ]
           },
@@ -2251,15 +3407,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/command.test.ts",
-        "line": 41
+        "line": 43
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a step shows in Playwright's step tree, at its own line",
+      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > A step shows in Playwright's step tree, at its own line",
       "narration": {
-        "text": "a step shows in Playwright's step tree, at its own line",
+        "text": "A step shows in Playwright's step tree, at its own line",
         "parts": []
       },
       "suite": [
@@ -2273,7 +3429,7 @@
       "slug": "e2e/a-step-shows-in-playwright-s-step-tree-at-its-own-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -2368,15 +3524,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 121
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > fmt formats in the locale the reporter's options name",
+      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > `fmt` formats in the locale the reporter's options name",
       "narration": {
-        "text": "fmt formats in the locale the reporter's options name",
+        "text": "`fmt` formats in the locale the reporter's options name",
         "parts": []
       },
       "suite": [
@@ -2390,12 +3546,12 @@
       "slug": "e2e/fmt-formats-in-the-locale-the-reporter-s-options-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a reporter with the locale de-DE, and a step that formats a price with fmt",
+            "text": "a reporter with the locale de-DE, and a step that formats a price with `fmt`",
             "parts": [
               {
                 "value": "a "
@@ -2412,7 +3568,7 @@
                 "display": "step"
               },
               {
-                "value": " that formats a price with fmt"
+                "value": " that formats a price with `fmt`"
               }
             ]
           },
@@ -2467,15 +3623,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 162
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a lint finding points at the line a worker recorded its step at",
+      "id": "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > A lint finding points at the line a worker recorded its step at",
       "narration": {
-        "text": "a lint finding points at the line a worker recorded its step at",
+        "text": "A lint finding points at the line a worker recorded its step at",
         "parts": []
       },
       "suite": [
@@ -2489,7 +3645,7 @@
       "slug": "e2e/a-lint-finding-points-at-the-line-a-worker-recorded-its-step-at",
       "tags": [],
       "status": "passed",
-      "duration_ms": 671,
+      "duration_ms": 650,
       "steps": [
         {
           "phase": "given",
@@ -2584,15 +3740,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 177
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table",
+      "id": "packages/playwright/test/e2e.test.ts > loops > The tests a loop declares are one scenario with a parameter table",
       "narration": {
-        "text": "the tests a loop declares are one scenario with a parameter table",
+        "text": "The tests a loop declares are one scenario with a parameter table",
         "parts": []
       },
       "suite": [
@@ -2606,12 +3762,12 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 774,
+      "duration_ms": 762,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a loop that declares one test per row, each with scenario({ row })",
+            "text": "a loop that declares one test per row, each with `scenario({ row })`",
             "parts": [
               {
                 "value": "a loop that declares one test per "
@@ -2621,7 +3777,7 @@
                 "display": "row"
               },
               {
-                "value": ", each with scenario({ row })"
+                "value": ", each with `scenario({ row })`"
               }
             ]
           },
@@ -2694,15 +3850,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 221
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > projects > a scenario that ran in several projects takes the project as its first parameter",
+      "id": "packages/playwright/test/e2e.test.ts > projects > A scenario that ran in several projects takes the project as its first parameter",
       "narration": {
-        "text": "a scenario that ran in several projects takes the project as its first parameter",
+        "text": "A scenario that ran in several projects takes the project as its first parameter",
         "parts": []
       },
       "suite": [
@@ -2716,7 +3872,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 933,
+      "duration_ms": 954,
       "steps": [
         {
           "phase": "given",
@@ -2827,15 +3983,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 276
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is first in every scenario that uses it, however the workers share them",
+      "id": "packages/playwright/test/e2e.test.ts > projects > A worker fixture's step is first in every scenario that uses it, however the workers share them",
       "narration": {
-        "text": "a worker fixture's step is first in every scenario that uses it, however the workers share them",
+        "text": "A worker fixture's step is first in every scenario that uses it, however the workers share them",
         "parts": []
       },
       "suite": [
@@ -2849,7 +4005,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2432,
+      "duration_ms": 2417,
       "steps": [
         {
           "phase": "given",
@@ -3007,15 +4163,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 305
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/e2e.test.ts > shards > merged Playwright shards write the report an unsharded run writes",
+      "id": "packages/playwright/test/e2e.test.ts > shards > Merged Playwright shards write the report an unsharded run writes",
       "narration": {
-        "text": "merged Playwright shards write the report an unsharded run writes",
+        "text": "Merged Playwright shards write the report an unsharded run writes",
         "parts": []
       },
       "suite": [
@@ -3029,13 +4185,24 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1763,
+      "duration_ms": 1764,
       "steps": [
         {
           "phase": "given",
           "narration": {
             "text": "a suite run as two shards, which split the tests of its loops",
-            "parts": []
+            "parts": [
+              {
+                "value": "a suite run as two "
+              },
+              {
+                "term_id": "shard",
+                "display": "shards"
+              },
+              {
+                "value": ", which split the tests of its loops"
+              }
+            ]
           },
           "children": [],
           "attachments": [],
@@ -3045,7 +4212,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "playwright merge-reports merges their blobs",
+            "text": "`playwright merge-reports` merges their blobs",
             "parts": []
           },
           "children": [],
@@ -3081,15 +4248,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 69
+        "line": 365
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/reporter.test.ts > the narration lint > an error finding fails the run, and a merge by throwing",
+      "id": "packages/playwright/test/reporter.test.ts > the narration lint > An error finding fails the Playwright run, and a merge by throwing",
       "narration": {
-        "text": "an error finding fails the run, and a merge by throwing",
+        "text": "An error finding fails the Playwright run, and a merge by throwing",
         "parts": []
       },
       "suite": [
@@ -3100,15 +4267,15 @@
         "the narration lint"
       ],
       "case_identity": null,
-      "slug": "reporter/an-error-finding-fails-the-run-and-a-merge-by-throwing",
+      "slug": "reporter/an-error-finding-fails-the-playwright-run-and-a-merge-by-throwing",
       "tags": [],
       "status": "passed",
-      "duration_ms": 47,
+      "duration_ms": 89,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a passed scenario without steps, and missing-phase set to error",
+            "text": "a passed scenario without steps, and `missing-phase` set to error",
             "parts": [
               {
                 "value": "a passed "
@@ -3125,7 +4292,7 @@
                 "display": "steps"
               },
               {
-                "value": ", and missing-phase set to error"
+                "value": ", and `missing-phase` set to error"
               }
             ]
           },
@@ -3147,7 +4314,11 @@
                 "display": "reporter"
               },
               {
-                "value": " ends the run, and a merge of shards"
+                "value": " ends the run, and a merge of "
+              },
+              {
+                "term_id": "shard",
+                "display": "shards"
               }
             ]
           },
@@ -3159,19 +4330,41 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the run fails after the report is written, and the merge throws",
+            "text": "the run fails",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report is still written",
             "parts": [
               {
-                "value": "the run fails after the "
+                "value": "the "
               },
               {
                 "term_id": "report",
                 "display": "report"
               },
               {
-                "value": " is written, and the merge throws"
+                "value": " is still written"
               }
             ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the merge throws, saying the lint found errors",
+            "parts": []
           },
           "children": [],
           "attachments": [],
@@ -3184,15 +4377,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/reporter.test.ts",
-        "line": 110
+        "line": 112
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/results.test.ts > refusals > a when or then before the test body, and any step after it, is refused",
+      "id": "packages/playwright/test/results.test.ts > refusals > A when or a then before the test body, and any step after it, is refused",
       "narration": {
-        "text": "a when or then before the test body, and any step after it, is refused",
+        "text": "A when or a then before the test body, and any step after it, is refused",
         "parts": []
       },
       "suite": [
@@ -3203,10 +4396,10 @@
         "refusals"
       ],
       "case_identity": null,
-      "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
+      "slug": "results/a-when-or-a-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -3269,15 +4462,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/results.test.ts",
-        "line": 254
+        "line": 256
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/playwright/test/results.test.ts > refusals > a scenario under Playwright's own test is refused",
+      "id": "packages/playwright/test/results.test.ts > refusals > A scenario under Playwright's own `test` is refused",
       "narration": {
-        "text": "a scenario under Playwright's own test is refused",
+        "text": "A scenario under Playwright's own `test` is refused",
         "parts": []
       },
       "suite": [
@@ -3291,12 +4484,12 @@
       "slug": "results/a-scenario-under-playwright-s-own-test-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a scenario whose test comes from @playwright/test, so no automatic fixture recorded it",
+            "text": "a scenario whose test comes from `@playwright/test`, so no automatic fixture recorded it",
             "parts": [
               {
                 "value": "a "
@@ -3306,7 +4499,7 @@
                 "display": "scenario"
               },
               {
-                "value": " whose test comes from @playwright/test, so no "
+                "value": " whose test comes from `@playwright/test`, so no "
               },
               {
                 "term_id": "automatic-fixture",
@@ -3350,15 +4543,158 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/results.test.ts",
-        "line": 282
+        "line": 286
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/command.test.ts > npx given glossary > writes the module",
+      "id": "packages/vitest/test/code-glossary.test.ts > a code glossary > A code glossary is in the report, with its kinds, definitions, sections and sources",
       "narration": {
-        "text": "writes the module",
+        "text": "A code glossary is in the report, with its kinds, definitions, sections and sources",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "code-glossary.test.ts",
+        "a code glossary"
+      ],
+      "case_identity": null,
+      "slug": "code-glossary/a-code-glossary-is-in-the-report-with-its-kinds-definitions-sections-and-sources",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2014,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a code glossary declaring the actor Guest, and the work object Room in the glossary section Booking",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "code-glossary",
+                "display": "code glossary"
+              },
+              {
+                "value": " declaring the actor Guest, and the work object Room in the "
+              },
+              {
+                "term_id": "glossary-section",
+                "display": "glossary section"
+              },
+              {
+                "value": " Booking"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "a run whose step names Guest writes its report",
+            "parts": [
+              {
+                "value": "a run whose "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " names Guest writes its "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report holds each term with its kind, definition, section and the line that declared it",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " holds each "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " with its kind, definition, section and the line that declared it"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the step's term ref resolves to Guest",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": "'s "
+              },
+              {
+                "term_id": "term-ref",
+                "display": "term ref"
+              },
+              {
+                "value": " resolves to Guest"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/code-glossary.test.ts",
+        "line": 106
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/command.test.ts > npx given glossary > `given glossary` writes the module of term handles a Vitest config generates",
+      "narration": {
+        "text": "`given glossary` writes the module of term handles a Vitest config generates",
         "parts": []
       },
       "suite": [
@@ -3369,10 +4705,10 @@
         "npx given glossary"
       ],
       "case_identity": null,
-      "slug": "command/writes-the-module",
+      "slug": "command/given-glossary-writes-the-module-of-term-handles-a-vitest-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 338,
+      "duration_ms": 321,
       "steps": [
         {
           "phase": "given",
@@ -3410,7 +4746,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the given command runs as given glossary",
+            "text": "the given command runs as `given glossary`",
             "parts": [
               {
                 "value": "the "
@@ -3420,7 +4756,7 @@
                 "display": "given command"
               },
               {
-                "value": " runs as given glossary"
+                "value": " runs as `given glossary`"
               }
             ]
           },
@@ -3461,15 +4797,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/command.test.ts",
-        "line": 56
+        "line": 58
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > fails the step that names a term it lacks",
+      "id": "packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > A step that names a term the Markdown glossary lacks fails",
       "narration": {
-        "text": "fails the step that names a term it lacks",
+        "text": "A step that names a term the Markdown glossary lacks fails",
         "parts": []
       },
       "suite": [
@@ -3480,10 +4816,10 @@
         "a Markdown glossary"
       ],
       "case_identity": null,
-      "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
+      "slug": "markdown-glossary/a-step-that-names-a-term-the-markdown-glossary-lacks-fails",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1198,
+      "duration_ms": 1206,
       "steps": [
         {
           "phase": "given",
@@ -3517,7 +4853,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "a step names Guestt through term('Guestt')",
+            "text": "a step names Guestt through `term('Guestt')`",
             "parts": [
               {
                 "value": "a "
@@ -3527,7 +4863,7 @@
                 "display": "step"
               },
               {
-                "value": " names Guestt through term('Guestt')"
+                "value": " names Guestt through `term('Guestt')`"
               }
             ]
           },
@@ -3581,9 +4917,9 @@
       "pins": null
     },
     {
-      "id": "packages/vitest/test/projects.test.ts > a project without the plugin runs beside the one with it, which alone records",
+      "id": "packages/vitest/test/projects.test.ts > A Vitest project without the plugin runs beside one with it, which alone records",
       "narration": {
-        "text": "a project without the plugin runs beside the one with it, which alone records",
+        "text": "A Vitest project without the plugin runs beside one with it, which alone records",
         "parts": []
       },
       "suite": [
@@ -3593,10 +4929,10 @@
         "projects.test.ts"
       ],
       "case_identity": null,
-      "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
+      "slug": "projects/a-vitest-project-without-the-plugin-runs-beside-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 909,
+      "duration_ms": 957,
       "steps": [
         {
           "phase": "given",
@@ -3604,7 +4940,14 @@
             "text": "a config with two Vitest projects, the plugin in only one of them",
             "parts": [
               {
-                "value": "a config with two Vitest projects, the "
+                "value": "a config with two Vitest "
+              },
+              {
+                "term_id": "project",
+                "display": "projects"
+              },
+              {
+                "value": ", the "
               },
               {
                 "term_id": "plugin",
@@ -3623,7 +4966,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "vitest runs them both",
+            "text": "`vitest run` runs them both",
             "parts": []
           },
           "children": [],
@@ -3634,10 +4977,28 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the run passes, and the project with the plugin alone writes a report",
+            "text": "the run passes",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the project with the plugin alone writes a report",
             "parts": [
               {
-                "value": "the run passes, and the project with the "
+                "value": "the "
+              },
+              {
+                "term_id": "project",
+                "display": "project"
+              },
+              {
+                "value": " with the "
               },
               {
                 "term_id": "plugin",
@@ -3669,9 +5030,9 @@
       "pins": null
     },
     {
-      "id": "packages/vitest/test/reporter.test.ts > the narration lint > an error finding fails the run after the report is written",
+      "id": "packages/vitest/test/reporter.test.ts > the narration lint > An error finding fails the Vitest run, which still writes its report",
       "narration": {
-        "text": "an error finding fails the run after the report is written",
+        "text": "An error finding fails the Vitest run, which still writes its report",
         "parts": []
       },
       "suite": [
@@ -3682,15 +5043,15 @@
         "the narration lint"
       ],
       "case_identity": null,
-      "slug": "reporter/an-error-finding-fails-the-run-after-the-report-is-written",
+      "slug": "reporter/an-error-finding-fails-the-vitest-run-which-still-writes-its-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 50,
+      "duration_ms": 61,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a passed scenario without a When step, and missing-phase set to error",
+            "text": "a passed scenario without a When step, and `missing-phase` set to error",
             "parts": [
               {
                 "value": "a passed "
@@ -3707,7 +5068,7 @@
                 "display": "step"
               },
               {
-                "value": ", and missing-phase set to error"
+                "value": ", and `missing-phase` set to error"
               }
             ]
           },
@@ -3741,7 +5102,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "it prints the lint finding, writes the report and fails the run",
+            "text": "it prints the lint finding",
             "parts": [
               {
                 "value": "it prints the "
@@ -3749,18 +5110,38 @@
               {
                 "term_id": "lint-finding",
                 "display": "lint finding"
-              },
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "it writes the report",
+            "parts": [
               {
-                "value": ", writes the "
+                "value": "it writes the "
               },
               {
                 "term_id": "report",
                 "display": "report"
-              },
-              {
-                "value": " and fails the run"
               }
             ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run fails",
+            "parts": []
           },
           "children": [],
           "attachments": [],
@@ -3773,15 +5154,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/reporter.test.ts",
-        "line": 100
+        "line": 102
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/reporter.test.ts > the reporter > maps each outcome to a status",
+      "id": "packages/vitest/test/reporter.test.ts > the reporter > The reporter gives each outcome the status pytest-given names",
       "narration": {
-        "text": "maps each outcome to a status",
+        "text": "The reporter gives each outcome the status pytest-given names",
         "parts": []
       },
       "suite": [
@@ -3792,22 +5173,22 @@
         "the reporter"
       ],
       "case_identity": null,
-      "slug": "reporter/maps-each-outcome-to-a-status",
+      "slug": "reporter/the-reporter-gives-each-outcome-the-status-pytest-given-names",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "scenarios that pass, fail, fail in a hook, are skipped, to do, or test.fails",
+            "text": "scenarios that pass, fail, fail in a hook, are skipped, to do, or `test.fails`",
             "parts": [
               {
                 "term_id": "scenario",
                 "display": "scenarios"
               },
               {
-                "value": " that pass, fail, fail in a hook, are skipped, to do, or test.fails"
+                "value": " that pass, fail, fail in a hook, are skipped, to do, or `test.fails`"
               }
             ]
           },
@@ -3870,7 +5251,18 @@
         {
           "phase": "then",
           "narration": {
-            "text": "a test.fails that passes is failed, and a todo or a skip with a note keeps its reason",
+            "text": "a `test.fails` that passes is failed",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a todo, and a skip with a note, keep their reason",
             "parts": []
           },
           "children": [],
@@ -3884,15 +5276,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/reporter.test.ts",
-        "line": 145
+        "line": 153
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/reporter.test.ts > the reporter at the edges of a run > orders the scenarios by test file, whichever file finished first",
+      "id": "packages/vitest/test/reporter.test.ts > the reporter > A test without `scenario()` stays out of the report",
       "narration": {
-        "text": "orders the scenarios by test file, whichever file finished first",
+        "text": "A test without `scenario()` stays out of the report",
         "parts": []
       },
       "suite": [
@@ -3900,19 +5292,30 @@
         "vitest",
         "test",
         "reporter.test.ts",
-        "the reporter at the edges of a run"
+        "the reporter"
       ],
       "case_identity": null,
-      "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
+      "slug": "reporter/a-test-without-scenario-stays-out-of-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 265,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "two test files, outcomes.test.ts and statuses.test.ts",
-            "parts": []
+            "text": "a test with step lines, but without `scenario()` among its options",
+            "parts": [
+              {
+                "value": "a test with "
+              },
+              {
+                "term_id": "step-line",
+                "display": "step lines"
+              },
+              {
+                "value": ", but without `scenario()` among its options"
+              }
+            ]
           },
           "children": [],
           "attachments": [],
@@ -3922,17 +5325,24 @@
         {
           "phase": "when",
           "narration": {
-            "text": "Vitest hands them to the reporter with statuses.test.ts first",
+            "text": "the reporter has built the report of its run",
             "parts": [
               {
-                "value": "Vitest hands them to the "
+                "value": "the "
               },
               {
                 "term_id": "reporter",
                 "display": "reporter"
               },
               {
-                "value": " with statuses.test.ts first"
+                "value": " has built the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " of its run"
               }
             ]
           },
@@ -3944,7 +5354,99 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the report holds the scenarios of outcomes.test.ts first",
+            "text": "the report holds no scenario of it, beside the ones of the tests with `scenario()`",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " holds no "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " of it, beside the ones of the tests with `scenario()`"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/reporter.test.ts",
+        "line": 205
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/vitest/test/reporter.test.ts > the reporter at the edges of a run > The report orders its scenarios by test file, whichever finished first",
+      "narration": {
+        "text": "The report orders its scenarios by test file, whichever finished first",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "reporter.test.ts",
+        "the reporter at the edges of a run"
+      ],
+      "case_identity": null,
+      "slug": "reporter/the-report-orders-its-scenarios-by-test-file-whichever-finished-first",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 268,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two test files, `outcomes.test.ts` and `statuses.test.ts`",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Vitest hands them to the reporter with `statuses.test.ts` first",
+            "parts": [
+              {
+                "value": "Vitest hands them to the "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " with `statuses.test.ts` first"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report holds the scenarios of `outcomes.test.ts` first",
             "parts": [
               {
                 "value": "the "
@@ -3961,7 +5463,7 @@
                 "display": "scenarios"
               },
               {
-                "value": " of outcomes.test.ts first"
+                "value": " of `outcomes.test.ts` first"
               }
             ]
           },
@@ -3976,15 +5478,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/reporter.test.ts",
-        "line": 320
+        "line": 342
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/runner.test.ts > the runner > records nothing for a test without scenario",
+      "id": "packages/vitest/test/runner.test.ts > the runner > The runner tells a failing afterEach after a passing body from a failing body",
       "narration": {
-        "text": "records nothing for a test without scenario",
+        "text": "The runner tells a failing afterEach after a passing body from a failing body",
         "parts": []
       },
       "suite": [
@@ -3995,92 +5497,10 @@
         "the runner"
       ],
       "case_identity": null,
-      "slug": "runner/records-nothing-for-a-test-without-scenario",
+      "slug": "runner/the-runner-tells-a-failing-aftereach-after-a-passing-body-from-a-failing-body",
       "tags": [],
       "status": "passed",
       "duration_ms": 2,
-      "steps": [
-        {
-          "phase": "given",
-          "narration": {
-            "text": "a test with step lines, but without scenario() among its options",
-            "parts": [
-              {
-                "value": "a test with "
-              },
-              {
-                "term_id": "step-line",
-                "display": "step lines"
-              },
-              {
-                "value": ", but without scenario() among its options"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "when",
-          "narration": {
-            "text": "the test runs",
-            "parts": []
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        },
-        {
-          "phase": "then",
-          "narration": {
-            "text": "nothing is recorded for it, so it stays out of the report",
-            "parts": [
-              {
-                "value": "nothing is recorded for it, so it stays out of the "
-              },
-              {
-                "term_id": "report",
-                "display": "report"
-              }
-            ]
-          },
-          "children": [],
-          "attachments": [],
-          "pins": null,
-          "fixture_name": null
-        }
-      ],
-      "parameters": null,
-      "error": null,
-      "reason": null,
-      "source": {
-        "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 45
-      },
-      "story_ids": [],
-      "pins": null
-    },
-    {
-      "id": "packages/vitest/test/runner.test.ts > the runner > a failing afterEach after a passing body counts as a teardown error",
-      "narration": {
-        "text": "a failing afterEach after a passing body counts as a teardown error",
-        "parts": []
-      },
-      "suite": [
-        "packages",
-        "vitest",
-        "test",
-        "runner.test.ts",
-        "the runner"
-      ],
-      "case_identity": null,
-      "slug": "runner/a-failing-aftereach-after-a-passing-body-counts-as-a-teardown-error",
-      "tags": [],
-      "status": "passed",
-      "duration_ms": 0,
       "steps": [
         {
           "phase": "given",
@@ -4118,7 +5538,18 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the failure is recorded as its teardown's, after a body that started and passed",
+            "text": "the test fails with the hook's error",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "its record shows a body that started and threw nothing, so the failure is the teardown's",
             "parts": []
           },
           "children": [],
@@ -4132,16 +5563,24 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 57
+        "line": 60
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/runner.test.ts > the runner > an error in the body drops the then of a When…Then",
+      "id": "packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a {@when_then}",
       "narration": {
-        "text": "an error in the body drops the then of a When…Then",
-        "parts": []
+        "text": "An error in the body drops the then of a when_then",
+        "parts": [
+          {
+            "value": "An error in the body drops the then of a "
+          },
+          {
+            "term_id": "when-then",
+            "display": "when_then"
+          }
+        ]
       },
       "suite": [
         "packages",
@@ -4154,12 +5593,12 @@
       "slug": "runner/an-error-in-the-body-drops-the-then-of-a-when-then",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a scenario whose when_then wraps a purchase that throws",
+            "text": "a scenario whose body throws after its when_then",
             "parts": [
               {
                 "value": "a "
@@ -4169,14 +5608,11 @@
                 "display": "scenario"
               },
               {
-                "value": " whose "
+                "value": " whose body throws after its "
               },
               {
                 "term_id": "when-then",
                 "display": "when_then"
-              },
-              {
-                "value": " wraps a purchase that throws"
               }
             ]
           },
@@ -4199,7 +5635,18 @@
         {
           "phase": "then",
           "narration": {
-            "text": "only its when is recorded, and the error counts as the body's",
+            "text": "only its when is recorded",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the error counts as the body's",
             "parts": []
           },
           "children": [],
@@ -4213,15 +5660,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 67
+        "line": 73
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/runner.test.ts > hooks and blocks > shared steps > a beforeAll in the file leads its scenarios",
+      "id": "packages/vitest/test/runner.test.ts > hooks and blocks > shared steps > A beforeAll at the top of a file leads its scenarios",
       "narration": {
-        "text": "a beforeAll in the file leads its scenarios",
+        "text": "A beforeAll at the top of a file leads its scenarios",
         "parts": []
       },
       "suite": [
@@ -4233,7 +5680,7 @@
         "shared steps"
       ],
       "case_identity": null,
-      "slug": "runner/a-beforeall-in-the-file-leads-its-scenarios",
+      "slug": "runner/a-beforeall-at-the-top-of-a-file-leads-its-scenarios",
       "tags": [],
       "status": "passed",
       "duration_ms": 1,
@@ -4306,15 +5753,15 @@
       "reason": null,
       "source": {
         "relpath": "packages/vitest/test/runner.test.ts",
-        "line": 145
+        "line": 156
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "packages/vitest/test/shards.test.ts > sharded runs > merged shards write the report an unsharded run writes",
+      "id": "packages/vitest/test/shards.test.ts > sharded runs > Merged Vitest shards write the report an unsharded run writes",
       "narration": {
-        "text": "merged shards write the report an unsharded run writes",
+        "text": "Merged Vitest shards write the report an unsharded run writes",
         "parts": []
       },
       "suite": [
@@ -4325,10 +5772,10 @@
         "sharded runs"
       ],
       "case_identity": null,
-      "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
+      "slug": "shards/merged-vitest-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3244,
+      "duration_ms": 3306,
       "steps": [
         {
           "phase": "given",
@@ -4343,7 +5790,14 @@
                 "display": "scenarios"
               },
               {
-                "value": " run as two shards, each writing a blob"
+                "value": " run as two "
+              },
+              {
+                "term_id": "shard",
+                "display": "shards"
+              },
+              {
+                "value": ", each writing a blob"
               }
             ]
           },
@@ -4355,7 +5809,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "vitest --merge-reports merges the blobs",
+            "text": "`vitest --merge-reports` merges the blobs",
             "parts": []
           },
           "children": [],
@@ -5207,10 +6661,10 @@
         "kind": null,
         "canonical": "Project",
         "definition": {
-          "text": "One of the configurations Playwright runs each test under, such as a browser. It is the first column of a **scenario** that ran in more than one.",
+          "text": "One of the configurations a test runner runs tests under: a Vitest project, or a Playwright one such as a browser. A Vitest run records one project, and under Playwright it is the first column of a **scenario** that ran in more than one.",
           "parts": [
             {
-              "value": "One of the configurations Playwright runs each test under, such as a browser. It is the first column of a "
+              "value": "One of the configurations a test runner runs tests under: a Vitest project, or a Playwright one such as a browser. A Vitest run records one project, and under Playwright it is the first column of a "
             },
             {
               "term_id": "scenario",
@@ -5647,24 +7101,31 @@
         "kind": null,
         "canonical": "Worker",
         "definition": {
-          "text": "The process or thread the test runner runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata or an attachment to Playwright's test result.",
+          "text": "The process or thread the test runner runs test files in, and its **recorders** with them. The **reporter** builds the **report** from what they recorded.",
           "parts": [
             {
-              "value": "The process or thread the test runner runs test files in. Its "
+              "value": "The process or thread the test runner runs test files in, and its "
             },
             {
               "term_id": "recorder",
               "display": "recorders"
             },
             {
-              "value": " hand what they recorded to the "
+              "value": " with them. The "
             },
             {
               "term_id": "reporter",
               "display": "reporter"
             },
             {
-              "value": " through Vitest's task metadata or an attachment to Playwright's test result."
+              "value": " builds the "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": " from what they recorded."
             }
           ]
         },
@@ -6011,6 +7472,32 @@
         "avoid": []
       },
       {
+        "id": "shard",
+        "kind": null,
+        "canonical": "Shard",
+        "definition": {
+          "text": "One part of a run that the test runner splits across machines (`--shard=1/2`), which writes a blob instead of a **report**. Merging the blobs writes the report the whole run would.",
+          "parts": [
+            {
+              "value": "One part of a run that the test runner splits across machines (`--shard=1/2`), which writes a blob instead of a "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": ". Merging the blobs writes the report the whole run would."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 85
+        },
+        "section": "Report",
+        "avoid": []
+      },
+      {
         "id": "golden-report",
         "kind": null,
         "canonical": "Golden report",
@@ -6024,7 +7511,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 85
+          "line": 86
         },
         "section": "Report",
         "avoid": []
@@ -6050,7 +7537,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 91
+          "line": 92
         },
         "section": "Glossary",
         "avoid": []
@@ -6083,7 +7570,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 92
+          "line": 93
         },
         "section": "Glossary",
         "avoid": []
@@ -6116,7 +7603,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 93
+          "line": 94
         },
         "section": "Glossary",
         "avoid": []
@@ -6142,7 +7629,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 94
+          "line": 95
         },
         "section": "Glossary",
         "avoid": []
@@ -6182,7 +7669,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 95
+          "line": 96
         },
         "section": "Glossary",
         "avoid": []
@@ -6222,7 +7709,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 96
+          "line": 97
         },
         "section": "Glossary",
         "avoid": []
@@ -6248,7 +7735,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 97
+          "line": 98
         },
         "section": "Glossary",
         "avoid": []
@@ -6309,7 +7796,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 98
+          "line": 99
         },
         "section": "Glossary",
         "avoid": []
@@ -6342,7 +7829,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 99
+          "line": 100
         },
         "section": "Glossary",
         "avoid": []
@@ -6375,7 +7862,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 100
+          "line": 101
         },
         "section": "Glossary",
         "avoid": []
@@ -6422,7 +7909,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 101
+          "line": 102
         },
         "section": "Glossary",
         "avoid": []
@@ -6469,7 +7956,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 107
+          "line": 108
         },
         "section": "Narration lint",
         "avoid": []
@@ -6495,7 +7982,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 108
+          "line": 109
         },
         "section": "Narration lint",
         "avoid": []
@@ -6528,7 +8015,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 109
+          "line": 110
         },
         "section": "Narration lint",
         "avoid": []
@@ -6561,7 +8048,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 110
+          "line": 111
         },
         "section": "Narration lint",
         "avoid": []

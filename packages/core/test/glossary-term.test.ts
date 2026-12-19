@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { isTerm, term } from '../src/glossary/term.ts';
 import { derivedId, lForm, nameKey, nameKeys, sForm } from '../src/glossary/text.ts';
 
@@ -58,12 +60,20 @@ describe('term handles', () => {
     expect(String(Guest)).toBe('Guest');
   });
 
-  test('.l and .s read the name lowercased and in its S-form', () => {
-    expect(Guest.l.display).toBe('guest');
-    expect(Guest.s.display).toBe('Guests');
-    expect(Guest.l.s.display).toBe('guests');
-    expect(Guest.l.name).toBe('Guest');
-  });
+  test(
+    'A term handle reads its term lowercased with `.l` and in its S-form with `.s`',
+    scenario(),
+    () => {
+      Given`the ${Gj['Term handle'].l} of the ${Gj.Term.l} Guest`;
+      const handle = term('Guest');
+      When`a ${Gj.Step.l} names it as \`.l\`, \`.s\` and \`.l.s\``;
+      const forms = [handle.l, handle.s, handle.l.s];
+      Then`they read guest, Guests and guests, the ${Gj['S-form']} adding the -s`;
+      expect(forms.map((form) => form.display)).toEqual(['guest', 'Guests', 'guests']);
+      Then`each still refers to the ${Gj.Term.l} Guest`;
+      expect(forms.map((form) => form.name)).toEqual(['Guest', 'Guest', 'Guest']);
+    },
+  );
 
   test('a call reads the term as another form', () => {
     const alice = Guest('Alice');

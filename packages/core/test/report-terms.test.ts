@@ -26,22 +26,32 @@ function plainScenario(parts: CapturedPart[], title = 'A {@Guest} books') {
 }
 
 describe('term refs in the report', () => {
-  test('resolve against the glossary, and the report carries it', () => {
-    const { report } = buildReport(
-      [plainScenario([termPart('Guest'), literal(' books a '), termPart('Room', 'room')])],
-      { ...context, glossary },
-    );
-    expect(validateReport(report)).toEqual([]);
-    expect(report.glossary).toBe(glossary);
-    expect(report.scenarios[0]?.steps[0]?.narration).toEqual({
-      text: 'Guest books a room',
-      parts: [
-        { term_id: 'guest', display: 'Guest' },
-        { value: ' books a ' },
-        { term_id: 'room', display: 'room' },
-      ],
-    });
-  });
+  test(
+    "A step's term refs resolve against the glossary, which the report carries",
+    scenario(),
+    () => {
+      Given`a ${Gj.Glossary.l} with the ${Gj.Term.l.s} Guest and Room`;
+      const configured = { ...context, glossary };
+      Given`a ${Gj.Step.l} whose ${Gj['Term ref'].l.s} name Guest, and Room as room`;
+      const results = [
+        plainScenario([termPart('Guest'), literal(' books a '), termPart('Room', 'room')]),
+      ];
+      When`the ${Gj.Report.l} is built`;
+      const { report } = buildReport(results, configured);
+      expect(validateReport(report)).toEqual([]);
+      Then`the ${Gj.Report.l} carries the ${Gj.Glossary.l}`;
+      expect(report.glossary).toBe(glossary);
+      Then`each ${Gj['Term ref'].l} points at its ${Gj.Term.l}, in the form the ${Gj.Step.l} wrote`;
+      expect(report.scenarios[0]?.steps[0]?.narration).toEqual({
+        text: 'Guest books a room',
+        parts: [
+          { term_id: 'guest', display: 'Guest' },
+          { value: ' books a ' },
+          { term_id: 'room', display: 'room' },
+        ],
+      });
+    },
+  );
 
   test('a plain title reads its term tokens', () => {
     const { report } = buildReport([plainScenario([literal('x')])], { ...context, glossary });
@@ -75,13 +85,14 @@ describe('term refs in the report', () => {
     ]);
   });
 
-  test('a term the glossary lacks fails the run', scenario(), () => {
+  test('A term ref to a term the glossary lacks fails the run', scenario(), () => {
     Given`a ${Gj.Glossary.l} without the ${Gj.Term.l} Customer`;
+    const configured = { ...context, glossary };
     Given`a ${Gj.Step.l} whose ${Gj['Term ref'].l} names Customer`;
     const results = [plainScenario([termPart('Customer')], 'Plain')];
-    When`the ${Gj.Report.l} is built`;
-    const build = () => buildReport(results, { ...context, glossary });
-    Then`the run fails, saying the ${Gj.Glossary.l} does not have Customer`;
+    When`the ${Gj.Report.l} is built`
+      .Then`the run fails, saying the ${Gj.Glossary.l} does not have Customer`;
+    const build = () => buildReport(results, configured);
     expect(build).toThrow(GivenError);
     expect(build).toThrow("names the term 'Customer', which the glossary does not have");
   });

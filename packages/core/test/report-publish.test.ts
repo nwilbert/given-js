@@ -2,18 +2,18 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { Given, scenario, Then, When } from '@given-js/vitest';
+import { cases, Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { GivenError, isRefusal, messageOf, prefixed } from '../src/errors.ts';
 import { publishReport, type ReportedRun } from '../src/report/publish.ts';
 import type { Report } from '../src/schema.ts';
-import { cases, root, step, substitution } from './grouping-support.ts';
+import { cases as captured, root, step, substitution } from './grouping-support.ts';
 
-const results = cases('Paying $euros €', [
+const results = captured('Paying $euros €', [
   { cells: { euros: '1' }, steps: [step('given', [substitution('1', 'euros')])] },
   { cells: { euros: '2' }, steps: [step('given', [substitution('2', 'euros')])] },
 ]);
-const refused = cases('Paying $cents', [{ cells: { euros: '1' } }]);
+const refused = captured('Paying $cents', [{ cells: { euros: '1' } }]);
 const run: ReportedRun = {
   root,
   testFiles: results.map((result) => result.file),
@@ -73,7 +73,7 @@ describe('publishReport', () => {
 });
 
 describe('the narration lint', () => {
-  test('runs on the report it builds', scenario(), async () => {
+  test('The narration lint runs on the report it is published with', scenario(), async () => {
     Given`a ${Gj.Scenario.l} with only a Given ${Gj.Step.l}, and the lint on`;
     const options = { lint: { enabled: true } };
     When`the ${Gj.Report.l} is published`;
@@ -90,13 +90,25 @@ describe('the narration lint', () => {
     ]);
   });
 
-  test('GIVEN_LINT turns it on for one run, and off', async () => {
-    vi.stubEnv('GIVEN_LINT', 'true');
-    expect((await publishReport(results, run, {}, null, ignore)).lint).toHaveLength(1);
-    vi.stubEnv('GIVEN_LINT', 'false');
-    const options = { lint: { enabled: true } };
-    expect((await publishReport(results, run, options, null, ignore)).lint).toBeNull();
-  });
+  test.for(
+    cases([
+      { lintOption: false, GIVEN_LINT: 'true', runs: true },
+      { lintOption: true, GIVEN_LINT: 'false', runs: false },
+    ]),
+  )(
+    '`GIVEN_LINT` turns the narration lint on or off for one run, over the option',
+    scenario(),
+    async ({ lintOption, GIVEN_LINT, runs }) => {
+      Given`a ${Gj.Scenario.l} with only a Given ${Gj.Step.l}, and the lint option ${lintOption ? 'on' : 'off'}`;
+      const options = lintOption ? { lint: { enabled: true } } : {};
+      Given`\`GIVEN_LINT\` set to ${GIVEN_LINT}`;
+      vi.stubEnv('GIVEN_LINT', GIVEN_LINT);
+      When`the ${Gj.Report.l} is published`;
+      const { lint } = await publishReport(results, run, options, null, ignore);
+      Then`the ${Gj['Narration lint'].l} ${runs ? 'runs' : 'does not run'}`;
+      expect(lint === null).toBe(!runs);
+    },
+  );
 
   test('never changes the report it writes', async () => {
     const written = async (lint: boolean) => {

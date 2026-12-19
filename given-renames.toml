@@ -1,0 +1,155 @@
+# Scenarios and terms renamed since an earlier report, so a delta report pairs them instead of
+# listing one removed and one added. Read by `given delta` in this directory, as CI's self-report
+# delta does.
+
+[[scenario]]
+old = "packages/core/test/command.test.ts > npx given glossary > reads a Playwright config through the Playwright adapter the project installs"
+new = "packages/core/test/command.test.ts > npx given glossary > `given glossary` reads a Playwright config through the Playwright adapter the project installs"
+
+[[scenario]]
+old = "packages/core/test/command.test.ts > npx given glossary > passes over a config it finds that uses no Given.js, beside one that does"
+new = "packages/core/test/command.test.ts > npx given glossary > `given glossary` passes over a config that uses no Given.js, beside one that does"
+
+[[scenario]]
+old = "packages/core/test/command.test.ts > npx given glossary > refuses a runner's option where it reads no config of that runner"
+new = "packages/core/test/command.test.ts > npx given glossary > `given glossary` refuses a runner's option where it reads no config of that runner"
+
+[[scenario]]
+old = "packages/core/test/grouping-checks.test.ts > the rejected forms > rule 2: a varying substitution whose expression is not a bare name"
+new = "packages/core/test/grouping-checks.test.ts > the rejected forms > A substitution that varies across cases must be a bare name"
+
+[[scenario]]
+old = "packages/core/test/grouping.test.ts > grouping a test.for > merges the cases into one scenario with a parameter table"
+new = "packages/core/test/grouping.test.ts > grouping a test.for > The cases of a parameterized scenario group into one with a parameter table"
+
+[[scenario]]
+old = "packages/core/test/lint-config.test.ts > severities > a rule's severity overrides its default"
+new = "packages/core/test/lint-config.test.ts > severities > A lint rule's configured severity overrides its default"
+
+[[scenario]]
+old = "packages/core/test/lint-config.test.ts > ignore entries > an ignore entry that suppresses nothing is a stale-ignore error"
+new = "packages/core/test/lint-config.test.ts > ignore entries > An ignore entry that suppresses nothing is a `stale-ignore` error"
+
+[[scenario]]
+old = "packages/core/test/lint-rules.test.ts > missing-phase > a passed scenario without a When is missing a phase"
+new = "packages/core/test/lint-rules.test.ts > missing-phase > A passed scenario without a When is missing a phase"
+
+[[scenario]]
+old = "packages/core/test/lint-rules.test.ts > tag-shadows-term > a tag that derives a term id shadows the term"
+new = "packages/core/test/lint-rules.test.ts > tag-shadows-term > A tag that derives a term id shadows the term"
+
+[[scenario]]
+old = "packages/core/test/lint-rules.test.ts > dead-term > a term no title and no step refers to is dead"
+new = "packages/core/test/lint-rules.test.ts > dead-term > A term no title and no step refers to is dead"
+
+[[scenario]]
+old = "packages/core/test/lint-rules.test.ts > unresolved-definition-ref > a bold span naming no term is an unresolved definition ref"
+new = "packages/core/test/lint-rules.test.ts > unresolved-definition-ref > A bold span naming no term is an unresolved definition ref"
+
+[[scenario]]
+old = "packages/core/test/lint-rules.test.ts > avoided-word > step text that uses an avoided word is reported at the step's line"
+new = "packages/core/test/lint-rules.test.ts > avoided-word > Step text that uses an avoided word is reported at the step's line"
+
+[[scenario]]
+old = "packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning"
+new = "packages/core/test/report-build.test.ts > buildReport > A title declared twice in one block gets (2), with a warning"
+
+[[scenario]]
+old = "packages/core/test/report-metadata.test.ts > requestedOutput > GIVEN_OUTPUT moves the report of one run away from the configured output"
+new = "packages/core/test/report-metadata.test.ts > requestedOutput > `GIVEN_OUTPUT` moves the report of one run away from the configured output"
+
+[[scenario]]
+old = "packages/core/test/report-publish.test.ts > the narration lint > runs on the report it builds"
+new = "packages/core/test/report-publish.test.ts > the narration lint > The narration lint runs on the report it is published with"
+
+[[scenario]]
+old = "packages/core/test/report-slugs.test.ts > uniqueSlugs > colliding names take their tails, then their parents"
+new = "packages/core/test/report-slugs.test.ts > uniqueSlugs > Colliding names take their tails, then their parents"
+
+[[scenario]]
+old = "packages/core/test/report-terms.test.ts > term refs in the report > a term the glossary lacks fails the run"
+new = "packages/core/test/report-terms.test.ts > term refs in the report > A term ref to a term the glossary lacks fails the run"
+
+[[scenario]]
+old = "packages/playwright/test/command.test.ts > npx given glossary > writes the module the Playwright reporter generates"
+new = "packages/playwright/test/command.test.ts > npx given glossary > `given glossary` writes the module of term handles a Playwright config generates"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a step shows in Playwright's step tree, at its own line"
+new = "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > A step shows in Playwright's step tree, at its own line"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > fmt formats in the locale the reporter's options name"
+new = "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > `fmt` formats in the locale the reporter's options name"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > a lint finding points at the line a worker recorded its step at"
+new = "packages/playwright/test/e2e.test.ts > a run of the outcomes suite > A lint finding points at the line a worker recorded its step at"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > loops > the tests a loop declares are one scenario with a parameter table"
+new = "packages/playwright/test/e2e.test.ts > loops > The tests a loop declares are one scenario with a parameter table"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > projects > a scenario that ran in several projects takes the project as its first parameter"
+new = "packages/playwright/test/e2e.test.ts > projects > A scenario that ran in several projects takes the project as its first parameter"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > projects > a worker fixture's step is first in every scenario that uses it, however the workers share them"
+new = "packages/playwright/test/e2e.test.ts > projects > A worker fixture's step is first in every scenario that uses it, however the workers share them"
+
+[[scenario]]
+old = "packages/playwright/test/e2e.test.ts > shards > merged Playwright shards write the report an unsharded run writes"
+new = "packages/playwright/test/e2e.test.ts > shards > Merged Playwright shards write the report an unsharded run writes"
+
+[[scenario]]
+old = "packages/playwright/test/reporter.test.ts > the narration lint > an error finding fails the run, and a merge by throwing"
+new = "packages/playwright/test/reporter.test.ts > the narration lint > An error finding fails the Playwright run, and a merge by throwing"
+
+[[scenario]]
+old = "packages/playwright/test/results.test.ts > refusals > a when or then before the test body, and any step after it, is refused"
+new = "packages/playwright/test/results.test.ts > refusals > A when or a then before the test body, and any step after it, is refused"
+
+[[scenario]]
+old = "packages/playwright/test/results.test.ts > refusals > a scenario under Playwright's own test is refused"
+new = "packages/playwright/test/results.test.ts > refusals > A scenario under Playwright's own `test` is refused"
+
+[[scenario]]
+old = "packages/vitest/test/command.test.ts > npx given glossary > writes the module"
+new = "packages/vitest/test/command.test.ts > npx given glossary > `given glossary` writes the module of term handles a Vitest config generates"
+
+[[scenario]]
+old = "packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > fails the step that names a term it lacks"
+new = "packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > A step that names a term the Markdown glossary lacks fails"
+
+[[scenario]]
+old = "packages/vitest/test/projects.test.ts > a project without the plugin runs beside the one with it, which alone records"
+new = "packages/vitest/test/projects.test.ts > A Vitest project without the plugin runs beside one with it, which alone records"
+
+[[scenario]]
+old = "packages/vitest/test/reporter.test.ts > the narration lint > an error finding fails the run after the report is written"
+new = "packages/vitest/test/reporter.test.ts > the narration lint > An error finding fails the Vitest run, which still writes its report"
+
+[[scenario]]
+old = "packages/vitest/test/reporter.test.ts > the reporter > maps each outcome to a status"
+new = "packages/vitest/test/reporter.test.ts > the reporter > The reporter gives each outcome the status pytest-given names"
+
+[[scenario]]
+old = "packages/vitest/test/reporter.test.ts > the reporter at the edges of a run > orders the scenarios by test file, whichever file finished first"
+new = "packages/vitest/test/reporter.test.ts > the reporter at the edges of a run > The report orders its scenarios by test file, whichever finished first"
+
+[[scenario]]
+old = "packages/vitest/test/runner.test.ts > the runner > a failing afterEach after a passing body counts as a teardown error"
+new = "packages/vitest/test/runner.test.ts > the runner > The runner tells a failing afterEach after a passing body from a failing body"
+
+[[scenario]]
+old = "packages/vitest/test/runner.test.ts > the runner > an error in the body drops the then of a When…Then"
+new = "packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a {@when_then}"
+
+[[scenario]]
+old = "packages/vitest/test/runner.test.ts > hooks and blocks > shared steps > a beforeAll in the file leads its scenarios"
+new = "packages/vitest/test/runner.test.ts > hooks and blocks > shared steps > A beforeAll at the top of a file leads its scenarios"
+
+[[scenario]]
+old = "packages/vitest/test/shards.test.ts > sharded runs > merged shards write the report an unsharded run writes"
+new = "packages/vitest/test/shards.test.ts > sharded runs > Merged Vitest shards write the report an unsharded run writes"

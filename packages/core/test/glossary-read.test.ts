@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { readGlossary, readWorkerGlossary, resolveName } from '../src/glossary/read.ts';
 import type { GlossaryTerm } from '../src/schema.ts';
 
@@ -31,9 +33,22 @@ describe('readGlossary', () => {
     expect(glossary.terms).toEqual(expected('table'));
   });
 
-  test('reads a paragraph glossary as pytest-given does', () => {
+  test('A Markdown glossary reads each term paragraph as a term of its section', scenario(), () => {
+    Given`a ${Gj['Markdown glossary']} of ${Gj['Term paragraph'].l.s} under the headings Lending, Penalties and Q&A`;
     const root = fixture('paragraph');
+    When`it is read`;
     const glossary = readGlossary({ file: 'GLOSSARY.md', format: 'paragraph' }, root);
+    Then`each ${Gj['Term paragraph'].l} is a ${Gj.Term.l}, in the ${Gj['Glossary section'].l} of its heading`;
+    expect(glossary.terms.map((t) => [t.canonical, t.section])).toEqual([
+      ['Member', 'Lending'],
+      ['Item', 'Lending'],
+      ['Loan', 'Lending'],
+      ['lend', 'Lending'],
+      ['Due Date', 'Lending'],
+      ['Fine', 'Penalties'],
+      ['Renewal', 'Q&A'],
+    ]);
+    Then`each keeps its definition, its ${Gj['Definition ref'].l.s} and its ${Gj['Avoided word'].l.s}`;
     expect(glossary.terms).toEqual(expected('paragraph'));
   });
 
@@ -246,12 +261,15 @@ describe('avoided words', () => {
     );
   });
 
-  test("an entry that is only a note fails the run, as pytest-given's unique_avoid does", () => {
+  test('An avoid entry that is only a note fails the run', scenario(), () => {
+    Given`a ${Gj['Markdown glossary']} whose ${Gj.Term.l} Guest avoids "Client, (legacy screens only)"`;
     const root = glossaryFile(
       '| Term | Definition | Avoid |',
       '|---|---|---|',
       '| Guest | A person booking. | Client, (legacy screens only) |',
     );
+    When`the ${Gj.Glossary.l} is read`
+      .Then`the run fails, naming the entry and its line, which holds no ${Gj['Avoided word'].l}`;
     expect(() =>
       readGlossary({ file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' }, root),
     ).toThrow(

@@ -44,7 +44,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Case | One row of a **parameterized scenario**: its **case ID**, its row, its **status**, any error and a skip reason. |
 | Row | The object a **case** runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. |
 | Row key | A key of a **row**. A **substitution** that is a bare row key, or a **title token**, becomes a `param` column. |
-| Project | One of the configurations Playwright runs each test under, such as a browser. It is the first column of a **scenario** that ran in more than one. |
+| Project | One of the configurations a test runner runs tests under: a Vitest project, or a Playwright one such as a browser. A Vitest run records one project, and under Playwright it is the first column of a **scenario** that ran in more than one. |
 | Case ID | A **case**'s ID, unique within its **parameter table**: the runner's own, or a custom one from `named('case-id', row)`. |
 | Parameter table | The per-scenario table of **cases** and columns. A column is a `param` (a **row key**), a `derived` (a **substitution** that varies across cases without being a row key) or an `attachment` (an **attachment** whose content varies). |
 | Group | Collapsing the **cases** of a **parameterized scenario** into one scenario carrying a **parameter table**. `scenario({ groupCases: false })` declines the merge, so each case lives on as a **per-case scenario**. |
@@ -60,7 +60,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Source text | A **substitution**'s expression as the test file writes it, such as `euros` or `order.total`. |
 | Current test | The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook, and the **automatic fixture** around a Playwright test. Scenarios cannot run concurrently, since each **worker** records one test at a time. |
 | Recorder | What gathers one test's **steps** and **attachments**, or one **block**'s **shared steps**, in the **worker** it runs in. |
-| Worker | The process or thread the test runner runs test files in. Its **recorders** hand what they recorded to the **reporter** through Vitest's task metadata or an attachment to Playwright's test result. |
+| Worker | The process or thread the test runner runs test files in, and its **recorders** with them. The **reporter** builds the **report** from what they recorded. |
 
 ## Packages
 
@@ -82,6 +82,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Report | The JSON document pytest-given's report schema v1 defines, which Given.js writes and pytest-given renders as HTML or Markdown. |
 | Suite | Where a **scenario** sits: its test file's directories, the file name, then the title of each `describe` block around it. |
 | Slug | What `#scenario=` addresses a **scenario** by in the HTML **report**, unique within the report (`hotel-booking/rebooking-restores-a-cancelled-booking`). |
+| Shard | One part of a run that the test runner splits across machines (`--shard=1/2`), which writes a blob instead of a **report**. Merging the blobs writes the report the whole run would. |
 | Golden report | An example's committed `report.json`, with placeholders for the time, the commit, durations and versions, against which the end-to-end test compares the example's run. |
 
 ## Glossary

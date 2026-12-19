@@ -66,8 +66,6 @@ function table(scenario: Scenario) {
   return { columns, cases };
 }
 
-const NARRATED = { ...scenario(), ...TIMEOUT };
-
 describe.for(examples.playwright)('the %s example', ([name, config]) => {
   // With the narration lint on, which keeps the steps' call sites and never changes the report.
   test('writes the committed report', TIMEOUT, async () => {
@@ -118,19 +116,24 @@ describe('a run of the outcomes suite', () => {
     ]);
   });
 
-  test("a step shows in Playwright's step tree, at its own line", NARRATED, async () => {
-    Given`a ${Gj.Scenario.l} with ${Gj.Step.l.s} in a hook, a fixture, its body and a ${Gj.Helper.l}`;
-    When`Playwright runs it`;
-    const { stdout } = await report('outcomes');
-    Then`its ${Gj['Step tree'].l} holds every ${Gj.Step.l} in order, at its ${Gj['Call site'].l}, and nests the ones the ${Gj.Helper.l} ran`;
-    expect(treeOf(stdout, 'passes')).toEqual([
-      'Given a clean cup @21',
-      'Given a coffee machine @6',
-      'When I brew 2 coffees @25',
-      '  When I press the button @15',
-      'Then I have 2 coffees @26',
-    ]);
-  });
+  test(
+    "A step shows in Playwright's step tree, at its own line",
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a ${Gj.Scenario.l} with ${Gj.Step.l.s} in a hook, a fixture, its body and a ${Gj.Helper.l}`;
+      const suite = 'outcomes';
+      When`Playwright runs it`;
+      const { stdout } = await report(suite);
+      Then`its ${Gj['Step tree'].l} holds every ${Gj.Step.l} in order, at its ${Gj['Call site'].l}, and nests the ones the ${Gj.Helper.l} ran`;
+      expect(treeOf(stdout, 'passes')).toEqual([
+        'Given a clean cup @21',
+        'Given a coffee machine @6',
+        'When I brew 2 coffees @25',
+        '  When I press the button @15',
+        'Then I have 2 coffees @26',
+      ]);
+    },
+  );
 
   test('helpers that run in parallel keep their own steps', TIMEOUT, async () => {
     const { report: written, stdout } = await report('steps');
@@ -154,26 +157,36 @@ describe('a run of the outcomes suite', () => {
     ]);
   });
 
-  test("fmt formats in the locale the reporter's options name", NARRATED, async () => {
-    Given`a ${Gj.Reporter.l} with the locale de-DE, and a ${Gj.Step.l} that formats a price with fmt`;
-    When`Playwright runs it`;
-    const { report: written } = await report('steps');
-    Then`the ${Gj.Step.l} reads the price as de-DE writes it, though a ${Gj.Worker.l} formatted it`;
-    expect(titled(written, 'a price').steps.map((s) => s.narration.text)).toEqual([
-      'it costs 1.234,50\u00a0€',
-    ]);
-  });
+  test(
+    "`fmt` formats in the locale the reporter's options name",
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a ${Gj.Reporter.l} with the locale de-DE, and a ${Gj.Step.l} that formats a price with \`fmt\``;
+      const suite = 'steps';
+      When`Playwright runs it`;
+      const { report: written } = await report(suite);
+      Then`the ${Gj.Step.l} reads the price as de-DE writes it, though a ${Gj.Worker.l} formatted it`;
+      expect(titled(written, 'a price').steps.map((s) => s.narration.text)).toEqual([
+        'it costs 1.234,50\u00a0€',
+      ]);
+    },
+  );
 
-  test('a lint finding points at the line a worker recorded its step at', NARRATED, async () => {
-    Given`a ${Gj.Glossary.l} that avoids "client", and a ${Gj.Step.l} that says it`;
-    When`Playwright runs it with the ${Gj['Narration lint'].l} on`;
-    const { stderr } = await report('lint');
-    Then`the ${Gj['Lint finding'].l} names the ${Gj.Step.l}'s line, which the ${Gj.Worker.l} kept`;
-    expect(stderr).toContain('Given.js: narration lint (1 finding, 0 errors)');
-    expect(stderr).toMatch(
-      /WARN {2}avoided-word .* step text uses 'client', .* \(lint\.spec\.ts:6\)/,
-    );
-  });
+  test(
+    'A lint finding points at the line a worker recorded its step at',
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a ${Gj.Glossary.l} that avoids "client", and a ${Gj.Step.l} that says it`;
+      const suite = 'lint';
+      When`Playwright runs it with the ${Gj['Narration lint'].l} on`;
+      const { stderr } = await report(suite);
+      Then`the ${Gj['Lint finding'].l} names the ${Gj.Step.l}'s line, which the ${Gj.Worker.l} kept`;
+      expect(stderr).toContain('Given.js: narration lint (1 finding, 0 errors)');
+      expect(stderr).toMatch(
+        /WARN {2}avoided-word .* step text uses 'client', .* \(lint\.spec\.ts:6\)/,
+      );
+    },
+  );
 
   test('--list writes no report', TIMEOUT, async () => {
     const output = temp('list');
@@ -203,38 +216,43 @@ test('a refused run fails, names each refusal once and writes no report', TIMEOU
 });
 
 describe('loops', () => {
-  test('the tests a loop declares are one scenario with a parameter table', NARRATED, async () => {
-    Given`a loop that declares one test per ${Gj.Row.l}, each with scenario({ row })`;
-    When`Playwright runs the tests`;
-    const { report: written } = await report('loops');
-    Then`the ${Gj.Report.l} holds one ${Gj.Scenario.l}, whose ${Gj['Parameter table'].l} has a ${Gj.Case.l} per ${Gj.Row.l}`;
-    expect(table(titled(written, 'Paying {euros} euros, coffee {served / refused}'))).toEqual({
-      columns: ['euros', 'served', 'change'],
-      cases: [
-        ['a-euro-short', '1', false, '-100'],
-        ['2, true', '2', true, '0'],
-      ],
-    });
-    // Around a describe without a title, with a hook of its own per row.
-    expect(table(titled(written, 'Rinsing {cups} cups')).cases).toEqual([
-      ['1', '1'],
-      ['3', '3'],
-    ]);
-    // With an annotation of the test's own beside the scenario's.
-    expect(table(titled(written, 'Stirring {sugars} sugars')).cases).toEqual([
-      ['1', '1'],
-      ['2', '2'],
-    ]);
-    // Skipped before they started, so no worker recorded them.
-    const weighing = titled(written, 'Weighing {grams} g');
-    expect([weighing.status, table(weighing).cases]).toEqual([
-      'skipped',
-      [
-        ['7', '7'],
-        ['9', '9'],
-      ],
-    ]);
-  });
+  test(
+    'The tests a loop declares are one scenario with a parameter table',
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a loop that declares one test per ${Gj.Row.l}, each with \`scenario({ row })\``;
+      const suite = 'loops';
+      When`Playwright runs the tests`;
+      const { report: written } = await report(suite);
+      Then`the ${Gj.Report.l} holds one ${Gj.Scenario.l}, whose ${Gj['Parameter table'].l} has a ${Gj.Case.l} per ${Gj.Row.l}`;
+      expect(table(titled(written, 'Paying {euros} euros, coffee {served / refused}'))).toEqual({
+        columns: ['euros', 'served', 'change'],
+        cases: [
+          ['a-euro-short', '1', false, '-100'],
+          ['2, true', '2', true, '0'],
+        ],
+      });
+      // Around a describe without a title, with a hook of its own per row.
+      expect(table(titled(written, 'Rinsing {cups} cups')).cases).toEqual([
+        ['1', '1'],
+        ['3', '3'],
+      ]);
+      // With an annotation of the test's own beside the scenario's.
+      expect(table(titled(written, 'Stirring {sugars} sugars')).cases).toEqual([
+        ['1', '1'],
+        ['2', '2'],
+      ]);
+      // Skipped before they started, so no worker recorded them.
+      const weighing = titled(written, 'Weighing {grams} g');
+      expect([weighing.status, table(weighing).cases]).toEqual([
+        'skipped',
+        [
+          ['7', '7'],
+          ['9', '9'],
+        ],
+      ]);
+    },
+  );
 
   test(
     'a titled describe per row, a title not read and a test without a row stay apart',
@@ -254,12 +272,13 @@ describe('loops', () => {
 
 describe('projects', () => {
   test(
-    'a scenario that ran in several projects takes the project as its first parameter',
-    NARRATED,
+    'A scenario that ran in several projects takes the project as its first parameter',
+    { ...scenario(), ...TIMEOUT },
     async () => {
       Given`two ${Gj.Project.l.s} that run one suite, after a setup ${Gj.Project.l}`;
+      const suite = 'projects';
       When`Playwright runs them all`;
-      const { report: written } = await report('projects');
+      const { report: written } = await report(suite);
       Then`the setup's ${Gj.Scenario.l} ran in one ${Gj.Project.l}, so it has no ${Gj['Parameter table'].l}`;
       expect(titled(written, 'Turning on the power').parameters).toBeNull();
       Then`the ${Gj['Parameter table'].l} of every other ${Gj.Scenario.l} starts with the ${Gj.Project.l}`;
@@ -282,14 +301,15 @@ describe('projects', () => {
   );
 
   test(
-    "a worker fixture's step is first in every scenario that uses it, however the workers share them",
-    NARRATED,
+    "A worker fixture's step is first in every scenario that uses it, however the workers share them",
+    { ...scenario(), ...TIMEOUT },
     async () => {
       Given`${Gj.Scenario.l.s} that use a fixture Playwright sets up once per ${Gj.Worker.l}, directly, through a hook or through another fixture`;
+      const suite = 'worker-fixtures';
       const runs = [['--workers=1'], ['--workers=4', '--fully-parallel']];
       for (const args of runs) {
         When`it runs with ${args.join(' ')}`;
-        const { report: written, stderr } = await report('worker-fixtures', ...args);
+        const { report: written, stderr } = await report(suite, ...args);
         const steps = (title: string) => titled(written, title).steps.map((s) => s.narration.text);
         Then`each ${Gj.Scenario.l} narrates the fixture's ${Gj.Step.l.s} before its own, in every ${Gj.Case.l}`;
         expect(steps('Paying {euros}')).toEqual([
@@ -340,18 +360,22 @@ describe('shards', () => {
     return playwright(fixture(suite), args, { GIVEN_OUTPUT: output });
   }
 
-  test('merged Playwright shards write the report an unsharded run writes', NARRATED, async () => {
-    Given`a suite run as two shards, which split the tests of its loops`;
-    const blobs = temp('blobs');
-    await blob('loops', blobs, 'one.zip', '--shard=1/2');
-    await blob('loops', blobs, 'two.zip', '--shard=2/2');
-    When`playwright merge-reports merges their blobs`;
-    const output = temp('merged');
-    await merge('loops', blobs, output);
-    Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
-    const { report: unsharded } = await report('loops');
-    expect(normalized(readReport(output))).toEqual(normalized(unsharded));
-  });
+  test(
+    'Merged Playwright shards write the report an unsharded run writes',
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a suite run as two ${Gj.Shard.l.s}, which split the tests of its loops`;
+      const blobs = temp('blobs');
+      await blob('loops', blobs, 'one.zip', '--shard=1/2');
+      await blob('loops', blobs, 'two.zip', '--shard=2/2');
+      When`\`playwright merge-reports\` merges their blobs`;
+      const output = temp('merged');
+      await merge('loops', blobs, output);
+      Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
+      const { report: unsharded } = await report('loops');
+      expect(normalized(readReport(output))).toEqual(normalized(unsharded));
+    },
+  );
 
   test(
     'a setup project, which every shard runs, is in the merged report once',
