@@ -193,7 +193,8 @@ jobs:
           name: packages
           path: packed/
       # Core first, which the adapters depend on. A package already at this version is skipped, so
-      # re-running a publish that failed partway publishes the rest.
+      # re-running a publish that failed partway publishes the rest. The tarball's path starts with
+      # `./`, without which npm reads `packed/…` as a GitHub repository's `owner/name`.
       - name: Publish to npm
         env:
           EFFECTIVE: ${{ needs.pack.outputs.effective }}
@@ -205,7 +206,7 @@ jobs:
               echo "@given-js/$p ${EFFECTIVE} is already published"
               continue
             fi
-            npm publish "packed/given-js-$p-${EFFECTIVE}.tgz" --access public --tag "$TARGET"
+            npm publish "./packed/given-js-$p-${EFFECTIVE}.tgz" --access public --tag "$TARGET"
           done
 
   # Named for what it produces, the GitHub Release, to keep it apart from the npm release that
