@@ -166,6 +166,25 @@ describe('the test fixture', () => {
 });
 
 describe('the worker fixture', () => {
+  test('keeps step call sites while the reporter says the lint is on', async () => {
+    vi.stubEnv('GIVEN_STEP_SITES', '1');
+    await fixtures._givenWorker[0]({}, () => Promise.resolve());
+    const info = testInfo(scenario());
+    await recordTest(info, () => {
+      Given`a machine`;
+      return Promise.resolve();
+    });
+    expect(recordingOf(info).recorded?.steps[0]?.site?.line).toBeGreaterThan(0);
+    vi.unstubAllEnvs();
+    await fixtures._givenWorker[0]({}, () => Promise.resolve());
+    const off = testInfo(scenario());
+    await recordTest(off, () => {
+      Given`a machine`;
+      return Promise.resolve();
+    });
+    expect(recordingOf(off).recorded?.steps[0]).not.toHaveProperty('site');
+  });
+
   test('formats in the locale the reporter handed the worker, en-US without one', async () => {
     vi.stubEnv('GIVEN_LOCALE', 'de-DE');
     await fixtures._givenWorker[0]({}, () => Promise.resolve());

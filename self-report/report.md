@@ -197,6 +197,13 @@
 - **when** playwright merge-reports merges their blobs
 - **then** it writes the «report» an unsharded run of the suite writes
 
+## ✓ an error finding fails the run, and a merge by throwing
+`packages/playwright/test/reporter.test.ts > the narration lint > an error finding fails the run, and a merge by throwing`
+
+- **given** a passed «scenario» without «steps», and missing-phase set to error
+- **when** the «reporter» ends the run, and a merge of shards
+- **then** the run fails after the «report» is written, and the merge throws
+
 ## ✓ a when or then before the test body, and any step after it, is refused
 `packages/playwright/test/results.test.ts > refusals > a when or then before the test body, and any step after it, is refused`
 

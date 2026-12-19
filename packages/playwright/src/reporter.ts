@@ -3,11 +3,15 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   checkGlossary,
+  checkLint,
   findProjectRoot,
   forgetFiles,
   GivenError,
   type GlossaryOption,
   generatesModule,
+  type LintFinding,
+  lintEnabled,
+  lintSummary,
   loadGlossary,
   prefixed,
   publishReport,
@@ -48,6 +52,7 @@ export default class GivenReporter implements Reporter {
 
   constructor(options: GivenOptions & PlaywrightOptions = {}) {
     checkGlossary(options.glossary);
+    checkLint(options.lint);
     this.options = options;
     this.configDir = options.configDir ?? process.cwd();
     this.merging = options._mode === 'merge';
@@ -56,6 +61,8 @@ export default class GivenReporter implements Reporter {
     // Always set or cleared, so a run in this process never takes another one's.
     if (options.locale === undefined) Reflect.deleteProperty(process.env, 'GIVEN_LOCALE');
     else process.env.GIVEN_LOCALE = options.locale;
+    if (lintEnabled(options.lint)) process.env.GIVEN_STEP_SITES = '1';
+    else Reflect.deleteProperty(process.env, 'GIVEN_STEP_SITES');
     // Playwright builds its reporters before it loads the test files, which import the module.
     const { glossary } = options;
     if (generatesModule(glossary)) {
@@ -89,29 +96,43 @@ export default class GivenReporter implements Reporter {
     // `--list` runs nothing, and --merge-reports builds the report from every shard's blob.
     if (!run || run.config.shard) return undefined;
     if (run.suite.allTests().every((test) => test.results.length === 0)) return undefined;
+    let lint: LintFinding[] | null;
     try {
-      await this.publish(run.suite, root, run.config.version);
+      lint = await this.publish(run.suite, root, run.config.version);
     } catch (error) {
       if (!(error instanceof GivenError)) throw error;
       return this.refuse([error.message]);
     }
-    return undefined;
+    if (!lint) return undefined;
+    const summary = lintSummary(lint);
+    print(summary.title);
+    for (const row of summary.rows) process.stderr.write(`${row}\n`);
+    // After the report is written, as pytest-given's --given-lint fails the run.
+    return summary.errors > 0 ? this.fail('the narration lint found errors.') : undefined;
   }
 
   /** A report known to be false is never written, and the run fails. */
   private refuse(refusals: string[]): { status: 'failed' } {
     for (const refusal of refusals) print(refusal);
-    // merge-reports ignores the status a reporter returns, and fails only when one throws.
-    if (this.merging) throw new GivenError('no report was written.');
+    return this.fail('no report was written.');
+  }
+
+  /** merge-reports ignores the status a reporter returns, and fails only when one throws. */
+  private fail(message: string): { status: 'failed' } {
+    if (this.merging) throw new GivenError(message);
     return { status: 'failed' };
   }
 
-  private async publish(suite: Suite, root: string, version: string): Promise<void> {
+  private async publish(
+    suite: Suite,
+    root: string,
+    version: string,
+  ): Promise<LintFinding[] | null> {
     const results = scenarioResults(suite, root, print);
     // The sources read to find the fixtures each scenario uses, which a UI mode run would keep.
     forgetFiles();
     const output = requestedOutput(this.options.output);
-    await publishReport(
+    const { lint } = await publishReport(
       results,
       {
         root,
@@ -132,6 +153,7 @@ export default class GivenReporter implements Reporter {
       output === null ? null : resolve(this.configDir, output),
       print,
     );
+    return lint;
   }
 }
 

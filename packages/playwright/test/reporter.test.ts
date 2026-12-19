@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import GivenReporter, { type GivenOptions } from '../src/reporter.ts';
 import { readReport } from '../../../test/golden.ts';
 import { type FakeTest, fakeConfig, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
@@ -99,6 +101,49 @@ describe('the reporter', () => {
     expect(printed[0]).toContain('cannot load the glossary module language.ts');
     // A file where the report's directory belongs.
     await expect(run(reporterOf({ output: 'package.json' }))).rejects.toThrow();
+  });
+});
+
+describe('the narration lint', () => {
+  const failing = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
+
+  test('an error finding fails the run, and a merge by throwing', scenario(), async () => {
+    Given`a passed ${Gj.Scenario.l} without ${Gj.Step.l.s}, and missing-phase set to error`;
+    When`the ${Gj.Reporter.l} ends the run, and a merge of shards`;
+    const status = await run(reporterOf({ lint: failing }));
+    const merge = await run(reporterOf({ lint: failing, _mode: 'merge' })).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    Then`the run fails after the ${Gj.Report.l} is written, and the merge throws`;
+    expect(status).toEqual({ status: 'failed' });
+    expect(written()).toBe(true);
+    expect(merge).toBeInstanceOf(Error);
+    expect((merge as Error).message).toBe('the narration lint found errors.');
+  });
+
+  test('a warning prints the summary and leaves the run passing', async () => {
+    expect(await run(reporterOf({ lint: { enabled: true } }))).toBeUndefined();
+    expect(printed).toEqual([
+      'Given.js: narration lint (1 finding, 0 errors)\n',
+      expect.stringContaining(
+        'WARN  missing-phase  coffee.spec.ts › Paying  missing: Given, When, Then (',
+      ),
+    ]);
+  });
+
+  test('hands the workers whether to keep step call sites', () => {
+    vi.stubEnv('GIVEN_STEP_SITES', 'left over from another run');
+    reporterOf();
+    expect(process.env.GIVEN_STEP_SITES).toBeUndefined();
+    reporterOf({ lint: { enabled: true } });
+    expect(process.env.GIVEN_STEP_SITES).toBe('1');
+  });
+
+  test('an unknown rule fails as the reporter is built', () => {
+    expect(() => reporterOf({ lint: { rules: { nope: 'warn' } as never } })).toThrow(
+      "unknown rule 'nope'",
+    );
   });
 });
 

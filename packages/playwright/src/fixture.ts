@@ -89,9 +89,11 @@ export const test: TestType<
   _givenWorker: [
     // eslint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from its first parameter
     async ({}, use) => {
-      // The locale the reporter handed the workers through the environment.
+      // What the reporter handed the workers through the environment: the locale, and whether
+      // the steps keep their call sites for the narration lint.
       const locale = process.env.GIVEN_LOCALE;
-      configure({ mirror: stepMirror, ...(locale ? { locale } : {}) });
+      const sites = process.env.GIVEN_STEP_SITES === '1';
+      configure({ mirror: stepMirror, sites, ...(locale ? { locale } : {}) });
       await use(undefined);
     },
     { scope: 'worker', auto: true, box: true },

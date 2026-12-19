@@ -69,9 +69,10 @@ function table(scenario: Scenario) {
 const NARRATED = { ...scenario(), ...TIMEOUT };
 
 describe.for(examples.playwright)('the %s example', ([name, config]) => {
+  // With the narration lint on, which keeps the steps' call sites and never changes the report.
   test('writes the committed report', TIMEOUT, async () => {
     const args = ['test', '--output', temp('results'), '--config', join('examples', name, config)];
-    const written = await runForReport(repo, [cli, ...args], fromSource);
+    const written = await runForReport(repo, [cli, ...args], { ...fromSource, GIVEN_LINT: 'true' });
     expectGolden(name, written, process.env.UPDATE_GOLDEN !== undefined);
   });
 });
