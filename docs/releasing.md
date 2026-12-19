@@ -70,7 +70,7 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
 
 | job              | runs                                                      | notes                                                                                     |
 | ---------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `verify`         | `pnpm check`                                              | Re-run rather than trusted from CI, since a dispatch can name any ref.                    |
+| `verify`         | `pnpm check`, then `uv audit` of the pytest-given lock    | Re-run rather than trusted from CI, since a dispatch can name any ref.                    |
 | `pack`           | guards, then `pnpm build` and `pnpm pack` of each package | Sets the version first, never committed, and uploads the tarballs as an artifact.         |
 | `publish`        | `npm publish` of each tarball, Core first                 | In the `npm` environment, with `id-token: write`. Skips a package already at the version. |
 | `published`      | `pnpm test:published <version>`                           | Installs the version from npm and runs the getting-started projects.                      |

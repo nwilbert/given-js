@@ -37,6 +37,12 @@ jobs:
       # The coffee kiosk example runs in a browser.
       - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
       - run: pnpm check
+      # pnpm check audits the npm packages; this audits the pytest-given lock Core ships, as the
+      # nightly audit workflow does. `uv audit` is still experimental.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: >-
+          uv audit --preview-features audit-command --frozen
+          --script packages/core/pytest-given/pytest-given.py
 
   pack:
     needs: verify
