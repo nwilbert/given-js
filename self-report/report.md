@@ -55,6 +55,20 @@
 - **then** each step's varying «substitution» names its column
 - **then** its «parameter table» holds each «case» by its «case ID» and values
 
+## ✓ a rule's severity overrides its default
+`packages/core/test/lint-config.test.ts > severities > a rule's severity overrides its default`
+
+- **given** a «lint rule» set to warn where its default «severity» is off
+- **when** the lint option is read
+- **then** the rule fires at warn, and the other rules keep their defaults
+
+## ✓ an ignore entry that suppresses nothing is a stale-ignore error
+`packages/core/test/lint-config.test.ts > ignore entries > an ignore entry that suppresses nothing is a stale-ignore error`
+
+- **given** an ignore entry for «lint findings» of the dead-term rule
+- **when** the «narration lint» finds nothing
+- **then** the entry is itself an error «lint finding»
+
 ## ✓ a title declared twice in one block gets (2), with a warning
 `packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning`
 

@@ -47,10 +47,10 @@ given({
 **When off, the lint costs nothing and changes nothing**: no call site is kept, no rule runs, and
 the report is the same whether the lint ran or not, as pytest-given requires.
 
-**Where it runs.** The rules live in a `lint/` folder of Core, on `report/` and `glossary/`, which
-`architecture.test.ts` places after `report/`. Each adapter's reporter calls them on the report it
-has built, so a sharded run lints once, in the merge (`vitest --merge-reports`, Playwright's
-`merge-reports`), and never in a shard. As in pytest-given, the lint is for whole runs: under a
+**Where it runs.** The rules live in a `lint/` folder of Core, on `markdown/` and `glossary/`, and
+`report/` runs them in `publishReport` on the report it has built, so each adapter's reporter gets
+the findings from the call it already makes. A sharded run lints once, in the merge
+(`vitest --merge-reports`, Playwright's `merge-reports`), and never in a shard. As in pytest-given, the lint is for whole runs: under a
 filter or a single shard's report, an entry for a scenario that did not run is stale.
 
 **Findings** print in one summary at the end of the run, one line each, errors first, and a run

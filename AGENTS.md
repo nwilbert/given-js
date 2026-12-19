@@ -112,7 +112,9 @@ markdown/    reading Markdown, and the rule against a span around a substitution
 source/      reading a test file's source at a call site: on the root only
 glossary/    reading and declaring the glossary, resolving term refs: on markdown/ + source/
 grouping/    a test.for's cases collapsed into one scenario: on markdown/ + glossary/
-report/      building and writing the report: on grouping/ + glossary/ + source/ + markdown/
+lint/        the narration lint's runtime rules over a built report: on markdown/ + glossary/
+report/      building and writing the report, and linting it: on grouping/ + glossary/ +
+             source/ + markdown/ + lint/
 record/      the steps, the recorder and cases(…), which run in the workers: on markdown/ +
              glossary/ + source/
 command/     the `given` command, which each adapter's bin runs: on glossary/ + report/

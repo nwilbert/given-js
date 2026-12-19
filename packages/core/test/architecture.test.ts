@@ -15,7 +15,8 @@ const ALLOWED: Record<string, readonly string[]> = {
   source: [''],
   glossary: ['', 'markdown', 'source'],
   grouping: ['', 'markdown', 'glossary'],
-  report: ['', 'markdown', 'glossary', 'grouping', 'source'],
+  lint: ['', 'markdown', 'glossary'],
+  report: ['', 'markdown', 'glossary', 'grouping', 'lint', 'source'],
   record: ['', 'markdown', 'glossary', 'source'],
   command: ['', 'glossary', 'report'],
 };

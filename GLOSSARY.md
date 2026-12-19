@@ -99,3 +99,12 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | S-form | A **term**'s name with the regular English -s ending, from the `.s` form of its **term handle**: *rooms*, *books*. |
 | Term ref | An occurrence of a **term** in **narration** or in a definition. |
 | Definition ref | A bold span in a **term**'s definition that names another term of the same **glossary**. The **report** renders it as a **term ref**. |
+
+## Narration lint
+
+| Term | Meaning |
+|---|---|
+| Narration lint | The pass, switched on by the `lint` option or `GIVEN_LINT`, that checks the built **report** and the **glossary** against the **lint rule** catalog. It enforces the structural subset of the narration conventions: it cannot check whether a **step**'s text is true. |
+| Lint rule | One named check, carrying a default **severity**. |
+| Lint finding | One **lint rule** firing on one subject: the rule, the **severity** it fired at, the subject, a file and line, and a message naming the offender. |
+| Severity | A **lint rule**'s setting: `off`, `warn` or `error`. Only `error` fails the run, `warn` reports in the summary, and an `off` rule does not run, so a **lint finding** fires at `warn` or `error`. |

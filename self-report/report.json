@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-19T09:24:40.633Z",
+    "timestamp": "2026-12-19T10:49:02.321Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "9eb89f05d9e3d0d2baf4295c954c2a2bb354c7f5",
+    "commit_sha": "9989223525cfef497e3987c03cfd9355c1e5ac28",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 13,
+      "duration_ms": 18,
       "steps": [
         {
           "phase": "given",
@@ -171,7 +171,7 @@
       "slug": "command/passes-over-a-config-it-finds-that-uses-no-given-js-beside-one-that-does",
       "tags": [],
       "status": "passed",
-      "duration_ms": 10,
+      "duration_ms": 12,
       "steps": [
         {
           "phase": "given",
@@ -290,7 +290,7 @@
       "slug": "command/refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 9,
+      "duration_ms": 11,
       "steps": [
         {
           "phase": "given",
@@ -364,7 +364,7 @@
       "slug": "command/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 72,
+      "duration_ms": 67,
       "steps": [
         {
           "phase": "given",
@@ -449,7 +449,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 6,
       "steps": [
         {
           "phase": "given",
@@ -703,7 +703,7 @@
       "slug": "grouping/merges-the-cases-into-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 7,
+      "duration_ms": 10,
       "steps": [
         {
           "phase": "given",
@@ -862,6 +862,180 @@
       "pins": null
     },
     {
+      "id": "packages/core/test/lint-config.test.ts > severities > a rule's severity overrides its default",
+      "narration": {
+        "text": "a rule's severity overrides its default",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-config.test.ts",
+        "severities"
+      ],
+      "case_identity": null,
+      "slug": "lint-config/a-rule-s-severity-overrides-its-default",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 5,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a lint rule set to warn where its default severity is off",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "lint-rule",
+                "display": "lint rule"
+              },
+              {
+                "value": " set to warn where its default "
+              },
+              {
+                "term_id": "severity",
+                "display": "severity"
+              },
+              {
+                "value": " is off"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the lint option is read",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the rule fires at warn, and the other rules keep their defaults",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-config.test.ts",
+        "line": 19
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/lint-config.test.ts > ignore entries > an ignore entry that suppresses nothing is a stale-ignore error",
+      "narration": {
+        "text": "an ignore entry that suppresses nothing is a stale-ignore error",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-config.test.ts",
+        "ignore entries"
+      ],
+      "case_identity": null,
+      "slug": "lint-config/an-ignore-entry-that-suppresses-nothing-is-a-stale-ignore-error",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 1,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "an ignore entry for lint findings of the dead-term rule",
+            "parts": [
+              {
+                "value": "an ignore entry for "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint findings"
+              },
+              {
+                "value": " of the dead-term rule"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the narration lint finds nothing",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " finds nothing"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the entry is itself an error lint finding",
+            "parts": [
+              {
+                "value": "the entry is itself an error "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint finding"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-config.test.ts",
+        "line": 41
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning",
       "narration": {
         "text": "a title declared twice in one block gets (2), with a warning",
@@ -878,7 +1052,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -1066,7 +1240,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-metadata.test.ts",
-        "line": 99
+        "line": 101
       },
       "story_ids": [],
       "pins": null
@@ -1188,7 +1362,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -1320,7 +1494,7 @@
       "slug": "command/writes-the-module-the-playwright-reporter-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 134,
+      "duration_ms": 56,
       "steps": [
         {
           "phase": "given",
@@ -1650,7 +1824,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 821,
+      "duration_ms": 849,
       "steps": [
         {
           "phase": "given",
@@ -1893,7 +2067,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3174,
+      "duration_ms": 2935,
       "steps": [
         {
           "phase": "given",
@@ -2073,7 +2247,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2068,
+      "duration_ms": 2000,
       "steps": [
         {
           "phase": "given",
@@ -2147,7 +2321,7 @@
       "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -2232,7 +2406,7 @@
       "slug": "results/a-scenario-under-playwright-s-own-test-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 8,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -2313,7 +2487,7 @@
       "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 327,
+      "duration_ms": 309,
       "steps": [
         {
           "phase": "given",
@@ -2424,7 +2598,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1102,
+      "duration_ms": 1241,
       "steps": [
         {
           "phase": "given",
@@ -2537,7 +2711,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 998,
+      "duration_ms": 944,
       "steps": [
         {
           "phase": "given",
@@ -2626,7 +2800,7 @@
       "slug": "reporter/maps-each-outcome-to-a-status",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -2737,7 +2911,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 297,
+      "duration_ms": 307,
       "steps": [
         {
           "phase": "given",
@@ -2911,7 +3085,7 @@
       "slug": "runner/a-failing-aftereach-after-a-passing-body-counts-as-a-teardown-error",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -2985,7 +3159,7 @@
       "slug": "runner/an-error-in-the-body-drops-the-then-of-a-when-then",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -3159,7 +3333,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3252,
+      "duration_ms": 3462,
       "steps": [
         {
           "phase": "given",
@@ -5230,6 +5404,145 @@
           "line": 101
         },
         "section": "Glossary",
+        "avoid": []
+      },
+      {
+        "id": "narration-lint",
+        "kind": null,
+        "canonical": "Narration lint",
+        "definition": {
+          "text": "The pass, switched on by the `lint` option or `GIVEN_LINT`, that checks the built **report** and the **glossary** against the **lint rule** catalog. It enforces the structural subset of the narration conventions: it cannot check whether a **step**'s text is true.",
+          "parts": [
+            {
+              "value": "The pass, switched on by the `lint` option or `GIVEN_LINT`, that checks the built "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": " and the "
+            },
+            {
+              "term_id": "glossary",
+              "display": "glossary"
+            },
+            {
+              "value": " against the "
+            },
+            {
+              "term_id": "lint-rule",
+              "display": "lint rule"
+            },
+            {
+              "value": " catalog. It enforces the structural subset of the narration conventions: it cannot check whether a "
+            },
+            {
+              "term_id": "step",
+              "display": "step"
+            },
+            {
+              "value": "'s text is true."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 107
+        },
+        "section": "Narration lint",
+        "avoid": []
+      },
+      {
+        "id": "lint-rule",
+        "kind": null,
+        "canonical": "Lint rule",
+        "definition": {
+          "text": "One named check, carrying a default **severity**.",
+          "parts": [
+            {
+              "value": "One named check, carrying a default "
+            },
+            {
+              "term_id": "severity",
+              "display": "severity"
+            },
+            {
+              "value": "."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 108
+        },
+        "section": "Narration lint",
+        "avoid": []
+      },
+      {
+        "id": "lint-finding",
+        "kind": null,
+        "canonical": "Lint finding",
+        "definition": {
+          "text": "One **lint rule** firing on one subject: the rule, the **severity** it fired at, the subject, a file and line, and a message naming the offender.",
+          "parts": [
+            {
+              "value": "One "
+            },
+            {
+              "term_id": "lint-rule",
+              "display": "lint rule"
+            },
+            {
+              "value": " firing on one subject: the rule, the "
+            },
+            {
+              "term_id": "severity",
+              "display": "severity"
+            },
+            {
+              "value": " it fired at, the subject, a file and line, and a message naming the offender."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 109
+        },
+        "section": "Narration lint",
+        "avoid": []
+      },
+      {
+        "id": "severity",
+        "kind": null,
+        "canonical": "Severity",
+        "definition": {
+          "text": "A **lint rule**'s setting: `off`, `warn` or `error`. Only `error` fails the run, `warn` reports in the summary, and an `off` rule does not run, so a **lint finding** fires at `warn` or `error`.",
+          "parts": [
+            {
+              "value": "A "
+            },
+            {
+              "term_id": "lint-rule",
+              "display": "lint rule"
+            },
+            {
+              "value": "'s setting: `off`, `warn` or `error`. Only `error` fails the run, `warn` reports in the summary, and an `off` rule does not run, so a "
+            },
+            {
+              "term_id": "lint-finding",
+              "display": "lint finding"
+            },
+            {
+              "value": " fires at `warn` or `error`."
+            }
+          ]
+        },
+        "source": {
+          "relpath": "GLOSSARY.md",
+          "line": 110
+        },
+        "section": "Narration lint",
         "avoid": []
       }
     ]
