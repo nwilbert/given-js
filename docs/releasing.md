@@ -59,7 +59,7 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
 - [ ] Confirm that the `published` job went green against `x.y.z`, and that the run made the
       `vx.y.z` tag and a GitHub Release carrying the changelog section and the three tarballs.
 - [ ] `npm view @given-js/<name> dist-tags` shows `latest: x.y.z` for each package.
-- [ ] <https://nwilbert.github.io/given-js/docs/> serves the release's docs, and the version
+- [ ] <https://nwilbert.github.io/given-js/docs/getting-started/> serves the release's docs, and the version
       dropdown lists it.
 
 ### 4. After
