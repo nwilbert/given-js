@@ -6,18 +6,36 @@ description: Use when reviewing Given.js scenarios in a TypeScript or JavaScript
 # Reviewing Given.js scenarios
 
 Narration can be **audited, but nothing verifies it**. No tool compares a step's text to its code,
-so a passing suite says nothing about whether the narration is true. Review in three layers:
+so a passing suite says nothing about whether the narration is true. Review in four layers:
 
-1. A semantic audit judges each step's text against its code.
-2. A completeness audit asks what the report leaves out.
-3. A last pass checks the glossary and tags.
+1. The lint settles what a tool can decide.
+2. A semantic audit judges what the lint can't.
+3. A completeness audit asks what the report leaves out.
+4. A last pass checks the glossary and tags.
 
-Turn on the narration lint (`lint: { enabled: true }`, or `GIVEN_LINT=true` for one run) and act on its
-lint findings first: a scenario missing a phase, an avoided word, a tag that duplicates a term. Its
-rules read the report, not a step's code, so layer 1 also carries what they can't catch: a step line
-with no code after it, a `Then` that asserts nothing, a `When` before its arrangement.
+Don't skip layer 1. It is cheaper and stricter than finding the same problems by reading.
 
 Run the tests the way the project does, under Vitest or Playwright Test.
+
+## 1. Structural gate: run the lint first
+
+```bash
+GIVEN_LINT=true npx vitest run        # or: GIVEN_LINT=true npx playwright test
+```
+
+`GIVEN_LINT=true` turns the lint on for one run, with the `lint` option's `rules` and `ignore`.
+To also find terms no scenario uses, set `'dead-term': 'warn'` in `rules` for that run. Lint the
+whole suite, not just the tests a change touches: an `ignore` entry for a test outside the selection
+fails the run as `stale-ignore`.
+
+`warn` lint findings print in the summary at the end of the run, an `error` lint finding fails the
+run, and a clean run prints `narration lint (no findings)`. The rule catalog, and when an ignored
+`missing-phase` is justified, are in the authoring skill's `references/lint.md`. A lint finding
+that is a deliberate exception belongs on the project's `ignore` list; don't just let it pass in
+review.
+
+The lint's rules read the report, not a step's code, so layer 2 carries what they can't catch yet:
+a step line with no code after it, a `Then` that asserts nothing, a `When` before its arrangement.
 
 **If Markdown documents cite the report**, run
 `npx given citations check <documents> --report <report.json>` and hand its citation findings to the
@@ -27,7 +45,7 @@ Run the tests the way the project does, under Vitest or Playwright Test.
 citation's body is the behavior its document claims, and a defining citation's the meaning, so a
 contradiction is a false claim. A document without citations is no finding.
 
-## 1. Semantic audit: step text against step code
+## 2. Semantic audit: step text against step code
 
 **Reviewing a change? Diff the Markdown report first.** Write the report at the base and at the head
 of the change (`GIVEN_OUTPUT=<dir> npx vitest run`, adding `--project <name>` when the config has
@@ -97,7 +115,7 @@ constant or helper the test uses may be elsewhere too, so read around before you
 - **Removal:** removing Given.js must leave the test running as before. Flag a test that reads a value
   from a step, wraps logic in a callback for Given.js's sake, or depends on Given.js to pass.
 
-For a large suite, split layer 1 by test file. The rendered Markdown splits at its scenario
+For a large suite, split layer 2 by test file. The rendered Markdown splits at its scenario
 headings, each followed by its `file:line > title` line. Hand each reviewer one test file's Markdown, the
 rubric, and the paths of the test file, the glossary and the code under test, and have it return
 findings. Where the harness and the user allow subagents, a cheap, fast model is enough, because the
@@ -105,14 +123,14 @@ rubric needs only that one file's context. Check a sample of their findings befo
 Title twins, rules narrated at the wrong layer and the list of titles need the whole suite, so the
 coordinating reviewer does those.
 
-## 2. Completeness audit: what the report doesn't say
+## 3. Completeness audit: what the report doesn't say
 
-Layer 1 asks whether the narration is true. It doesn't catch a report that is true line by line but
+Layer 2 asks whether the narration is true. It doesn't catch a report that is true line by line but
 leaves out what matters. When the question is "does this capture the essentials?", for example on a
 branch adopting Given.js or for a feature's first scenarios, start from the project's promises and
 its implementation instead, and follow [references/completeness.md](references/completeness.md).
 
-## 3. Glossary and tags
+## 4. Glossary and tags
 
 When the change touches the glossary or tags, or the review audits them, follow
 [references/hygiene.md](references/hygiene.md). A generated glossary module that differs from its
@@ -123,12 +141,12 @@ glossary is caught by `npx given glossary --check`; run it.
 For each finding, give the file:line, what the narration claims, what the code actually does, and why
 it matters. Rank findings in this order, most serious first:
 
-1. **False claims:** overstatement found in layer 1, a glossary row stating behavior that no scenario
+1. **False claims:** overstatement found in layer 2, a glossary row stating behavior that no scenario
    demonstrates or that a scenario contradicts, a citation that contradicts its prose. A false spec
    misleads every future reader.
 2. **Language drift:** a drifting vocabulary does damage slowly instead of lying outright.
 3. **Behavior without a scenario:** silence understates, which misleads less than a false claim.
-4. **Glossary and tag hygiene** (layer 3).
+4. **Glossary and tag hygiene** (layer 4).
 5. **Report legibility** (below).
 
 **Report legibility can be reviewed; taste can't.** The report is documentation, so how it _reads_
