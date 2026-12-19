@@ -31,10 +31,11 @@ export async function renderFormats(
   return warnings.filter((warning) => warning !== null);
 }
 
-/** `formats` from the option, else `GIVEN_FORMATS` (comma-separated). */
+/** `GIVEN_FORMATS` (comma-separated), which sets them for one run, else the option's `formats`. */
 export function requestedFormats(option: ReportFormat[] | undefined): ReportFormat[] {
-  if (option) return option;
-  return (process.env.GIVEN_FORMATS ?? '')
+  const formats = process.env.GIVEN_FORMATS;
+  if (!formats) return option ?? [];
+  return formats
     .split(',')
     .map((f) => f.trim())
     .filter((f): f is ReportFormat => f === 'html' || f === 'md');

@@ -63,6 +63,14 @@
 - **then** the later one reports as "Buying a coffee (2)"
 - **then** the run warns about the repeat
 
+## ✓ GIVEN_OUTPUT moves the report of one run away from the configured output
+`packages/core/test/report-metadata.test.ts > requestedOutput > GIVEN_OUTPUT moves the report of one run away from the configured output`
+
+- **given** a «reporter» whose output option is reports/given
+- **given** a run with GIVEN_OUTPUT naming another directory
+- **when** the «reporter» asks where the «report» goes
+- **then** it goes into the directory GIVEN_OUTPUT names
+
 ## ✓ colliding names take their tails, then their parents
 `packages/core/test/report-slugs.test.ts > uniqueSlugs > colliding names take their tails, then their parents`
 

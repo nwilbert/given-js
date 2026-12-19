@@ -10,11 +10,11 @@ import { writeReport } from './write.ts';
 export interface ReportOptions {
   /** The locale `fmt`'s Intl options use in the workers, `en-US` by default. */
   locale?: string;
-  /** The directory to write `report.json` into; `GIVEN_OUTPUT` otherwise. Without one, nothing is written. */
+  /** The directory to write `report.json` into, which `GIVEN_OUTPUT` sets for one run. Without either, nothing is written. */
   output?: string;
   title?: string;
   reportUrl?: string;
-  /** Also render the report as HTML or Markdown through pytest-given; `GIVEN_FORMATS` otherwise. */
+  /** Also render the report as HTML or Markdown through pytest-given, which `GIVEN_FORMATS` sets for one run. */
   formats?: ReportFormat[];
   /**
    * The glossary term refs resolve against, relative to the runner's config: a Markdown `file`,

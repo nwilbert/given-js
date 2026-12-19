@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { Gj } from '../../../glossary.generated.ts';
 import { collectMetadata, findProjectRoot } from '../src/report/metadata.ts';
 import { requestedOutput, writeReport } from '../src/report/write.ts';
 import type { Report } from '../src/schema.ts';
@@ -94,8 +96,24 @@ describe('writeReport', () => {
 });
 
 describe('requestedOutput', () => {
-  test('takes the option over GIVEN_OUTPUT', () => {
-    vi.stubEnv('GIVEN_OUTPUT', 'from-env');
+  test(
+    'GIVEN_OUTPUT moves the report of one run away from the configured output',
+    scenario(),
+    () => {
+      Given`a ${Gj.Reporter.l} whose output option is reports/given`;
+      Given`a run with GIVEN_OUTPUT naming another directory`;
+      When`the ${Gj.Reporter.l} asks where the ${Gj.Report.l} goes`;
+      vi.stubEnv('GIVEN_OUTPUT', 'from-env');
+      const output = requestedOutput('reports/given');
+      Then`it goes into the directory GIVEN_OUTPUT names`;
+      expect(output).toBe('from-env');
+    },
+  );
+
+  test('takes the option without GIVEN_OUTPUT, and with an empty one', () => {
+    vi.stubEnv('GIVEN_OUTPUT', undefined);
+    expect(requestedOutput('reports/given')).toBe('reports/given');
+    vi.stubEnv('GIVEN_OUTPUT', '');
     expect(requestedOutput('reports/given')).toBe('reports/given');
   });
 

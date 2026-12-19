@@ -22,8 +22,8 @@ export default defineConfig({
 });
 ```
 
-`GIVEN_OUTPUT=<dir>` sets the directory for one run instead. Without either, nothing is written,
-but the run still builds the report, so a [refused parameter table](../narration/parameter-tables.md#refused-forms)
+`GIVEN_OUTPUT=<dir>` sets the directory for one run instead, over the option. Without either,
+nothing is written, but the run still builds the report, so a [refused parameter table](../narration/parameter-tables.md#refused-forms)
 fails it either way. `title` names the report. With several Vitest projects, or with shards, see
 [Projects & shards](./projects-and-shards.md).
 
@@ -59,10 +59,10 @@ scenario's heading, so that moving a test changes nothing in it.
 - **`--theme`** picks the colour scheme the report opens in: `light`, `dark` or `auto`.
 - **`--report-url`** overrides the report's public URL, which the citations it copies use.
 
-With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders
-next to `report.json` itself, also through uv. When rendering fails, or uv is missing, the run warns
-and keeps the JSON. It renders without the options above; for those, run `npx given report`
-yourself.
+With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md` for one run, over the
+option, the plugin renders next to `report.json` itself, also through uv. When rendering fails, or
+uv is missing, the run warns and keeps the JSON. It renders without the options above; for those,
+run `npx given report` yourself.
 
 ## Which pytest-given runs
 

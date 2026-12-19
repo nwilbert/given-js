@@ -19,8 +19,15 @@ afterEach(() => {
 });
 
 describe('requestedFormats', () => {
-  test('takes the option over GIVEN_FORMATS', () => {
+  test('takes GIVEN_FORMATS over the option, for one run', () => {
     vi.stubEnv('GIVEN_FORMATS', 'html');
+    expect(requestedFormats(['md'])).toEqual(['html']);
+  });
+
+  test('takes the option without GIVEN_FORMATS, and with an empty one', () => {
+    vi.stubEnv('GIVEN_FORMATS', undefined);
+    expect(requestedFormats(['md'])).toEqual(['md']);
+    vi.stubEnv('GIVEN_FORMATS', '');
     expect(requestedFormats(['md'])).toEqual(['md']);
   });
 

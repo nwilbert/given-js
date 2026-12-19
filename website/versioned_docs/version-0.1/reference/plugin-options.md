@@ -25,6 +25,8 @@ export default defineConfig({
 | `reportUrl` |                             | none                     | Where the published report lives, which pytest-given's citations recognize links by.                                                                  |
 | `locale`    |                             | `en-US`                  | The locale `fmt`'s `Intl` options use.                                                                                                                |
 
+An environment variable sets its option for one run: when it is set, it takes the option's place.
+
 `formats` needs [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10 or later on the PATH.
 `PYTEST_GIVEN_COMMAND` names another command that runs pytest-given; see
 [Which pytest-given runs](../reports/producing-reports.md#which-pytest-given-runs).

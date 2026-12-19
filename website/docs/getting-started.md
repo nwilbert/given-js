@@ -54,7 +54,7 @@ test('Buying a coffee takes one from the machine', scenario({ tags: ['checkout']
 ```
 
 Run Vitest as usual. The run writes `reports/given/report.json`; `GIVEN_OUTPUT=<dir>` sets the
-directory for one run instead, and without either, nothing is written.
+directory for one run instead, over the option, and without either, nothing is written.
 
 With uv installed, render the report:
 
