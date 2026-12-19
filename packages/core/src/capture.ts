@@ -83,6 +83,8 @@ export interface CapturedStep {
   narration: CapturedNarration;
   children: CapturedStep[];
   attachments: CapturedAttachment[];
+  /** Where the step was written, kept only while the narration lint is on; never in the report. */
+  site?: CallSite;
 }
 
 export interface CapturedCase {

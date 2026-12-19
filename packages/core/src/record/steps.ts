@@ -14,7 +14,7 @@ import { GivenError } from '../errors.ts';
 import { resolveName } from '../glossary/read.ts';
 import { isTerm, type TermRef } from '../glossary/term.ts';
 import type { Phase } from '../schema.ts';
-import { stepMirror, workerGlossary } from '../settings.ts';
+import { keepsSites, stepMirror, workerGlossary } from '../settings.ts';
 import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
 import { functionParams, readTemplate, type TemplateRead } from '../source/parse.ts';
@@ -76,16 +76,18 @@ function stepTag(phase: Phase, chains: boolean) {
     const recorder = stepTarget();
     if (recorder) {
       const opened = narration(strings, values, recorder, tag);
-      recorder.openLine(phase, opened);
-      mirrorLine(phase, opened, strings, tag);
+      const site = lineSite(strings, tag);
+      recorder.openLine(phase, opened, kept(site));
+      mirrorLine(phase, opened, site);
     }
     if (!chains) return undefined;
     const then: Narrate = (s, ...v) => {
       const r = stepTarget();
       if (r) {
         const chained = narration(s, v, r, then);
-        r.chainThen(chained);
-        mirrorLine('then', chained, s, then);
+        const site = lineSite(s, then);
+        r.chainThen(chained, kept(site));
+        mirrorLine('then', chained, site);
       }
     };
     return { Then: then };
@@ -96,15 +98,22 @@ function stepTag(phase: Phase, chains: boolean) {
   }) as StepTag<never>;
 }
 
-/** `below` is the tag whose caller wrote the line. */
-function mirrorLine(
-  phase: Phase,
-  narration: CapturedNarration,
+function mirrorLine(phase: Phase, narration: CapturedNarration, site: CallSite | null): void {
+  const mirror = stepMirror();
+  if (mirror) mirror.line(phase, stepTitle(phase, narration), site);
+}
+
+/** Where the caller of the tag `below` wrote the line, when the lint or a mirror needs it. */
+function lineSite(
   strings: TemplateStringsArray | string,
   below: (...args: never[]) => unknown,
-): void {
-  const mirror = stepMirror();
-  if (mirror) mirror.line(phase, stepTitle(phase, narration), siteOf(strings, below));
+): CallSite | null {
+  return keepsSites() || stepMirror() ? siteOf(strings, below) : null;
+}
+
+/** The site a step keeps: none while the lint is off, so the recording stays as it was. */
+function kept(site: CallSite | null): CallSite | null {
+  return keepsSites() ? site : null;
 }
 
 // A template's strings are one object for each place in the source, which never moves.
@@ -126,7 +135,7 @@ function siteOf(
 
 function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
   const template = helperTemplate(phase, text, fn);
-  const run = (args: A, within?: (title: string, body: () => T) => T): T => {
+  const run = (args: A, site: CallSite | null, within?: (title: string, body: () => T) => T): T => {
     const recorder = stepTarget();
     if (!recorder) return fn(...args);
     const parts: CapturedPart[] = template.map((piece) => {
@@ -137,17 +146,20 @@ function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args
     });
     const called = { parts };
     const body = () => fn(...args);
-    return recorder.runHelper(phase, called, () =>
-      within ? within(stepTitle(phase, called), body) : body(),
+    return recorder.runHelper(
+      phase,
+      called,
+      () => (within ? within(stepTitle(phase, called), body) : body()),
+      kept(site),
     );
   };
   const call = (...args: A): T => {
     const mirror = stepMirror();
-    if (!mirror) return run(args);
-    const site = captureCallSite(call);
+    const site = mirror || keepsSites() ? captureCallSite(call) : null;
+    if (!mirror) return run(args, site);
     // Async, so that a refusal and what `fn` throws reject as the runner's own step does.
     const mirrored = async () =>
-      await run(args, (title, body) => mirror.helper(phase, title, site, body) as T);
+      await run(args, site, (title, body) => mirror.helper(phase, title, site, body) as T);
     return mirrored() as T;
   };
   return call;

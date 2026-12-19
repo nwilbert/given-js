@@ -20,6 +20,8 @@ export interface WorkerSettings {
   /** The locale `fmt`'s Intl options use; `en-US` by default. */
   locale?: string;
   glossary?: WorkerGlossary | null;
+  /** Keep each step's call site, for the narration lint. */
+  sites?: boolean;
   /** With one, a helper returns a promise whatever its function returns. */
   mirror?: StepMirror | null;
 }
@@ -30,6 +32,7 @@ export function configure(settings: WorkerSettings): void {
   s.locale = settings.locale ?? DEFAULTS.locale;
   s.glossary = settings.glossary ?? DEFAULTS.glossary;
   s.mirror = settings.mirror ?? DEFAULTS.mirror;
+  s.sites = settings.sites ?? DEFAULTS.sites;
 }
 
 export function workerLocale(): string {
@@ -42,6 +45,10 @@ export function workerGlossary(): { file: string; glossary: Glossary } | null {
   return configured;
 }
 
+export function keepsSites(): boolean {
+  return state().sites;
+}
+
 export function stepMirror(): StepMirror | null {
   return state().mirror;
 }
@@ -50,9 +57,10 @@ interface State {
   locale: string;
   glossary: WorkerGlossary | null;
   mirror: StepMirror | null;
+  sites: boolean;
 }
 
-const DEFAULTS: Readonly<State> = { locale: 'en-US', glossary: null, mirror: null };
+const DEFAULTS: Readonly<State> = { locale: 'en-US', glossary: null, mirror: null, sites: false };
 
 function state(): State {
   return shared('given-js.settings', () => ({ ...DEFAULTS }));

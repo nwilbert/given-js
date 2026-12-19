@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import {
+  type CallSite,
   type CapturedAttachment,
   type CapturedCase,
   type CapturedNarration,
@@ -192,23 +193,28 @@ export class Recorder {
     this.stage = stage;
   }
 
-  openLine(phase: Phase, narration: CapturedNarration): void {
+  openLine(phase: Phase, narration: CapturedNarration, site: CallSite | null = null): void {
     const frame = this.frameFor(phase, narration);
     close(frame, false);
-    const step = newStep(phase, narration);
+    const step = newStep(phase, narration, site);
     frame.list.push(step);
     frame.open = { step, pendingThen: null };
   }
 
   /** The `.Then` of a `When` line: a `then` follows the `when` once it closes without an error. */
-  chainThen(narration: CapturedNarration): void {
+  chainThen(narration: CapturedNarration, site: CallSite | null = null): void {
     const open = this.frame().open;
-    if (open?.step.phase === 'when') open.pendingThen = narration;
+    if (open?.step.phase === 'when') open.pendingThen = { narration, site };
   }
 
-  runHelper<R>(phase: Phase, narration: CapturedNarration, fn: () => R): R {
+  runHelper<R>(
+    phase: Phase,
+    narration: CapturedNarration,
+    fn: () => R,
+    site: CallSite | null = null,
+  ): R {
     const frame = this.frameFor(phase, narration);
-    const step = newStep(phase, narration);
+    const step = newStep(phase, narration, site);
     if (frame.open?.step.phase === phase) frame.open.step.children.push(step);
     else {
       close(frame, false);
@@ -343,7 +349,7 @@ function concurrent(block: Block): void {
 
 interface OpenStep {
   step: CapturedStep;
-  pendingThen: CapturedNarration | null;
+  pendingThen: { narration: CapturedNarration; site: CallSite | null } | null;
 }
 
 interface Frame {
@@ -365,11 +371,18 @@ function close(frame: Frame, errored: boolean): void {
   frame.open = null;
   if (!open?.pendingThen || errored) return;
   const index = frame.list.indexOf(open.step);
-  frame.list.splice(index + 1, 0, newStep('then', open.pendingThen));
+  const { narration, site } = open.pendingThen;
+  frame.list.splice(index + 1, 0, newStep('then', narration, site));
 }
 
-function newStep(phase: Phase, narration: CapturedNarration): CapturedStep {
-  return { phase, narration, children: [], attachments: [] };
+function newStep(
+  phase: Phase,
+  narration: CapturedNarration,
+  site: CallSite | null = null,
+): CapturedStep {
+  const step: CapturedStep = { phase, narration, children: [], attachments: [] };
+  if (site) step.site = site;
+  return step;
 }
 
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {

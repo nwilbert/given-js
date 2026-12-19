@@ -13,6 +13,7 @@ export const WORKER_STATE_TESTS = [
   'packages/core/test/printer.test.ts',
   'packages/core/test/recorder.test.ts',
   'packages/core/test/shared-steps.test.ts',
+  'packages/core/test/step-sites.test.ts',
   'packages/core/test/source.test.ts',
   'packages/core/test/steps.test.ts',
   'packages/playwright/test/fixture.test.ts',
