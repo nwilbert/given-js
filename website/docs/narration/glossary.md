@@ -145,7 +145,7 @@ the terms name at least two.
 List the synonyms that titles and steps use in place of a term as avoided words: `{ avoid: ['Customer'] }`
 in code, the avoid column, or an `_Avoid_:` line. A parenthesized note after the word, as in
 `Reservation (in partner APIs only)`, shows in the report. An avoided word that spells a term of the
-same glossary fails the run.
+same glossary fails the run, and so does an entry that is only a note.
 
 ## Examples
 

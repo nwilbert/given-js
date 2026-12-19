@@ -30,6 +30,13 @@ export function avoidedWordMessage(
   return `avoided word '${avoidedWord(entry)}' of term '${avoiding.canonical}' names term '${named.canonical}'.`;
 }
 
+/** An avoid entry's word, or the run fails on one that is only a note: `where` prefixes it. */
+export function requiredAvoidedWord(entry: string, where = ''): string {
+  const word = avoidedWord(entry);
+  if (!word) throw new GivenError(`${where}avoid entry '${entry}' has no avoided word.`);
+  return word;
+}
+
 /** An avoid entry's word: before its trailing parenthesized note, markup unwrapped. */
 export function avoidedWord(entry: string): string {
   let text = entry.trim();

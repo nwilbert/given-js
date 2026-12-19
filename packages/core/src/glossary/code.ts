@@ -4,7 +4,7 @@ import { GivenError } from '../errors.ts';
 import type { Glossary, GlossaryTerm, TermKind } from '../schema.ts';
 import type { CallSite } from '../capture.ts';
 import { captureCallSite, describeSite, sourceLocation } from '../source/call-site.ts';
-import { avoidedWord, avoidedWordMessage, overlaps } from './avoid.ts';
+import { avoidedWordMessage, overlaps, requiredAvoidedWord } from './avoid.ts';
 import { requiredId, withResolvedDefinitions } from './read.ts';
 import { type TermHandle, term } from './term.ts';
 import { nameKey, nameKeys } from './text.ts';
@@ -171,8 +171,7 @@ function avoidedWords(name: string, entries: string[]): AvoidedWord[] {
   for (const raw of entries) {
     const entry = raw.trim();
     if (!entry) throw new GivenError(`term '${name}' has an empty avoid entry.`);
-    const word = avoidedWord(entry);
-    if (!word) throw new GivenError(`avoid entry '${entry}' has no avoided word.`);
+    const word = requiredAvoidedWord(entry);
     if (!kept.has(nameKey(word))) kept.set(nameKey(word), { entry, keys: nameKeys(word) });
   }
   return [...kept.values()];

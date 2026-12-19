@@ -246,6 +246,19 @@ describe('avoided words', () => {
     );
   });
 
+  test("an entry that is only a note fails the run, as pytest-given's unique_avoid does", () => {
+    const root = glossaryFile(
+      '| Term | Definition | Avoid |',
+      '|---|---|---|',
+      '| Guest | A person booking. | Client, (legacy screens only) |',
+    );
+    expect(() =>
+      readGlossary({ file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' }, root),
+    ).toThrow(
+      `${join(root, 'GLOSSARY.md')}:3: avoid entry '(legacy screens only)' has no avoided word.`,
+    );
+  });
+
   test('naming no term are kept', () => {
     const root = glossaryFile(
       '| Term | Definition | Avoid |',

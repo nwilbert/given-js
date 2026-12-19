@@ -125,7 +125,7 @@ hand-written `term('Name')` handle must name a term the glossary has, or the run
 - **List the synonyms that titles and steps use in place of a term as avoided words:**
   `{ avoid: ['Customer'] }` in code, an avoid column, or an `_Avoid_:` line. A parenthesized note
   after the word (`Reservation (in partner APIs only)`) shows in the report. An avoided word that
-  spells a term of the same glossary fails the run.
+  spells a term of the same glossary fails the run, and so does an entry that is only a note.
 
 ## Kinds
 

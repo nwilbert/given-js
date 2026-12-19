@@ -15,7 +15,7 @@ import {
   spanText,
   unwrappedText,
 } from '../markdown/markdown.ts';
-import { checkAvoidedNames } from './avoid.ts';
+import { checkAvoidedNames, requiredAvoidedWord } from './avoid.ts';
 import { derivedId, nameKey, nameKeys } from './text.ts';
 
 type ColumnSpec = string | number;
@@ -87,6 +87,7 @@ export function readGlossary(options: GlossaryOptions, root: string): Glossary {
       );
     }
     ids.add(id);
+    for (const entry of row.avoid) requiredAvoidedWord(entry, where);
     const definition = row.definition.trim();
     terms.push({
       id,

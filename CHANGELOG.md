@@ -19,6 +19,11 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   one run, turns it on; its findings print in one summary at the end of the run, and an `error`
   finding fails the run once the report is written.
 
+### Fixed
+
+- A Markdown glossary's avoid entry that is only a note, such as `(legacy screens only)`, fails the
+  run, as a code glossary's already did.
+
 ## [0.1.0] - 2026-12-19
 
 The first release. Given.js narrates Vitest and Playwright Test suites the way
