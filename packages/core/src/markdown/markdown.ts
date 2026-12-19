@@ -45,15 +45,17 @@ export function locatedSpans(text: string): LocatedSpan[] {
   return out;
 }
 
-/** `text` with its markers unwrapped. */
-export function unwrappedText(text: string): string {
+/** `text` with its markers unwrapped, its code spans dropped unless `code`. */
+export function unwrappedText(text: string, { code = true }: { code?: boolean } = {}): string {
   return locatedSpans(text)
-    .map(({ span }) => spanText(span))
+    .map(({ span }) => spanText(span, code))
     .join('');
 }
 
-export function spanText(span: InlineSpan): string {
-  return span.kind === 'emphasis' ? span.content.map((part) => part.text).join('') : span.text;
+export function spanText(span: InlineSpan, code = true): string {
+  if (span.kind === 'code') return code ? span.text : '';
+  if (span.kind === 'plain') return span.text;
+  return span.content.map((part) => (part.kind === 'code' && !code ? '' : part.text)).join('');
 }
 
 export interface Heading {

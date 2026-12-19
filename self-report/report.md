@@ -69,6 +69,41 @@
 - **when** the «narration lint» finds nothing
 - **then** the entry is itself an error «lint finding»
 
+## ✓ a passed scenario without a When is missing a phase
+`packages/core/test/lint-rules.test.ts > missing-phase > a passed scenario without a When is missing a phase`
+
+- **given** a passed «scenario» whose «steps» have no When «phase»
+- **when** the «narration lint» runs
+- **then** a «lint finding» names the missing phase at the scenario's line
+
+## ✓ a tag that derives a term id shadows the term
+`packages/core/test/lint-rules.test.ts > tag-shadows-term > a tag that derives a term id shadows the term`
+
+- **given** two «scenarios» with the «tag» "Glossary", which a «term» is named
+- **when** the «narration lint» runs
+- **then** one «lint finding» names the tag and counts its scenarios
+
+## ✓ a term no title and no step refers to is dead
+`packages/core/test/lint-rules.test.ts > dead-term > a term no title and no step refers to is dead`
+
+- **given** a «glossary» of two «terms», one of which a «step» refers to
+- **when** the «narration lint» runs with the dead-term rule on
+- **then** the other «term» is a «lint finding» at its line in the glossary
+
+## ✓ a bold span naming no term is an unresolved definition ref
+`packages/core/test/lint-rules.test.ts > unresolved-definition-ref > a bold span naming no term is an unresolved definition ref`
+
+- **given** a «term» whose definition bolds a name no «term» has
+- **when** the «narration lint» runs
+- **then** one «lint finding» names the span, where a «definition ref» resolves
+
+## ✓ step text that uses an avoided word is reported at the step's line
+`packages/core/test/lint-rules.test.ts > avoided-word > step text that uses an avoided word is reported at the step's line`
+
+- **given** a «term» with the «avoided word» "client"
+- **when** the «narration lint» runs over a «step» that says "Clients"
+- **then** a «lint finding» points at the step's «call site»
+
 ## ✓ a title declared twice in one block gets (2), with a warning
 `packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning`
 

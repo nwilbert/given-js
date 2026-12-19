@@ -39,6 +39,7 @@ export { type FixtureDefinition, readFixtures, readUses } from './source/fixture
 export { publishReport, type ReportOptions } from './report/publish.ts';
 export { checkLint, lintEnabled, type LintOption } from './lint/config.ts';
 export type { LintFinding, RuleId, Severity } from './lint/catalog.ts';
+export { lintSummary } from './lint/summary.ts';
 export { findProjectRoot } from './report/metadata.ts';
 export { posix, relPath } from './paths.ts';
 export { requestedOutput } from './report/write.ts';

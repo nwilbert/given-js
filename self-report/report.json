@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-19T10:49:02.321Z",
+    "timestamp": "2026-12-19T10:57:20.700Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "9989223525cfef497e3987c03cfd9355c1e5ac28",
+    "commit_sha": "d1d7465e699ac89ef4e08b62aac37a82d851702a",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 18,
+      "duration_ms": 14,
       "steps": [
         {
           "phase": "given",
@@ -171,7 +171,7 @@
       "slug": "command/passes-over-a-config-it-finds-that-uses-no-given-js-beside-one-that-does",
       "tags": [],
       "status": "passed",
-      "duration_ms": 12,
+      "duration_ms": 18,
       "steps": [
         {
           "phase": "given",
@@ -290,7 +290,7 @@
       "slug": "command/refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 11,
+      "duration_ms": 9,
       "steps": [
         {
           "phase": "given",
@@ -364,7 +364,7 @@
       "slug": "command/given-report-has-pytest-given-render-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 67,
+      "duration_ms": 70,
       "steps": [
         {
           "phase": "given",
@@ -449,7 +449,7 @@
       "slug": "grouping-checks/rule-2-a-varying-substitution-whose-expression-is-not-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 6,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -564,7 +564,7 @@
       "slug": "grouping-title/a-token-naming-no-row-key-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -878,7 +878,7 @@
       "slug": "lint-config/a-rule-s-severity-overrides-its-default",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 8,
       "steps": [
         {
           "phase": "given",
@@ -1036,6 +1036,564 @@
       "pins": null
     },
     {
+      "id": "packages/core/test/lint-rules.test.ts > missing-phase > a passed scenario without a When is missing a phase",
+      "narration": {
+        "text": "a passed scenario without a When is missing a phase",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-rules.test.ts",
+        "missing-phase"
+      ],
+      "case_identity": null,
+      "slug": "lint-rules/a-passed-scenario-without-a-when-is-missing-a-phase",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 5,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a passed scenario whose steps have no When phase",
+            "parts": [
+              {
+                "value": "a passed "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "step",
+                "display": "steps"
+              },
+              {
+                "value": " have no When "
+              },
+              {
+                "term_id": "phase",
+                "display": "phase"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the narration lint runs",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " runs"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a lint finding names the missing phase at the scenario's line",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint finding"
+              },
+              {
+                "value": " names the missing phase at the scenario's line"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-rules.test.ts",
+        "line": 101
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/lint-rules.test.ts > tag-shadows-term > a tag that derives a term id shadows the term",
+      "narration": {
+        "text": "a tag that derives a term id shadows the term",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-rules.test.ts",
+        "tag-shadows-term"
+      ],
+      "case_identity": null,
+      "slug": "lint-rules/a-tag-that-derives-a-term-id-shadows-the-term",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 4,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two scenarios with the tag \"Glossary\", which a term is named",
+            "parts": [
+              {
+                "value": "two "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenarios"
+              },
+              {
+                "value": " with the "
+              },
+              {
+                "term_id": "tag",
+                "display": "tag"
+              },
+              {
+                "value": " \"Glossary\", which a "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " is named"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the narration lint runs",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " runs"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "one lint finding names the tag and counts its scenarios",
+            "parts": [
+              {
+                "value": "one "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint finding"
+              },
+              {
+                "value": " names the tag and counts its scenarios"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-rules.test.ts",
+        "line": 142
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/lint-rules.test.ts > dead-term > a term no title and no step refers to is dead",
+      "narration": {
+        "text": "a term no title and no step refers to is dead",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-rules.test.ts",
+        "dead-term"
+      ],
+      "case_identity": null,
+      "slug": "lint-rules/a-term-no-title-and-no-step-refers-to-is-dead",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a glossary of two terms, one of which a step refers to",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "glossary",
+                "display": "glossary"
+              },
+              {
+                "value": " of two "
+              },
+              {
+                "term_id": "term",
+                "display": "terms"
+              },
+              {
+                "value": ", one of which a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " refers to"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the narration lint runs with the dead-term rule on",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " runs with the dead-term rule on"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the other term is a lint finding at its line in the glossary",
+            "parts": [
+              {
+                "value": "the other "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " is a "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint finding"
+              },
+              {
+                "value": " at its line in the glossary"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-rules.test.ts",
+        "line": 178
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/lint-rules.test.ts > unresolved-definition-ref > a bold span naming no term is an unresolved definition ref",
+      "narration": {
+        "text": "a bold span naming no term is an unresolved definition ref",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-rules.test.ts",
+        "unresolved-definition-ref"
+      ],
+      "case_identity": null,
+      "slug": "lint-rules/a-bold-span-naming-no-term-is-an-unresolved-definition-ref",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 7,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a term whose definition bolds a name no term has",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " whose definition bolds a name no "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " has"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the narration lint runs",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " runs"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "one lint finding names the span, where a definition ref resolves",
+            "parts": [
+              {
+                "value": "one "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint finding"
+              },
+              {
+                "value": " names the span, where a "
+              },
+              {
+                "term_id": "definition-ref",
+                "display": "definition ref"
+              },
+              {
+                "value": " resolves"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-rules.test.ts",
+        "line": 217
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/lint-rules.test.ts > avoided-word > step text that uses an avoided word is reported at the step's line",
+      "narration": {
+        "text": "step text that uses an avoided word is reported at the step's line",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "lint-rules.test.ts",
+        "avoided-word"
+      ],
+      "case_identity": null,
+      "slug": "lint-rules/step-text-that-uses-an-avoided-word-is-reported-at-the-step-s-line",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 4,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a term with the avoided word \"client\"",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "term",
+                "display": "term"
+              },
+              {
+                "value": " with the "
+              },
+              {
+                "term_id": "avoided-word",
+                "display": "avoided word"
+              },
+              {
+                "value": " \"client\""
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the narration lint runs over a step that says \"Clients\"",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "narration-lint",
+                "display": "narration lint"
+              },
+              {
+                "value": " runs over a "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " that says \"Clients\""
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a lint finding points at the step's call site",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "lint-finding",
+                "display": "lint finding"
+              },
+              {
+                "value": " points at the step's "
+              },
+              {
+                "term_id": "call-site",
+                "display": "call site"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/lint-rules.test.ts",
+        "line": 259
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/core/test/report-build.test.ts > buildReport > a title declared twice in one block gets (2), with a warning",
       "narration": {
         "text": "a title declared twice in one block gets (2), with a warning",
@@ -1052,7 +1610,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 10,
       "steps": [
         {
           "phase": "given",
@@ -1137,7 +1695,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-build.test.ts",
-        "line": 143
+        "line": 145
       },
       "story_ids": [],
       "pins": null
@@ -1159,7 +1717,7 @@
       "slug": "report-metadata/given-output-moves-the-report-of-one-run-away-from-the-configured-output",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1262,7 +1820,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1362,7 +1920,7 @@
       "slug": "report-terms/a-term-the-glossary-lacks-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -1494,7 +2052,7 @@
       "slug": "command/writes-the-module-the-playwright-reporter-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 56,
+      "duration_ms": 100,
       "steps": [
         {
           "phase": "given",
@@ -1824,7 +2382,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 849,
+      "duration_ms": 865,
       "steps": [
         {
           "phase": "given",
@@ -1934,7 +2492,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1132,
+      "duration_ms": 1140,
       "steps": [
         {
           "phase": "given",
@@ -2067,7 +2625,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2935,
+      "duration_ms": 2859,
       "steps": [
         {
           "phase": "given",
@@ -2247,7 +2805,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2000,
+      "duration_ms": 2006,
       "steps": [
         {
           "phase": "given",
@@ -2321,7 +2879,7 @@
       "slug": "results/a-when-or-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2487,7 +3045,7 @@
       "slug": "command/writes-the-module",
       "tags": [],
       "status": "passed",
-      "duration_ms": 309,
+      "duration_ms": 460,
       "steps": [
         {
           "phase": "given",
@@ -2598,7 +3156,7 @@
       "slug": "markdown-glossary/fails-the-step-that-names-a-term-it-lacks",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1241,
+      "duration_ms": 1600,
       "steps": [
         {
           "phase": "given",
@@ -2711,7 +3269,7 @@
       "slug": "projects/a-project-without-the-plugin-runs-beside-the-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 944,
+      "duration_ms": 1216,
       "steps": [
         {
           "phase": "given",
@@ -2800,7 +3358,7 @@
       "slug": "reporter/maps-each-outcome-to-a-status",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -2911,7 +3469,7 @@
       "slug": "reporter/orders-the-scenarios-by-test-file-whichever-file-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 307,
+      "duration_ms": 319,
       "steps": [
         {
           "phase": "given",
@@ -3003,7 +3561,7 @@
       "slug": "runner/records-nothing-for-a-test-without-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -3333,7 +3891,7 @@
       "slug": "shards/merged-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3462,
+      "duration_ms": 4101,
       "steps": [
         {
           "phase": "given",
