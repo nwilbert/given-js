@@ -19,14 +19,18 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # Only a pull request's build uses caches. The build on main deploys, and any job that runs code
+      # on main can write main's caches, so it restores none, as the release workflow does.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
+          cache: ${{ github.event_name == 'pull_request' && 'pnpm' || '' }}
           cache-dependency-path: |
             pnpm-lock.yaml
             website/pnpm-lock.yaml
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: ${{ github.event_name == 'pull_request' }}
       # The root install is for the examples, which the script runs to render fresh reports.
       - run: pnpm install --frozen-lockfile
       # The coffee kiosk example runs in a browser.

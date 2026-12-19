@@ -73,7 +73,7 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
 | `verify`         | `pnpm check`, then `uv audit` of the pytest-given lock    | Re-run rather than trusted from CI, since a dispatch can name any ref.                    |
 | `pack`           | guards, then `pnpm build` and `pnpm pack` of each package | Sets the version first, never committed, and uploads the tarballs as an artifact.         |
 | `publish`        | `npm publish` of each tarball, Core first                 | In the `npm` environment, with `id-token: write`. Skips a package already at the version. |
-| `published`      | `pnpm test:published <version>`                           | Installs the version from npm and runs the getting-started projects.                      |
+| `published`      | `pnpm test:published <version>`                           | Installs the version from npm, its dependencies a day old, and runs the projects.         |
 | `github-release` | `gh release create`                                       | Tags `vx.y.z` at the dispatched commit and makes the GitHub Release. Skipped for `next`.  |
 
 `pack` refuses to go on when the three packages' versions differ, when a `latest` release was not
@@ -89,6 +89,11 @@ GitHub repository.
 **The `publish` job runs no project code.** It checks nothing out and installs nothing: it downloads
 the tarballs `pack` checked and publishes them, so the one job that can publish under your name never
 runs the dependency tree beside it.
+
+**No job restores a cache**, nor does the Docs workflow's build on main. Any job that runs code on
+main can write main's caches, and `pack` builds the tarballs from what it installs. The `published`
+job, which installs without a lockfile, is the likeliest such job: `test:published` holds what it
+pulls in to a minimum release age, as pnpm does for the workspace.
 
 ## One-time setup
 
@@ -115,3 +120,15 @@ Done for the three packages. A new package needs all of it.
   disallow tokens".
 - **The `npm` environment** on GitHub requires its owner's review before the `publish` job gets its
   credential, and allows any branch, since rehearsals run from one.
+
+### The repository's settings
+
+What the release relies on beyond the workflow, set once for the repository:
+
+- **Rulesets.** `main` refuses force pushes and deletion, and tags `v*` refuse updates and
+  deletion. Creating a tag stays open: `github-release` creates them.
+- **Immutable releases.** Once published, a GitHub Release's tag and tarballs cannot change.
+- **Actions.** Only GitHub's own actions, `pnpm/action-setup` and `astral-sh/setup-uv` run, each
+  pinned to a full commit SHA. Any other action needs adding under Settings → Actions first.
+- **Forks.** A pull request from any outside contributor waits for approval before its workflows
+  run.

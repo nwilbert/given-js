@@ -18,8 +18,16 @@ on:
 permissions:
   contents: read
 
+# A second dispatch waits for the running one, so two never race to publish or tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 # Actions are pinned to commit SHAs, since a tag can be moved, with the version in a comment, which
 # scripts/outdated.ts reads.
+#
+# No job restores a cache. Any job that runs code on main can write main's caches, and a poisoned
+# pnpm store restored before `pnpm build` would ship in the tarballs, under npm's provenance.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -32,7 +40,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       # The coffee kiosk example runs in a browser.
       - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
@@ -40,6 +47,8 @@ jobs:
       # pnpm check audits the npm packages; this audits the pytest-given lock Core ships, as the
       # nightly audit workflow does. `uv audit` is still experimental.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - run: >-
           uv audit --preview-features audit-command --frozen
           --script packages/core/pytest-given/pytest-given.py
@@ -63,7 +72,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
 
       # Dispatch can target any ref, so pin the path to `latest` to main.
@@ -230,9 +238,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: pnpm
       # The projects render their reports, as the docs' page does.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       # The script checks the reports with the validator the tests use.
       - run: pnpm install --frozen-lockfile
       - env:

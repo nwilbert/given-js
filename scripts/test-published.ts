@@ -16,6 +16,13 @@ import { type Adapter, gettingStarted, projects, reportProblems } from '../test/
 const PACKAGES = ['core', 'vitest', 'playwright'];
 // npm serves a version a few minutes after publishing it.
 const WAIT_MINUTES = 15;
+// The install has no lockfile, and the release workflow runs it on main, where its code can write
+// the caches: what it pulls in must be a day old, as pnpm holds the workspace to an age. Only the
+// packages under test are new. In the environment, since the glob must not meet a shell.
+const NPM_AGE: NodeJS.ProcessEnv = {
+  npm_config_min_release_age: '1',
+  npm_config_min_release_age_exclude: '@given-js/*',
+};
 
 const { positionals } = parseArgs({ allowPositionals: true });
 const [version] = positionals;
@@ -26,6 +33,13 @@ if (
   !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)
 ) {
   console.error('Usage: pnpm test:published <version>');
+  process.exit(2);
+}
+// An npm without the setting only warns about it, and would install without the age gate.
+if (
+  !spawn(tmpdir(), 'npm', ['config', 'ls', '-l'], 'pipe').stdout.includes('min-release-age-exclude')
+) {
+  console.error('npm is too old for min-release-age: update it');
   process.exit(2);
 }
 await served(version);
@@ -64,12 +78,12 @@ function check(adapter: Adapter, version: string): string[] {
       recursive: true,
       filter: (source) => !/[\\/](node_modules|reports|test-results)$/.test(source),
     });
-    run(dir, 'npm', [
-      'install',
-      '--save-dev',
-      '--prefer-online',
-      `@given-js/${adapter}@${version}`,
-    ]);
+    run(
+      dir,
+      'npm',
+      ['install', '--save-dev', '--prefer-online', `@given-js/${adapter}@${version}`],
+      NPM_AGE,
+    );
     if (adapter === 'playwright') {
       // A CI runner also needs the libraries the browser links against.
       const deps = process.env.CI ? ['--with-deps'] : [];
@@ -102,12 +116,18 @@ function check(adapter: Adapter, version: string): string[] {
 }
 
 /** Runs npm or npx in `cwd`, printing what it prints; throws unless it exits with 0. */
-function run(cwd: string, command: string, args: string[]): void {
-  const { status } = spawn(cwd, command, args, 'inherit');
+function run(cwd: string, command: string, args: string[], env: NodeJS.ProcessEnv = {}): void {
+  const { status } = spawn(cwd, command, args, 'inherit', env);
   if (status !== 0) throw new Error(`${command} ${args.join(' ')} exited with ${String(status)}`);
 }
 
-function spawn(cwd: string, command: string, args: string[], stdio: 'inherit' | 'pipe') {
+function spawn(
+  cwd: string,
+  command: string,
+  args: string[],
+  stdio: 'inherit' | 'pipe',
+  env: NodeJS.ProcessEnv = {},
+) {
   // npm and npx are .cmd scripts on Windows, which only a shell starts. Every argument is a word
   // of this script's or the checked version, so the line needs no quoting.
   const { status, stdout } = spawnSync([command, ...args].join(' '), {
@@ -115,6 +135,7 @@ function spawn(cwd: string, command: string, args: string[], stdio: 'inherit' | 
     stdio: ['ignore', stdio, stdio],
     encoding: 'utf8',
     shell: true,
+    env: { ...process.env, ...env },
   });
   return { status, stdout };
 }
