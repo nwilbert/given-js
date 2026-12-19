@@ -1,6 +1,6 @@
 // What the report leaves out of its narrations, read back from what they were built from. Only the
 // lint needs it, so only a run with the lint on walks the report for it.
-import { capturedOf, shownPhrasesOf } from '../capture.ts';
+import { capturedOf, shownPhrasesOf } from '../origins.ts';
 import { invariant } from '../errors.ts';
 import { relPath } from '../paths.ts';
 import type { Narration, Phrases, Report, Scenario, SourceLocation, Step } from '../schema.ts';

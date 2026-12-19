@@ -1,7 +1,8 @@
 // The baseline walk: what every comparable case shares stays inline, and anything that varies
 // becomes a column plus a placeholder pointing at it. A port of pytest-given's
 // grouping/templatize.py.
-import { builtFrom, type CapturedPart, type CapturedStep, type CapturedValue } from '../capture.ts';
+import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
+import { builtFrom } from '../origins.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
   Narration,

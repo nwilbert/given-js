@@ -1,11 +1,5 @@
-import {
-  builtFrom,
-  type CapturedStep,
-  piecesText,
-  scenarioKey,
-  type ScenarioResult,
-  shownWith,
-} from '../capture.ts';
+import { type CapturedStep, piecesText, scenarioKey, type ScenarioResult } from '../capture.ts';
+import { builtFrom, shownWith } from '../origins.ts';
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';

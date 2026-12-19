@@ -107,7 +107,8 @@ Core's sources have a strict dependency direction, held by `packages/core/test/a
 
 ```
 (root)       what everything shares: errors, the schema's types, paths, strings, what an adapter
-             hands Core (capture.ts), the worker's settings, the printer. Imports no folder.
+             hands Core (capture.ts), what the report was built from, which the lint reads back
+             (origins.ts), the worker's settings, the printer. Imports no folder.
 markdown/    reading Markdown, and the rule against a span around a substitution: on the root only
 source/      reading a test file's source at a call site: on the root only
 glossary/    reading and declaring the glossary, resolving term refs: on markdown/ + source/
