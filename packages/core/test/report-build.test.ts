@@ -2,11 +2,13 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { CapturedCase } from '../src/capture.ts';
+import type { CapturedCase, CapturedStep } from '../src/capture.ts';
+import type { Step } from '../src/schema.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
 import { type BuildContext, buildReport } from '../src/report/build.ts';
 import { toErrorInfo } from '../src/report/errors.ts';
 import {
+  cases,
   context as groupingContext,
   substitution,
   literal,
@@ -394,5 +396,48 @@ describe("an adapter's names", () => {
       buildReport([declared], { ...context, phraseTokens }).report.scenarios[0]?.narration.text;
     expect(shown(true)).toBe('It is served');
     expect(shown(false)).toBe(title);
+  });
+});
+
+describe('step sources', () => {
+  const at = (line: number) => ({ file, line, column: 5 });
+  const sited = (line: number, children: CapturedStep[] = []): CapturedStep => ({
+    ...step('when', [literal(`step ${String(line)}`)], { children }),
+    site: at(line),
+  });
+
+  test('map each step of a plain scenario, nested ones too, to where it was written', () => {
+    const recorded = { steps: [sited(10, [sited(11)]), sited(12)], unread: [] };
+    const { report, sources } = buildReport([result({ recorded })], context);
+    const [outer, last] = report.scenarios[0]?.steps ?? [];
+    const lineOf = (s: Step | undefined) => (s ? sources.get(s) : undefined);
+    expect(lineOf(outer)).toEqual({ relpath: 'tests/coffee.test.ts', line: 10 });
+    expect(lineOf(outer?.children[0])).toEqual({ relpath: 'tests/coffee.test.ts', line: 11 });
+    expect(lineOf(last)).toEqual({ relpath: 'tests/coffee.test.ts', line: 12 });
+  });
+
+  test("map a grouped scenario's steps to its baseline case's", () => {
+    const paid = (euros: string, line: number): CapturedStep => ({
+      ...step('when', [literal('I pay '), substitution(euros, 'euros')]),
+      site: at(line),
+    });
+    const results = cases('Paying $euros', [
+      { cells: { euros: '1' }, steps: [paid('1', 20)] },
+      { cells: { euros: '2' }, steps: [paid('2', 20)] },
+    ]);
+    const { report, sources } = buildReport(results, context);
+    expect(report.scenarios).toHaveLength(1);
+    const first = report.scenarios[0]?.steps[0];
+    expect(first && sources.get(first)).toEqual({ relpath: 'tests/coffee.test.ts', line: 20 });
+  });
+
+  test('never reach the report', () => {
+    const plainSteps = { steps: [step('when', [literal('step')])], unread: [] };
+    const sitedSteps = { steps: [{ ...step('when', [literal('step')]), site: at(3) }], unread: [] };
+    const without = buildReport([result({ recorded: plainSteps })], context);
+    const withSites = buildReport([result({ recorded: sitedSteps })], context);
+    expect(without.sources.size).toBe(0);
+    expect(withSites.sources.size).toBe(1);
+    expect(withSites.report).toEqual(without.report);
   });
 });

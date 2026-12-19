@@ -4,6 +4,8 @@ import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
 import { declaredTitle, withSharedColumns } from '../grouping/rows.ts';
 import { parseShownTitle } from '../grouping/title.ts';
+import { invariant } from '../errors.ts';
+import type { StepSources } from '../lint/catalog.ts';
 import { forgetPaths, relPath } from '../paths.ts';
 import {
   REPORT_SCHEMA_URL,
@@ -12,6 +14,7 @@ import {
   type NarrationPart,
   type Report,
   type Scenario,
+  type SourceLocation,
   type Status,
   type Step,
   type Tool,
@@ -46,7 +49,7 @@ export interface BuildContext {
 export function buildReport(
   reported: ScenarioResult[],
   context: BuildContext,
-): { report: Report; warnings: string[] } {
+): { report: Report; warnings: string[]; sources: StepSources } {
   forgetPaths();
   const warnings: string[] = [];
   const results = withSharedColumns(reported);
@@ -60,12 +63,15 @@ export function buildReport(
   const resolveTerm = termResolver(context.glossary ?? null);
   const scenarios: Scenario[] = [];
   const parts = new Map<Scenario, SlugParts>();
+  const sources = new Map<Step, SourceLocation>();
   for (const entry of groupScenarios(inputs, warnings, resolveTerm)) {
     const grouped = 'kind' in entry;
     const scenario = grouped
       ? fromGroup(entry, context, resolveTerm)
       : toScenario(entry, context, resolveTerm);
     scenarios.push(scenario);
+    const recorded = grouped ? entry.recorded : (entry.result.recorded?.steps ?? []);
+    noteSources(scenario.steps, recorded, context.root, sources);
     parts.set(scenario, slugParts(scenario, grouped ? entry.anchor : entry));
   }
   for (const [scenario, slug] of uniqueSlugs(parts)) scenario.slug = slug;
@@ -87,7 +93,24 @@ export function buildReport(
       stories: [],
     },
     warnings,
+    sources,
   };
+}
+
+/** Each report step's call site, from the captured step it was built from, one for one. */
+function noteSources(
+  steps: Step[],
+  recorded: CapturedStep[],
+  root: string,
+  sources: Map<Step, SourceLocation>,
+): void {
+  steps.forEach((step, i) => {
+    const captured = recorded[i];
+    invariant(captured, 'a report step was built from a captured one');
+    const location = sourceLocation(root, captured.site ?? null);
+    if (location) sources.set(step, location);
+    noteSources(step.children, captured.children, root, sources);
+  });
 }
 
 /** Each result's ordinal among the scenarios declaring the same `id`: 1 for the first. */

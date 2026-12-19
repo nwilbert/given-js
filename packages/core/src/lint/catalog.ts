@@ -1,8 +1,11 @@
 // The narration lint's vocabulary: its rules, their default severities and its findings, with
 // pytest-given's names and defaults (lint/catalog.py).
-import type { SourceLocation } from '../schema.ts';
+import type { SourceLocation, Step } from '../schema.ts';
 
 export type Severity = 'off' | 'warn' | 'error';
+
+/** Where each step of a report was written, which the report itself never carries. */
+export type StepSources = ReadonlyMap<Step, SourceLocation>;
 
 export const RULES = [
   'missing-phase',
