@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import type { Report, Scenario } from '@given-js/core';
+import type { Report, Scenario } from '@given-js/core/adapter';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { validateReport } from '../../../test/validate.ts';

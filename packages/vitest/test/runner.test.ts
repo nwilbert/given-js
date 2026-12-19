@@ -1,4 +1,4 @@
-import { narrationText } from '@given-js/core';
+import { narrationText } from '@given-js/core/adapter';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';

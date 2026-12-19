@@ -10,7 +10,7 @@ import {
   type ScenarioResult,
   stackFrames,
   type Status,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import type { Suite, TestCase, TestError, TestResult, TestStep } from '@playwright/test/reporter';
 import {
   annotationOf,

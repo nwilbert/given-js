@@ -20,7 +20,7 @@ import {
   resolvedGlossary,
   setWorkerEnv,
   syncGlossaryModule,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import type { FullConfig, Reporter, Suite, TestError } from '@playwright/test/reporter';
 import { SEPARATOR } from './recording.ts';
 import { refusalOf, refusalsIn, scenarioResults } from './results.ts';

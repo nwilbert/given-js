@@ -1,6 +1,6 @@
 // What crosses from the processes that load and run the tests to the reporter: each scenario's
 // annotation, and each attempt's recording in an attachment.
-import type { CallSite, CapturedCase, CaseRow, Phase, TitlePiece } from '@given-js/core';
+import type { CallSite, CapturedCase, CaseRow, Phase, TitlePiece } from '@given-js/core/adapter';
 import type { TestResult } from '@playwright/test/reporter';
 
 /**

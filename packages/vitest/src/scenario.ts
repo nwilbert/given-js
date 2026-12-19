@@ -1,4 +1,4 @@
-import { captureCallSite, claimScenario, type ScenarioMeta } from '@given-js/core';
+import { captureCallSite, claimScenario, type ScenarioMeta } from '@given-js/core/adapter';
 import type { TestOptions } from 'vitest';
 
 export interface ScenarioOptions {

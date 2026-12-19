@@ -20,8 +20,8 @@ const ALLOWED: Record<string, readonly string[]> = {
   record: ['', 'markdown', 'glossary', 'source'],
   command: ['', 'glossary', 'report'],
 };
-// The package's entry point re-exports from every folder.
-const ENTRY = 'index.ts';
+// The package's entry points re-export from every folder.
+const ENTRIES = ['index.ts', 'adapter.ts'].map((entry) => join(CORE, entry));
 const RUNNERS = [
   'vitest',
   '@vitest',
@@ -51,7 +51,7 @@ describe('Core', () => {
   test('a folder imports only what the direction allows', () => {
     const violations = importsIn(CORE).flatMap((found) => {
       const from = folderOf(found.file);
-      if (found.file === join(CORE, ENTRY) || !found.request.startsWith('.')) return [];
+      if (ENTRIES.includes(found.file) || !found.request.startsWith('.')) return [];
       const to = folderOf(resolve(dirname(found.file), found.request));
       return to === from || ALLOWED[from]?.includes(to) ? [] : [shown(found, CORE)];
     });
@@ -69,12 +69,13 @@ describe('Core', () => {
 describe.each(['vitest', 'playwright'])('the %s adapter', (name) => {
   const adapter = join(PACKAGES, name, 'src');
 
-  test('reaches Core only through @given-js/core', () => {
+  test('reaches Core only through its entry points', () => {
     const violations = importsIn(adapter)
       .filter((found) =>
         found.request.startsWith('.')
           ? relative(adapter, resolve(dirname(found.file), found.request)).startsWith('..')
-          : found.request.startsWith('@given-js/core/'),
+          : found.request.startsWith('@given-js/core/') &&
+            found.request !== '@given-js/core/adapter',
       )
       .map((found) => shown(found, adapter));
     expect(violations).toEqual([]);

@@ -19,7 +19,7 @@ import {
   startTest,
   takeUnclaimedRows,
   workerEnv,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import {
   inject,
   TestRunner,

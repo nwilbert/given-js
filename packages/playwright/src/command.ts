@@ -10,7 +10,7 @@ import {
   messageOf,
   relPath,
   type WithoutGiven,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import type { GivenOptions } from './reporter.ts';
 
 const REPORTER = '@given-js/playwright/reporter';

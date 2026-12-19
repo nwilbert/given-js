@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { piecesText } from '@given-js/core';
+import { piecesText } from '@given-js/core/adapter';
 import { annotationOf, type GivenAnnotation } from '../src/recording.ts';
 import { rowOf, scenario, type ScenarioDetails } from '../src/scenario.ts';
 

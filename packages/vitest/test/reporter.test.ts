@@ -14,7 +14,7 @@ import {
 } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { Report } from '@given-js/core';
+import type { Report } from '@given-js/core/adapter';
 import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../../test/validate.ts';
 import { given } from '../src/plugin.ts';

@@ -1,5 +1,5 @@
 // What `npx given glossary` reads from a Vitest config, through Vitest's own config resolution.
-import type { GlossaryConfig, WithoutGiven } from '@given-js/core';
+import type { GlossaryConfig, WithoutGiven } from '@given-js/core/adapter';
 import type { GivenOptions } from './reporter.ts';
 
 const CONFIG_LOADERS = ['bundle', 'runner', 'native'] as const;

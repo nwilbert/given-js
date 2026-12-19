@@ -9,7 +9,7 @@ import {
   relPath,
   type ScenarioResult,
   stepTitle,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import type { Location, TestCase, TestResult, TestStep } from '@playwright/test/reporter';
 import { BEFORE_HOOKS, type Recording, recordingOf, stepKey } from './recording.ts';
 

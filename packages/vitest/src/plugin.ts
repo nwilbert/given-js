@@ -10,7 +10,7 @@ import {
   setEnv,
   setWorkerEnv,
   syncGlossaryModule,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import type { Plugin } from 'vitest/config';
 import { oneProjectError, recordingProjects, RUNNER } from './projects.ts';
 import { type GivenOptions, GivenReporter, SEPARATOR } from './reporter.ts';

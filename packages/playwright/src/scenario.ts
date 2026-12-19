@@ -6,7 +6,7 @@ import {
   isObjectRow,
   readTitle,
   type TitlePiece,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import { GIVEN_TAG, type GivenAnnotation, RESERVED } from './recording.ts';
 
 export interface ScenarioOptions {

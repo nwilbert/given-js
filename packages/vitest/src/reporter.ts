@@ -25,7 +25,7 @@ import {
   type ScenarioResult,
   type Status,
   type WorkerGlossary,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
 import { GLOSSARY_KEY, type GivenResult, type ProvideGlossary } from './meta.ts';
 import { recordingProjects, reportDir } from './projects.ts';

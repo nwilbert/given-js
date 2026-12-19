@@ -1,4 +1,4 @@
-import type { CapturedCase, CaseRow, ScenarioMeta, WorkerGlossary } from '@given-js/core';
+import type { CapturedCase, CaseRow, ScenarioMeta, WorkerGlossary } from '@given-js/core/adapter';
 
 /**
  * Where the reporter provides each run's glossary and the runner injects it. Vitest's

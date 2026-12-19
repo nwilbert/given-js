@@ -124,9 +124,11 @@ record/      the steps, the recorder, a case's row and Vitest's cases(…), whic
 command/     the `given` command, which each adapter's bin runs: on glossary/ + report/
 ```
 
-Every folder may import the root, and `index.ts` re-exports from all of them. Type-only imports
-count too. The test also holds Core to importing no test runner, and the adapters to reaching Core
-only through `@given-js/core`.
+Every folder may import the root, and Core's two entry points re-export from all of them: `index.ts`
+(`@given-js/core`) the authoring API each adapter's own entry point re-exports, `adapter.ts`
+(`@given-js/core/adapter`) everything else the adapters use. Type-only imports count too. The test
+also holds Core to importing no test runner, and the adapters to reaching Core only through its
+entry points.
 
 - **One `given` command.** Both adapters install a `given` bin, and a project may install both, so
   each bin runs Core's `givenCommand` and ships the same skills: whichever its package manager
@@ -143,8 +145,9 @@ only through `@given-js/core`.
   `setWorkerEnv(…)` and `workerEnv()`, so the variables are spelled once. What only one adapter
   carries (`GIVEN_BASE_RUNNER`, Vitest's `provide`) stays in the adapter.
 - **Sources without a build.** Each package's `exports` has a `@given-js/source` condition pointing
-  at `src/index.ts`. The root `tsconfig.json` (typecheck, editor, ESLint) and `vitest.config.ts`
-  resolve through it, so tests and the type checker see the sources directly. `publishConfig`
+  at its source in `src/`, such as `src/index.ts`. The root `tsconfig.json` (typecheck, editor,
+  ESLint) and `vitest.config.ts` resolve through it, so tests and the type checker see the sources
+  directly. `publishConfig`
   replaces `exports` on publish, so the condition never ships.
 - **The build.** Each package's `tsconfig.build.json` emits `dist/` with declarations. `pnpm build`
   builds them in reference order with `tsc -b`. The packages ship `src/` too, for `dist/`'s source

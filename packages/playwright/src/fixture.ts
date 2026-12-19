@@ -8,7 +8,7 @@ import {
   startTest,
   type StepMirror,
   workerEnv,
-} from '@given-js/core';
+} from '@given-js/core/adapter';
 import {
   type PlaywrightTestArgs,
   type PlaywrightTestOptions,

@@ -1,7 +1,12 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { type CapturedStep, type Phase, type ScenarioResult, stepTitle } from '@given-js/core';
+import {
+  type CapturedStep,
+  type Phase,
+  type ScenarioResult,
+  stepTitle,
+} from '@given-js/core/adapter';
 import type { Location, TestResult, TestStep } from '@playwright/test/reporter';
 import { stepKey } from '../src/recording.ts';
 import { scenarioResults } from '../src/results.ts';
