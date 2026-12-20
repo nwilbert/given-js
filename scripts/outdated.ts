@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import console from 'node:console';
 import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
-import { pnpmCommand } from './pnpm.ts';
+import { minimumReleaseAge, pnpmCommand } from './pnpm.ts';
 import { PYTEST_GIVEN_SCRIPT, PYTEST_GIVEN_VERSION } from './pytest-given.ts';
 
 const ROOT = new URL('../', import.meta.url);
@@ -30,11 +30,15 @@ export interface Update extends Pin {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const updates = [
-    ...npmUpdates(pnpm(['outdated', '-r', '--format', 'json']), 'package.json', newestNpm),
+    ...npmUpdates(
+      pnpm(['outdated', '-r', '--format', 'json']),
+      'package.json',
+      newestNpm(releaseCutoff('pnpm-workspace.yaml')),
+    ),
     ...npmUpdates(
       pnpm(['--dir', 'website', 'outdated', '--format', 'json']),
       'website/package.json',
-      newestNpm,
+      newestNpm(releaseCutoff('website/pnpm-workspace.yaml')),
     ),
     ...(await actionUpdates()),
     ...(await pytestGivenUpdates()),
@@ -63,6 +67,25 @@ export function npmUpdates(
     const target = range === undefined ? latest : newest(`${name}@${range}`);
     return target === current ? [] : [{ name, current, latest: target, file }];
   });
+}
+
+/**
+ * The newest release `spec` allows that was published by `cutoff`. `newest` answers the newest
+ * release a spec allows, and a spec narrows with each release passed over.
+ */
+export function newestPublishedBy(
+  spec: string,
+  cutoff: Date,
+  newest: (spec: string) => string,
+  published: Record<string, string>,
+): string {
+  for (let narrowed = spec; ;) {
+    const version = newest(narrowed);
+    const time = published[version];
+    if (time === undefined) throw new Error(`npm gives no publish time for ${spec}: ${version}`);
+    if (new Date(time) <= cutoff) return version;
+    narrowed = `${narrowed} <${version}`;
+  }
 }
 
 /** The updates `uv lock --upgrade --dry-run` lists, which it writes to stderr. */
@@ -111,8 +134,22 @@ export function listing(updates: Update[]): string {
 
 type PnpmOutdated = Record<string, { current: string; latest: string; message?: string }>;
 
-function newestNpm(spec: string): string {
-  return JSON.parse(pnpm(['view', spec, 'version', '--json'])) as string;
+/**
+ * The newest release a spec allows that pnpm would install: `pnpm outdated` keeps to the release
+ * age, `pnpm view` does not.
+ */
+function newestNpm(cutoff: Date): (spec: string) => string {
+  return (spec) => {
+    const published = JSON.parse(pnpm(['view', spec, 'time', '--json'])) as Record<string, string>;
+    const view = (narrowed: string): string =>
+      JSON.parse(pnpm(['view', narrowed, 'version', '--json'])) as string;
+    return newestPublishedBy(spec, cutoff, view, published);
+  };
+}
+
+function releaseCutoff(workspaceFile: string): Date {
+  const minutes = minimumReleaseAge(readFileSync(new URL(workspaceFile, ROOT), 'utf8'));
+  return new Date(Date.now() - minutes * 60_000);
 }
 
 /** Runs the pnpm that runs this script, for its output: `pnpm outdated` exits with 1 on updates. */

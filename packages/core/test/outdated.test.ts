@@ -5,9 +5,11 @@ import {
   actionPins,
   listing,
   lockUpdates,
+  newestPublishedBy,
   npmUpdates,
   outdated,
 } from '../../../scripts/outdated.ts';
+import { minimumReleaseAge } from '../../../scripts/pnpm.ts';
 
 const WORKFLOWS = new URL('../../../.github/workflows/', import.meta.url);
 const SHA = '3d3c42e5aac5ba805825da76410c181273ba90b1';
@@ -41,6 +43,49 @@ describe('npmUpdates', () => {
   test("throws pnpm's own error, which it prints as JSON too", () => {
     const stdout = JSON.stringify({ error: { code: 'ERR_PNPM_X', message: 'registry is down' } });
     expect(() => npmUpdates(stdout, 'package.json', noneHeld)).toThrow('registry is down');
+  });
+});
+
+describe('newestPublishedBy', () => {
+  const published = {
+    '6.0.1': '2026-12-01T00:00:00.000Z',
+    '6.0.2': '2026-12-10T00:00:00.000Z',
+    '6.0.3': '2026-12-19T00:00:00.000Z',
+  };
+  const newest: Record<string, string> = {
+    'typescript@<7': '6.0.3',
+    'typescript@<7 <6.0.3': '6.0.2',
+    'typescript@<7 <6.0.3 <6.0.2': '6.0.1',
+  };
+  const view = (spec: string): string => newest[spec] ?? noneHeld(spec);
+
+  test('passes over the releases published after the cutoff, as pnpm would refuse them', () => {
+    const cutoff = new Date('2026-12-15T00:00:00.000Z');
+    expect(newestPublishedBy('typescript@<7', cutoff, view, published)).toBe('6.0.2');
+  });
+
+  test('takes the newest release the spec allows when it is old enough', () => {
+    const cutoff = new Date('2026-12-20T00:00:00.000Z');
+    expect(newestPublishedBy('typescript@<7', cutoff, view, published)).toBe('6.0.3');
+  });
+
+  test('throws on a release npm gives no publish time for, rather than call it old enough', () => {
+    const cutoff = new Date('2026-12-20T00:00:00.000Z');
+    expect(() => newestPublishedBy('typescript@<7', cutoff, () => '6.0.4', published)).toThrow(
+      'npm gives no publish time for typescript@<7: 6.0.4',
+    );
+  });
+});
+
+describe('minimumReleaseAge', () => {
+  test("reads a workspace's release age, in minutes", () => {
+    expect(minimumReleaseAge('packages: []\nminimumReleaseAge: 1440\n')).toBe(1440);
+  });
+
+  test('throws when the workspace sets none, since pnpm would then let a younger release in', () => {
+    expect(() => minimumReleaseAge('packages: []\n')).toThrow(
+      'pnpm-workspace.yaml sets no minimumReleaseAge',
+    );
   });
 });
 

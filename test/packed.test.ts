@@ -21,7 +21,7 @@ import { promisify } from 'node:util';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { pnpmCommand } from '../scripts/pnpm.ts';
+import { minimumReleaseAge, pnpmCommand } from '../scripts/pnpm.ts';
 import { codeBlocks, gettingStarted, projects, reportProblems } from './getting-started.ts';
 import {
   examples,
@@ -303,10 +303,8 @@ function copyGettingStarted(adapter: keyof typeof projects): string {
 }
 
 function releaseAge(): string {
-  const workspace = readFileSync(join(repo, 'pnpm-workspace.yaml'), 'utf8');
-  const setting = /^minimumReleaseAge: \d+$/m.exec(workspace)?.[0];
-  if (setting === undefined) throw new Error('pnpm-workspace.yaml sets no minimumReleaseAge');
-  return setting;
+  const minutes = minimumReleaseAge(readFileSync(join(repo, 'pnpm-workspace.yaml'), 'utf8'));
+  return `minimumReleaseAge: ${String(minutes)}`;
 }
 
 /**

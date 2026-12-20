@@ -2,6 +2,13 @@
 // run pnpm in turn use that one, whatever else is on the PATH.
 import process from 'node:process';
 
+/** The release age a pnpm-workspace.yaml holds installs to, in minutes. */
+export function minimumReleaseAge(workspaceYaml: string): number {
+  const minutes = /^minimumReleaseAge: (\d+)$/m.exec(workspaceYaml)?.[1];
+  if (minutes === undefined) throw new Error('pnpm-workspace.yaml sets no minimumReleaseAge');
+  return Number(minutes);
+}
+
 /** The executable and arguments that run that pnpm with `args`; `run` says how to start this. */
 export function pnpmCommand(args: string[], run: string): [string, string[]] {
   const pnpmPath = process.env.npm_execpath;
