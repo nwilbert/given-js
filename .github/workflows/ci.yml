@@ -79,6 +79,9 @@ jobs:
         with:
           node-version: '24'
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: .tool-versions
+          require-checksums: true
       # No install: the script needs only Node.js and uv, since it renders the committed reports.
       - run: node scripts/render-examples.ts
       # Rendering reads the lock as it is, so a pin changed without relocking shows only here.
@@ -103,6 +106,9 @@ jobs:
           node-version: '24'
           cache: pnpm
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: .tool-versions
+          require-checksums: true
       - run: pnpm install --frozen-lockfile
       # The coffee kiosk example runs in a browser.
       - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium

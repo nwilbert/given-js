@@ -28,6 +28,9 @@ jobs:
         working-directory: website
       - if: ${{ !cancelled() }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: .tool-versions
+          require-checksums: true
       # The pytest-given Core ships the lock of. `uv audit` is still experimental.
       - if: ${{ !cancelled() }}
         run: >-

@@ -271,7 +271,9 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   two weeks below are for npm packages. Its relative form is why the docs ask for uv 0.10 or later.
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together. The
   repository enforces the pin and runs only GitHub's own actions, `pnpm/action-setup` and
-  `astral-sh/setup-uv`, so any other action needs adding there first (docs/releasing.md).
+  `astral-sh/setup-uv`, so any other action needs adding there first (docs/releasing.md). CI's
+  uv is pinned in `.tool-versions`, which every `setup-uv` step reads: its comment says how to
+  move it.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
   lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release, and what
   upgrading pytest-given's lock would change, which needs uv. A package held back on purpose is in

@@ -48,6 +48,8 @@ jobs:
       # nightly audit workflow does. `uv audit` is still experimental.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version-file: .tool-versions
+          require-checksums: true
           enable-cache: false
       - run: >-
           uv audit --preview-features audit-command --frozen
@@ -251,6 +253,8 @@ jobs:
       # The projects render their reports, as the docs' page does.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version-file: .tool-versions
+          require-checksums: true
           enable-cache: false
       # The script checks the reports with the validator the tests use.
       - run: pnpm install --frozen-lockfile
