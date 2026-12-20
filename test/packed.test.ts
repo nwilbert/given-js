@@ -73,10 +73,11 @@ beforeAll(async () => {
       vitest: vitestVersion,
     },
   });
-  // The packed adapters depend on @given-js/core at a version npm need not have.
+  // The packed adapters depend on @given-js/core at a version npm need not have. Without a
+  // lockfile, the install resolves afresh: the workspace's release age holds it back too.
   writeFileSync(
     join(project, 'pnpm-workspace.yaml'),
-    `overrides:\n  '@given-js/core': 'file:../${tarballs.core}'\n`,
+    `${releaseAge()}\noverrides:\n  '@given-js/core': 'file:../${tarballs.core}'\n`,
   );
   // pnpm defaults to a frozen lockfile in CI, and this project has none.
   await pnpm(['install', '--no-frozen-lockfile'], project);
@@ -299,6 +300,13 @@ function copyGettingStarted(adapter: keyof typeof projects): string {
     filter: (source) => !/[\\/](node_modules|reports|test-results)$/.test(source),
   });
   return dir;
+}
+
+function releaseAge(): string {
+  const workspace = readFileSync(join(repo, 'pnpm-workspace.yaml'), 'utf8');
+  const setting = /^minimumReleaseAge: \d+$/m.exec(workspace)?.[0];
+  if (setting === undefined) throw new Error('pnpm-workspace.yaml sets no minimumReleaseAge');
+  return setting;
 }
 
 /**

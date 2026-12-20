@@ -2,6 +2,10 @@ packages:
   - packages/*
   - examples/*
 
+# A day, in minutes. Unset, pnpm installs a younger version when no older one fits a range, and
+# adds it to minimumReleaseAgeExclude itself.
+minimumReleaseAge: 1440
+
 catalog:
   '@playwright/test': 1.66.1
   '@vitest/coverage-v8': 5.1.2
