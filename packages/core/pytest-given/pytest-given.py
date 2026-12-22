@@ -8,6 +8,8 @@
 # [tool.uv]
 # exclude-newer = "7 days"
 # exclude-newer-package = { pytest-given = false }
+# # The lock has no hash of what a build from source would install.
+# no-build = true
 # ///
 import sys
 from importlib.metadata import entry_points

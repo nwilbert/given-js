@@ -25,6 +25,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   adapters use moves to `@given-js/core/adapter`.
 - A `scenario()` that no test call takes among its options, such as one bound to a variable that
   several tests share, fails its file, naming its line.
+- Given.js runs its locked pytest-given from wheels only, so on a platform without a wheel for one
+  of its dependencies, uv stops with an error instead of building it.
 
 ### Fixed
 
