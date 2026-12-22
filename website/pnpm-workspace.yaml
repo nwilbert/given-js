@@ -20,14 +20,15 @@ overrides:
   tinypool@<2.1.2: ^2.1.2
   uuid@<11.1.1: ^11.1.1
   websocket-driver@<0.8.3: ^0.8.3
-# domutils below 4.1, under cheerio, svgo's css-select and webpack's error printer: all five are
-# slowdowns or stack overflows on huge or deeply nested documents, and the site processes only our
-# own files. An override to 4.1 breaks cheerio and the error printer. Drop these once Docusaurus's
-# tree has domutils 4.1.
+# domutils below 4.1, under cheerio, svgo's css-select and webpack's error printer: all six are
+# slowdowns, stack overflows or exhausted memory on huge or deeply nested documents, and the site
+# processes only our own files. An override to 4.1 breaks cheerio and the error printer. Drop these
+# once Docusaurus's tree has domutils 4.1.
 audit:
   ignore:
     - GHSA-42h4-gpjh-8xhf
     - GHSA-5pwf-qwq7-cwxj
+    - GHSA-67qx-9g9r-35qr
     - GHSA-f3vc-4w2g-4762
     - GHSA-pvqx-4ghw-x6gp
     - GHSA-qx47-vpjg-465w
