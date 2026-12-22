@@ -29,7 +29,3 @@
       `package.json` and `package-lock.json` holding pnpm and its integrity, as the action does for
       its bootstrap, and puts that pnpm on the PATH in place of `pnpm/action-setup`. Drop this if
       the action or pnpm comes to check the `packageManager` hash.
-- [ ] With every Docusaurus upgrade, which `pnpm deps:outdated` lists, remove all `overrides` and
-      `audit.ignore` entries from `website/pnpm-workspace.yaml`, run `pnpm install` and
-      `pnpm audit` there, and put back only what still fails. Docusaurus 4 no longer uses cheerio,
-      so the parse5 override should go with it. Close this once both lists are empty.

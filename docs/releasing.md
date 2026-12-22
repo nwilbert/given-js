@@ -20,6 +20,10 @@ taken back, so a mistake published under `latest` stays: its fix is a new versio
       a published package's npm `dependencies` only to a release at least two weeks old, a GitHub
       Action's SHA and version comment together, pytest-given's pin with its lock. Land the updates
       as their own commits before the bump, and read the release notes of a new major.
+- [ ] Then drop the advisory workarounds no longer needed: remove all `overrides` and
+      `audit.ignore` entries from `pnpm-workspace.yaml` and `website/pnpm-workspace.yaml`, run
+      `pnpm install` and `pnpm audit` in both workspaces, and put back only the entries whose
+      advisory returns.
 - [ ] On a branch, bump `version` in the three `packages/*/package.json`.
 - [ ] In `CHANGELOG.md`, turn `## [Unreleased]` into `## [x.y.z] - YYYY-MM-DD`, dated the day you
       will release it, with a new empty `## [Unreleased]` above it. The workflow uses this exact
