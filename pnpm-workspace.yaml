@@ -11,10 +11,6 @@ catalog:
   '@vitest/coverage-v8': 5.1.2
   vitest: 5.1.2
 
-overrides:
-  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
-  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
-
 permissions:
   '@given-js/vitest':
     skills:
