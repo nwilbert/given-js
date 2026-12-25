@@ -169,6 +169,14 @@ test("every workflow's pnpm/action-setup leaves the switch to the locked pnpm to
   }
 });
 
+test("no workflow lets setup-node cache pnpm's store", () => {
+  // It asks pnpm for the store's path, and pnpm/action-setup's bundled pnpm answers that without
+  // switching to the locked one, so a setting in pnpm-workspace.yaml newer than it fails the step.
+  for (const file of readdirSync(WORKFLOWS)) {
+    expect(readFileSync(new URL(file, WORKFLOWS), 'utf8'), file).not.toMatch(/^ *cache: .*pnpm/m);
+  }
+});
+
 describe('newestNode', () => {
   const releases = [
     { version: 'v26.15.1', date: '2026-12-01' },

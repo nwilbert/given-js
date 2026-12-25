@@ -274,7 +274,9 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   read: its comments say how to move them. The `check` matrix's `current` Node.js floats on purpose.
 - pnpm checks the pnpm it switches to against the hash `pnpm-lock.yaml` holds. In CI, `version: 12`
   keeps `pnpm/action-setup` on the pnpm it bundles, so that the switch is pnpm's own: with the exact
-  version, or a `packageManager` field, the action would download it past the lockfile.
+  version, or a `packageManager` field, the action would download it past the lockfile. No
+  job caches pnpm's store: `setup-node` would ask the bundled pnpm for its path, which fails on a
+  newer setting in `pnpm-workspace.yaml`, and an install takes seconds without it.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
   lists every npm package, pnpm, GitHub Action, Node.js and pytest-given pin with a newer release,
   and what upgrading pytest-given's lock would change, which needs uv. A package held back on
