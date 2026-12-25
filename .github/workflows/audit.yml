@@ -20,6 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
       # No install: pnpm audits the lockfiles.
       - run: pnpm audit
       # The site's own lockfile, also when the root's has an advisory.

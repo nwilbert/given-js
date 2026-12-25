@@ -17,14 +17,6 @@
 
 ## Later
 
-- [ ] Install CI's pnpm with a hash recorded in the repository. `pnpm/action-setup` checks only its
-      own bootstrap pnpm against the lockfile it ships, then runs `pnpm self-update` to the
-      `packageManager` version, which takes whatever npm serves, with no release age. It strips a
-      `+sha512` hash from `packageManager`, and pnpm 12.30.1 ignores one too, even when it switches
-      versions. Workaround: a local composite action that runs `npm ci` on a committed
-      `package.json` and `package-lock.json` holding pnpm and its integrity, as the action does for
-      its bootstrap, and puts that pnpm on the PATH in place of `pnpm/action-setup`. Drop this if
-      the action or pnpm comes to check the `packageManager` hash.
 - [ ] Propose to Vitest an API that hands a runner or reporter each `test.for` and `test.each`
       case's row, such as the row on the task. It would make `cases(…)` unnecessary.
 - [ ] Record steps in Playwright's `beforeAll` hooks, which record nothing and warn today, since no

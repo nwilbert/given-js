@@ -36,7 +36,7 @@ import {
 interface Manifest {
   name: string;
   version: string;
-  packageManager?: string;
+  devEngines?: Record<string, unknown>;
   peerDependencies?: Record<string, string>;
 }
 
@@ -65,7 +65,7 @@ beforeAll(async () => {
     name: 'given-packed',
     private: true,
     type: 'module',
-    packageManager: readManifest(repo).packageManager,
+    devEngines: readManifest(repo).devEngines,
     devDependencies: {
       '@given-js/playwright': `file:../${tarballs.playwright}`,
       '@given-js/vitest': `file:../${tarballs.vitest}`,

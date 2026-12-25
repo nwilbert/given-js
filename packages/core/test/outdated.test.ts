@@ -158,6 +158,17 @@ describe('nodePin', () => {
   });
 });
 
+test("every workflow's pnpm/action-setup leaves the switch to the locked pnpm to pnpm", () => {
+  for (const file of readdirSync(WORKFLOWS)) {
+    const workflow = readFileSync(new URL(file, WORKFLOWS), 'utf8');
+    for (const [, step = ''] of workflow.matchAll(/pnpm\/action-setup@(.*\n.*\n.*)/g)) {
+      // A version its bundled pnpm satisfies: for another, the action updates that pnpm itself,
+      // outside the repository, where no lockfile holds a hash to check the download against.
+      expect(step.split('\n').at(-1)?.trim(), file).toBe('version: 12');
+    }
+  }
+});
+
 describe('newestNode', () => {
   const releases = [
     { version: 'v26.15.1', date: '2026-12-01' },

@@ -38,8 +38,8 @@ pnpm --filter @given-js/playwright exec playwright install --only-shell chromium
 The second command downloads the browser the coffee kiosk example runs in; each Playwright version
 needs its own.
 
-pnpm is pinned through `packageManager` in `package.json`, and any installed pnpm switches to that
-version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
+pnpm is pinned through `devEngines.packageManager` in `package.json`, and any installed pnpm switches
+to that version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
 
 **Never prepend `cd <path> &&` to commands.** The working directory is already the project root.
 
@@ -272,6 +272,9 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   `astral-sh/setup-uv`, so any other action needs adding there first (docs/releasing.md). CI's
   uv and Node.js 24 are pinned in `.tool-versions`, which the `setup-uv` and `setup-node` steps
   read: its comments say how to move them. The `check` matrix's `current` Node.js floats on purpose.
+- pnpm checks the pnpm it switches to against the hash `pnpm-lock.yaml` holds. In CI, `version: 12`
+  keeps `pnpm/action-setup` on the pnpm it bundles, so that the switch is pnpm's own: with the exact
+  version, or a `packageManager` field, the action would download it past the lockfile.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
   lists every npm package, pnpm, GitHub Action, Node.js and pytest-given pin with a newer release,
   and what upgrading pytest-given's lock would change, which needs uv. A package held back on
