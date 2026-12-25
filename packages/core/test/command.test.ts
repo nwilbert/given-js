@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -68,7 +69,8 @@ function project(
     installed?: boolean | 'without command';
   } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'given-command-'));
+  // macOS's temp directory is a symlink, which process.cwd() resolves.
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'given-command-')));
   copyFileSync(glossaryFixture, join(root, 'GLOSSARY.md'));
   for (const file of files) writeFileSync(join(root, file), 'export default {};\n');
   if (installed) {
