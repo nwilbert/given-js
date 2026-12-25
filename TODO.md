@@ -17,10 +17,6 @@
 
 ## Later
 
-- [ ] Pin CI's Node.js. `actions/setup-node` installs the newest `'24'`, or `current` in the
-      `check` matrix, when a job runs, with no release age and no hash recorded in the repository,
-      the gap `.tool-versions` closes for uv. Pin exact versions at least 7 days old, and decide
-      whether the `current` matrix entry should stay floating to catch a new Node.js early.
 - [ ] Install CI's pnpm with a hash recorded in the repository. `pnpm/action-setup` checks only its
       own bootstrap pnpm against the lockfile it ships, then runs `pnpm self-update` to the
       `packageManager` version, which takes whatever npm serves, with no release age. It strips a

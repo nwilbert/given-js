@@ -5,13 +5,16 @@ import {
   actionPins,
   listing,
   lockUpdates,
+  newestNode,
   newestPublishedBy,
+  nodePin,
   npmUpdates,
   outdated,
 } from '../../../scripts/outdated.ts';
 import { minimumReleaseAge } from '../../../scripts/pnpm.ts';
 
 const WORKFLOWS = new URL('../../../.github/workflows/', import.meta.url);
+const TOOL_VERSIONS = new URL('../../../.tool-versions', import.meta.url);
 const SHA = '3d3c42e5aac5ba805825da76410c181273ba90b1';
 
 function noneHeld(name: string): string {
@@ -116,6 +119,61 @@ describe('actionPins', () => {
       const pins = actionPins(readFileSync(new URL(file, WORKFLOWS), 'utf8'), file);
       expect(pins).toContainEqual(expect.objectContaining({ name: 'actions/checkout' }));
     }
+  });
+});
+
+describe('nodePin', () => {
+  test('reads the Node.js .tool-versions pins, past its comments and other tools', () => {
+    expect(nodePin("# CI's tools.\nuv 0.13.12\nnodejs 24.24.0\n", '.tool-versions')).toEqual({
+      name: 'node',
+      current: '24.24.0',
+      file: '.tool-versions',
+    });
+  });
+
+  test.for([
+    ['a range, which floats', 'nodejs 24\n'],
+    ['a bare # line, which setup-node takes for the version', '#\nnodejs 24.24.0\n'],
+    ['no Node.js', 'uv 0.13.12\n'],
+  ])('throws on %s', ([, toolVersions = '']) => {
+    expect(() => nodePin(toolVersions, '.tool-versions')).toThrow(
+      '.tool-versions pins no exact Node.js version that setup-node reads.',
+    );
+  });
+
+  test("is the Node.js of every workflow's setup-node, but for the matrix's current one", () => {
+    const { current } = nodePin(readFileSync(TOOL_VERSIONS, 'utf8'), '.tool-versions');
+    const allowed = [
+      'node-version-file: .tool-versions',
+      // The publish job has no checkout to read the file from.
+      `node-version: '${current}'`,
+      "node-version: ${{ matrix.node == 'current' && 'current' || '' }}",
+    ];
+    for (const file of readdirSync(WORKFLOWS)) {
+      const workflow = readFileSync(new URL(file, WORKFLOWS), 'utf8');
+      for (const [, step = ''] of workflow.matchAll(/actions\/setup-node@(.*\n.*\n.*)/g)) {
+        expect(allowed, file).toContain(step.split('\n').at(-1)?.trim());
+      }
+    }
+  });
+});
+
+describe('newestNode', () => {
+  const releases = [
+    { version: 'v26.15.1', date: '2026-12-01' },
+    { version: 'v24.24.1', date: '2026-12-20' },
+    { version: 'v24.24.0', date: '2026-12-07' },
+    { version: 'v24.23.0', date: '2026-11-30' },
+  ];
+
+  test("takes the pinned major's newest release published by the cutoff", () => {
+    expect(newestNode('24.23.0', new Date('2026-12-18'), releases)).toBe('24.24.0');
+  });
+
+  test('throws when the index lists none, rather than call the pin current', () => {
+    expect(() => newestNode('22.1.0', new Date('2026-12-18'), releases)).toThrow(
+      'nodejs.org lists no Node.js 22 published by 2026-12-18.',
+    );
   });
 });
 

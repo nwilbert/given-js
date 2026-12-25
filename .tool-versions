@@ -2,3 +2,8 @@
 # bundles: move it only to a uv in the pinned setup-uv's known checksums, at
 # least 7 days old.
 uv 0.13.12
+# CI's Node.js, the oldest supported major: move it only to a release at least
+# 7 days old, with the copy in release.yml's publish job. setup-node checks no
+# checksum, and takes the first line of a single word for the version, so leave
+# no bare "#" line in this file.
+nodejs 24.24.0

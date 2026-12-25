@@ -1,6 +1,6 @@
 // Lists what the repository pins that has a newer release, and fails if anything does:
 // `pnpm deps:outdated`, run by hand. It covers the npm packages and pnpm in both workspaces, the
-// GitHub Actions, pytest-given and the dependencies in its lock, which needs uv.
+// GitHub Actions, CI's Node.js, pytest-given and the dependencies in its lock, which needs uv.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import console from 'node:console';
@@ -11,6 +11,8 @@ import { PYTEST_GIVEN_SCRIPT, PYTEST_GIVEN_VERSION } from './pytest-given.ts';
 
 const ROOT = new URL('../', import.meta.url);
 const WORKFLOWS = '.github/workflows/';
+const TOOL_VERSIONS = '.tool-versions';
+const NODE_RELEASE_AGE_DAYS = 7;
 
 // Held back on purpose (AGENTS.md, Dependencies), so only a release within the range is news.
 const HELD_BACK = new Map([
@@ -28,6 +30,11 @@ export interface Update extends Pin {
   latest: string;
 }
 
+export interface NodeRelease {
+  version: string;
+  date: string;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const updates = [
     ...npmUpdates(
@@ -41,6 +48,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       newestNpm(releaseCutoff('website/pnpm-workspace.yaml')),
     ),
     ...(await actionUpdates()),
+    ...(await nodeUpdates()),
     ...(await pytestGivenUpdates()),
     ...lockUpdates(uvLockUpgrade(), `${PYTEST_GIVEN_SCRIPT}.lock`),
   ];
@@ -115,6 +123,28 @@ export function actionPins(workflow: string, file: string): Pin[] {
   return [...pins.values()];
 }
 
+/** The exact Node.js version a .tool-versions pins, read with setup-node's own pattern. */
+export function nodePin(toolVersions: string, file: string): Pin {
+  const current = /^(?:node(?:js)?\s+)?v?(\S+)$/m.exec(toolVersions)?.[1];
+  if (current === undefined || !/^\d+\.\d+\.\d+$/.test(current)) {
+    throw new Error(`${file} pins no exact Node.js version that setup-node reads.`);
+  }
+  return { name: 'node', current, file };
+}
+
+/** The newest release of `current`'s major published by `cutoff`; `releases` lists the newest first. */
+export function newestNode(current: string, cutoff: Date, releases: NodeRelease[]): string {
+  const [major = ''] = current.split('.');
+  const release = releases.find(
+    ({ version, date }) => version.startsWith(`v${major}.`) && new Date(date) <= cutoff,
+  );
+  if (release === undefined) {
+    const day = cutoff.toISOString().slice(0, 10);
+    throw new Error(`nodejs.org lists no Node.js ${major} published by ${day}.`);
+  }
+  return release.version.slice(1);
+}
+
 export function outdated(pins: Pin[], latest: Map<string, string>): Update[] {
   return pins.flatMap((pin) => {
     const release = latest.get(pin.name);
@@ -173,6 +203,13 @@ async function actionUpdates(): Promise<Update[]> {
     latest.set(name, release.tag_name);
   }
   return outdated(pins, latest);
+}
+
+async function nodeUpdates(): Promise<Update[]> {
+  const pin = nodePin(readFileSync(new URL(TOOL_VERSIONS, ROOT), 'utf8'), TOOL_VERSIONS);
+  const releases = (await fetchJson('https://nodejs.org/dist/index.json')) as NodeRelease[];
+  const cutoff = new Date(Date.now() - NODE_RELEASE_AGE_DAYS * 24 * 60 * 60_000);
+  return outdated([pin], new Map([[pin.name, newestNode(pin.current, cutoff, releases)]]));
 }
 
 async function pytestGivenUpdates(): Promise<Update[]> {

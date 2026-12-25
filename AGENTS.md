@@ -270,12 +270,12 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 - GitHub Actions are pinned to commit SHAs with the version in a comment. Move both together. The
   repository enforces the pin and runs only GitHub's own actions, `pnpm/action-setup` and
   `astral-sh/setup-uv`, so any other action needs adding there first (docs/releasing.md). CI's
-  uv is pinned in `.tool-versions`, which every `setup-uv` step reads: its comment says how to
-  move it.
+  uv and Node.js 24 are pinned in `.tool-versions`, which the `setup-uv` and `setup-node` steps
+  read: its comments say how to move them. The `check` matrix's `current` Node.js floats on purpose.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
-  lists every npm package, pnpm, GitHub Action and pytest-given pin with a newer release, and what
-  upgrading pytest-given's lock would change, which needs uv. A package held back on purpose is in
-  its `HELD_BACK`: change that range with the rule above that holds it.
+  lists every npm package, pnpm, GitHub Action, Node.js and pytest-given pin with a newer release,
+  and what upgrading pytest-given's lock would change, which needs uv. A package held back on
+  purpose is in its `HELD_BACK`: change that range with the rule above that holds it.
 - The `audit.yml` workflow runs `pnpm audit` on both workspaces and `uv audit` on pytest-given's lock
   every night. Before it publishes, the release workflow runs `pnpm audit` on the root workspace,
   through `pnpm check`, and the same `uv audit`. A failed run is the alert about a new advisory.

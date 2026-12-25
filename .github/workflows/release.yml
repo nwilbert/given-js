@@ -39,7 +39,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
       - run: pnpm install --frozen-lockfile
       # The coffee kiosk example runs in a browser.
       - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
@@ -73,7 +73,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
       - run: pnpm install --frozen-lockfile
 
       # Dispatch can target any ref, so pin the path to `latest` to main.
@@ -192,10 +192,10 @@ jobs:
     steps:
       # No checkout and no install on purpose. This job holds a credential that can publish under your
       # name, so no project or dependency code runs beside it, and it publishes the exact tarballs the
-      # pack job checked.
+      # pack job checked. Hence the Node.js of .tool-versions spelled out, with no file to read it from.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '24.24.0'
       - name: Require an npm that stages through OIDC
         run: |
           npm --version
@@ -249,7 +249,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: .tool-versions
       # The projects render their reports, as the docs' page does.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
