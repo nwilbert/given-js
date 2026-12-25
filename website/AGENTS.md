@@ -1,9 +1,7 @@
 # The documentation site
 
-The site at https://nwilbert.github.io/given-js/ is built with Docusaurus. Its design is
-[docs/specs/2026-12-06-documentation-site-design.md](../docs/specs/2026-12-06-documentation-site-design.md).
-Paths and commands here are relative to the repository root, as in the root
-[AGENTS.md](../AGENTS.md).
+The site at https://nwilbert.github.io/given-js/ is built with Docusaurus. Paths and
+commands here are relative to the repository root, as in the root [AGENTS.md](../AGENTS.md).
 
 - **A workspace of its own.** `website/pnpm-workspace.yaml` makes `website/` a pnpm workspace with
   its own lockfile, so the root workspace, `pnpm check` and its `pnpm audit` never see the site's

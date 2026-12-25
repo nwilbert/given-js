@@ -7,11 +7,9 @@ Given.js lets TypeScript and JavaScript test suites, under Vitest and Playwright
 report itself and writes the report JSON that pytest-given's language-neutral schema defines.
 Rendering, delta, citations and coverage stay in pytest-given, which reads that JSON.
 
-The design is [docs/specs/2026-11-22-typescript-integration-design.md](docs/specs/2026-11-22-typescript-integration-design.md).
-Read it before changing anything, and
-[docs/specs/2026-11-27-typescript-playwright-design.md](docs/specs/2026-11-27-typescript-playwright-design.md)
-before changing the Playwright adapter. Their phases are done; what comes next is in their Open questions and
-in the specs under [docs/specs/proposed/](docs/specs/proposed/).
+The specs under [docs/specs/](docs/specs/) record why a feature was designed as it was, at the time
+it was built. The code, its tests and this file say what holds now. What may come next is in
+[TODO.md](TODO.md) and the specs under [docs/specs/proposed/](docs/specs/proposed/).
 
 The design's first goal decides most API questions: **removing Given.js from a test is deleting
 lines.** Steps are statements of their own, a scenario is an option on the runner's own `test`,
@@ -20,7 +18,7 @@ Given.js, move code into a callback or replace a runner function breaks that goa
 
 pytest-given is the reference for what crosses the language boundary: the concepts and their
 names, how a scenario reads, what the report holds, the messages a user sees and how a spec
-reads. When this file and the specs leave such a question open, look at how pytest-given answers
+reads. When this file and the code leave such a question open, look at how pytest-given answers
 it, and follow that unless JavaScript, TypeScript or the runner make it a poor fit. Its sources,
 specs, tests and AGENTS.md are on [GitHub](https://github.com/nwilbert/pytest-given). Read a
 local checkout instead if one is open alongside this one.
@@ -83,7 +81,7 @@ What the gates ask of a change:
 
 ## Architecture
 
-A pnpm workspace with one package per box of the spec's architecture:
+A pnpm workspace:
 
 ```
 packages/core/     @given-js/core: steps, the tag, source reading, recorder, grouping,
@@ -178,9 +176,9 @@ entry points.
 
 ## Self-report
 
-Given.js's own tests are narrated with Given.js, as pytest-given's are
-([spec](docs/specs/2026-12-06-self-report-design.md)). `pnpm self-report` writes `report.json`
-and `report.md` into `self-report/`, and the docs build renders the JSON on the Examples page.
+Given.js's own tests are narrated with Given.js, as pytest-given's are. `pnpm self-report` writes
+`report.json` and `report.md` into `self-report/`, and the docs build renders the JSON on the
+Examples page.
 
 - **Commit `self-report/` with every change to a narrated test or GLOSSARY.md.** CI's
   `self-report` job runs `pnpm self-report` and fails when `report.md` differs from the committed
