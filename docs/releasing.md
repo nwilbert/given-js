@@ -18,8 +18,12 @@ taken back, so a mistake published under `latest` stays: its fix is a new versio
 
 - [ ] Run `pnpm deps:outdated` and update what it lists, as AGENTS.md's Dependencies section says:
       a published package's npm `dependencies` only to a release at least two weeks old, a GitHub
-      Action's SHA and version comment together, pytest-given's pin with its lock. Land the updates
-      as their own commits before the bump, and read the release notes of a new major.
+      Action's SHA and version comment together, pytest-given's pin with its lock, Node.js in
+      `.tool-versions` with its copy in `release.yml`'s `publish` job, pnpm in both `package.json`
+      files followed by `pnpm install` in both workspaces, which records its new hashes. After
+      updating `setup-uv`, run it again: it lists only a uv that the pinned `setup-uv` has a
+      checksum of. Land the updates as their own commits before the bump, and read the release
+      notes of a new major.
 - [ ] Then drop the advisory workarounds no longer needed: remove all `overrides` and
       `audit.ignore` entries from `pnpm-workspace.yaml` and `website/pnpm-workspace.yaml`, run
       `pnpm install` and `pnpm audit` in both workspaces, and put back only the entries whose

@@ -1,6 +1,6 @@
 // Lists what the repository pins that has a newer release, and fails if anything does:
 // `pnpm deps:outdated`, run by hand. It covers the npm packages and pnpm in both workspaces, the
-// GitHub Actions, CI's Node.js, pytest-given and the dependencies in its lock, which needs uv.
+// GitHub Actions, CI's Node.js and uv, pytest-given and the dependencies in its lock, which needs uv.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import console from 'node:console';
@@ -12,7 +12,7 @@ import { PYTEST_GIVEN_SCRIPT, PYTEST_GIVEN_VERSION } from './pytest-given.ts';
 const ROOT = new URL('../', import.meta.url);
 const WORKFLOWS = '.github/workflows/';
 const TOOL_VERSIONS = '.tool-versions';
-const NODE_RELEASE_AGE_DAYS = 7;
+const TOOL_RELEASE_AGE_DAYS = 7;
 
 // Held back on purpose (AGENTS.md, Dependencies), so only a release within the range is news.
 const HELD_BACK = new Map([
@@ -35,6 +35,11 @@ export interface NodeRelease {
   date: string;
 }
 
+export interface GitHubRelease {
+  tag_name: string;
+  published_at: string;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const updates = [
     ...npmUpdates(
@@ -49,6 +54,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ),
     ...(await actionUpdates()),
     ...(await nodeUpdates()),
+    ...(await uvUpdates()),
     ...(await pytestGivenUpdates()),
     ...lockUpdates(uvLockUpgrade(), `${PYTEST_GIVEN_SCRIPT}.lock`),
   ];
@@ -145,6 +151,31 @@ export function newestNode(current: string, cutoff: Date, releases: NodeRelease[
   return release.version.slice(1);
 }
 
+/** The exact uv version a .tool-versions pins. */
+export function uvPin(toolVersions: string, file: string): Pin {
+  const current = /^uv (\d+\.\d+\.\d+)$/m.exec(toolVersions)?.[1];
+  if (current === undefined) throw new Error(`${file} pins no exact uv version.`);
+  return { name: 'uv', current, file };
+}
+
+/**
+ * The newest release published by `cutoff` that setup-uv can check: `checksums` names those it
+ * bundles, as `<platform>-<version>`. `releases` lists the newest first.
+ */
+export function newestUv(cutoff: Date, releases: GitHubRelease[], checksums: string[]): string {
+  const release = releases.find(
+    ({ tag_name, published_at }) =>
+      new Date(published_at) <= cutoff && checksums.some((name) => name.endsWith(`-${tag_name}`)),
+  );
+  if (release === undefined) {
+    const day = cutoff.toISOString().slice(0, 10);
+    throw new Error(
+      `GitHub lists no uv published by ${day} that the pinned setup-uv has a checksum of.`,
+    );
+  }
+  return release.tag_name;
+}
+
 export function outdated(pins: Pin[], latest: Map<string, string>): Update[] {
   return pins.flatMap((pin) => {
     const release = latest.get(pin.name);
@@ -206,10 +237,33 @@ async function actionUpdates(): Promise<Update[]> {
 }
 
 async function nodeUpdates(): Promise<Update[]> {
-  const pin = nodePin(readFileSync(new URL(TOOL_VERSIONS, ROOT), 'utf8'), TOOL_VERSIONS);
+  const pin = nodePin(toolVersions(), TOOL_VERSIONS);
   const releases = (await fetchJson('https://nodejs.org/dist/index.json')) as NodeRelease[];
-  const cutoff = new Date(Date.now() - NODE_RELEASE_AGE_DAYS * 24 * 60 * 60_000);
-  return outdated([pin], new Map([[pin.name, newestNode(pin.current, cutoff, releases)]]));
+  return outdated([pin], new Map([[pin.name, newestNode(pin.current, toolCutoff(), releases)]]));
+}
+
+async function uvUpdates(): Promise<Update[]> {
+  const pin = uvPin(toolVersions(), TOOL_VERSIONS);
+  const url = 'https://api.github.com/repos/astral-sh/uv/releases?per_page=100';
+  const releases = (await fetchJson(url)) as GitHubRelease[];
+  const checksums = Object.keys((await fetchJson(uvChecksumsUrl())) as Record<string, string>);
+  return outdated([pin], new Map([[pin.name, newestUv(toolCutoff(), releases, checksums)]]));
+}
+
+/** The checksums the setup-uv that CI pins bundles, at that commit. */
+function uvChecksumsUrl(): string {
+  const workflow = readFileSync(new URL(`${WORKFLOWS}ci.yml`, ROOT), 'utf8');
+  const sha = /astral-sh\/setup-uv@([0-9a-f]{40})/.exec(workflow)?.[1];
+  if (sha === undefined) throw new Error(`${WORKFLOWS}ci.yml pins no setup-uv.`);
+  return `https://raw.githubusercontent.com/astral-sh/setup-uv/${sha}/src/download/checksum/known-checksums.json`;
+}
+
+function toolVersions(): string {
+  return readFileSync(new URL(TOOL_VERSIONS, ROOT), 'utf8');
+}
+
+function toolCutoff(): Date {
+  return new Date(Date.now() - TOOL_RELEASE_AGE_DAYS * 24 * 60 * 60_000);
 }
 
 async function pytestGivenUpdates(): Promise<Update[]> {

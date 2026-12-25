@@ -7,9 +7,11 @@ import {
   lockUpdates,
   newestNode,
   newestPublishedBy,
+  newestUv,
   nodePin,
   npmUpdates,
   outdated,
+  uvPin,
 } from '../../../scripts/outdated.ts';
 import { minimumReleaseAge } from '../../../scripts/pnpm.ts';
 
@@ -192,6 +194,46 @@ describe('newestNode', () => {
   test('throws when the index lists none, rather than call the pin current', () => {
     expect(() => newestNode('22.1.0', new Date('2026-12-18'), releases)).toThrow(
       'nodejs.org lists no Node.js 22 published by 2026-12-18.',
+    );
+  });
+});
+
+describe('uvPin', () => {
+  test('reads the uv .tool-versions pins, past its comments and other tools', () => {
+    expect(uvPin("# CI's uv.\nnodejs 24.24.0\nuv 0.13.12\n", '.tool-versions')).toEqual({
+      name: 'uv',
+      current: '0.13.12',
+      file: '.tool-versions',
+    });
+  });
+
+  test('throws on a range, which floats', () => {
+    expect(() => uvPin('uv 0.13\n', '.tool-versions')).toThrow(
+      '.tool-versions pins no exact uv version.',
+    );
+  });
+});
+
+describe('newestUv', () => {
+  const releases = [
+    { tag_name: '0.14.1', published_at: '2026-12-22T10:00:00Z' },
+    { tag_name: '0.14.0', published_at: '2026-12-17T10:00:00Z' },
+    { tag_name: '0.13.17', published_at: '2026-12-16T10:00:00Z' },
+  ];
+  const cutoff = new Date('2026-12-18T10:00:00Z');
+
+  test('takes the newest release published by the cutoff', () => {
+    const checksums = ['x86_64-unknown-linux-gnu-0.14.1', 'x86_64-unknown-linux-gnu-0.14.0'];
+    expect(newestUv(cutoff, releases, checksums)).toBe('0.14.0');
+  });
+
+  test('passes over a release the pinned setup-uv bundles no checksum of, which it would refuse', () => {
+    expect(newestUv(cutoff, releases, ['x86_64-unknown-linux-gnu-0.13.17'])).toBe('0.13.17');
+  });
+
+  test('throws when no release will do, rather than call the pin current', () => {
+    expect(() => newestUv(cutoff, releases, [])).toThrow(
+      'GitHub lists no uv published by 2026-12-18 that the pinned setup-uv has a checksum of.',
     );
   });
 });

@@ -278,7 +278,7 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   job caches pnpm's store: `setup-node` would ask the bundled pnpm for its path, which fails on a
   newer setting in `pnpm-workspace.yaml`, and an install takes seconds without it.
 - Updates are made by hand, as part of development. `pnpm deps:outdated` (`scripts/outdated.ts`)
-  lists every npm package, pnpm, GitHub Action, Node.js and pytest-given pin with a newer release,
+  lists every npm package, pnpm, GitHub Action, Node.js, uv and pytest-given pin with a newer release,
   and what upgrading pytest-given's lock would change, which needs uv. A package held back on
   purpose is in its `HELD_BACK`: change that range with the rule above that holds it.
 - The `audit.yml` workflow runs `pnpm audit` on both workspaces and `uv audit` on pytest-given's lock
