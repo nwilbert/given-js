@@ -307,8 +307,8 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 - TDD: write tests first.
 - Cross-platform: everything passes on native Windows, macOS, Linux and WSL. Never hardcode a path
   separator. Paths stored in a report are POSIX and relative to the project root.
-- Commit messages: single line, no co-author trailers, no leading file or area labels. Scope
-  prefixes like `docs:` or `core:` are fine when they add information.
+- Commit messages: single line, no co-author trailers. A leading scope such as `docs:`, `core:` or
+  `AGENTS.md:` is fine when it adds information.
 - Keep commits coherent: one logical change each, with its tests. Never split "do X", "tests for
   X" and "review fixup for X" into separate commits: squash them before pushing. Never bundle
   unrelated changes either.
