@@ -10,6 +10,8 @@ export {
   Then,
   When,
   type CodeGlossary,
+  type Declare,
+  type Format,
   type Formatted,
   type GlossarySection,
   type Literal,

@@ -99,7 +99,7 @@ describe('term refs in the report', () => {
 
   test('a term without a configured glossary fails the run', () => {
     expect(() => buildReport([plainScenario([termPart('Guest')], 'Plain')], context)).toThrow(
-      "a step names the term 'Guest', but no glossary is configured: given({ glossary: { file: … } }) or given({ glossary: { module: … } }).",
+      "a step names the term 'Guest', but no glossary is configured. Name one in the glossary option: { file: … } or { module: … }.",
     );
   });
 });

@@ -16,6 +16,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 - The narration lint, turned on by the `lint` option or `GIVEN_LINT`, checks a run's report and
   glossary with pytest-given's runtime rules, `missing-phase`, `tag-shadows-term`, `avoided-word`,
   `unresolved-definition-ref` and `dead-term`.
+- `@given-js/vitest` and `@given-js/playwright` export the types `Format`, what `fmt(…)` takes as its
+  format, and `Declare`, a function that declares a code glossary's term.
 
 ### Changed
 
@@ -27,11 +29,14 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   several tests share, fails its file, naming its line.
 - Given.js runs its locked pytest-given from wheels only, so on a platform without a wheel for one
   of its dependencies, uv stops with an error instead of building it.
+- An unknown format in `GIVEN_FORMATS` is a warning that names it.
 
 ### Fixed
 
 - A Markdown glossary's avoid entry that is only a note, such as `(legacy screens only)`, fails the
   run, as a code glossary's already did.
+- The refusal of a term ref without a configured glossary names the `glossary` option, which both
+  adapters take, instead of the Vitest plugin's `given(…)`.
 
 ## [0.1.0] - 2026-12-19
 

@@ -80,6 +80,13 @@ describe.each(['vitest', 'playwright'])('the %s adapter', (name) => {
       .map((found) => shown(found, adapter));
     expect(violations).toEqual([]);
   });
+
+  test("exports all of Core's authoring API, its types too", () => {
+    const exported = exportsOf(join(adapter, 'index.ts'));
+    const missing = exportsOf(join(CORE, 'index.ts')).filter((each) => !exported.includes(each));
+    // A Playwright loop names its row through scenario({ row }).
+    expect(missing).toEqual(name === 'playwright' ? ['cases'] : []);
+  });
 });
 
 describe('reading imports', () => {
@@ -105,6 +112,14 @@ describe('reading imports', () => {
 
 function importsIn(root: string): Import[] {
   return sourceFiles(root).flatMap((file) => importsOf(file, readFileSync(file, 'utf8')));
+}
+
+/** The names a module exports, types included. */
+function exportsOf(file: string): string[] {
+  const { module } = parseSync(file, readFileSync(file, 'utf8'));
+  return module.staticExports.flatMap((found) =>
+    found.entries.flatMap(({ exportName }) => (exportName.name === null ? [] : [exportName.name])),
+  );
 }
 
 function sourceFiles(dir: string): string[] {

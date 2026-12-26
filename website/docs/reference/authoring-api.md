@@ -75,4 +75,4 @@ and calling it with any text, as in `#!ts Pg.person('people')`, gives another wo
 ## Types
 
 `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`, `CodeGlossary`,
-`GlossarySection`, `Formatted` and `Literal`.
+`GlossarySection`, `Declare`, `Format`, `Formatted` and `Literal`.

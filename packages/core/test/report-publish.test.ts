@@ -70,6 +70,22 @@ describe('publishReport', () => {
       expect.stringContaining('could not render the html report'),
     ]);
   });
+
+  test('An unknown format in `GIVEN_FORMATS` is a warning', scenario(), async () => {
+    Given`\`GIVEN_FORMATS\` set to pdf`;
+    vi.stubEnv('GIVEN_FORMATS', 'pdf');
+    const dir = mkdtempSync(join(tmpdir(), 'given-publish-'));
+    const warnings: string[] = [];
+    When`the ${Gj.Report.l} is published`;
+    const { path } = await publishReport(results, run, {}, dir, (w) => warnings.push(w));
+    Then`a warning names the format and those it may name`;
+    expect(warnings).toEqual([
+      "GIVEN_FORMATS names the unknown format 'pdf', which is not rendered; expected html or md.",
+    ]);
+    Then`the ${Gj.Report.l} is written all the same`;
+    expect(path).toBe(join(dir, 'report.json'));
+    expect(existsSync(join(dir, 'report.json'))).toBe(true);
+  });
 });
 
 describe('the narration lint', () => {

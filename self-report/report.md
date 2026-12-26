@@ -172,6 +172,14 @@
 - **when** the «reporter» asks where the «report» goes
 - **then** it goes into the directory `GIVEN_OUTPUT` names
 
+## ✓ An unknown format in `GIVEN_FORMATS` is a warning
+`packages/core/test/report-publish.test.ts > publishReport > An unknown format in `GIVEN_FORMATS` is a warning`
+
+- **given** `GIVEN_FORMATS` set to pdf
+- **when** the «report» is published
+- **then** a warning names the format and those it may name
+- **then** the «report» is written all the same
+
 ## ✓ The narration lint runs on the report it is published with
 `packages/core/test/report-publish.test.ts > the narration lint > The narration lint runs on the report it is published with`
 

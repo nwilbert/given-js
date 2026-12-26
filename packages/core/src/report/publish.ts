@@ -52,7 +52,7 @@ export async function publishReport(
   dir: string | null,
   warn: (message: string) => void,
 ): Promise<{ path: string | null; lint: LintFinding[] | null }> {
-  const formats = requestedFormats(options.formats);
+  const formats = requestedFormats(options.formats, warn);
   const { root, testFiles, runner, recorder, ...names } = run;
   const { report, warnings } = buildReport(results, {
     ...names,

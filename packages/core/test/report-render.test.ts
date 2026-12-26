@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { pytestGivenCommand, runPytestGiven } from '../src/report/pytest-given.ts';
-import { renderFormats, requestedFormats } from '../src/report/render.ts';
+import { renderFormats, type ReportFormat, requestedFormats } from '../src/report/render.ts';
 
 const fake = fileURLToPath(new URL('fixtures/render/fake-report.mjs', import.meta.url));
 
@@ -19,26 +19,42 @@ afterEach(() => {
 });
 
 describe('requestedFormats', () => {
+  const requested = (option?: ReportFormat[]) => {
+    const warnings: string[] = [];
+    return { formats: requestedFormats(option, (w) => warnings.push(w)), warnings };
+  };
+
   test('takes GIVEN_FORMATS over the option, for one run', () => {
     vi.stubEnv('GIVEN_FORMATS', 'html');
-    expect(requestedFormats(['md'])).toEqual(['html']);
+    expect(requested(['md'])).toEqual({ formats: ['html'], warnings: [] });
   });
 
   test('takes the option without GIVEN_FORMATS, and with an empty one', () => {
     vi.stubEnv('GIVEN_FORMATS', undefined);
-    expect(requestedFormats(['md'])).toEqual(['md']);
+    expect(requested(['md']).formats).toEqual(['md']);
     vi.stubEnv('GIVEN_FORMATS', '');
-    expect(requestedFormats(['md'])).toEqual(['md']);
+    expect(requested(['md']).formats).toEqual(['md']);
   });
 
-  test('reads GIVEN_FORMATS without the option, keeping only known formats', () => {
-    vi.stubEnv('GIVEN_FORMATS', ' html, pdf ,md');
-    expect(requestedFormats(undefined)).toEqual(['html', 'md']);
+  test('keeps the known formats of GIVEN_FORMATS, and warns of each other one', () => {
+    vi.stubEnv('GIVEN_FORMATS', ' html, pdf ,md,HTML');
+    expect(requested()).toEqual({
+      formats: ['html', 'md'],
+      warnings: [
+        "GIVEN_FORMATS names the unknown format 'pdf', which is not rendered; expected html or md.",
+        "GIVEN_FORMATS names the unknown format 'HTML', which is not rendered; expected html or md.",
+      ],
+    });
+  });
+
+  test('takes a trailing comma as nothing to warn of', () => {
+    vi.stubEnv('GIVEN_FORMATS', 'html,');
+    expect(requested()).toEqual({ formats: ['html'], warnings: [] });
   });
 
   test('is empty without either', () => {
     vi.stubEnv('GIVEN_FORMATS', undefined);
-    expect(requestedFormats(undefined)).toEqual([]);
+    expect(requested()).toEqual({ formats: [], warnings: [] });
   });
 });
 

@@ -19,7 +19,7 @@
 | `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                                                                    |
 
 Types: `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`,
-`CodeGlossary`, `GlossarySection`, `Formatted`, `Literal`.
+`CodeGlossary`, `GlossarySection`, `Declare`, `Format`, `Formatted`, `Literal`.
 
 ## Under Playwright
 

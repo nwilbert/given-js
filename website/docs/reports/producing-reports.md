@@ -61,7 +61,8 @@ scenario's heading, so that moving a test changes nothing in it.
 
 With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md` for one run, over the
 option, the plugin renders next to `report.json` itself, also through uv. When rendering fails, or
-uv is missing, the run warns and keeps the JSON. It renders without the options above; for those,
+uv is missing, the run warns and keeps the JSON, as it does for an unknown format in
+`GIVEN_FORMATS`. It renders without the options above; for those,
 run `npx given report` yourself.
 
 ## Which pytest-given runs

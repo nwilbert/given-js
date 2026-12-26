@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { startFailure, type StartFailure } from './pytest-given.ts';
 
-export type ReportFormat = 'html' | 'md';
+const FORMATS = ['html', 'md'] as const;
+export type ReportFormat = (typeof FORMATS)[number];
 
 /**
  * Renders each format beside the JSON with `command`, which runs pytest-given, the formats at once
@@ -31,14 +32,28 @@ export async function renderFormats(
   return warnings.filter((warning) => warning !== null);
 }
 
-/** `GIVEN_FORMATS` (comma-separated), which sets them for one run, else the option's `formats`. */
-export function requestedFormats(option: ReportFormat[] | undefined): ReportFormat[] {
+/**
+ * `GIVEN_FORMATS` (comma-separated), which sets them for one run, else the option's `formats`. An
+ * unknown one is a warning, as a rendering that fails is.
+ */
+export function requestedFormats(
+  option: ReportFormat[] | undefined,
+  warn: (message: string) => void,
+): ReportFormat[] {
   const formats = process.env.GIVEN_FORMATS;
   if (!formats) return option ?? [];
-  return formats
+  const named = formats
     .split(',')
-    .map((f) => f.trim())
-    .filter((f): f is ReportFormat => f === 'html' || f === 'md');
+    .map((name) => name.trim())
+    .filter(Boolean);
+  return named.flatMap((name) => {
+    const format = FORMATS.find((known) => known === name);
+    if (format) return [format];
+    warn(
+      `GIVEN_FORMATS names the unknown format '${name}', which is not rendered; expected ${FORMATS.join(' or ')}.`,
+    );
+    return [];
+  });
 }
 
 /** Why the command failed, or null once it exits with 0. */
