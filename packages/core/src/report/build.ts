@@ -5,7 +5,7 @@ import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
 import { declaredTitle, withSharedColumns } from '../grouping/rows.ts';
 import { parseShownTitle } from '../grouping/title.ts';
-import { forgetPaths, relPath } from '../paths.ts';
+import { forgetPaths, relPath, sourceLocation } from '../paths.ts';
 import {
   REPORT_SCHEMA_URL,
   scenarioName,
@@ -19,7 +19,6 @@ import {
   type Tool,
 } from '../schema.ts';
 import { type CaseInput, type GroupedScenario, groupScenarios } from '../grouping/group.ts';
-import { sourceLocation } from '../source/call-site.ts';
 import { type ErrorContext, toErrorInfo } from './errors.ts';
 import { joinName, slugName, slugParents, suiteOf } from './identity.ts';
 import { type SlugParts, uniqueSlugs } from './slugs.ts';

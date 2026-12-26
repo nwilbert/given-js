@@ -1,7 +1,8 @@
 // Runs the `given` command in this process, as pytest-given's CLI tests do with monkeypatch.chdir
 // and capsys: for the tests of Core and of each adapter's bin.
 import { vi } from 'vitest';
-import { givenCommand, type OwnAdapter } from '../packages/core/src/command/main.ts';
+import type { OwnAdapter } from '../packages/core/src/command/adapters.ts';
+import { givenCommand } from '../packages/core/src/command/main.ts';
 import type { Exit } from './golden.ts';
 
 /** Runs `given` with `args` in `cwd`, as the bin of the adapter `own` describes does. */

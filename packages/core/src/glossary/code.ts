@@ -3,9 +3,10 @@
 import { GivenError } from '../errors.ts';
 import type { Glossary, GlossaryTerm, TermKind } from '../schema.ts';
 import type { CallSite } from '../capture.ts';
-import { captureCallSite, describeSite, sourceLocation } from '../source/call-site.ts';
+import { sourceLocation } from '../paths.ts';
+import { captureCallSite, describeSite } from '../source/call-site.ts';
 import { avoidedWordMessage, overlaps, requiredAvoidedWord } from './avoid.ts';
-import { requiredId, withResolvedDefinitions } from './read.ts';
+import { requiredId, withResolvedDefinitions } from './names.ts';
 import { type TermHandle, term } from './term.ts';
 import { nameKey, nameKeys } from './text.ts';
 

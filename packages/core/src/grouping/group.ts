@@ -1,8 +1,7 @@
 // The grouping pass: a test.for's cases collapsed into one scenario with a parameter table.
 // A port of pytest-given's grouping/group.py.
-import type { ScenarioResult, TitlePiece } from '../capture.ts';
+import { scenarioKey, type ScenarioResult, type TitlePiece } from '../capture.ts';
 import { invariant } from '../errors.ts';
-import { scenarioKey } from '../capture.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
   CaseIdentity,
@@ -89,7 +88,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   const rowKeys = Object.keys(anchor.result.row?.cells ?? {});
   const group = buildGroup(
     { id: anchor.id, rowKeys, at: anchor.at, resolveTerm },
-    inputs.map((input): Omit<GroupCase, 'indexed' | 'steps'> => ({
+    inputs.map((input): Omit<GroupCase, 'indexed'> => ({
       result: input.result,
       caseId: input.case?.id ?? '',
       nodeId: input.case?.node_id ?? '',

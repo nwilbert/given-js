@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { CapturedCase, CapturedStep } from '../src/capture.ts';
-import { enterBody, startTest } from '../src/record/recorder.ts';
+import { enterBody, startTest } from '../src/record/running.ts';
 import { Given, Then, When } from '../src/record/steps.ts';
 import { posix } from '../src/paths.ts';
 import { configure } from '../src/settings.ts';

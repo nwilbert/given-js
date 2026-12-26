@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import type { CallSite, RunnerError } from '../capture.ts';
 import { relPath } from '../paths.ts';
-import type { SourceLocation } from '../schema.ts';
 
 /**
  * The caller of `below`, read from the `stack` text: runners map that text to the original
@@ -44,9 +43,4 @@ export function stackFrames(stack: string): RunnerError['frames'] {
 export function describeSite(site: CallSite, withColumn = false): string {
   const path = relPath(process.cwd(), site.file);
   return `${path}:${String(site.line)}${withColumn ? `:${String(site.column)}` : ''}`;
-}
-
-/** Where the call is, as a report locates it. */
-export function sourceLocation(root: string, site: CallSite | null): SourceLocation | null {
-  return site ? { relpath: relPath(root, site.file), line: site.line } : null;
 }

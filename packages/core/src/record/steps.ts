@@ -9,9 +9,10 @@ import {
   tagOf,
 } from '../capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from '../printer.ts';
-import { type Recorder, stepTarget } from './recorder.ts';
+import type { Recorder } from './recorder.ts';
+import { stepTarget } from './running.ts';
 import { GivenError } from '../errors.ts';
-import { resolveName } from '../glossary/read.ts';
+import { resolveName } from '../glossary/names.ts';
 import { isTerm, type TermRef } from '../glossary/term.ts';
 import type { Phase } from '../schema.ts';
 import { keepsSites, stepMirror, workerGlossary } from '../settings.ts';

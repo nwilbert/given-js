@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import { readGlossary, readWorkerGlossary, resolveName } from '../src/glossary/read.ts';
+import { resolveName } from '../src/glossary/names.ts';
+import { readGlossary, readWorkerGlossary } from '../src/glossary/read.ts';
 import type { GlossaryTerm } from '../src/schema.ts';
 
 function fixture(name: string): string {

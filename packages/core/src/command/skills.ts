@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
+import { compare } from '../strings.ts';
 
 /** How a line shows a path: absolute by default, relative to the working directory in the CLI. */
 type Show = (path: string) => string;
@@ -99,9 +100,7 @@ function staleEntries(dest: string, bundled: string[]): { stale: string[]; stale
 }
 
 function entries(dir: string): Dirent[] {
-  return readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
-    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
-  );
+  return readdirSync(dir, { withFileTypes: true }).sort((a, b) => compare(a.name, b.name));
 }
 
 function isFile(path: string): boolean {

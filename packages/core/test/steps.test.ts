@@ -4,7 +4,7 @@ import { term } from '../src/glossary/term.ts';
 import type { CallSite, CapturedCase, CapturedPart } from '../src/capture.ts';
 import type { Phase } from '../src/schema.ts';
 import { fmt, literal } from '../src/printer.ts';
-import { enterBody, startTest } from '../src/record/recorder.ts';
+import { enterBody, startTest } from '../src/record/running.ts';
 import { finishCurrent } from './recorder-support.ts';
 import { readWorkerGlossary } from '../src/glossary/read.ts';
 import { configure, type StepMirror } from '../src/settings.ts';

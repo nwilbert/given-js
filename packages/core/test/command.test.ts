@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cases, Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
-import type { CommandAdapter, GlossaryConfig } from '../src/command/glossary.ts';
+import type { CommandAdapter, GlossaryConfig } from '../src/command/adapters.ts';
 import type { GlossaryOption } from '../src/glossary/option.ts';
 import { runGiven } from '../../../test/given-command.ts';
 import type { Exit } from '../../../test/golden.ts';

@@ -1,7 +1,7 @@
 // The runtime rules, over the built report: a port of pytest-given's lint/runtime_rules.py.
 import { tagOf } from '../capture.ts';
 import { avoidedWord } from '../glossary/avoid.ts';
-import { definitionRefText, resolveName } from '../glossary/read.ts';
+import { definitionRefText, resolveName } from '../glossary/names.ts';
 import { derivedId, nameKey, nameKeys } from '../glossary/text.ts';
 import { locatedSpans, unwrappedText } from '../markdown/markdown.ts';
 import {

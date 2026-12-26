@@ -13,7 +13,8 @@ import {
 } from '@given-js/core/adapter';
 import type { Plugin } from 'vitest/config';
 import { oneProjectError, recordingProjects, RUNNER } from './projects.ts';
-import { type GivenOptions, GivenReporter, SEPARATOR } from './reporter.ts';
+import { type GivenOptions, GivenReporter } from './reporter.ts';
+import { SEPARATOR } from './results.ts';
 
 interface ConfigWithTest {
   test?: { server?: { deps?: { inline?: (string | RegExp)[] | true } } };

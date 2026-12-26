@@ -18,16 +18,13 @@ import { describeSite as where } from './call-site.ts';
 
 export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: string };
 
-export type ScenarioCallRead =
-  | {
-      /** The test's title, null when it is no literal. */
-      title: TitlePiece[] | null;
-      table: 'for' | 'each' | null;
-      casesArgument: { start: number } | null;
-      /** Whether a call takes it among its arguments, as a test takes its options. */
-      inCall: boolean;
-    }
-  | { unread: string };
+/** The test a `scenario(…)` marks, as the call that takes it declares it. */
+export interface ScenarioCall {
+  /** The test's title, null when it is no literal. */
+  title: TitlePiece[] | null;
+  table: 'for' | 'each' | null;
+  casesArgument: { start: number } | null;
+}
 
 /** The tagged template at `site`, confirmed by its literal parts, with each substitution's shape. */
 export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRead {
@@ -42,41 +39,32 @@ export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRe
   return { substitutions: quasi.expressions.map((e) => substitutionShape(e, file.source)) };
 }
 
-/** The `test`, `test.for(…)` or `test.each(…)` call whose arguments hold the `scenario(…)` at `site`. */
-export function readScenarioCall(site: CallSite): ScenarioCallRead {
+/**
+ * The `test`, `test.for(…)` or `test.each(…)` call whose arguments hold the `scenario(…)` at `site`,
+ * or null where the source cannot be read. Refuses a `scenario(…)` that no call takes, such as one
+ * bound to a variable: a scenario's source is its `scenario(…)` call, so every test it marks would
+ * show at that line.
+ */
+export function readScenarioCall(site: CallSite | null): ScenarioCall | null {
+  if (!site) return null;
   const found = nodeAt(site, (n) => isCallTo(n, 'scenario'), 'scenario(…) call');
-  if ('unread' in found) return found;
+  if ('unread' in found) return null;
   const { file } = found;
   const enclosing = callTaking(found);
-  const args = enclosing?.arguments ?? [];
-  const callee = enclosing?.callee;
-  const tableCall = callee?.type === 'CallExpression' ? callee : undefined;
+  if (!enclosing) {
+    throw new GivenError(
+      `scenario(…) at ${where(site)} is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).`,
+    );
+  }
+  const { arguments: args, callee } = enclosing;
+  const tableCall = callee.type === 'CallExpression' ? callee : undefined;
   const table = tableCall ? tableOf(tableCall) : null;
   const rows = table ? tableCall?.arguments[0] : undefined;
   return {
     title: args[0] ? titlePieces(args[0], file.source) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
-    inCall: enclosing !== undefined,
   };
-}
-
-/**
- * Refuses a `scenario(…)` that no call takes, such as one bound to a variable: a scenario's
- * source is its `scenario(…)` call, so every test it marks would show at that line.
- */
-export function checkScenarioSite(site: CallSite | null): void {
-  const read = site && readScenarioCall(site);
-  if (!site || !read || 'unread' in read || read.inCall) return;
-  throw new GivenError(
-    `scenario(…) at ${where(site)} is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).`,
-  );
-}
-
-/** The title of the test whose arguments hold the `scenario(…)` at `site`, when it is a literal. */
-export function readTitle(site: CallSite): TitlePiece[] | null {
-  const read = readScenarioCall(site);
-  return 'unread' in read ? null : read.title;
 }
 
 /** Where the innermost call of `callee` at `site` starts, to tell two calls apart. */

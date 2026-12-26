@@ -8,7 +8,7 @@ import {
   finishTest,
   startTest,
   warnOnce,
-} from '../src/record/recorder.ts';
+} from '../src/record/running.ts';
 import { finishCurrent, outline } from './recorder-support.ts';
 
 function text(value: string): CapturedNarration {

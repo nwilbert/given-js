@@ -23,7 +23,8 @@ import {
 } from '@given-js/core/adapter';
 import type { FullConfig, Reporter, Suite, TestError } from '@playwright/test/reporter';
 import { SEPARATOR } from './recording.ts';
-import { refusalOf, refusalsIn, scenarioResults } from './results.ts';
+import { refusalOf, refusalsIn } from './refusals.ts';
+import { scenarioResults } from './results.ts';
 
 /** The reporter's options; paths are relative to the Playwright config. */
 export type GivenOptions = ReportOptions;

@@ -3,12 +3,7 @@
 // Core holds it, not the adapter, since it reads the source through source/.
 import type { CallSite, TitlePiece } from '../capture.ts';
 import { captureCallSite, describeSite } from '../source/call-site.ts';
-import {
-  checkScenarioSite,
-  forgetSources,
-  nodeStartAt,
-  readScenarioCall,
-} from '../source/parse.ts';
+import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts';
 import { GivenError } from '../errors.ts';
 import { shared } from '../shared.ts';
 import { withPlaceholders } from '../title-tokens.ts';
@@ -46,9 +41,7 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const pending = s.pending;
   s.pending = null;
   const scenarioId = `scenario-${String(s.nextId++)}`;
-  const attempted = site ? readScenarioCall(site) : null;
-  const read = attempted && !('unread' in attempted) ? attempted : null;
-  checkScenarioSite(site);
+  const read = readScenarioCall(site);
   if (read && site) {
     if (read.table && !read.casesArgument) {
       throw new GivenError(

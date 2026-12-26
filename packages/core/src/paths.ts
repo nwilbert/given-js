@@ -1,5 +1,8 @@
 import { realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import type { CallSite } from './capture.ts';
+import type { SourceLocation } from './schema.ts';
+import { compare } from './strings.ts';
 
 /**
  * `file` relative to `root`, POSIX. Both are canonicalized first: a runner hands over paths spelled
@@ -17,6 +20,16 @@ export function inside(root: string, file: string): string | null {
 
 export function posix(path: string): string {
   return path.replaceAll('\\', '/');
+}
+
+/** Orders paths by their POSIX spelling, so a report's order is the same on every system. */
+export function comparePaths(a: string, b: string): number {
+  return compare(posix(a), posix(b));
+}
+
+/** Where the call is, as a report locates it. */
+export function sourceLocation(root: string, site: CallSite | null): SourceLocation | null {
+  return site ? { relpath: relPath(root, site.file), line: site.line } : null;
 }
 
 /** Each report canonicalizes afresh: in watch mode a path can come to exist, or to be a link. */

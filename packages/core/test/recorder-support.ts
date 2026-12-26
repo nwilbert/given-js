@@ -1,5 +1,5 @@
 import { type CapturedCase, type CapturedStep, narrationText } from '../src/capture.ts';
-import { currentRecorder, finishTest } from '../src/record/recorder.ts';
+import { currentRecorder, finishTest } from '../src/record/running.ts';
 
 /** Each step as `phase text`, children indented. */
 export function outline(steps: CapturedStep[], depth = 0): string[] {

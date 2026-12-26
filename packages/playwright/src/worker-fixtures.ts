@@ -12,6 +12,7 @@ import {
 } from '@given-js/core/adapter';
 import type { Location, TestCase, TestResult, TestStep } from '@playwright/test/reporter';
 import { BEFORE_HOOKS, type Recording, recordingOf, stepKey } from './recording.ts';
+import { phasesOf, placeOf } from './test-cases.ts';
 
 /** A scenario's case, the test it is and the attempt it reports. */
 export interface ReportedCase {
@@ -42,7 +43,7 @@ export function withWorkerFixtures(
   const narrated = new Map<string, CapturedStep[]>();
   for (const { test, setups } of cases) {
     for (const [name, { steps, definition }] of setups.fixtures) {
-      const key = keyOf(projectOf(test), definition, name);
+      const key = keyOf(placeOf(test).project, definition, name);
       if (graph.isWorker(name) && steps.length > 0 && !narrated.has(key)) narrated.set(key, steps);
     }
   }
@@ -56,7 +57,7 @@ export function withWorkerFixtures(
     const workers = graph.usedBy(test, result, fixtures).filter((name) => graph.isWorker(name));
     const moves = (step: CapturedStep) => workers.includes(owners.get(step) ?? '');
     const grafted = workers.flatMap((name) => {
-      const project = projectOf(test);
+      const project = placeOf(test).project;
       const definition =
         fixtures.get(name)?.definition ?? definitions.get(keyOf(project, result.workerIndex, name));
       return definition === undefined ? [] : (narrated.get(keyOf(project, definition, name)) ?? []);
@@ -79,7 +80,7 @@ function workerDefinitions(tests: TestCase[], graph: FixtureGraph): Map<string, 
     for (const result of test.results) {
       const { fixtures } = setupsIn(result, (step) => graph.nameOf(step, false));
       for (const [name, { definition }] of fixtures) {
-        definitions.set(keyOf(projectOf(test), result.workerIndex, name), definition);
+        definitions.set(keyOf(placeOf(test).project, result.workerIndex, name), definition);
       }
     }
   }
@@ -91,10 +92,6 @@ function left(steps: CapturedStep[], moves: (step: CapturedStep) => boolean): Ca
   return steps.flatMap((step) =>
     moves(step) ? left(step.children, moves) : [{ ...step, children: left(step.children, moves) }],
   );
-}
-
-function projectOf(test: TestCase): string {
-  return test.parent.project()?.name ?? '';
 }
 
 function keyOf(...parts: (string | number)[]): string {
@@ -283,11 +280,6 @@ function readable(definition: FixtureDefinition): FixtureDefinition {
 
 function cannotRead(what: string, reason: string): string {
   return `could not read ${what} (${reason}), so the steps of a worker fixture it uses stay in the test that set it up.`;
-}
-
-/** Before Hooks and After Hooks, where Playwright sets up fixtures and runs hooks. */
-function phasesOf(result: TestResult): TestStep[] {
-  return result.steps.filter((step) => step.category === 'hook');
 }
 
 function placeKey({ file, line, column }: Location): string {

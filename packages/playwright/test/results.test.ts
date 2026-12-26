@@ -3,7 +3,8 @@ import { Given, scenario as narrated, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { TestError } from '@playwright/test/reporter';
 import { scenario } from '../src/scenario.ts';
-import { refusalOf, refusalsIn, scenarioResults } from '../src/results.ts';
+import { refusalOf, refusalsIn } from '../src/refusals.ts';
+import { scenarioResults } from '../src/results.ts';
 import { type Recording, stepKey } from '../src/recording.ts';
 import { declared, type FakeTest, fakeResult, fakeStep, fakeSuite, fakeTest } from './fakes.ts';
 

@@ -9,11 +9,9 @@ import { captureCallSite, parseCallSiteLine, stackFrames } from '../src/source/c
 import { GivenError } from '../src/errors.ts';
 import { describeSite } from '../src/source/call-site.ts';
 import {
-  checkScenarioSite,
   functionParams,
   nodeStartAt,
   readScenarioCall,
-  readTitle,
   readTemplate,
 } from '../src/source/parse.ts';
 import { fixture, siteOf } from './source-support.ts';
@@ -178,13 +176,10 @@ describe('readScenarioCall', () => {
     expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases(['), 'cases'));
   });
 
-  test('reports an unreadable file, and a site without a scenario(…) call', () => {
-    expect(readScenarioCall({ file: fixture + '.missing', line: 1, column: 1 })).toEqual({
-      unread: expect.stringContaining('cannot read') as string,
-    });
-    expect(readScenarioCall(siteOf('When`I pay'))).toEqual({
-      unread: expect.stringContaining('no scenario(…) call at') as string,
-    });
+  test('is null without a call site, for an unreadable file and where no scenario(…) call is', () => {
+    expect(readScenarioCall(null)).toBeNull();
+    expect(readScenarioCall({ file: fixture + '.missing', line: 1, column: 1 })).toBeNull();
+    expect(readScenarioCall(siteOf('When`I pay'))).toBeNull();
   });
 
   test('reads a scenario(…) spread into the test options', () => {
@@ -205,33 +200,14 @@ describe('readScenarioCall', () => {
       casesArgument: null,
     });
   });
-});
 
-describe('checkScenarioSite', () => {
   test("refuses a scenario(…) that no call takes, naming its line and the test's options", () => {
     const site = siteOf('scenario({ row: 1 })');
-    expect(() => {
-      checkScenarioSite(site);
-    }).toThrow(
+    expect(() => readScenarioCall(site)).toThrow(
       new GivenError(
         `scenario(…) at ${describeSite(site)} is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).`,
       ),
     );
-  });
-
-  test('passes one in the options, spread into them or among the details a test takes', () => {
-    for (const needle of ['scenario({ tags', 'scenario(), timeout', 'scenario({ row: { noted']) {
-      expect(() => {
-        checkScenarioSite(siteOf(needle));
-      }).not.toThrow();
-    }
-  });
-
-  test('passes a call it cannot read', () => {
-    expect(() => {
-      checkScenarioSite(null);
-      checkScenarioSite({ file: fixture + '.missing', line: 1, column: 1 });
-    }).not.toThrow();
   });
 });
 
@@ -267,9 +243,11 @@ describe('functionParams', () => {
   });
 });
 
-describe('readTitle', () => {
+describe('the title readScenarioCall reads', () => {
+  const titleAt = (site: CallSite) => readScenarioCall(site)?.title;
+
   test("reads a title's substitutions as written, each with its shape", () => {
-    expect(readTitle(siteOf('scenario({ row: { euros } })'))).toEqual([
+    expect(titleAt(siteOf('scenario({ row: { euros } })'))).toEqual([
       { literal: 'Paying ' },
       { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
       { literal: ' euros' },
@@ -277,7 +255,7 @@ describe('readTitle', () => {
   });
 
   test('reads a conditional and a call, on one line', () => {
-    expect(readTitle(siteOf('scenario({ row: { served } })'))).toEqual([
+    expect(titleAt(siteOf('scenario({ row: { served } })'))).toEqual([
       { literal: 'Held: ' },
       {
         substitution: "${served ? 'yes' : 'no'}",
@@ -289,7 +267,7 @@ describe('readTitle', () => {
   });
 
   test("reads a title through TypeScript's assertions, with its substitutions as written", () => {
-    expect(readTitle(siteOf('scenario({ row: { cast'))).toEqual([
+    expect(titleAt(siteOf('scenario({ row: { cast'))).toEqual([
       { literal: 'Cast ' },
       { substitution: '${euros as number}', shape: { kind: 'name', text: 'euros' } },
       { literal: ' euros' },
@@ -297,22 +275,20 @@ describe('readTitle', () => {
   });
 
   test('reads a title without substitutions as one literal', () => {
-    expect(readTitle(siteOf('scenario({ row: {} })'))).toEqual([{ literal: 'A literal' }]);
+    expect(titleAt(siteOf('scenario({ row: {} })'))).toEqual([{ literal: 'A literal' }]);
   });
 
   test('reads the title where the call is anywhere in the details the test takes', () => {
-    expect(readTitle(siteOf('scenario({ row: { noted'))).toEqual([
+    expect(titleAt(siteOf('scenario({ row: { noted'))).toEqual([
       { literal: 'Noted ' },
       { substitution: '${euros}', shape: { kind: 'name', text: 'euros' } },
     ]);
     // The body is no detail: the call belongs to what takes it there.
-    expect(readTitle(siteOf('scenario({ row: { inner'))).toBeNull();
+    expect(titleAt(siteOf('scenario({ row: { inner'))).toBeNull();
   });
 
-  test('a title that is no literal, a call outside a test and an unreadable file have none', () => {
-    expect(readTitle(siteOf('scenario({ row: rows[0] })'))).toBeNull();
-    expect(readTitle(siteOf('scenario({ row: 1 })'))).toBeNull();
-    expect(readTitle({ file: fixture + '.missing', line: 1, column: 1 })).toBeNull();
+  test('a title that is no literal is none', () => {
+    expect(titleAt(siteOf('scenario({ row: rows[0] })'))).toBeNull();
   });
 });
 

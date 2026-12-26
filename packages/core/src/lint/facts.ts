@@ -2,7 +2,7 @@
 // lint needs it, so only a run with the lint on walks the report for it.
 import { capturedOf, shownPhrasesOf } from '../origins.ts';
 import { invariant } from '../errors.ts';
-import { relPath } from '../paths.ts';
+import { sourceLocation } from '../paths.ts';
 import type { Narration, Phrases, Report, Scenario, SourceLocation, Step } from '../schema.ts';
 
 /** A scenario's facts are its title's, a step's its text's. */
@@ -23,7 +23,7 @@ export function narrationFacts(report: Report, root: string): NarrationFacts {
       invariant(captured, 'every report step is built from a captured one');
       const { site, narration } = captured;
       facts.set(step, {
-        source: site ? { relpath: relPath(root, site.file), line: site.line } : null,
+        source: sourceLocation(root, site ?? null),
         phrases: narration.parts.flatMap((part) =>
           part.kind === 'value' && part.phrases ? [part.phrases] : [],
         ),

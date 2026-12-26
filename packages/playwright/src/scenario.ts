@@ -1,10 +1,9 @@
 import {
   captureCallSite,
   caseRow,
-  checkScenarioSite,
   GivenError,
   isObjectRow,
-  readTitle,
+  readScenarioCall,
   type TitlePiece,
 } from '@given-js/core/adapter';
 import { GIVEN_TAG, type GivenAnnotation, RESERVED } from './recording.ts';
@@ -31,7 +30,7 @@ let calls = 0;
 /** Playwright test details that make the test a scenario: `test('…', scenario(), async () => …)`. */
 export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
   const site = captureCallSite(scenario);
-  checkScenarioSite(site);
+  const call = readScenarioCall(site);
   const { row } = options;
   const key = calls++;
   if (row !== undefined) {
@@ -43,7 +42,7 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
     rows.set(key, row);
   }
   const tags = (options.tags ?? []).map((tag) => tag.replace(/^@/, ''));
-  const title = row && site ? readTitle(site) : null;
+  const title = row ? (call?.title ?? null) : null;
   const given: GivenAnnotation = {
     key,
     tags,

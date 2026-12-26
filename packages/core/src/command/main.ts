@@ -8,18 +8,9 @@ import { parseArgs } from 'node:util';
 import { messageOf, prefixed } from '../errors.ts';
 import { relPath } from '../paths.ts';
 import { runPytestGiven } from '../report/pytest-given.ts';
-import { type Adapter, type CommandAdapter, glossary, installedAdapters } from './glossary.ts';
+import { type Adapter, installedAdapters, type OwnAdapter } from './adapters.ts';
+import { glossary, type GlossaryArgs } from './glossary.ts';
 import { checkSkills, installSkills } from './skills.ts';
-
-/** The adapter whose bin runs the command. */
-export interface OwnAdapter {
-  /** Its package name. */
-  adapter: string;
-  /** Its `command` entry. */
-  command: CommandAdapter;
-  /** The directory of the agent skills it bundles. */
-  skills: string;
-}
 
 const PYTEST_GIVEN_COMMANDS = ['report', 'citations', 'delta'];
 
@@ -77,14 +68,6 @@ function usage(adapters: Adapter[]): string {
     '       given skills install [--dest <dir>] [--check]\n' +
     '       given <report|citations|delta> [<argument>...]\n'
   );
-}
-
-export interface GlossaryArgs {
-  command: 'glossary';
-  config?: string;
-  /** The options given of those an adapter declares, by name. */
-  runnerOptions: Record<string, string>;
-  check: boolean;
 }
 
 interface SkillsArgs {

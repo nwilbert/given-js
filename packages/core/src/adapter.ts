@@ -13,8 +13,8 @@ export {
   settleTest,
   startBlock,
   startTest,
-  type TestIdentity,
-} from './record/recorder.ts';
+} from './record/running.ts';
+export type { TestIdentity } from './record/recorder.ts';
 export {
   configure,
   setEnv,
@@ -33,17 +33,22 @@ export {
 } from './record/cases.ts';
 export { caseRow, isObjectRow } from './record/case-row.ts';
 export { captureCallSite, stackFrames } from './source/call-site.ts';
-export { checkScenarioSite, readTitle } from './source/parse.ts';
+export { readScenarioCall } from './source/parse.ts';
 export { type FixtureDefinition, readFixtures, readUses } from './source/fixtures.ts';
 export { publishReport, type ReportOptions } from './report/publish.ts';
 export { checkLint, lintEnabled, type LintOption } from './lint/config.ts';
 export type { LintFinding, RuleId, Severity } from './lint/catalog.ts';
 export { lintSummary } from './lint/summary.ts';
 export { findProjectRoot } from './report/metadata.ts';
-export { posix, relPath } from './paths.ts';
+export { comparePaths, posix, relPath } from './paths.ts';
 export { requestedOutput } from './report/write.ts';
-export { givenCommand, type OwnAdapter } from './command/main.ts';
-export type { CommandAdapter, GlossaryConfig, WithoutGiven } from './command/glossary.ts';
+export { givenCommand } from './command/main.ts';
+export type {
+  CommandAdapter,
+  GlossaryConfig,
+  OwnAdapter,
+  WithoutGiven,
+} from './command/adapters.ts';
 export { GivenError, isRefusal, messageOf, prefixed } from './errors.ts';
 export { readWorkerGlossary } from './glossary/read.ts';
 export {

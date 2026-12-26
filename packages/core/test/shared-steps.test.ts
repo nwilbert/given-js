@@ -8,7 +8,7 @@ import {
   settleTest,
   startBlock,
   startTest,
-} from '../src/record/recorder.ts';
+} from '../src/record/running.ts';
 import { attach, Given, When } from '../src/record/steps.ts';
 import { finishCurrent, outline } from './recorder-support.ts';
 

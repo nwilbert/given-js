@@ -1,40 +1,33 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stripVTControlCharacters } from 'node:util';
 import {
   checkGlossary,
   checkLint,
+  comparePaths,
   findProjectRoot,
   GivenError,
   type GlossaryOption,
   isCodeGlossary,
-  isRefusal,
   lintSummary,
   loadGlossary,
   posix,
   prefixed,
   publishReport,
   readWorkerGlossary,
-  relPath,
   type ReportOptions,
   requestedOutput,
   resolvedGlossary,
-  type RunnerError,
-  type ScenarioMeta,
-  type ScenarioResult,
-  type Status,
   type WorkerGlossary,
 } from '@given-js/core/adapter';
-import type { Reporter, TestCase, TestModule, Vitest } from 'vitest/node';
-import { GLOSSARY_KEY, type GivenResult, type ProvideGlossary } from './meta.ts';
+import type { Reporter, TestModule, Vitest } from 'vitest/node';
+import { GLOSSARY_KEY, type ProvideGlossary } from './meta.ts';
 import { recordingProjects, reportDir } from './projects.ts';
+import { refusalsIn, scenarioResults, SEPARATOR } from './results.ts';
 
 export type GivenOptions = ReportOptions;
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
-/** What Vitest joins a test's full name with. */
-export const SEPARATOR = ' > ';
 // The adapter's own sources (src/ or dist/), whose frames a reader never needs.
 const SOURCE_DIR = fileURLToPath(new URL('.', import.meta.url));
 const VERSION = (
@@ -93,7 +86,7 @@ export class GivenReporter implements Reporter {
       .filter((module) => module.project === project)
       // Vitest starts the slowest files first, by the durations it cached, and finishes them in
       // any order: by path, the report reads the same from run to run.
-      .sort((a, b) => byPath(a.moduleId, b.moduleId));
+      .sort((a, b) => comparePaths(a.moduleId, b.moduleId));
     const config = vitest.config;
     const root = projectRoot(config);
     // Whether or not a report is to be written, so that a test.fails that swallowed one still fails.
@@ -114,13 +107,6 @@ export class GivenReporter implements Reporter {
       }
       return;
     }
-    const results: ScenarioResult[] = [];
-    for (const module of modules) {
-      for (const testCase of module.children.allTests()) {
-        const meta = testCase.meta();
-        if (meta.given) results.push(toResult(testCase, meta.given, meta.givenResult));
-      }
-    }
     const warn = (message: string) => {
       vitest.logger.warn(prefixed(message));
     };
@@ -133,7 +119,7 @@ export class GivenReporter implements Reporter {
         markdownGlossary,
       );
       const { path, lint } = await publishReport(
-        results,
+        scenarioResults(modules),
         {
           root,
           testFiles: modules.map((m) => m.moduleId),
@@ -165,136 +151,7 @@ export class GivenReporter implements Reporter {
   }
 }
 
-function byPath(a: string, b: string): number {
-  const [x, y] = [posix(a), posix(b)];
-  return x < y ? -1 : x > y ? 1 : 0;
-}
-
 /** Where the report's paths are relative to: the package the Vitest config belongs to. */
 function projectRoot(config: Vitest['config']): string {
   return findProjectRoot(config.config ? dirname(config.config) : config.root);
-}
-
-/**
- * What Given.js refused in the workers, each with where: a GivenError fails the run and no report
- * is written, as in the main process.
- */
-function refusalsIn(modules: readonly TestModule[], root: string): string[] {
-  const refusals = new Set<string>();
-  const refused = (errors: readonly { name?: string; message?: string }[], where: string) => {
-    for (const error of errors) {
-      if (isRefusal(error)) refusals.add(`${error.message ?? ''} (${where})`);
-    }
-  };
-  for (const module of modules) {
-    const file = relPath(root, module.moduleId);
-    refused(module.errors(), file);
-    for (const suite of module.children.allSuites()) {
-      refused(suite.errors(), `${file}${SEPARATOR}${suite.fullName}`);
-    }
-    for (const testCase of module.children.allTests()) {
-      const where = `${file}${SEPARATOR}${testCase.fullName}`;
-      for (const refusal of testCase.meta().givenResult?.refusals ?? []) {
-        refusals.add(`${refusal} (${where})`);
-      }
-    }
-  }
-  return [...refusals];
-}
-
-function toResult(
-  testCase: TestCase,
-  meta: ScenarioMeta,
-  given: GivenResult | undefined,
-): ScenarioResult {
-  const result = testCase.result();
-  const errors = (result.errors ?? []).map((error) => toRunnerError(error));
-  const hookError = keptFromRunning(testCase, given) ? suiteError(testCase) : null;
-  const status = statusOf(testCase, given, hookError !== null);
-  return {
-    file: testCase.module.moduleId,
-    describes: describesOf(testCase),
-    title: testCase.name,
-    meta,
-    row: given?.row ?? null,
-    status,
-    reason: status === 'skipped' ? reasonOf(testCase) : null,
-    errors: hookError && errors.length === 0 ? [hookError] : errors,
-    durationMs: testCase.diagnostic()?.duration ?? 0,
-    recorded: given?.recorded ?? null,
-  };
-}
-
-function statusOf(testCase: TestCase, given: GivenResult | undefined, hookFailed: boolean): Status {
-  const state = testCase.result().state;
-  if (state === 'skipped' || state === 'pending') return hookFailed ? 'error' : 'skipped';
-  // Vitest turns any error of a test.fails attempt into a pass, a beforeEach hook's included.
-  if (state === 'passed') {
-    if (!testCase.options.fails) return 'passed';
-    return given?.bodyStarted === false ? 'error' : 'xfailed';
-  }
-  if (!given?.bodyStarted) return 'error';
-  // A test.fails body that passed: Vitest adds its error after the body, beside the teardown's.
-  if (testCase.options.fails) return 'failed';
-  return given.errorsBeforeTeardown > 0 ? 'failed' : 'error';
-}
-
-function reasonOf(testCase: TestCase): string | null {
-  const result = testCase.result();
-  const note = 'note' in result ? result.note : undefined;
-  if (note) return note;
-  return testCase.options.mode === 'todo' ? 'todo' : null;
-}
-
-/**
- * A test declared to run that Vitest never reached: a failed beforeAll skipped it. The runner's
- * onBeforeRunTask, which every reached test passes, a skipped one included, writes `given`; the
- * main process keeps the mode collection gave, so `test.skip` and `describe.skip` stay apart.
- */
-function keptFromRunning(testCase: TestCase, given: GivenResult | undefined): boolean {
-  const mode = testCase.options.mode;
-  return given === undefined && mode !== 'skip' && mode !== 'todo';
-}
-
-/** A failed beforeAll leaves its error on the suite, beside any error an afterAll adds. */
-function suiteError(testCase: TestCase): RunnerError | null {
-  let parent = testCase.parent;
-  while (parent.type === 'suite' && parent.errors().length === 0) parent = parent.parent;
-  const error = parent.errors()[0];
-  return error ? toRunnerError(error) : null;
-}
-
-function describesOf(testCase: TestCase): string[] {
-  const names: string[] = [];
-  for (let parent = testCase.parent; parent.type === 'suite'; parent = parent.parent) {
-    names.unshift(parent.name);
-  }
-  return names;
-}
-
-interface ReportedError {
-  name?: string;
-  message?: string;
-  stacks?: { method: string; file: string; line: number; column: number }[];
-  diff?: string;
-  cause?: unknown;
-}
-
-/** Vitest's serialization keeps a chain of causes that leads back into itself; it ends there. */
-function toRunnerError(error: ReportedError, seen = new Set<unknown>([error])): RunnerError {
-  const next = error.cause;
-  const cause = typeof next === 'object' && next !== null && !seen.has(next) ? next : null;
-  if (cause) seen.add(cause);
-  return {
-    name: error.name ?? 'Error',
-    message: error.message ?? '',
-    frames: (error.stacks ?? []).map((s) => ({
-      file: s.file,
-      line: s.line,
-      column: s.column,
-      func: s.method,
-    })),
-    diff: error.diff ? stripVTControlCharacters(error.diff) : null,
-    cause: cause ? toRunnerError(cause, seen) : null,
-  };
 }

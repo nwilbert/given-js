@@ -11,7 +11,7 @@ import {
   finishBlock,
   startBlock,
   startTest,
-} from '../src/record/recorder.ts';
+} from '../src/record/running.ts';
 import type { CallSite } from '../src/capture.ts';
 import { attach, Given, Then, When } from '../src/record/steps.ts';
 import { finishCurrent } from './recorder-support.ts';
