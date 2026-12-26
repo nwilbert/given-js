@@ -63,7 +63,8 @@ test('The display fits the screen', scenario(), async ({ page, isMobile }) => {
 });
 
 test('Retry rendering (passes on its second attempt)', scenario(), async ({ page }, testInfo) => {
-  When`the kiosk is slow to start`;
+  When`I reload the kiosk`;
+  await page.reload();
   Then`the report shows the attempt that passed`;
   expect(testInfo.retry).toBe(1);
   await expect(page).toHaveTitle('Coffee kiosk');

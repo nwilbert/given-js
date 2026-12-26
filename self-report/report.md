@@ -3,16 +3,14 @@
 ## ✓ `given glossary` reads a Playwright config through the Playwright adapter the project installs
 `packages/core/test/command.test.ts > npx given glossary > `given glossary` reads a Playwright config through the Playwright adapter the project installs`
 
-- **given** a project with both adapters, run through the «given command» of the Vitest one
-- **given** only a Playwright config, whose «reporter» generates «term handles»
-- **when** the «given command» runs as `given glossary`
+- **given** a project with both adapters, whose only config is Playwright's and generates «term handles»
+- **when** the «given command» of the Vitest adapter runs as `given glossary`
 - **then** it writes the module the «reporter» would, importing from the Playwright adapter
 
 ## ✓ `given glossary` passes over a config that uses no Given.js, beside one that does
 `packages/core/test/command.test.ts > npx given glossary > `given glossary` passes over a config that uses no Given.js, beside one that does`
 
-- **given** a project with both adapters, and a Vitest config without the «plugin»
-- **given** a Playwright config whose «reporter» generates «term handles»
+- **given** a Vitest config without the «plugin», beside a Playwright config that generates «term handles»
 - **when** the «given command» runs as `given glossary`
 - **then** it writes the module the «reporter» would
 

@@ -560,7 +560,7 @@
         {
           "phase": "when",
           "narration": {
-            "text": "the kiosk is slow to start",
+            "text": "I reload the kiosk",
             "parts": []
           },
           "children": [],
@@ -692,7 +692,7 @@
               "frames": [
                 {
                   "path": "coffee-kiosk.spec.ts",
-                  "line": 76,
+                  "line": 77,
                   "func": "",
                   "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
                   "is_internal": false
@@ -717,7 +717,7 @@
               "frames": [
                 {
                   "path": "coffee-kiosk.spec.ts",
-                  "line": 76,
+                  "line": 77,
                   "func": "",
                   "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
                   "is_internal": false
@@ -736,7 +736,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 72
+        "line": 73
       },
       "story_ids": [],
       "pins": null

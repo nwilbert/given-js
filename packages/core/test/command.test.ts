@@ -126,10 +126,9 @@ describe('npx given glossary', () => {
     '`given glossary` reads a Playwright config through the Playwright adapter the project installs',
     scenario(),
     async () => {
-      Given`a project with both adapters, run through the ${Gj['Given command'].l} of the Vitest one`;
-      Given`only a Playwright config, whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s}`;
+      Given`a project with both adapters, whose only config is Playwright's and generates ${Gj['Term handle'].l.s}`;
       const root = project(['playwright.config.ts'], { playwright: generating('pg.ts') });
-      When`the ${Gj['Given command'].l} runs as \`given glossary\``;
+      When`the ${Gj['Given command'].l} of the Vitest adapter runs as \`given glossary\``;
       const result = await given(root, ['glossary']);
       Then`it writes the module the ${Gj.Reporter.l} would, importing from the Playwright adapter`;
       expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
@@ -177,8 +176,7 @@ describe('npx given glossary', () => {
     '`given glossary` passes over a config that uses no Given.js, beside one that does',
     scenario(),
     async () => {
-      Given`a project with both adapters, and a Vitest config without the ${Gj.Plugin.l}`;
-      Given`a Playwright config whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s}`;
+      Given`a Vitest config without the ${Gj.Plugin.l}, beside a Playwright config that generates ${Gj['Term handle'].l.s}`;
       const root = project(['vitest.config.ts', 'playwright.config.ts'], {
         playwright: generating('pg.ts'),
       });

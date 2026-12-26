@@ -178,13 +178,12 @@ describe('the reporter', () => {
 });
 
 describe('the narration lint', () => {
-  const failing = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
-
   test(
     'An error finding fails the Playwright run, and a merge by throwing',
     scenario(),
     async () => {
       Given`a passed ${Gj.Scenario.l} without ${Gj.Step.l.s}, and \`missing-phase\` set to error`;
+      const failing = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
       When`the ${Gj.Reporter.l} ends the run, and a merge of ${Gj.Shard.l.s}`;
       const status = await run(reporterOf({ lint: failing }));
       const merge = await run(reporterOf({ lint: failing, _mode: 'merge' })).then(
