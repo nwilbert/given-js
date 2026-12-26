@@ -1,5 +1,5 @@
-// What the adapter's coverage gate (pnpm coverage:adapter) collects beyond the tests' own workers:
-// the Vitest runs a test starts in its process. It stays off unless scripts/coverage-adapter.ts
+// What the Vitest adapter's coverage gate (pnpm coverage:vitest) collects beyond the tests' own workers:
+// the Vitest runs a test starts in its process. It stays off unless scripts/coverage-vitest.ts
 // names a directory for it.
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';

@@ -46,7 +46,7 @@ to that version itself (on Windows: `choco install pnpm`). Node.js 24 or later.
 ## Quality gates
 
 `pnpm check` runs the whole gate: `format:check`, `lint`, `typecheck`, `coverage:core`,
-`coverage:adapter`, `coverage:playwright`, `test:packed`, `audit`. **Run it before every commit.** The
+`coverage:vitest`, `coverage:playwright`, `test:packed`, `audit`. **Run it before every commit.** The
 coverage gates run every test `pnpm test` runs, so `check` runs no `pnpm test` of its own; a new package
 gets a `coverage:<name>` gate, which is how its tests get into `pnpm check`. CI runs it on Linux
 and Windows, on Node.js 24 and the current release, and adds what it leaves out:
@@ -59,11 +59,11 @@ and Windows, on Node.js 24 and the current release, and adds what it leaves out:
 
 What the gates ask of a change:
 
-- **Coverage.** `pnpm coverage:core`, `pnpm coverage:adapter` and `pnpm coverage:playwright` hold
+- **Coverage.** `pnpm coverage:core`, `pnpm coverage:vitest` and `pnpm coverage:playwright` hold
   each package at 100% of statements, functions and lines from its own tests, and write an HTML
-  report, `coverage/{core,adapter,playwright}/index.html`. Branches are not gated. A guard no input
+  report, `coverage/{core,vitest,playwright}/index.html`. Branches are not gated. A guard no input
   can reach is an `invariant(…)` (Core's `errors.ts`), not an ignore comment. The comments on
-  `coverageGate` (`vitest.projects.ts`) and in `scripts/coverage-adapter.ts` say how each gate
+  `coverageGate` (`vitest.projects.ts`) and in `scripts/coverage-vitest.ts` say how each gate
   measures.
 - **Subprocesses stay unmeasured**, such as the Vitest CLI runs of the e2e, projects and shard
   tests, so a line only they reach gets an in-process test. A Vitest run that a test starts in its

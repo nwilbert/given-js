@@ -1,4 +1,4 @@
-// The adapter's coverage gate: `pnpm coverage:adapter`. The runner and much of the reporter run
+// The Vitest adapter's coverage gate: `pnpm coverage:vitest`. The runner and much of the reporter run
 // only in the Vitest runs the adapter's tests start in their own process, so their coverage
 // (packages/vitest/test/nested-coverage.ts) is merged with the tests' own before the threshold
 // applies. There is no coverage run of the whole suite: it would not see those runs, and one that
@@ -19,7 +19,7 @@ import { create, createContext } from '@vitest/istanbul-lib-report';
 const THRESHOLD = 100;
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const out = join(root, 'coverage', 'adapter');
+const out = join(root, 'coverage', 'vitest');
 const workers = join(out, 'workers');
 const nested = join(out, 'nested');
 
@@ -30,7 +30,7 @@ const vitest = join(
   dirname(createRequire(import.meta.url).resolve('vitest/package.json')),
   'vitest.mjs',
 );
-const run = spawnSync(process.execPath, [vitest, 'run', '--config', 'vitest.adapter.config.ts'], {
+const run = spawnSync(process.execPath, [vitest, 'run', '--config', 'vitest.vitest.config.ts'], {
   cwd: root,
   stdio: 'inherit',
   env: { ...process.env, GIVEN_NESTED_COVERAGE: nested },
@@ -45,7 +45,7 @@ for (const name of readdirSync(nested)) {
 // The `given` bin's one line, which the packed test runs; its tests call Core's command.
 map.filter((file) => file !== join(root, 'packages', 'vitest', 'src', 'bin.ts'));
 writeFileSync(join(out, 'coverage-final.json'), JSON.stringify(map.toJSON()));
-// As Vitest writes its own: coverage/adapter/index.html.
+// As Vitest writes its own: coverage/vitest/index.html.
 create('html').execute(createContext({ dir: out, coverageMap: map }));
 
 const failing = report();
@@ -59,7 +59,7 @@ function readCoverage(path: string): CoverageMapData {
 function report(): boolean {
   const totals = map.getCoverageSummary();
   const metrics = ['statements', 'functions', 'lines'] as const;
-  console.log('\nAdapter coverage (statements, functions, lines):');
+  console.log('\nVitest adapter coverage (statements, functions, lines):');
   for (const file of map.files().sort()) {
     const coverage = map.fileCoverageFor(file);
     const summary = coverage.toSummary();
