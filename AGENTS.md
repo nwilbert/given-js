@@ -159,7 +159,9 @@ entry points.
 - **Golden reports.** `packages/vitest/test/e2e.test.ts` runs each example through the Vitest CLI,
   `packages/playwright/test/e2e.test.ts` the coffee kiosk through Playwright's, and each compares
   its report with the committed `report.json`. `UPDATE_GOLDEN=1 pnpm test` rewrites them; read the
-  diff before committing.
+  diff before committing. The kiosk's screenshots differ between platforms, so the comparison masks
+  an image's hash, and an update rewrites a report only when something else differs too: after a
+  change to the page's look alone, delete its images first.
 - **The report schema.** `packages/core/schema/report-v1.schema.json` is a copy of the schema
   pytest-given publishes. `pnpm schema:types` generates the report's types from it into
   `src/schema.generated.ts`, and a test fails when that file is stale. The weekly `schema.yml`

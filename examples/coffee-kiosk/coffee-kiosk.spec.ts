@@ -1,5 +1,5 @@
 // A coffee kiosk's page, tested by Playwright on a desktop and a phone. Removing Given.js from this
-// file deletes the import of the steps, the step lines, the attach line and the scenario(…)
+// file deletes the import of the steps, the step lines, the attach lines and the scenario(…)
 // arguments, unwraps named(…) and the helper, and imports test from @playwright/test again.
 import { expect, type Page } from '@playwright/test';
 import { attach, Given, named, scenario, test, Then, When } from '@given-js/playwright';
@@ -59,6 +59,7 @@ test('The display fits the screen', scenario(), async ({ page, isMobile }) => {
   const display = await page.getByRole('region', { name: 'Display' }).boundingBox();
   Then`the display is ${isMobile ? 'below' : 'beside'} the buttons`;
   expect((display?.y ?? 0) > (order?.y ?? 0)).toBe(isMobile);
+  attach('Kiosk', await page.screenshot());
 });
 
 test('Retry rendering (passes on its second attempt)', scenario(), async ({ page }, testInfo) => {

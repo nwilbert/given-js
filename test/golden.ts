@@ -2,11 +2,19 @@
 // of this folder, it is for the tests of several packages.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { expect } from 'vitest';
 import {
   allSteps,
@@ -59,17 +67,19 @@ export async function runForReport(
   cwd: string,
   args: string[],
   env: Record<string, string> = {},
-): Promise<Report> {
+): Promise<Written> {
   const output = mkdtempSync(join(tmpdir(), 'given-e2e-'));
   const { code, stderr } = await runNode(cwd, args, { ...env, GIVEN_OUTPUT: output });
   // The examples hold one failing scenario on purpose, so the runner exits with 1.
   if (code > 1) throw new Error(`The runner exited with ${String(code)}:\n${stderr}`);
-  return readReport(output);
+  return { report: readReport(output), dir: output };
 }
 
 export function readReport(dir: string): Report {
   return JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')) as Report;
 }
+
+const IMAGES = 'report.json.attachments';
 
 /** A report as read from the directory it was written into, which holds its images too. */
 export interface Written {
@@ -79,7 +89,7 @@ export interface Written {
 
 /** The files in the report's folder of images, by name, their bytes in base64. */
 export function imagesIn(dir: string): Record<string, string> {
-  const folder = join(dir, 'report.json.attachments');
+  const folder = join(dir, IMAGES);
   const names = existsSync(folder) ? readdirSync(folder).sort() : [];
   return Object.fromEntries(
     names.map((name) => [name, readFileSync(join(folder, name), 'base64')]),
@@ -111,10 +121,45 @@ export function writeJson(path: string, value: unknown): void {
 }
 
 /** The example's report against its committed one, which `update` rewrites first. */
-export function expectGolden(name: string, report: Report, update = false): void {
+export function expectGolden(name: string, written: Written, update = false): void {
+  expectCommitted(join(repo, 'examples', name), written, update);
+}
+
+/**
+ * A report against the one committed in `dir`, whatever bytes their images hold, since a screenshot's
+ * differ between platforms. So `update` leaves a report alone that differs in nothing else.
+ */
+export function expectCommitted(dir: string, written: Written, update = false): void {
+  const { report } = written;
   expect(validateReport(report)).toEqual([]);
-  if (update) writeJson(join(repo, 'examples', name, 'report.json'), normalized(report));
-  expect(normalized(report)).toEqual(readReport(join(repo, 'examples', name)));
+  expect(imageProblems(written)).toEqual([]);
+  const compared = withoutHashes(normalized(report));
+  if (update && !isDeepStrictEqual(compared, soundReport(dir))) {
+    writeJson(join(dir, 'report.json'), normalized(report));
+    rmSync(join(dir, IMAGES), { recursive: true, force: true });
+    if (existsSync(join(written.dir, IMAGES))) {
+      cpSync(join(written.dir, IMAGES), join(dir, IMAGES), { recursive: true });
+    }
+  }
+  const golden = readReport(dir);
+  expect(compared).toEqual(withoutHashes(golden));
+  expect(imageProblems({ report: golden, dir })).toEqual([]);
+}
+
+/** The committed report as it is compared, or null for one to rewrite whatever it says. */
+function soundReport(dir: string): Report | null {
+  if (!existsSync(join(dir, 'report.json'))) return null;
+  const report = readReport(dir);
+  return imageProblems({ report, dir }).length > 0 ? null : withoutHashes(report);
+}
+
+function withoutHashes(report: Report): Report {
+  const copy = structuredClone(report);
+  for (const image of imageAttachments(copy)) {
+    image.path = image.path.replace(image.sha256, '<sha256>');
+    image.sha256 = '<sha256>';
+  }
+  return copy;
 }
 
 /** Drops what every run rewrites: the time, the commit, durations, versions and internal frames. */

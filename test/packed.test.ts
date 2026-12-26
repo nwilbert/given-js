@@ -121,7 +121,7 @@ test.for(packages)('the packed %s package ships the sources its source maps name
 describe.for(examples.vitest)('the %s example against the packed packages', ([name, config]) => {
   test('writes the committed report', { timeout: 120_000 }, async () => {
     copyExample(name);
-    const report = await runForReport(project, [
+    const written = await runForReport(project, [
       join(project, 'node_modules', 'vitest', 'vitest.mjs'),
       'run',
       // A --reporter flag replaces the configured reporters; Given.js's must stay.
@@ -129,7 +129,7 @@ describe.for(examples.vitest)('the %s example against the packed packages', ([na
       '--config',
       join(name, config),
     ]);
-    expectGolden(name, report);
+    expectGolden(name, written);
   });
 });
 
@@ -138,13 +138,13 @@ describe.for(examples.playwright)(
   ([name, config]) => {
     test('writes the committed report', { timeout: 120_000 }, async () => {
       copyExample(name);
-      const report = await runForReport(project, [
+      const written = await runForReport(project, [
         playwrightCli,
         'test',
         '--config',
         join(name, config),
       ]);
-      expectGolden(name, report);
+      expectGolden(name, written);
     });
   },
 );
@@ -193,7 +193,7 @@ test('a CommonJS Playwright suite reports a loop', { timeout: 120_000 }, async (
       '}',
     ].join('\n'),
   );
-  const report = await runForReport(suite, [playwrightCli, 'test']);
+  const { report } = await runForReport(suite, [playwrightCli, 'test']);
   expect(report.scenarios.map((s) => [s.narration.text, s.parameters?.cases.length])).toEqual([
     ['Paying {euros}', 2],
   ]);
@@ -210,7 +210,7 @@ test("shards merge in another checkout's path", { timeout: 120_000 }, async () =
     PLAYWRIGHT_BLOB_OUTPUT_DIR: blobs,
   });
   const merge = [playwrightCli, 'merge-reports', '--config', 'playwright.config.ts', blobs];
-  const report = await runForReport(merging, merge);
+  const { report } = await runForReport(merging, merge);
   expect(report.scenarios.map((s) => s.source?.relpath)).toEqual(['coffee.spec.ts']);
 });
 
@@ -283,7 +283,8 @@ function copyExample(name: string): void {
   const example = join(project, name);
   cpSync(join(repo, 'examples', name), example, {
     recursive: true,
-    filter: (source) => !/[\\/](node_modules|test-results|report\.json)$/.test(source),
+    filter: (source) =>
+      !/[\\/](node_modules|test-results|report\.json(\.attachments)?)$/.test(source),
   });
   writeJson(join(example, 'package.json'), {
     name: readManifest(example).name,

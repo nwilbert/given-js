@@ -1,3 +1,5 @@
 # Store LF in the repo and check out LF everywhere, so a working tree edited
 # from Windows and WSL doesn't churn every file between CRLF and LF.
 * text=auto eol=lf
+# An attached image is named by its hash, which rewriting an SVG's line endings would break.
+**/*.attachments/** -text

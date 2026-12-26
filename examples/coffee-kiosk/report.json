@@ -454,7 +454,13 @@
             ]
           },
           "children": [],
-          "attachments": [],
+          "attachments": [
+            {
+              "label": "Kiosk",
+              "content_type": "image/png",
+              "column_id": "attachment:0"
+            }
+          ],
           "pins": null,
           "fixture_name": null
         }
@@ -470,6 +476,11 @@
             "id": "derived:0",
             "name": "isMobile",
             "kind": "derived"
+          },
+          {
+            "id": "attachment:0",
+            "name": "Kiosk",
+            "kind": "attachment"
           }
         ],
         "cases": [
@@ -478,7 +489,13 @@
             "node_id": "desktop › coffee-kiosk.spec.ts › The display fits the screen [desktop]",
             "values": [
               "desktop",
-              false
+              false,
+              {
+                "label": "Kiosk",
+                "content_type": "image/png",
+                "path": "report.json.attachments/6ec625db9777675621fb98a35d940c399f57415f497f8b6711f331ac14afd457.png",
+                "sha256": "6ec625db9777675621fb98a35d940c399f57415f497f8b6711f331ac14afd457"
+              }
             ],
             "status": "passed",
             "error": null,
@@ -490,7 +507,13 @@
             "node_id": "phone › coffee-kiosk.spec.ts › The display fits the screen [phone]",
             "values": [
               "phone",
-              true
+              true,
+              {
+                "label": "Kiosk",
+                "content_type": "image/png",
+                "path": "report.json.attachments/58e24a86c159fd571ce538e51ae84c8f1de78af6c1815a7592c509aea3a8d9c4.png",
+                "sha256": "58e24a86c159fd571ce538e51ae84c8f1de78af6c1815a7592c509aea3a8d9c4"
+              }
             ],
             "status": "passed",
             "error": null,
@@ -594,7 +617,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 64
+        "line": 65
       },
       "story_ids": [],
       "pins": null
@@ -669,7 +692,7 @@
               "frames": [
                 {
                   "path": "coffee-kiosk.spec.ts",
-                  "line": 75,
+                  "line": 76,
                   "func": "",
                   "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
                   "is_internal": false
@@ -694,7 +717,7 @@
               "frames": [
                 {
                   "path": "coffee-kiosk.spec.ts",
-                  "line": 75,
+                  "line": 76,
                   "func": "",
                   "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
                   "is_internal": false
@@ -713,7 +736,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 71
+        "line": 72
       },
       "story_ids": [],
       "pins": null
