@@ -246,4 +246,6 @@ operating system say, can't be merged into one report, and the run says so. Writ
   [Vitest](./narration/scenarios.md#errors). An interrupted test, or one that
   `globalTimeout` cuts off, has it too.
 
-Screenshots, videos and traces stay in Playwright's own report.
+The screenshots, videos and traces Playwright takes itself stay in its own report. To show a
+screenshot in Given.js's, [attach it](./narration/attachments.md#images):
+`#!ts attach('Kiosk', await page.screenshot())`.

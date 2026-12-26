@@ -1,18 +1,15 @@
 // The parameter table a group accumulates: typed columns and their cells. A port of
 // pytest-given's grouping/columns.py.
 import type {
-  Attachment,
+  CellValue,
   ColumnKind,
   Narration,
   ParameterColumn,
   ParameterTable,
-  ParamValue,
   Step,
 } from '../schema.ts';
 import { invariant } from '../errors.ts';
 import type { Group, GroupCase } from './context.ts';
-
-export type CellValue = ParamValue | Attachment;
 
 export class ColumnBuilder {
   readonly group: Group;

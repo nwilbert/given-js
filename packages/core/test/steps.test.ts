@@ -5,20 +5,11 @@ import type { CallSite, CapturedCase, CapturedPart } from '../src/capture.ts';
 import type { Phase } from '../src/schema.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { enterBody, startTest } from '../src/record/running.ts';
-import { finishCurrent } from './recorder-support.ts';
+import { finishCurrent, record } from './recorder-support.ts';
 import { readWorkerGlossary } from '../src/glossary/read.ts';
 import { configure, type StepMirror } from '../src/settings.ts';
 import { attach, Given, Then, When } from '../src/record/steps.ts';
 import { substitution } from './grouping-support.ts';
-
-function record(body: () => void, row: Record<string, unknown> | null = null): CapturedCase {
-  startTest({ testId: 'steps', name: 'steps', scenario: true, row });
-  enterBody();
-  body();
-  const recorded = finishCurrent();
-  if (!recorded) throw new Error('nothing recorded');
-  return recorded;
-}
 
 function parts(recorded: CapturedCase, index = 0): CapturedPart[] {
   return recorded.steps[index]?.narration.parts ?? [];
@@ -243,10 +234,13 @@ describe('attach', () => {
       Then`the state`;
       attach('State', { a: shared, b: shared });
     });
-    expect(JSON.parse(recorded.steps[0]?.attachments[0]?.content ?? '')).toEqual({
-      a: { cups: 1 },
-      b: { cups: 1 },
-    });
+    expect(recorded.steps[0]?.attachments).toEqual([
+      {
+        label: 'State',
+        content: JSON.stringify({ a: shared, b: shared }, null, 2),
+        contentType: 'json',
+      },
+    ]);
   });
 
   test('outside any test it does nothing', () => {
@@ -255,15 +249,6 @@ describe('attach', () => {
       attach('State', 'x');
     }).not.toThrow();
     emit.mockRestore();
-  });
-
-  test('bytes are refused until image attachments arrive', () => {
-    startTest({ testId: 'bytes', name: 'bytes', scenario: true, row: null });
-    enterBody();
-    Then`a screenshot`;
-    expect(() => {
-      attach('Screen', new Uint8Array([1]));
-    }).toThrow('images');
   });
 
   test('a label is plain text', () => {

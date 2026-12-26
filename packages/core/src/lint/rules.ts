@@ -5,6 +5,7 @@ import { definitionRefText, resolveName } from '../glossary/names.ts';
 import { derivedId, nameKey, nameKeys } from '../glossary/text.ts';
 import { locatedSpans, unwrappedText } from '../markdown/markdown.ts';
 import {
+  allSteps,
   type Glossary,
   type GlossaryTerm,
   type Narration,
@@ -14,7 +15,6 @@ import {
   type Scenario,
   scenarioName,
   type SourceLocation,
-  type Step,
 } from '../schema.ts';
 import { escapedRegExp, plural } from '../strings.ts';
 import type { RawFinding, RuleId } from './catalog.ts';
@@ -215,11 +215,6 @@ function proseOf(
 
 function narrationsOf(scenario: Scenario): Narration[] {
   return [scenario.narration, ...allSteps(scenario.steps).map((step) => step.narration)];
-}
-
-/** Every step, depth-first. */
-function allSteps(steps: Step[]): Step[] {
-  return steps.flatMap((step) => [step, ...allSteps(step.children)]);
 }
 
 const RUNS: Readonly<Record<RuleId, (context: Context) => RawFinding[]>> = {

@@ -21,7 +21,8 @@ import {
   type WorkerGlossary,
 } from '@given-js/core/adapter';
 import type { Reporter, TestModule, Vitest } from 'vitest/node';
-import { GLOSSARY_KEY, type ProvideGlossary } from './meta.ts';
+import { RunImages } from './images.ts';
+import { GLOSSARY_KEY, IMAGES_KEY, type Provide } from './meta.ts';
 import { recordingProjects, reportDir } from './projects.ts';
 import { refusalsIn, scenarioResults, SEPARATOR } from './results.ts';
 
@@ -43,6 +44,7 @@ export class GivenReporter implements Reporter {
   private glossaryOption: GlossaryOption | undefined;
   /** This run's Markdown glossary, as the workers check against it and the report shows it. */
   private markdownGlossary: WorkerGlossary | null = null;
+  private readonly images = new RunImages();
 
   constructor(options: GivenOptions = {}) {
     checkGlossary(options.glossary);
@@ -67,13 +69,24 @@ export class GivenReporter implements Reporter {
       options && !isCodeGlossary(options)
         ? readWorkerGlossary(options, projectRoot(vitest.config))
         : null;
+    const images = this.images.start(vitest.config, requestedOutput(this.options.output));
     for (const project of recordingProjects(vitest.projects)) {
-      (project.provide as ProvideGlossary)(GLOSSARY_KEY, this.markdownGlossary);
+      const provide = project.provide.bind(project) as Provide;
+      provide(GLOSSARY_KEY, this.markdownGlossary);
+      provide(IMAGES_KEY, images);
     }
   }
 
   async onTestRunEnd(testModules: readonly TestModule[]): Promise<void> {
     this.written = null;
+    try {
+      await this.report(testModules);
+    } finally {
+      this.images.end();
+    }
+  }
+
+  private async report(testModules: readonly TestModule[]): Promise<void> {
     const markdownGlossary = this.markdownGlossary;
     this.markdownGlossary = null;
     const vitest = this.vitest;
@@ -128,6 +141,7 @@ export class GivenReporter implements Reporter {
           separator: SEPARATOR,
           phraseTokens: true,
           internalPaths: [SOURCE_DIR],
+          images: this.images.source(modules),
           glossary,
         },
         this.options,

@@ -30,6 +30,9 @@ fails it either way. `title` names the report. With several Vitest projects, or 
 The report holds the scenarios by the path of their test file, and a file's in the order they are
 declared, so every run of the same tests lists them alike, whichever file Vitest finished first.
 
+The [images](../narration/attachments.md#where-images-are-stored) that tests attach lie beside it, in
+`report.json.attachments/`. Move and publish the two together.
+
 ## Rendering
 
 pytest-given renders the report, and `npx given report` runs it through uv. Install
@@ -57,6 +60,8 @@ scenario's heading, so that moving a test changes nothing in it.
   [Source links](https://nwilbert.github.io/pytest-given/latest/configuration/source-links/) page
   lists the presets and the template's variables.
 - **`--theme`** picks the colour scheme the report opens in: `light`, `dark` or `auto`.
+- **`--embed-attachments`** puts attached images into the page instead of a folder beside it, so that
+  it travels as one file.
 - **`--report-url`** overrides the report's public URL, which the citations it copies use.
 
 With `formats: ['html']` in the plugin's options, or `GIVEN_FORMATS=html,md` for one run, over the
@@ -88,7 +93,7 @@ included, since a malicious release is often found and pulled within days. A new
 also stop reading the reports of your Given.js release; it then refuses the report and says which
 schema version it reads.
 
-**Your own.** Name any other command the same way, such as `pytest-given` where 0.7.0 or later is
+**Your own.** Name any other command the same way, such as `pytest-given` where 0.8.0 or later is
 installed, or one that installs from your company's package index: the locked one downloads from PyPI
 whatever index uv is configured with. Quote a part that contains spaces:
 

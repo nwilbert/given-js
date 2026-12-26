@@ -9,10 +9,11 @@ export type NarrationPart =
  */
 export type Status = 'passed' | 'failed' | 'error' | 'skipped' | 'xfailed';
 export type Phase = 'given' | 'when' | 'then';
-export type StepAttachment = Attachment | AttachmentRef;
+export type StepAttachment = Attachment | FileAttachment | AttachmentRef;
 export type ContentType = 'text' | 'json';
+export type ImageType = 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp' | 'image/svg+xml';
 export type ColumnKind = 'param' | 'derived' | 'attachment';
-export type CellValue = ParamValue | Attachment;
+export type CellValue = ParamValue | Attachment | FileAttachment;
 export type ParamValue = string | boolean | null;
 export type TermKind = 'actor' | 'object' | 'activity';
 export type DefinitionPart = NarrationLiteral | NarrationTermRef;
@@ -160,9 +161,21 @@ export interface Attachment {
   content: string;
   content_type: ContentType;
 }
+export interface FileAttachment {
+  label: string;
+  content_type: ImageType;
+  /**
+   * The file, relative to the document's directory, with `/` between segments and not percent-encoded.
+   */
+  path: string;
+  /**
+   * The file's SHA-256: what tells a changed image from an unchanged one.
+   */
+  sha256: string;
+}
 export interface AttachmentRef {
   label: string;
-  content_type: ContentType;
+  content_type: ContentType | ImageType;
   /**
    * The parameter column whose cells hold the content, which varies by case.
    */

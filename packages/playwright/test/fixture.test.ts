@@ -1,7 +1,10 @@
+import { readdirSync, rmSync } from 'node:fs';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TestInfo } from '@playwright/test';
 import { attach, fmt, Given, scenario, Then, When } from '../src/index.ts';
+import { PNG, PNG_SHA256 } from '../../../test/png.ts';
 import { declared } from './fakes.ts';
+import { temp } from './run-playwright.ts';
 import { recordTest, type RecordedTest, stepMirror, test as givenTest } from '../src/fixture.ts';
 import type { Recording } from '../src/recording.ts';
 
@@ -94,9 +97,58 @@ describe('the test fixture', () => {
     expect(steps).toEqual([{ title: 'Given a machine' }]);
   });
 
+  test('each image it recorded follows the recording, which names it by its hash', async () => {
+    const info = testInfo(scenario());
+    await recordTest(info, () => {
+      Then`the cart`;
+      attach('Cart', PNG);
+      attach('Cart again', PNG);
+      return Promise.resolve();
+    });
+    expect(recordingOf(info).recorded?.steps[0]?.attachments).toEqual([
+      { label: 'Cart', contentType: 'image/png', sha256: PNG_SHA256 },
+      { label: 'Cart again', contentType: 'image/png', sha256: PNG_SHA256 },
+    ]);
+    // Under a name of its own, which Playwright's reports leave out as they do the recording's.
+    expect(info.attachments.slice(1)).toEqual([
+      { name: `_given-image:${PNG_SHA256}`, contentType: 'image/png', body: PNG },
+    ]);
+  });
+
+  test('stages its images, drops them or attaches them, as the reporter asks', async () => {
+    const staging = temp('staging');
+    vi.stubEnv('GIVEN_STAGING', staging);
+    const cart = () => {
+      Then`the cart`;
+      attach('Cart', '<svg/>', { contentType: 'image/svg+xml' });
+      return Promise.resolve();
+    };
+    const staged = testInfo(scenario());
+    await recordTest(staged, cart);
+    expect(staged.attachments.map((a) => a.name)).toEqual(['_given']);
+    expect(readdirSync(staging)).toHaveLength(1);
+    // Nothing reads the images of a run that writes neither a report nor a blob.
+    vi.stubEnv('GIVEN_STAGING', 'none');
+    const dropped = testInfo(scenario());
+    await recordTest(dropped, cart);
+    expect(dropped.attachments.map((a) => a.name)).toEqual(['_given']);
+    // As a fake file system hides it.
+    vi.stubEnv('GIVEN_STAGING', staging);
+    rmSync(staging, { recursive: true });
+    const attached = testInfo(scenario());
+    await recordTest(attached, cart);
+    vi.unstubAllEnvs();
+    expect(attached.attachments.map((a) => String(a.body))).toContain('<svg/>');
+  });
+
   test('a test without scenario(…) gets no attachment', async () => {
     const info = testInfo();
-    await recordTest(info, () => Promise.resolve());
+    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
+    await recordTest(info, () => {
+      attach('Plan', '<svg/>', { contentType: 'image/svg+xml' });
+      return Promise.resolve();
+    });
+    emit.mockRestore();
     expect(info.attachments).toEqual([]);
   });
 

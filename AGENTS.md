@@ -109,16 +109,17 @@ Core's sources have a strict dependency direction, held by `packages/core/test/a
 ```
 (root)       what everything shares: errors, the schema's types, paths, strings, what an adapter
              hands Core (capture.ts), what the report was built from, which the lint reads back
-             (origins.ts), the worker's settings, the printer. Imports no folder.
+             (origins.ts), how an image is named (images.ts), the worker's settings, the printer.
+             Imports no folder.
 markdown/    reading Markdown, and the rule against a span around a substitution: on the root only
 source/      reading a test file's source at a call site: on the root only
 glossary/    reading and declaring the glossary, resolving term refs: on markdown/ + source/
 grouping/    a test.for's cases collapsed into one scenario: on markdown/ + glossary/
 lint/        the narration lint's runtime rules over a built report: on markdown/ + glossary/
-report/      building and writing the report, and linting it: on grouping/ + glossary/ +
-             source/ + markdown/ + lint/
-record/      the steps, the recorder, a case's row and Vitest's cases(…), which run in the
-             workers: on markdown/ + glossary/ + source/
+report/      building and writing the report and its images, and linting it: on grouping/ +
+             glossary/ + source/ + markdown/ + lint/
+record/      the steps, the images attached to them, the recorder, a case's row and Vitest's
+             cases(…), which run in the workers: on markdown/ + glossary/ + source/
 command/     the `given` command, which each adapter's bin runs: on glossary/ + report/
 ```
 
@@ -329,4 +330,5 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   one level into `docs/specs/` in the same commit and fix its relative links.
 - Specs link into pytest-given by GitHub URL on its `main`
   (`https://github.com/nwilbert/pytest-given/blob/main/docs/specs/…`). pytest-given 0.7.0 is the
-  first release that reads Given.js's reports (report schema v1).
+  first release that reads Given.js's reports (report schema v1), and 0.8.0 the first that reads one
+  holding an image.

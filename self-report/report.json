@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-26T07:34:05.682Z",
+    "timestamp": "2026-12-26T10:38:28.772Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "4e433aa22c91ba07e8eea566c8bd33ca314ff022",
+    "commit_sha": "c91cb445d4e691b55f1d4c07f110e3a355daae1a",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/given-glossary-reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 8,
+      "duration_ms": 40,
       "steps": [
         {
           "phase": "given",
@@ -171,7 +171,7 @@
       "slug": "command/given-glossary-passes-over-a-config-that-uses-no-given-js-beside-one-that-does",
       "tags": [],
       "status": "passed",
-      "duration_ms": 40,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -290,7 +290,7 @@
       "slug": "command/given-glossary-refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 21,
+      "duration_ms": 9,
       "steps": [
         {
           "phase": "given",
@@ -458,7 +458,7 @@
       "slug": "command/the-given-command-l-hands-command-to-pytest-given-with-every-argument-as-written",
       "tags": [],
       "status": "passed",
-      "duration_ms": 260,
+      "duration_ms": 240,
       "steps": [
         {
           "phase": "given",
@@ -584,7 +584,7 @@
       "slug": "glossary-read/a-markdown-glossary-reads-each-term-paragraph-as-a-term-of-its-section",
       "tags": [],
       "status": "passed",
-      "duration_ms": 13,
+      "duration_ms": 6,
       "steps": [
         {
           "phase": "given",
@@ -716,7 +716,7 @@
       "slug": "glossary-read/an-avoid-entry-that-is-only-a-note-fails-the-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -941,7 +941,7 @@
       "slug": "grouping-checks/a-substitution-that-varies-across-cases-must-be-a-bare-name",
       "tags": [],
       "status": "passed",
-      "duration_ms": 33,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1151,7 +1151,7 @@
       "slug": "grouping/the-cases-of-a-parameterized-scenario-group-into-one-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -1637,7 +1637,7 @@
       "slug": "lint-rules/a-tag-that-derives-a-term-id-shadows-the-term",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1747,7 +1747,7 @@
       "slug": "lint-rules/a-term-no-title-and-no-step-refers-to-is-dead",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1981,7 +1981,7 @@
       "slug": "lint-rules/step-text-that-uses-an-avoided-word-is-reported-at-the-step-s-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -2475,6 +2475,204 @@
       "pins": null
     },
     {
+      "id": "packages/core/test/report-images.test.ts > An attached image lands in a folder beside the report, which names it by path and hash",
+      "narration": {
+        "text": "An attached image lands in a folder beside the report, which names it by path and hash",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-images.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "report-images/an-attached-image-lands-in-a-folder-beside-the-report-which-names-it-by-path-and-hash",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 22,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario whose step carries an image as an attachment",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " whose "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " carries an image as an "
+              },
+              {
+                "term_id": "attachment",
+                "display": "attachment"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the report is published",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " is published"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the attachment names the image's file and its SHA-256",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "attachment",
+                "display": "attachment"
+              },
+              {
+                "value": " names the image's file and its SHA-256"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the file holds the image",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-images.test.ts",
+        "line": 73
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-images.test.ts > Writing a report again removes the images it no longer names, and no other file",
+      "narration": {
+        "text": "Writing a report again removes the images it no longer names, and no other file",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-images.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "report-images/writing-a-report-again-removes-the-images-it-no-longer-names-and-no-other-file",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 36,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a report with an image, in whose folder someone keeps files of their own",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " with an image, in whose folder someone keeps files of their own"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the next run attaches another image instead",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the folder holds the new image, and the files that are no image of a report",
+            "parts": [
+              {
+                "value": "the folder holds the new image, and the files that are no image of a "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-images.test.ts",
+        "line": 98
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/core/test/report-metadata.test.ts > requestedOutput > `GIVEN_OUTPUT` moves the report of one run away from the configured output",
       "narration": {
         "text": "`GIVEN_OUTPUT` moves the report of one run away from the configured output",
@@ -2491,7 +2689,7 @@
       "slug": "report-metadata/given-output-moves-the-report-of-one-run-away-from-the-configured-output",
       "tags": [],
       "status": "passed",
-      "duration_ms": 8,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -2594,7 +2792,7 @@
       "slug": "report-publish/an-unknown-format-in-given-formats-is-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 26,
+      "duration_ms": 10,
       "steps": [
         {
           "phase": "given",
@@ -2668,7 +2866,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-publish.test.ts",
-        "line": 74
+        "line": 75
       },
       "story_ids": [],
       "pins": null
@@ -2690,7 +2888,7 @@
       "slug": "report-publish/the-narration-lint-runs-on-the-report-it-is-published-with",
       "tags": [],
       "status": "passed",
-      "duration_ms": 13,
+      "duration_ms": 15,
       "steps": [
         {
           "phase": "given",
@@ -2775,7 +2973,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-publish.test.ts",
-        "line": 92
+        "line": 93
       },
       "story_ids": [],
       "pins": null
@@ -2797,7 +2995,7 @@
       "slug": "report-publish/given-lint-turns-the-narration-lint-on-or-off-for-one-run-over-the-option",
       "tags": [],
       "status": "passed",
-      "duration_ms": 30,
+      "duration_ms": 23,
       "steps": [
         {
           "phase": "given",
@@ -2963,7 +3161,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-publish.test.ts",
-        "line": 116
+        "line": 117
       },
       "story_ids": [],
       "pins": null
@@ -2985,7 +3183,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -3107,7 +3305,7 @@
       "slug": "report-terms/a-step-s-term-refs-resolve-against-the-glossary-which-the-report-carries",
       "tags": [],
       "status": "passed",
-      "duration_ms": 90,
+      "duration_ms": 12,
       "steps": [
         {
           "phase": "given",
@@ -3411,7 +3609,7 @@
       "slug": "command/given-glossary-writes-the-module-of-term-handles-a-playwright-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 106,
+      "duration_ms": 23,
       "steps": [
         {
           "phase": "given",
@@ -3620,7 +3818,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 121
+        "line": 123
       },
       "story_ids": [],
       "pins": null
@@ -3719,7 +3917,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 162
+        "line": 164
       },
       "story_ids": [],
       "pins": null
@@ -3741,7 +3939,7 @@
       "slug": "e2e/a-lint-finding-points-at-the-line-a-worker-recorded-its-step-at",
       "tags": [],
       "status": "passed",
-      "duration_ms": 682,
+      "duration_ms": 604,
       "steps": [
         {
           "phase": "given",
@@ -3836,7 +4034,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 177
+        "line": 179
       },
       "story_ids": [],
       "pins": null
@@ -3858,7 +4056,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 623,
+      "duration_ms": 644,
       "steps": [
         {
           "phase": "given",
@@ -3946,7 +4144,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 221
+        "line": 223
       },
       "story_ids": [],
       "pins": null
@@ -3968,7 +4166,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 850,
+      "duration_ms": 867,
       "steps": [
         {
           "phase": "given",
@@ -4079,7 +4277,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 276
+        "line": 278
       },
       "story_ids": [],
       "pins": null
@@ -4101,7 +4299,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2259,
+      "duration_ms": 2301,
       "steps": [
         {
           "phase": "given",
@@ -4259,7 +4457,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 305
+        "line": 307
       },
       "story_ids": [],
       "pins": null
@@ -4281,7 +4479,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1561,
+      "duration_ms": 1618,
       "steps": [
         {
           "phase": "given",
@@ -4344,7 +4542,133 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/e2e.test.ts",
-        "line": 365
+        "line": 367
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/playwright/test/e2e.test.ts > shards > Images reach the report of merged Playwright shards as they reach that of one run",
+      "narration": {
+        "text": "Images reach the report of merged Playwright shards as they reach that of one run",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "playwright",
+        "test",
+        "e2e.test.ts",
+        "shards"
+      ],
+      "case_identity": null,
+      "slug": "e2e/images-reach-the-report-of-merged-playwright-shards-as-they-reach-that-of-one-run",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2115,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a suite whose tests attach images, one of them in a fixture set up once per worker",
+            "parts": [
+              {
+                "value": "a suite whose tests attach images, one of them in a fixture set up once per "
+              },
+              {
+                "term_id": "worker",
+                "display": "worker"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "given",
+          "narration": {
+            "text": "two shards of it, each writing a blob",
+            "parts": [
+              {
+                "value": "two "
+              },
+              {
+                "term_id": "shard",
+                "display": "shards"
+              },
+              {
+                "value": " of it, each writing a blob"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "`playwright merge-reports` merges the blobs",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the report and the images beside it are those of an unsharded run",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "report",
+                "display": "report"
+              },
+              {
+                "value": " and the images beside it are those of an unsharded run"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "each test that uses the fixture shows its image",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "a retried test shows the image of its last attempt alone",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/playwright/test/e2e.test.ts",
+        "line": 399
       },
       "story_ids": [],
       "pins": null
@@ -4366,7 +4690,7 @@
       "slug": "reporter/an-error-finding-fails-the-playwright-run-and-a-merge-by-throwing",
       "tags": [],
       "status": "passed",
-      "duration_ms": 30,
+      "duration_ms": 27,
       "steps": [
         {
           "phase": "given",
@@ -4473,7 +4797,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/playwright/test/reporter.test.ts",
-        "line": 112
+        "line": 140
       },
       "story_ids": [],
       "pins": null
@@ -4495,7 +4819,7 @@
       "slug": "results/a-when-or-a-then-before-the-test-body-and-any-step-after-it-is-refused",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -4661,7 +4985,7 @@
       "slug": "code-glossary/a-code-glossary-is-in-the-report-with-its-kinds-definitions-sections-and-sources",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2710,
+      "duration_ms": 1661,
       "steps": [
         {
           "phase": "given",
@@ -4804,7 +5128,7 @@
       "slug": "command/given-glossary-writes-the-module-of-term-handles-a-vitest-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 628,
+      "duration_ms": 152,
       "steps": [
         {
           "phase": "given",
@@ -4899,6 +5223,109 @@
       "pins": null
     },
     {
+      "id": "packages/vitest/test/images.test.ts > a run that attaches images > Attaching bytes that are no image fails the run, even one that writes no report",
+      "narration": {
+        "text": "Attaching bytes that are no image fails the run, even one that writes no report",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "vitest",
+        "test",
+        "images.test.ts",
+        "a run that attaches images"
+      ],
+      "case_identity": null,
+      "slug": "images/attaching-bytes-that-are-no-image-fails-the-run-even-one-that-writes-no-report",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 360,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a scenario that attaches the bytes of a text, and a reporter without an output",
+            "parts": [
+              {
+                "value": "a "
+              },
+              {
+                "term_id": "scenario",
+                "display": "scenario"
+              },
+              {
+                "value": " that attaches the bytes of a text, and a "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " without an output"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "Vitest runs it",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the run fails",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the message names the attachment and says what to pass instead",
+            "parts": [
+              {
+                "value": "the message names the "
+              },
+              {
+                "term_id": "attachment",
+                "display": "attachment"
+              },
+              {
+                "value": " and says what to pass instead"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/vitest/test/images.test.ts",
+        "line": 134
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
       "id": "packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > A step that names a term the Markdown glossary lacks fails",
       "narration": {
         "text": "A step that names a term the Markdown glossary lacks fails",
@@ -4915,7 +5342,7 @@
       "slug": "markdown-glossary/a-step-that-names-a-term-the-markdown-glossary-lacks-fails",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1774,
+      "duration_ms": 947,
       "steps": [
         {
           "phase": "given",
@@ -5028,7 +5455,7 @@
       "slug": "projects/a-vitest-project-without-the-plugin-runs-beside-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1757,
+      "duration_ms": 1013,
       "steps": [
         {
           "phase": "given",
@@ -5142,7 +5569,7 @@
       "slug": "reporter/an-error-finding-fails-the-vitest-run-which-still-writes-its-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 23,
+      "duration_ms": 18,
       "steps": [
         {
           "phase": "given",
@@ -5504,7 +5931,7 @@
       "slug": "reporter/the-report-orders-its-scenarios-by-test-file-whichever-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 357,
+      "duration_ms": 219,
       "steps": [
         {
           "phase": "given",
@@ -5779,7 +6206,7 @@
       "slug": "runner/a-beforeall-at-the-top-of-a-file-leads-its-scenarios",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 0,
       "steps": [
         {
           "phase": "given",
@@ -5870,7 +6297,7 @@
       "slug": "runner/a-scenario-outside-a-test-s-options-fails-its-file",
       "tags": [],
       "status": "passed",
-      "duration_ms": 555,
+      "duration_ms": 350,
       "steps": [
         {
           "phase": "given",
@@ -5944,7 +6371,7 @@
       "slug": "shards/merged-vitest-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5474,
+      "duration_ms": 3240,
       "steps": [
         {
           "phase": "given",
@@ -6002,6 +6429,17 @@
                 "value": " an unsharded run of the suite writes"
               }
             ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the images beside it are the same too",
+            "parts": []
           },
           "children": [],
           "attachments": [],
@@ -6644,17 +7082,24 @@
         "kind": null,
         "canonical": "Attachment",
         "definition": {
-          "text": "A labeled piece of text or JSON bound to the **step** being recorded, from `attach(label, content)`.",
+          "text": "A labeled piece of text, JSON or an image bound to the **step** being recorded, from `attach(label, content)`. An image lives in a file beside the **report**, which names it.",
           "parts": [
             {
-              "value": "A labeled piece of text or JSON bound to the "
+              "value": "A labeled piece of text, JSON or an image bound to the "
             },
             {
               "term_id": "step",
               "display": "step"
             },
             {
-              "value": " being recorded, from `attach(label, content)`."
+              "value": " being recorded, from `attach(label, content)`. An image lives in a file beside the "
+            },
+            {
+              "term_id": "report",
+              "display": "report"
+            },
+            {
+              "value": ", which names it."
             }
           ]
         },

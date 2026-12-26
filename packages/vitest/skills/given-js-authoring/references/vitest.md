@@ -40,7 +40,8 @@ Vitest's own. A runner the project configures still runs, with Given.js's on top
   that installs the plugin counts, so a plain project beside it runs along.
 - **Shards.** A shard writes no report. `vitest --merge-reports <dir>` merges their blobs into the
   report an unsharded run would write; with several projects, the merge takes `--project <name>` too
-  and writes that project's report.
+  and writes that project's report. A blob holds about 400 MB of attached images: when one fails with
+  `Invalid string length`, use more shards or smaller images.
 
 ## What the report shows
 

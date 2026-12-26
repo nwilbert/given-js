@@ -84,7 +84,7 @@ describe('every mistake Given.js refuses is a GivenError', () => {
       refusal(() => {
         attach('Screen', new Uint8Array([1]));
       }),
-    ).toContain('images');
+    ).toContain('are no PNG, JPEG, GIF or WebP image');
   });
 
   test('tests and blocks overlapping in one worker', () => {

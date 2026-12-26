@@ -5,24 +5,16 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cases, Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { GivenError, isRefusal, messageOf, prefixed } from '../src/errors.ts';
-import { publishReport, type ReportedRun } from '../src/report/publish.ts';
+import { publishReport } from '../src/report/publish.ts';
 import type { Report } from '../src/schema.ts';
-import { cases as captured, root, step, substitution } from './grouping-support.ts';
+import { cases as captured, reportedRun, step, substitution } from './grouping-support.ts';
 
 const results = captured('Paying $euros €', [
   { cells: { euros: '1' }, steps: [step('given', [substitution('1', 'euros')])] },
   { cells: { euros: '2' }, steps: [step('given', [substitution('2', 'euros')])] },
 ]);
 const refused = captured('Paying $cents', [{ cells: { euros: '1' } }]);
-const run: ReportedRun = {
-  root,
-  testFiles: results.map((result) => result.file),
-  runner: { name: 'vitest', version: '5.1.2' },
-  recorder: { name: '@given-js/vitest', version: '0.0.0' },
-  separator: ' > ',
-  phraseTokens: true,
-  internalPaths: [],
-};
+const run = reportedRun(results);
 
 function ignore(): void {
   // no warning is expected

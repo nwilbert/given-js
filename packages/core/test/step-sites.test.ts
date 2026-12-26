@@ -1,24 +1,14 @@
 // Drives the worker's settings, so it runs without Given.js (WORKER_STATE_TESTS).
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import type { CapturedCase, CapturedStep } from '../src/capture.ts';
-import { enterBody, startTest } from '../src/record/running.ts';
+import type { CapturedStep } from '../src/capture.ts';
 import { Given, Then, When } from '../src/record/steps.ts';
 import { posix } from '../src/paths.ts';
 import { configure } from '../src/settings.ts';
 import { siteIn } from '../../../test/source-site.ts';
-import { finishCurrent } from './recorder-support.ts';
+import { finishCurrent, record } from './recorder-support.ts';
 
 const FILE = fileURLToPath(import.meta.url);
-
-function record(body: () => void): CapturedCase {
-  startTest({ testId: 'sites', name: 'sites', scenario: true, row: null });
-  enterBody();
-  body();
-  const recorded = finishCurrent();
-  if (!recorded) throw new Error('nothing recorded');
-  return recorded;
-}
 
 /** Each step's line, children after their parent. */
 function lines(steps: CapturedStep[]): (number | undefined)[] {

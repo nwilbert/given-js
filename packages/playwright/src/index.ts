@@ -17,6 +17,7 @@ export {
   type Format,
   type Formatted,
   type GlossarySection,
+  type ImageType,
   type Literal,
   type TermHandle,
   type TermOptions,

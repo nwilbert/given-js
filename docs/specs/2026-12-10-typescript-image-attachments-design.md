@@ -4,26 +4,20 @@
 
 `attach` takes an image, so a step shows the screenshot it was about. It works in every adapter,
 since `attach` is Core's, and matters most under
-[Playwright Test](../2026-11-27-typescript-playwright-design.md).
+[Playwright Test](2026-11-27-typescript-playwright-design.md).
 
-This waits for pytest-given's
-[image attachments spec](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/proposed/2026-11-27-image-attachments-design.md),
+This follows pytest-given's
+[image attachments spec](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-27-image-attachments-design.md),
 which defines the schema's `FileAttachment` and how the reports show one. Images join report schema
 v1 as an addition, so `schema_version` stays 1. A pytest-given from before them refuses a report that
-holds an image, and reads any other. So this lands once a pytest-given release reads images, and
-takes its schema and moves the pin in `packages/core/pytest-given/` to it in the same commit. Two
-things come with that release:
-
-- It writes a delta to `given-report/delta.json`, no longer `delta-data.json`, which the delta skill
-  names twice.
-- Its image attachments spec has left `proposed/`, so this spec's links to it change.
-
-No adapter waits for this spec. Until it lands, `attach` refuses a `Uint8Array` or a `Buffer`.
+holds an image, and reads any other. So this lands with the pytest-given release that reads images, its
+schema and the pin in `packages/core/pytest-given/` in the same commit. That release also writes a
+delta to `given-report/delta.json`, no longer `delta-data.json`, which the delta skill names twice.
 
 ## Non-goals
 
 - Videos, traces and other files, by pytest-given's
-  [non-goal](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/proposed/2026-11-27-image-attachments-design.md#non-goals).
+  [non-goal](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-27-image-attachments-design.md#non-goals).
 - Taking screenshots. The test takes them, and Given.js attaches what it is given.
 - Reading a file. pytest-given's `attach` takes a `pathlib.Path`, which has no counterpart here: a
   string is always text, and a test passes `readFileSync(path)`.
@@ -34,7 +28,7 @@ No adapter waits for this spec. Until it lands, `attach` refuses a `Uint8Array` 
 
 `attach` takes a `Uint8Array`, a `Buffer` or an `ArrayBuffer` as an image, by the rules of
 pytest-given's
-[Writing](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/proposed/2026-11-27-image-attachments-design.md#writing):
+[Writing](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-27-image-attachments-design.md#writing):
 
 ```ts
 Then`the cart shows two coffees`;
@@ -49,11 +43,12 @@ attach('Floor plan', svg, { contentType: 'image/svg+xml' });
 ```
 
 Bytes of no known format raise, naming `contentType`, and so does a `contentType` the signature
-contradicts. A run that writes no report checks each image all the same.
+contradicts. So does an empty SVG, whose attachment Playwright's blob report would lose. A run that
+writes no report checks each image all the same.
 
 A `Blob` raises too, saying to pass `await blob.arrayBuffer()`: `attach` returns nothing to await, so
-it cannot read one. Without these rules, an `ArrayBuffer` and a `Blob` would both attach as the JSON
-`{}`.
+it cannot read one. So does a promise, such as `page.screenshot()` without its `await`. Without these
+rules, an `ArrayBuffer`, a `Blob` and a promise would all attach as the JSON `{}`.
 
 ## Grouping
 
@@ -71,23 +66,31 @@ repairs a file that Git or an editor changed, which pytest-given would refuse af
 removes only files named `<sha256>.<known extension>`, and the folder once it is empty. The HTML and
 Markdown get folders of their own from pytest-given.
 
-pytest-given [refuses](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/proposed/2026-11-27-image-attachments-design.md#reading)
+pytest-given [refuses](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-11-27-image-attachments-design.md#reading)
 a file that doesn't match its `sha256`, and warns about a missing one.
 
 **From worker to reporter.** A worker hands its reporter JSON, which names each image by its hash. The
 bytes travel by the runner:
 
 - **Vitest** stages them in a directory that the main process creates in the system's temp folder,
-  hands to the workers and removes when the run ends. A run that writes no report stages nothing.
+  hands to the workers and removes when the run ends. A worker writes a test's images after its hooks
+  and frees them, as pytest-given does. A run that writes no report stages nothing. An
+  image that a worker cannot stage, since a test faked the file system for a whole block, goes into
+  the test's metadata, as with the blob reporter.
 - **A Vitest run with the blob reporter** puts them into the test's metadata as base64 instead, sharded
   or not. `--merge-reports` builds the report from the blobs, often on another machine, and a blob
   carries the metadata but no staged file. It does so without an `output` too, since `GIVEN_OUTPUT` may
-  be set for the merge alone. That makes the blob larger, so no other run does it.
-- **Playwright** carries them as attachments under a reserved name starting with `_`, as it does the
-  recording. A blob report holds a result's attachments, so sharded runs need nothing more. The
-  reporter looks an image up by its hash among the attachments of the whole run: it copies a worker
-  fixture's steps into every test that uses the fixture, but only the test that set it up holds the
-  bytes.
+  be set for the merge alone. That makes the blob larger, so no other run does it. The reporter looks
+  in the metadata whatever the route, as `vitest.mergeReports(…)` merges blobs without the config
+  saying so.
+- **Playwright** stages them in such a directory too, whose path the reporter hands its workers in the
+  environment, since Playwright keeps every attachment in memory until the run ends. Where a blob is
+  written, with our reporter or without, or where a worker cannot stage an image, it is an attachment
+  under a reserved name starting with `_`, as the recording is. A blob report holds a result's
+  attachments, so sharded runs need nothing more. A run that writes neither a report nor a blob drops
+  its images, as Vitest's does. The reporter looks an image
+  up by its hash among those of the whole run: it copies a worker fixture's steps into every test that
+  uses the fixture, but only the test that set it up hands the bytes over.
 
 ## Testing
 
@@ -135,6 +138,8 @@ What else changes:
 - **The citing skill** says that a narrated citation leaves images out.
 - **`GLOSSARY.md`'s** Attachment row gets the image.
 
-## Left to the builder
+## How a worker learns where images go
 
-- How a worker learns the staging directory, or that the run writes a blob.
+Vitest's reporter provides each run's route beside the glossary: the staging directory, the metadata
+where the config's reporters name `blob`, or nowhere. The runner hands an attempt's images over after
+its after hooks, one of which may give a test back the file system it replaced.

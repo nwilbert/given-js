@@ -34,7 +34,7 @@ export const Gj = {
   Block: term('Block'),
   /** A free-form label on a **scenario**, from `scenario({ tags })`. A `/` nests it: `ticket/ABC-123` sits under `ticket`. */
   Tag: term('Tag'),
-  /** A labeled piece of text or JSON bound to the **step** being recorded, from `attach(label, content)`. */
+  /** A labeled piece of text, JSON or an image bound to the **step** being recorded, from `attach(label, content)`. An image lives in a file beside the **report**, which names it. */
   Attachment: term('Attachment'),
   /** A **scenario** that runs once per **case**: a `test.for` under Vitest, and under Playwright a loop that declares one test per **row**, or a test that ran in several **projects**. Given.js **groups** the results. */
   'Parameterized scenario': term('Parameterized scenario'),

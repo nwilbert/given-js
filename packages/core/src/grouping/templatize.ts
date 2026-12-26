@@ -5,6 +5,7 @@ import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
 import { builtFrom } from '../origins.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type {
+  CellValue,
   Narration,
   NarrationPart,
   NarrationPlaceholder,
@@ -13,7 +14,7 @@ import type {
 } from '../schema.ts';
 import { templatizeAttachments } from './attachments.ts';
 import { checkAttachmentLabels, checkConstantTerm, checkPromotable } from './checks.ts';
-import { type CellValue, cellText, type ColumnBuilder } from './columns.ts';
+import { cellText, type ColumnBuilder } from './columns.ts';
 import { childPath, type Group, type PartSite, partsAt } from './context.ts';
 import type { TitlePart } from './title.ts';
 

@@ -39,8 +39,11 @@ renders it.
 - **A parameter cell depends on its column's `kind`.** A case's `values` follow the order of
   `parameters.columns`. A `param` cell is the row's value as text, so a filter compares it to `"1"`,
   not `1`; only a Boolean stays a JSON Boolean. A `derived` cell is the value the case rendered for a
-  local. An `attachment` cell is a `{label, content, content_type}` object. A cell is `null` for a
+  local. An `attachment` cell is a `{label, content, content_type}` object, or an image. A cell is `null` for a
   case without a value.
+- **An image, in a step's `attachments` or an `attachment` cell, is a
+  `{label, content_type, path, sha256}` object** without `content`. `path` names the file relative to
+  the JSON's directory: open it to see the image.
 
 `narration.parts[]` holds a text in structured form. Match a part by its keys, not by position: a term
 ref has `term_id`, a placeholder for a parameter column `column_id`.

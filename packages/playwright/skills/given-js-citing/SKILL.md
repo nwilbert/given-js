@@ -76,8 +76,8 @@ percent-encoded. Choose the target as in a [repair](references/repair.md), not b
 
       </details>
 
-  `update` fills the body and rewrites it whole from then on, so write your own prose outside the
-  block. Keep formatters off it (Prettier: `<!-- prettier-ignore-start -->` …
+  `update` fills the body, leaving images out, and rewrites it whole from then on, so write your own
+  prose outside the block. Keep formatters off it (Prettier: `<!-- prettier-ignore-start -->` …
   `<!-- prettier-ignore-end -->`).
 
 - To fold a term's definition under its citation, write the same block with

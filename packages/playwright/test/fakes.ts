@@ -119,5 +119,5 @@ export function fakeSuite(...tests: TestCase[]): Suite {
 }
 
 export function fakeConfig(config: Partial<FullConfig> = {}): FullConfig {
-  return { version: '1.65.0', shard: null, ...config } as FullConfig;
+  return { version: '1.65.0', shard: null, reporter: [], ...config } as FullConfig;
 }

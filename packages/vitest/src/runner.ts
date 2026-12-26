@@ -28,7 +28,8 @@ import {
   type RunnerTestSuite,
   type TestTryOptions,
 } from 'vitest';
-import { GLOSSARY_KEY, type GivenResult, type InjectGlossary } from './meta.ts';
+import { handOver } from './images.ts';
+import { GLOSSARY_KEY, type GivenResult, IMAGES_KEY, type Inject } from './meta.ts';
 
 // What the plugin hands this worker through the environment, besides Core's settings: the file of a
 // runner the project configured, which Given.js's runner extends.
@@ -59,11 +60,13 @@ const overlapped = new Map<RunnerTestCase, Error>();
 const caseIndexes = new WeakMap<RunnerTestSuite | RunnerTestFile, Map<object, number>>();
 
 export default class GivenRunner extends Base {
+  private readonly imageRoute = (inject as Inject)(IMAGES_KEY) ?? null;
+
   constructor(...args: ConstructorParameters<typeof TestRunner>) {
     super(...args);
     // Vitest builds a runner for each batch of files it hands a worker, with that run's provided
     // context, so a watch rerun's steps check the glossary as the reporter read it for that run.
-    configure({ ...workerEnv(), glossary: (inject as InjectGlossary)(GLOSSARY_KEY) ?? null });
+    configure({ ...workerEnv(), glossary: (inject as Inject)(GLOSSARY_KEY) ?? null });
     // TestRunner sets trace as a property, not a method, so it is wrapped here, not overridden.
     const base = this.trace;
     this.trace = <T>(
@@ -203,6 +206,8 @@ export default class GivenRunner extends Base {
       errorsBeforeTeardown,
       row: test.meta.givenResult?.row ?? null,
       refusals,
+      // After the after hooks, one of which may give a test back the file system it replaced.
+      ...handOver(recorded, this.imageRoute),
     };
   }
 }

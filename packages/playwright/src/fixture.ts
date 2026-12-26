@@ -18,6 +18,7 @@ import {
   type TestInfo,
   type TestType,
 } from '@playwright/test';
+import { attachmentsOf } from './images.ts';
 import { annotationOf, type Recording, RESERVED, SEPARATOR, stepKey } from './recording.ts';
 import { rowOf } from './scenario.ts';
 
@@ -78,6 +79,7 @@ export async function recordTest(testInfo: RecordedTest, use: () => Promise<void
     contentType: 'application/json',
     body: Buffer.from(JSON.stringify(recording)),
   });
+  testInfo.attachments.push(...attachmentsOf(recorded));
 }
 
 /** Playwright's `test`, which records the steps of its scenarios. */

@@ -9,12 +9,13 @@ import {
   tagOf,
 } from '../capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from '../printer.ts';
+import { imageAttachment, readImage } from './images.ts';
 import type { Recorder } from './recorder.ts';
 import { stepTarget } from './running.ts';
 import { GivenError } from '../errors.ts';
 import { resolveName } from '../glossary/names.ts';
 import { isTerm, type TermRef } from '../glossary/term.ts';
-import type { Phase } from '../schema.ts';
+import type { ImageType, Phase } from '../schema.ts';
 import { keepsSites, stepMirror, workerGlossary } from '../settings.ts';
 import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
@@ -36,16 +37,26 @@ export const Given: StepTag<void> = stepTag('given', false);
 export const When: StepTag<ThenChain> = stepTag('when', true);
 export const Then: StepTag<void> = stepTag('then', false);
 
-/** Attaches to the open step: a string as text, anything else as JSON. */
-export function attach(label: string, content: unknown): void {
+/**
+ * Attaches to the open step: a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as the
+ * image it holds, anything else as JSON. An SVG, as a string or bytes, says so in `contentType`.
+ */
+export function attach(
+  label: string,
+  content: unknown,
+  { contentType }: { contentType?: ImageType } = {},
+): void {
   if (typeof label !== 'string') {
     throw new GivenError('attachment labels are plain text; a template literal is fine.');
   }
-  if (content instanceof Uint8Array) {
-    throw new GivenError('images are not supported yet; attach text or JSON.');
-  }
+  // Before asking what records, so that a run without a report refuses the same.
+  const image = readImage(label, content, contentType);
   const recorder = stepTarget();
   if (!recorder) return;
+  if (image) {
+    recorder.attach(imageAttachment(label, image));
+    return;
+  }
   if (typeof content === 'string') {
     recorder.attach({ label, content, contentType: 'text' });
     return;

@@ -6,9 +6,20 @@ import type { CapturedCase, CaseRow, ScenarioMeta, WorkerGlossary } from '@given
  */
 export const GLOSSARY_KEY = 'givenGlossary';
 
-/** Vitest's `provide` and `inject`, typed for a key ProvidedContext does not declare. */
-export type ProvideGlossary = (key: typeof GLOSSARY_KEY, value: WorkerGlossary | null) => void;
-export type InjectGlossary = (key: typeof GLOSSARY_KEY) => WorkerGlossary | null | undefined;
+/** Where the reporter provides each run's route for images, the same way. */
+export const IMAGES_KEY = 'givenImages';
+
+/** How workers hand over images: staged in `dir`, in the test's metadata, or not at all. */
+export type ImageRoute = { dir: string } | 'metadata' | null;
+
+interface Provided {
+  [GLOSSARY_KEY]: WorkerGlossary | null;
+  [IMAGES_KEY]: ImageRoute;
+}
+
+/** Vitest's `provide` and `inject`, typed for the keys ProvidedContext does not declare. */
+export type Provide = <K extends keyof Provided>(key: K, value: Provided[K]) => void;
+export type Inject = <K extends keyof Provided>(key: K) => Provided[K] | undefined;
 
 /** What the runner writes after each attempt; a retry replaces the attempt before it. */
 export interface GivenResult {
@@ -18,6 +29,8 @@ export interface GivenResult {
   row: CaseRow | null;
   /** What Given.js refused in any attempt: the run fails though a test.fails passes with it. */
   refusals: string[];
+  /** The images `recorded` names, in base64 by hash, where no staged file does. */
+  images?: Record<string, string>;
 }
 
 declare module 'vitest' {

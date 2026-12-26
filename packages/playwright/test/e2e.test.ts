@@ -1,5 +1,6 @@
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import type { Report, Scenario } from '@given-js/core/adapter';
 import { Given, scenario, Then, When } from '@given-js/vitest';
@@ -8,6 +9,8 @@ import { validateReport } from '../../../test/validate.ts';
 import {
   examples,
   expectGolden,
+  imageProblems,
+  imagesIn,
   normalized,
   readReport,
   repo,
@@ -389,6 +392,74 @@ describe('shards', () => {
       expect([code, stderr]).toEqual([0, '']);
       const { report: unsharded } = await report('projects');
       expect(normalized(readReport(output))).toEqual(normalized(unsharded));
+    },
+  );
+
+  test(
+    'Images reach the report of merged Playwright shards as they reach that of one run',
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a suite whose tests attach images, one of them in a fixture set up once per ${Gj.Worker.l}`;
+      const suite = 'images';
+      Given`two ${Gj.Shard.l.s} of it, each writing a blob`;
+      const blobs = temp('blobs');
+      await Promise.all(
+        [1, 2].map((n) => blob(suite, blobs, `${String(n)}.zip`, `--shard=${String(n)}/2`)),
+      );
+      When`\`playwright merge-reports\` merges the blobs`;
+      const output = temp('merged');
+      await merge(suite, blobs, output);
+      Then`the ${Gj.Report.l} and the images beside it are those of an unsharded run`;
+      const whole = temp('whole');
+      expect((await runTests(fixture(suite), whole)).code).toBe(0);
+      const merged = readReport(output);
+      expect(validateReport(merged)).toEqual([]);
+      expect(normalized(merged)).toEqual(normalized(readReport(whole)));
+      expect(imageProblems({ report: merged, dir: output })).toEqual([]);
+      expect(imagesIn(output)).toEqual(imagesIn(whole));
+      Then`each test that uses the fixture shows its image`;
+      for (const title of ['Paying {euros} €', 'Leaving']) {
+        const [first] = titled(merged, title).steps;
+        expect(first?.attachments.map((a) => a.label)).toEqual(['Kiosk']);
+      }
+      Then`a retried test shows the image of its last attempt alone`;
+      const attempts = Object.values(imagesIn(output))
+        .map((base64) => Buffer.from(base64, 'base64').toString())
+        .filter((svg) => svg.includes('attempt'));
+      expect(attempts).toEqual([expect.stringContaining('attempt 1')]);
+      expect(Object.keys(imagesIn(output))).toHaveLength(5);
+    },
+  );
+
+  test(
+    'a run stages its images, and carries them where it writes a blob too',
+    TIMEOUT,
+    async () => {
+      const suite = fixture('images');
+      const reporter = fileURLToPath(new URL('../src/reporter.ts', import.meta.url));
+      const run = (output: string, builtin: string, env: Record<string, string>) => {
+        const args = ['test', '--output', temp('results'), `--reporter=${builtin},${reporter}`];
+        return playwright(suite, args, { GIVEN_OUTPUT: output, ...env });
+      };
+      const [staged, carried, blobs, results] = ['staged', 'carried', 'blobs', 'json'].map(temp);
+      if (!staged || !carried || !blobs || !results) throw new Error('no directories');
+      const json = join(results, 'results.json');
+      const unread = join(results, 'unread.json');
+      await Promise.all([
+        run(staged, 'json', { PLAYWRIGHT_JSON_OUTPUT_NAME: json }),
+        run('', 'json', { PLAYWRIGHT_JSON_OUTPUT_NAME: unread }),
+        run(carried, 'blob', { PLAYWRIGHT_BLOB_OUTPUT_DIR: blobs }),
+      ]);
+      expect(Object.keys(imagesIn(staged))).toHaveLength(5);
+      expect(imagesIn(carried)).toEqual(imagesIn(staged));
+      // Playwright keeps every attachment in memory until the run ends, with an output or without.
+      for (const attached of [json, unread].map((path) => readFileSync(path, 'utf8'))) {
+        expect(attached).toContain('"_given"');
+        expect(attached).not.toContain('_given-image:');
+      }
+      const merged = temp('merged');
+      await merge('images', blobs, merged);
+      expect(imagesIn(merged)).toEqual(imagesIn(staged));
     },
   );
 

@@ -1,10 +1,13 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import type { FullConfig } from '@playwright/test/reporter';
+import type { CapturedStep } from '@given-js/core/adapter';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import GivenReporter, { type GivenOptions } from '../src/reporter.ts';
-import { readReport } from '../../../test/golden.ts';
+import { imageProblems, imagesIn, readReport } from '../../../test/golden.ts';
 import { type FakeTest, fakeConfig, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
 import { temp } from './run-playwright.ts';
 
@@ -43,6 +46,21 @@ const refusing = {
   results: [fakeResult({ errors: [{ message: 'GivenError: no step is open.' }] })],
 };
 
+/** An image, and the result of a test whose step names it. */
+function attaching() {
+  const file = join(dir, 'coffee.spec.ts');
+  const body = Buffer.from('a cart');
+  const sha256 = createHash('sha256').update(body).digest('hex');
+  const step: CapturedStep = {
+    phase: 'given',
+    narration: { parts: [{ kind: 'literal', value: 'a cart' }] },
+    children: [],
+    attachments: [{ label: 'Cart', contentType: 'image/png', sha256 }],
+  };
+  const recorded = { steps: [step], unread: [] };
+  return { file, body, sha256, result: fakeResult({}, { file, recorded, mirrored: {} }) };
+}
+
 describe('the reporter', () => {
   test("writes the report beside the config, and leaves printing to Playwright's own", async () => {
     const reporter = reporterOf({ title: 'Coffee', reportUrl: 'https://example.com/report.html' });
@@ -53,6 +71,61 @@ describe('the reporter', () => {
       scenarios: [{ id: 'coffee.spec.ts › Paying' }],
     });
     expect(printed).toEqual([]);
+  });
+
+  test('has the workers stage images in a folder that goes with the run', async () => {
+    const { file, body, sha256, result } = attaching();
+    const reporter = reporterOf();
+    const paying = fakeTest({ title: 'Paying', file, results: [result] });
+    reporter.onBegin(fakeConfig(), fakeSuite(paying));
+    const staging = process.env.GIVEN_STAGING;
+    if (!staging) throw new Error('no folder');
+    // As a worker does.
+    writeFileSync(join(staging, sha256), body);
+    expect(await reporter.onEnd()).toBeUndefined();
+    expect(imageProblems({ report: report(), dir: join(dir, 'report') })).toEqual([]);
+    expect(Object.keys(imagesIn(join(dir, 'report')))).toEqual([`${sha256}.png`]);
+    expect(process.env.GIVEN_STAGING).toBeUndefined();
+    expect(existsSync(staging)).toBe(false);
+  });
+
+  test('removes that folder after a refusal too', async () => {
+    const reporter = reporterOf();
+    const file = join(dir, 'coffee.spec.ts');
+    reporter.onBegin(fakeConfig(), fakeSuite(fakeTest({ title: 'Paying', file, ...refusing })));
+    const staging = process.env.GIVEN_STAGING ?? '';
+    expect(existsSync(staging)).toBe(true);
+    expect(await reporter.onEnd()).toEqual({ status: 'failed' });
+    expect(existsSync(staging)).toBe(false);
+  });
+
+  const shard = { current: 1, total: 2 };
+  const unset = { output: undefined } as unknown as GivenOptions;
+  test.for<[string, Partial<FullConfig>, GivenOptions, string | undefined]>([
+    ['attach images for a blob', { reporter: [['blob', {}]] }, {}, undefined],
+    ["attach images for a shard's blob", { reporter: [['blob', {}]], shard }, unset, undefined],
+    ['drop the images of a shard without a blob', { shard }, {}, 'none'],
+    ['drop the images of a run without an output', {}, unset, 'none'],
+  ])('has the workers %s', async ([, config, options, staging]) => {
+    vi.stubEnv('GIVEN_STAGING', 'left over from another run');
+    const reporter = reporterOf(options);
+    reporter.onBegin(fakeConfig(config), fakeSuite());
+    expect(process.env.GIVEN_STAGING).toBe(staging);
+    await reporter.onEnd();
+    expect(process.env.GIVEN_STAGING).toBeUndefined();
+  });
+
+  test('finds an image that another test of the run holds, as it does for a worker fixture', async () => {
+    const { file, body, sha256, result } = attaching();
+    const names = fakeTest({ title: 'Names it', file, results: [result] });
+    const holds = fakeTest({ title: 'Holds it', file, details: null });
+    const image = { name: `_given-image:${sha256}`, contentType: 'image/png', body };
+    holds.results = [fakeResult({ attachments: [image] })];
+    const reporter = reporterOf();
+    reporter.onBegin(fakeConfig(), fakeSuite(names, holds));
+    expect(await reporter.onEnd()).toBeUndefined();
+    expect(imageProblems({ report: report(), dir: join(dir, 'report') })).toEqual([]);
+    expect(Object.keys(imagesIn(join(dir, 'report')))).toEqual([`${sha256}.png`]);
   });
 
   test('writes nothing for a listing, a shard, an unset output or a run that never began', async () => {

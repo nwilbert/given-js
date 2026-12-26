@@ -134,7 +134,8 @@ a diff.
   (``Given`an order for a ${cupSize} ml cup`;``).
 - **Attach the concrete artifact a step can only describe.** When a step handles a multi-line value
   that its text can only summarize, such as a source document, a config snippet or a rendered
-  result, `attach('label', text)` it to that step. A string attaches as text, anything else as JSON.
+  result, `attach('label', text)` it to that step. A string attaches as text, the bytes
+  of an image as that image, anything else as JSON.
   - **An input document goes on the `Given` that arranges it. An output document goes on the `Then`
     that checks it.** Output is the case people miss most. The assertions only sample the result,
     so the attachment is the only place where a reader sees all of it.
@@ -142,12 +143,15 @@ a diff.
     table already shows the value, or when the artifact is too big to read inline, like a full HTML
     page. The exception is a real before and after: when a step reduces a rich input to a small
     output, attaching the input lets a reader check a claim like "only the first line survives".
+  - **Attach an image of what a reader has to see**, such as a rendered page or a chart: a
+    screenshot shows at a glance what the page's HTML hides.
   - Across a table's cases, an attachment whose content varies becomes a column, headed by its
     label.
   - **Attach content that is the same on every run.** A timestamp or a generated ID shows the
     scenario as changed in every delta report. Use `vi.useFakeTimers()` or a fixed clock, and a
     seeded ID generator. For a value the test can't control, replace the varying part with a fixed
-    placeholder before attaching.
+    placeholder before attaching. An image counts as changed when any byte differs: before a
+    screenshot, freeze the time and turn animations off.
 
 ## Expected errors
 

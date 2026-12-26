@@ -49,7 +49,7 @@ async function endRun(reporter: GivenReporter, modules: TestModule[]) {
     log: (m: string) => logs.push(m),
   };
   const projects = [...new Set(modules.map((m) => m.project))];
-  const config = { root, config: undefined, browser: {} };
+  const config = { root, config: undefined, browser: {}, reporters: [] };
   reporter.onInit({ config, projects, version: '5.1.2', logger } as never);
   await reporter.onTestRunEnd(modules);
   return { errors, warnings, logs };
@@ -298,7 +298,7 @@ describe('the reporter at the edges of a run', () => {
     const reporter = new GivenReporter(options);
     const warnings: string[] = [];
     const logger = { error: () => undefined, warn: (m: string) => warnings.push(m) };
-    const config = { root, config: undefined, browser: {} };
+    const config = { root, config: undefined, browser: {}, reporters: [] };
     reporter.onInit({ config, projects, version: '5.1.2', logger, ...extra } as never);
     return { reporter, warnings };
   }
@@ -506,11 +506,16 @@ describe('the plugin', () => {
       config: { benchmark: { enabled: false }, runner: RUNNER },
       provide: (key: string, value: unknown) => provided.push([key, value]),
     };
-    reporter?.onInit({ config: { root: resolve('vitest-root') }, projects: [project] } as never);
+    reporter?.onInit({
+      config: { root: resolve('vitest-root'), reporters: [] },
+      projects: [project],
+    } as never);
     reporter?.onTestRunStart();
     const file = join(root, 'GLOSSARY.md');
     expect(provided).toEqual([
       ['givenGlossary', { file, unreadable: `glossary file not found: ${file}.` }],
+      // Without an output, no worker needs to hand over an image.
+      ['givenImages', null],
     ]);
   });
 

@@ -22,6 +22,7 @@ import {
   syncGlossaryModule,
 } from '@given-js/core/adapter';
 import type { FullConfig, Reporter, Suite, TestError } from '@playwright/test/reporter';
+import { RunImages } from './images.ts';
 import { SEPARATOR } from './recording.ts';
 import { refusalOf, refusalsIn } from './refusals.ts';
 import { scenarioResults } from './results.ts';
@@ -50,6 +51,7 @@ export default class GivenReporter implements Reporter {
   private readonly merging: boolean;
   private readonly glossary: GlossaryOption | undefined;
   private readonly loadRefusals: string[] = [];
+  private readonly images = new RunImages();
   private run: { config: FullConfig; suite: Suite } | undefined;
 
   constructor(options: GivenOptions & PlaywrightOptions = {}) {
@@ -75,6 +77,7 @@ export default class GivenReporter implements Reporter {
 
   onBegin(config: FullConfig, suite: Suite): void {
     this.run = { config, suite };
+    this.images.start(config, requestedOutput(this.options.output));
     // The test files are loaded, and their titles read.
     forgetFiles();
   }
@@ -85,6 +88,14 @@ export default class GivenReporter implements Reporter {
   }
 
   async onEnd(): Promise<{ status: 'failed' } | undefined> {
+    try {
+      return await this.end();
+    } finally {
+      this.images.end();
+    }
+  }
+
+  private async end(): Promise<{ status: 'failed' } | undefined> {
     // UI mode loads a test file again in this process, also after one that failed to load.
     forgetFiles();
     const root = findProjectRoot(this.configDir);
@@ -140,6 +151,7 @@ export default class GivenReporter implements Reporter {
         separator: SEPARATOR,
         phraseTokens: false,
         internalPaths: [SOURCE_DIR],
+        images: this.images.source(suite.allTests()),
         // Node.js loads the module as TypeScript or JavaScript alike.
         glossary: await loadGlossary(
           this.glossary,

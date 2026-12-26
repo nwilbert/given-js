@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import { validateReport } from '../../../test/validate.ts';
-import { normalized, readReport, runNode } from '../../../test/golden.ts';
+import { imageProblems, imagesIn, normalized, readReport, runNode } from '../../../test/golden.ts';
 import { vitestCli } from './run-vitest.ts';
 
 const fixture = fileURLToPath(new URL('fixtures/shards/', import.meta.url));
@@ -60,6 +60,10 @@ describe('sharded runs', () => {
       expect(validateReport(report)).toEqual([]);
       expect(normalized(report)).toEqual(normalized(readReport(unsharded)));
       expect(report.scenarios.length).toBe(2);
+      Then`the images beside it are the same too`;
+      expect(imageProblems({ report, dir: merged })).toEqual([]);
+      expect(Object.keys(imagesIn(merged))).toHaveLength(3);
+      expect(imagesIn(merged)).toEqual(imagesIn(unsharded));
       Then`the ${Gj['Narration lint'].l} runs on the merged ${Gj.Report.l}`;
       expect(stdout).toContain('Given.js: narration lint');
     },

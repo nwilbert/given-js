@@ -39,9 +39,10 @@ its file.
 `#!ts named('case-id', row)` gives a row a case ID and returns the row. See
 [Parameter tables](../narration/parameter-tables.md).
 
-## `attach(label, content)`
+## `attach(label, content, { contentType })`
 
-Attaches a string as text, anything else as JSON, to the open step. See
+Attaches a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as an image, and anything else as
+JSON, to the open step. `contentType: 'image/svg+xml'` says that a string or bytes hold an SVG. See
 [Attachments](../narration/attachments.md).
 
 ## `fmt(value, format)` and `literal(value)`

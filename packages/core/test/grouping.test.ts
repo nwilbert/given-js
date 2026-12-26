@@ -4,7 +4,7 @@ import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
 import type { TitlePiece } from '../src/capture.ts';
 import { buildReport } from '../src/report/build.ts';
-import type { Scenario } from '../src/schema.ts';
+import type { ImageType, Scenario } from '../src/schema.ts';
 import { validateReport } from '../../../test/validate.ts';
 import {
   cases,
@@ -221,6 +221,50 @@ describe('grouping a test.for', () => {
     expect(scenario.parameters?.cases.map((c) => c.values[1])).toEqual([
       { label: 'brew log', content: 'purge vanilla', content_type: 'text' },
       { label: 'brew log', content: 'purge mocha', content_type: 'text' },
+    ]);
+  });
+
+  test('promotes a varying image to a column and keeps an identical one inline', () => {
+    const image = (label: string, digit: string, contentType: ImageType = 'image/png') => ({
+      label,
+      contentType,
+      sha256: digit.repeat(64),
+    });
+    const scenario = grouped(
+      cases(
+        'Paying $euros',
+        ['1', '2'].map((euros) => ({
+          cells: { euros },
+          steps: [
+            step('then', [literal('the cart shows it')], {
+              attachments: [
+                image('Cart', euros),
+                image('Logo', 'a'),
+                image('Icon', 'b', euros === '1' ? 'image/svg+xml' : 'image/webp'),
+              ],
+            }),
+          ],
+        })),
+      ),
+    );
+    const file = (digit: string, extension: string) => ({
+      path: `report.json.attachments/${digit.repeat(64)}.${extension}`,
+      sha256: digit.repeat(64),
+    });
+    expect(scenario.steps[0]?.attachments).toEqual([
+      { label: 'Cart', content_type: 'image/png', column_id: 'attachment:0' },
+      { label: 'Logo', content_type: 'image/png', ...file('a', 'png') },
+      { label: 'Icon', content_type: 'image/svg+xml', column_id: 'attachment:1' },
+    ]);
+    expect(scenario.parameters?.cases.map((c) => c.values.slice(1))).toEqual([
+      [
+        { label: 'Cart', content_type: 'image/png', ...file('1', 'png') },
+        { label: 'Icon', content_type: 'image/svg+xml', ...file('b', 'svg') },
+      ],
+      [
+        { label: 'Cart', content_type: 'image/png', ...file('2', 'png') },
+        { label: 'Icon', content_type: 'image/webp', ...file('b', 'webp') },
+      ],
     ]);
   });
 

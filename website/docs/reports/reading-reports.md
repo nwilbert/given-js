@@ -8,8 +8,10 @@ Given.js writes the same report pytest-given's own suites write, so everything p
 with a report works on it. pytest-given's documentation covers each form:
 
 - **[HTML report](https://nwilbert.github.io/pytest-given/latest/html-report/):** one
-  self-contained file with every scenario, its steps and parameter table, filters by tag, status and
-  glossary term, and the Glossary tab. Open it locally or attach it to a CI run.
+  file with every scenario, its steps and parameter table, filters by tag, status and glossary term,
+  and the Glossary tab. Open it locally or attach it to a CI run. The
+  [images](../narration/attachments.md#where-images-are-stored) a scenario attaches lie in a folder
+  beside it, unless you render it with `--embed-attachments`.
 - **[Markdown report](https://nwilbert.github.io/pytest-given/latest/markdown-report/):** the same
   run as text, for pull request diffs and for agents.
 - **[Delta report](https://nwilbert.github.io/pytest-given/latest/delta-report/):** the scenarios

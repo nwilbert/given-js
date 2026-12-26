@@ -18,6 +18,9 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `unresolved-definition-ref` and `dead-term`.
 - `@given-js/vitest` and `@given-js/playwright` export the types `Format`, what `fmt(…)` takes as its
   format, and `Declare`, a function that declares a code glossary's term.
+- `attach` takes a PNG, JPEG, GIF or WebP image as bytes, and an SVG with
+  `{ contentType: 'image/svg+xml' }`, which the report keeps in `report.json.attachments/` beside
+  `report.json`, and which pytest-given 0.8.0 and later render.
 
 ### Changed
 
@@ -30,6 +33,11 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 - Given.js runs its locked pytest-given from wheels only, so on a platform without a wheel for one
   of its dependencies, uv stops with an error instead of building it.
 - An unknown format in `GIVEN_FORMATS` is a warning that names it.
+- **Breaking.** The `given` command runs pytest-given 0.8.0, whose `delta` writes
+  `given-report/delta.json` instead of `given-report/delta-data.json`: update scripts that name the
+  old path.
+- `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
+  `{}`.
 
 ### Fixed
 

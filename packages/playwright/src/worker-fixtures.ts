@@ -2,6 +2,7 @@
 // given steps are recorded there alone. pytest-given grafts a wider-scoped fixture's steps into every
 // test that uses it, and so does the reporter, with what each test uses read from the source.
 import {
+  allSteps,
   type CapturedStep,
   type FixtureDefinition,
   readFixtures,
@@ -314,9 +315,7 @@ function setupsIn(
   const recording = result && recordingOf(result);
   const steps = recording?.recorded?.steps ?? [];
   // In the order Playwright's step tree lists their mirrors: as recorded, the hooks' first.
-  const recorded = steps.flatMap(function inOrder(step): CapturedStep[] {
-    return [step, ...step.children.flatMap(inOrder)];
-  });
+  const recorded = allSteps(steps);
   const mirrored = recording?.mirrored ?? {};
   const visit = (step: TestStep, around: string | null): void => {
     const fixture = step.category === 'fixture' ? nameOf(step) : around;

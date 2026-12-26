@@ -14,7 +14,7 @@ exclude-newer-span = "P7D"
 pytest-given = false
 
 [manifest]
-requirements = [{ name = "pytest-given", specifier = "==0.7.2" }]
+requirements = [{ name = "pytest-given", specifier = "==0.8.0" }]
 
 [[package]]
 name = "annotated-types"
@@ -286,7 +286,7 @@ wheels = [
 
 [[package]]
 name = "pytest-given"
-version = "0.7.2"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -296,9 +296,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/07/9c7064095375693d906a4eef12a41664b60cb3df78f9f50376afbdf9d2bb/pytest_given-0.7.2.tar.gz", hash = "sha256:9449975cef063409ee00c799199787fe6cdea8a87d5aceeafb7926546e619f29", size = 887558, upload-time = "2026-12-12T14:57:55.036Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6c/26/ed8c302a51d573256721ed550ed8db42c613e239262956a262fcbc25db74/pytest_given-0.8.0.tar.gz", hash = "sha256:7d2e1ae8926a0fd04c9c3334eccf407c524548fd7d2e5adcb762085d5918876a", size = 939682, upload-time = "2026-12-26T13:01:22.419Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/47/470c47358920a327b301a2c251c221c6249576206732d45d417cf741b200/pytest_given-0.7.2-py3-none-any.whl", hash = "sha256:9b4468a30c07a5e4a750f0248375ffa84032c339e51cf53863071797d8966e83", size = 493669, upload-time = "2026-12-12T14:57:53.531Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/89/f358f4451c7b45fbdf32ac8c72a13166522c9a2596f283bb83520441f1ff/pytest_given-0.8.0-py3-none-any.whl", hash = "sha256:0e239a7dc7182e1fed2efa61736280fe82653ab9e1a9a6267be88fbb2a12d194", size = 513442, upload-time = "2026-12-26T13:01:20.892Z" },
 ]
 
 [[package]]

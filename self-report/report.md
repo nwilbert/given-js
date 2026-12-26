@@ -164,6 +164,21 @@
 - **then** the when «step» holds the «attachment», as JSON
 - **then** the then «step» shows 2 as a value of its own, between its texts
 
+## ✓ An attached image lands in a folder beside the report, which names it by path and hash
+`packages/core/test/report-images.test.ts > An attached image lands in a folder beside the report, which names it by path and hash`
+
+- **given** a «scenario» whose «step» carries an image as an «attachment»
+- **when** the «report» is published
+- **then** the «attachment» names the image's file and its SHA-256
+- **then** the file holds the image
+
+## ✓ Writing a report again removes the images it no longer names, and no other file
+`packages/core/test/report-images.test.ts > Writing a report again removes the images it no longer names, and no other file`
+
+- **given** a «report» with an image, in whose folder someone keeps files of their own
+- **when** the next run attaches another image instead
+- **then** the folder holds the new image, and the files that are no image of a «report»
+
 ## ✓ `GIVEN_OUTPUT` moves the report of one run away from the configured output
 `packages/core/test/report-metadata.test.ts > requestedOutput > `GIVEN_OUTPUT` moves the report of one run away from the configured output`
 
@@ -287,6 +302,16 @@
 - **when** `playwright merge-reports` merges their blobs
 - **then** it writes the «report» an unsharded run of the suite writes
 
+## ✓ Images reach the report of merged Playwright shards as they reach that of one run
+`packages/playwright/test/e2e.test.ts > shards > Images reach the report of merged Playwright shards as they reach that of one run`
+
+- **given** a suite whose tests attach images, one of them in a fixture set up once per «worker»
+- **given** two «shards» of it, each writing a blob
+- **when** `playwright merge-reports` merges the blobs
+- **then** the «report» and the images beside it are those of an unsharded run
+- **then** each test that uses the fixture shows its image
+- **then** a retried test shows the image of its last attempt alone
+
 ## ✓ An error finding fails the Playwright run, and a merge by throwing
 `packages/playwright/test/reporter.test.ts > the narration lint > An error finding fails the Playwright run, and a merge by throwing`
 
@@ -324,6 +349,14 @@
 - **given** a Vitest config whose «plugin» generates «term handles» from a «Markdown glossary»
 - **when** the «given command» runs as `given glossary`
 - **then** it writes the module, with a «term handle» for each «term»
+
+## ✓ Attaching bytes that are no image fails the run, even one that writes no report
+`packages/vitest/test/images.test.ts > a run that attaches images > Attaching bytes that are no image fails the run, even one that writes no report`
+
+- **given** a «scenario» that attaches the bytes of a text, and a «reporter» without an output
+- **when** Vitest runs it
+- **then** the run fails
+- **then** the message names the «attachment» and says what to pass instead
 
 ## ✓ A step that names a term the Markdown glossary lacks fails
 `packages/vitest/test/markdown-glossary.test.ts > a Markdown glossary > A step that names a term the Markdown glossary lacks fails`
@@ -409,4 +442,5 @@
 - **given** a suite of two «scenarios» run as two «shards», each writing a blob
 - **when** `vitest --merge-reports` merges the blobs
 - **then** it writes the «report» an unsharded run of the suite writes
+- **then** the images beside it are the same too
 - **then** the «narration lint» runs on the merged «report»

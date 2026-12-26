@@ -211,7 +211,7 @@ function newStep(phase: Phase, narration: CapturedNarration, site: CallSite | nu
   return step;
 }
 
-function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+export function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
     (typeof value === 'object' || typeof value === 'function') &&
     value !== null &&

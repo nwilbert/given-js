@@ -29,3 +29,8 @@ vitest run --project unit --shard=1/2 --reporter=blob --outputFile=blobs/unit-1.
 vitest run --project unit --shard=2/2 --reporter=blob --outputFile=blobs/unit-2.json
 vitest run --merge-reports blobs --project unit    # writes reports/given/unit/report.json
 ```
+
+A blob also carries the [images](../narration/attachments.md#images) its tests attach. Vitest writes
+it as one string, which holds about 400 MB of images; beyond that, the shard fails with
+`Invalid string length`. Split the run into more shards, or attach smaller images, such as JPEGs. A run
+without the blob reporter has no such limit.

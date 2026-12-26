@@ -7,7 +7,7 @@ description: Use when building or reading a delta report of a Given.js suite —
 
 A **delta report** lists the scenarios and glossary terms added, removed or changed between two report
 JSONs, _before_ and _after_. `npx given delta <before.json> <after.json>` writes
-`given-report/delta-data.json` and `given-report/delta.html`, or only what `--json <path>` and
+`given-report/delta.json` and `given-report/delta.html`, or only what `--json <path>` and
 `--html <path>` name. Given one delta JSON, it re-renders its HTML. It exits 0 whether or not anything
 changed, and 2 when it can't build the delta.
 
@@ -25,7 +25,9 @@ whose delta lists no change. Pass `--title` in words the release's stakeholders 
 **For a pull request:** _after_ is the merge commit that a GitHub `pull_request` run checks out, and
 _before_ is its first parent, `HEAD^1`, which a shallow checkout lacks. The base branch's tip instead
 would list its newer changes in reverse. Pass
-`--before-label <base branch> --after-label "#<number>"`.
+`--before-label <base branch> --after-label "#<number>"`. A report's images are files beside it: take the
+before report with its `report.json.attachments/` folder, not the JSON alone, and pass
+`--embed-attachments` where only the delta's HTML is uploaded.
 
 ## Getting the two reports
 
@@ -56,7 +58,7 @@ JSON, each of `.scenarios[]` and `.glossary.terms[]` has a `change` (`added`, `r
 and its `before` and `after` sides, and a scenario lists what changed in `changed_in`:
 
 ```bash
-jq -r '.scenarios[] | [.change, (.changed_in | join(",")), (.after // .before).narration.text] | @tsv' given-report/delta-data.json
+jq -r '.scenarios[] | [.change, (.changed_in | join(",")), (.after // .before).narration.text] | @tsv' given-report/delta.json
 ```
 
 A scenario changes in its title, steps, tags, status or reason, parameters or attachments, never in
@@ -119,7 +121,9 @@ commits a squash merge drops, and fill it in at the release.
 ## Values that differ on every run
 
 A scenario that shows as changed in every delta holds a per-run value, such as a timestamp or a
-generated ID, in a step, cell or attachment. The fixes are in the authoring skill's
+generated ID, in a step, cell or attachment. An image compares byte for byte, so a clock, an animation
+or another platform's font rendering is such a value: freeze the time, turn animations off and compare
+reports from one platform. The other fixes are in the authoring skill's
 [scenarios.md](../given-js-authoring/references/scenarios.md), under "Arrangement".
 
 _These files ship in the `@given-js/vitest` and `@given-js/playwright` packages alike: change them

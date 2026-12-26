@@ -64,7 +64,7 @@ npx given report reports/given/report.json -o reports/given/report.md
 ```
 
 The extension after `-o` picks the format. The HTML report is one file you can open directly in a
-browser. With `formats: ['html']` in the
+browser, with a folder beside it once a test [attaches images](./narration/attachments.md#images). With `formats: ['html']` in the
 plugin's options, or `GIVEN_FORMATS=html,md`, the plugin renders it next to `report.json` itself,
 through uv too.
 [Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a

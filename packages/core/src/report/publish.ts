@@ -1,10 +1,12 @@
 import type { ScenarioResult } from '../capture.ts';
 import type { GlossaryOption } from '../glossary/option.ts';
+import type { ImageSource } from '../images.ts';
 import type { LintFinding } from '../lint/catalog.ts';
 import { lintEnabled, type LintOption } from '../lint/config.ts';
 import { narrationFacts } from '../lint/facts.ts';
 import { lintReport } from '../lint/lint.ts';
 import { type BuildContext, buildReport } from './build.ts';
+import { pruneImages, storeImages } from './images.ts';
 import { collectMetadata, type NamedVersion } from './metadata.ts';
 import { pytestGivenCommand } from './pytest-given.ts';
 import { renderFormats, type ReportFormat, requestedFormats } from './render.ts';
@@ -38,6 +40,8 @@ export interface ReportedRun extends Pick<
   testFiles: string[];
   runner: NamedVersion;
   recorder: NamedVersion;
+  /** The images the run recorded, asked for only when the report is written. */
+  images: ImageSource;
 }
 
 /**
@@ -53,7 +57,7 @@ export async function publishReport(
   warn: (message: string) => void,
 ): Promise<{ path: string | null; lint: LintFinding[] | null }> {
   const formats = requestedFormats(options.formats, warn);
-  const { root, testFiles, runner, recorder, ...names } = run;
+  const { root, testFiles, runner, recorder, images, ...names } = run;
   const { report, warnings } = buildReport(results, {
     ...names,
     ...collectMetadata(root, testFiles, { runner, recorder }),
@@ -67,7 +71,9 @@ export async function publishReport(
     ? lintReport(report, narrationFacts(report, root), options.lint, run.separator)
     : null;
   if (dir === null) return { path: null, lint };
+  storeImages(report, dir, images);
   const path = writeReport(report, dir);
+  pruneImages(report, dir);
   for (const warning of await renderFormats(path, formats, pytestGivenCommand())) warn(warning);
   return { path, lint };
 }

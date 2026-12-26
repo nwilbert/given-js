@@ -13,7 +13,7 @@ It needs nothing new from pytest-given: its reports are report schema v1.
 ## Non-goals
 
 - Screenshots in the report. They wait for
-  [image attachments](proposed/2026-12-10-typescript-image-attachments-design.md), which come to every
+  [image attachments](2026-12-10-typescript-image-attachments-design.md), which come to every
   adapter at once. Playwright's own HTML report keeps showing the screenshots a test takes.
 - Playwright's videos and traces in the report.
 - Playwright's component testing.

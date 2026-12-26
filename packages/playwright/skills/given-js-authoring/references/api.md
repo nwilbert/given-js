@@ -12,14 +12,24 @@
 | `scenario`              | `scenario({ tags, groupCases })` returns test options marking a test as a scenario. Spread to combine: `{ ...scenario(), timeout: 10_000 }`. Call it in each test's own options: one no test call takes, such as one bound to a variable, fails its file. |
 | `cases`                 | `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.                                                                                                                                                                   |
 | `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                                                                 |
-| `attach`                | `attach(label, content)` attaches a string as text, anything else as JSON, to the open step.                                                                                                                                                              |
+| `attach`                | `attach(label, content, { contentType })` attaches to the open step: a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as an image, anything else as JSON. See below.                                                                           |
 | `fmt`                   | `fmt(value, options \| (value) => string)` renders a substitution with `Intl` options or a function.                                                                                                                                                      |
 | `literal`               | `literal(value)` shows a substitution's exact characters, quotes included.                                                                                                                                                                                |
 | `term`                  | `term('Name')` is a hand-written handle for a glossary term.                                                                                                                                                                                              |
 | `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                                                                    |
 
+An image attached with `attach`:
+
+- is a PNG, JPEG, GIF or WebP, told by its bytes. `{ contentType: 'image/svg+xml' }` says that a string
+  or bytes hold an SVG. Any other bytes and an empty SVG throw.
+- is never a path or a promise. Pass `readFileSync(path)`, `await page.screenshot()` or
+  `await blob.arrayBuffer()`. A promise and a `Blob` throw.
+- is a file in `report.json.attachments/` beside `report.json`, so move the two together.
+  `npx given report … --embed-attachments` puts the images into the HTML instead. A committed report
+  needs `**/*.attachments/** -text` in `.gitattributes`, or Git may break an SVG's hash.
+
 Types: `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`,
-`CodeGlossary`, `GlossarySection`, `Declare`, `Format`, `Formatted`, `Literal`.
+`CodeGlossary`, `GlossarySection`, `Declare`, `Format`, `Formatted`, `Literal`, `ImageType`.
 
 ## Under Playwright
 

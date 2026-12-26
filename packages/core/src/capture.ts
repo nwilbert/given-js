@@ -1,7 +1,8 @@
 // What an adapter hands Core: what a worker records and hands its reporter through the runner's
 // task metadata, and each scenario test's result after the run. The recording must stay
 // JSON-serializable and never leaves the run, so it carries no version.
-import type { Phase, Phrases, Status } from './schema.ts';
+import type { ImageName } from './images.ts';
+import type { ContentType, Phase, Phrases, Status } from './schema.ts';
 
 export type CapturedPart =
   | { kind: 'literal'; value: string }
@@ -72,11 +73,9 @@ export function stepTitle(phase: Phase, narration: CapturedNarration): string {
   return `${tagOf(phase)} ${narrationText(narration)}`;
 }
 
-export interface CapturedAttachment {
-  label: string;
-  content: string;
-  contentType: 'text' | 'json';
-}
+/** Text or JSON, or an image by its hash: the adapter carries its bytes beside the recording. */
+export type CapturedAttachment =
+  { label: string; content: string; contentType: ContentType } | ({ label: string } & ImageName);
 
 export interface CapturedStep {
   phase: Phase;

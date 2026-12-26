@@ -25,5 +25,6 @@ JavaScript and Vitest differ:
 | `pytest-given skills install`                              | `npx given skills install`                                          | [The `given` command](./given-command.md)                                          |
 | `--given-lint`, `given_lint_rules`, `given_lint_ignore`    | `GIVEN_LINT`, the `lint` option's `rules` and `ignore`              | [Narration lint](./narration-lint.md)                                              |
 
-Not in Given.js yet: domain stories and pins, the narration lint's rules that read a step's code,
-and image attachments.
+For an image, `attach` takes bytes but no path: pass `readFileSync(path)`.
+
+Not in Given.js yet: domain stories and pins, and the narration lint's rules that read a step's code.

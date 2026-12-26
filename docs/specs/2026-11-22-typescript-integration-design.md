@@ -61,7 +61,7 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
   tests in a browser, where source reading cannot read the test file. The others are later
   adapters.
 - Image attachments. They wait for pytest-given's, and
-  [Image Attachments](proposed/2026-12-10-typescript-image-attachments-design.md) holds them for
+  [Image Attachments](2026-12-10-typescript-image-attachments-design.md) holds them for
   later.
 - Concurrent scenarios within one worker (`test.concurrent`, `describe.concurrent`), and step
   lines in concurrent branches of one test. See
@@ -344,7 +344,7 @@ expect(() => machine.buy()).toThrow('sold out');
 
 **`attach(label, content)`** attaches to the open step. A `string` is stored as text,
 and anything else as `json` through `JSON.stringify`, except a `Uint8Array` or a `Buffer`, which
-raises until [image attachments](proposed/2026-12-10-typescript-image-attachments-design.md) land. Called with no step open, `attach`
+raises until [image attachments](2026-12-10-typescript-image-attachments-design.md) land. Called with no step open, `attach`
 raises.
 
 **Plain strings.** `When('I buy a coffee');` takes a string, exactly Python's plain string. A

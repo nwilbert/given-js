@@ -104,7 +104,8 @@ constant or helper the test uses may be elsewhere too, so read around before you
   like arrangement while its code also performs the action, which then appears nowhere in the
   report.
 - **Attachments:** content that differs on every run, such as a timestamp or a generated ID, shows
-  the scenario as changed in every delta report. The fixes are in the authoring skill's
+  the scenario as changed in every delta report. So does a screenshot that shows a clock or an
+  animation, since images compare byte for byte. The fixes are in the authoring skill's
   [scenarios.md](../given-js-authoring/references/scenarios.md).
 - **Vocabulary:** each referenced term should show up in the names of the step's code: in the
   statements after it, and in the names of the code they call directly. A natural-language term over

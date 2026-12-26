@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { CapturedAttachment, CapturedPart, CapturedStep } from '../src/capture.ts';
 import type { ScenarioResult } from '../src/capture.ts';
 import type { BuildContext } from '../src/report/build.ts';
+import type { ReportedRun } from '../src/report/publish.ts';
 import type { Phase, Status } from '../src/schema.ts';
 import { withPlaceholders } from '../src/title-tokens.ts';
 
@@ -22,6 +23,23 @@ export const context: BuildContext = {
   separator: ' > ',
   phraseTokens: true,
 };
+
+/** The Vitest run `results` come from, which hands over `images`. */
+export function reportedRun(
+  results: ScenarioResult[],
+  images: ReportedRun['images'] = () => undefined,
+): ReportedRun {
+  return {
+    root,
+    testFiles: results.map((result) => result.file),
+    runner: { name: 'vitest', version: '5.1.2' },
+    recorder: { name: '@given-js/vitest', version: '0.0.0' },
+    separator: ' > ',
+    phraseTokens: true,
+    internalPaths: [],
+    images,
+  };
+}
 
 export function literal(value: string): CapturedPart {
   return { kind: 'literal', value };

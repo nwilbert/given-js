@@ -11,3 +11,8 @@ export const REPORT_SCHEMA_URL =
 export function scenarioName(scenario: Scenario): string {
   return scenario.case_identity?.node_id ?? scenario.id;
 }
+
+/** Every step, reported or captured, depth-first. */
+export function allSteps<S extends { children: S[] }>(steps: S[]): S[] {
+  return steps.flatMap((step) => [step, ...allSteps(step.children)]);
+}

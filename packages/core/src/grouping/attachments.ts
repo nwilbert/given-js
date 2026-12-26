@@ -1,7 +1,8 @@
 // A step's attachments, any whose payload varies promoted to a column. A port of pytest-given's
 // grouping/attachments.py: paired by label, then by occurrence among one label's attachments.
 import type { CapturedAttachment, CapturedStep } from '../capture.ts';
-import type { Attachment, StepAttachment } from '../schema.ts';
+import { storedPath } from '../images.ts';
+import type { Attachment, FileAttachment, StepAttachment } from '../schema.ts';
 import type { ColumnBuilder } from './columns.ts';
 import type { StepPath } from './context.ts';
 
@@ -35,7 +36,11 @@ export function byLabel(step: CapturedStep | undefined): ByLabel {
   return out;
 }
 
-export function toAttachment(a: CapturedAttachment): Attachment {
+export function toAttachment(a: CapturedAttachment): Attachment | FileAttachment {
+  if ('sha256' in a) {
+    const { label, contentType, sha256 } = a;
+    return { label, content_type: contentType, path: storedPath(a), sha256 };
+  }
   return { label: a.label, content: a.content, content_type: a.contentType };
 }
 
@@ -50,11 +55,16 @@ function promoteOccurrence(
   );
   const same = [...theirs.values()].every(
     (other) =>
-      other?.content === attachment.content && other.contentType === attachment.contentType,
+      other?.contentType === attachment.contentType && payload(other) === payload(attachment),
   );
   if (same) return toAttachment(attachment);
   const column = attachmentColumn(builder, attachment.label, theirs);
   return { label: column.name, content_type: attachment.contentType, column_id: column.id };
+}
+
+/** What tells one attachment from another of its type. */
+function payload(a: CapturedAttachment): string {
+  return 'sha256' in a ? a.sha256 : a.content;
 }
 
 /** Occurrences past the baseline's own count: a column each, no badge on the grouped step. */

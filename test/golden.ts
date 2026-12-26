@@ -1,13 +1,19 @@
 // Runs the examples under any runner, and holds their reports to the committed ones. Like the rest
 // of this folder, it is for the tests of several packages.
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect } from 'vitest';
-import type { ErrorInfo, Report } from '../packages/core/src/schema.ts';
+import {
+  allSteps,
+  type ErrorInfo,
+  type FileAttachment,
+  type Report,
+} from '../packages/core/src/schema.ts';
 import { validateReport } from './validate.ts';
 
 export const repo = fileURLToPath(new URL('../', import.meta.url));
@@ -63,6 +69,41 @@ export async function runForReport(
 
 export function readReport(dir: string): Report {
   return JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')) as Report;
+}
+
+/** A report as read from the directory it was written into, which holds its images too. */
+export interface Written {
+  report: Report;
+  dir: string;
+}
+
+/** The files in the report's folder of images, by name, their bytes in base64. */
+export function imagesIn(dir: string): Record<string, string> {
+  const folder = join(dir, 'report.json.attachments');
+  const names = existsSync(folder) ? readdirSync(folder).sort() : [];
+  return Object.fromEntries(
+    names.map((name) => [name, readFileSync(join(folder, name), 'base64')]),
+  );
+}
+
+/** Each image the report names whose file is missing or does not match its hash. */
+export function imageProblems({ report, dir }: Written): string[] {
+  return imageAttachments(report).flatMap(({ label, path, sha256 }) => {
+    const file = join(dir, path);
+    if (!existsSync(file)) return [`${label}: ${path} is missing`];
+    const found = createHash('sha256').update(readFileSync(file)).digest('hex');
+    return found === sha256 ? [] : [`${label}: ${path} has the hash ${found}`];
+  });
+}
+
+/** Each image of the report's steps and parameter tables, as often as it shows. */
+export function imageAttachments(report: Report): FileAttachment[] {
+  return report.scenarios
+    .flatMap(({ steps, parameters }) => [
+      ...allSteps(steps).flatMap((step) => step.attachments),
+      ...(parameters?.cases.flatMap((c) => c.values) ?? []),
+    ])
+    .filter((a) => typeof a === 'object' && a !== null && 'sha256' in a);
 }
 
 export function writeJson(path: string, value: unknown): void {

@@ -34,7 +34,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Step tree | What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**. |
 | Block | A `describe` block, or a test file at its top level, as the **recorder** sees it: the scope of its `beforeAll` hooks' **shared steps**. |
 | Tag | A free-form label on a **scenario**, from `scenario({ tags })`. A `/` nests it: `ticket/ABC-123` sits under `ticket`. |
-| Attachment | A labeled piece of text or JSON bound to the **step** being recorded, from `attach(label, content)`. |
+| Attachment | A labeled piece of text, JSON or an image bound to the **step** being recorded, from `attach(label, content)`. An image lives in a file beside the **report**, which names it. |
 
 ## Parameterization
 

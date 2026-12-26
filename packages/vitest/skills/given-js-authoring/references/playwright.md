@@ -118,5 +118,6 @@ Each step also shows in Playwright's own HTML report, trace viewer and UI mode, 
 
 The last attempt of a retried test; the first failed repeat of `--repeat-each`, or else the first;
 `test.fail` as an expected failure; `test.skip` and `test.fixme` as skipped, with their reason; a
-test that never started as skipped, `did not run`. Screenshots, videos and traces stay in
-Playwright's own report.
+test that never started as skipped, `did not run`. The screenshots, videos and traces
+Playwright takes itself stay in its own report. To show one here, attach it:
+`attach('Page', await page.screenshot())`. Without the `await`, it throws.
