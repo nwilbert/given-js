@@ -155,6 +155,11 @@ pytest-given's decisions carry over, in TypeScript's terms:
   it attaches. A step line followed directly by the next one is empty, as the authoring skill says,
   also where both are a `Given`. An empty `Then` has no check either, so `then-without-check` reports
   it too, as in pytest-given.
+
+  A `Given` that names one of the test's row keys needs no code, since the row arranges the value:
+  ``Given`an order for a ${cupSize} ml cup`;`` is how the authoring skill surfaces one.
+  `unused-interpolation` leaves such a step alone too. It is the counterpart of pytest-given's
+  `Annotated` given, which has no body for its lint to read.
 - **`unused-interpolation`** reads a substitution that is a bare name, or a bare name inside `fmt`
   or `literal`, whose expression the recorder records as that name. A phrase's test is a bare name
   too. Other expressions are skipped, as in pytest-given, and so is a name declared outside any
@@ -219,19 +224,9 @@ use ESLint's `RuleTester`, each rule with and without type information. This rep
 config uses the `recommended` config, on the narrated tests and on the examples, the JavaScript one
 without types, which are the test against false reports.
 
-A prototype of the first table's rules, run over them for this spec, found eight steps without code
-that the first phase has to settle:
-
-- Three narrated tests write two steps in a row, or put a step's arrangement elsewhere
-  (`command.test.ts` twice, `reporter.test.ts` of the Playwright adapter). Their steps are merged or
-  moved.
-- `coffeeshop` surfaces a row's value in a `Given` with no code, in both languages, and the coffee
-  kiosk's retried scenario has a `When` with none. They are rewritten, with their golden reports.
-- `coffeeshop`'s skipped scenario has a `Then` that never runs, in both languages. It keeps it, with
-  an `eslint-disable` comment.
-
-It also found `isMobile` in the kiosk's `When`, a fixture that the step's code depends on without
-naming it, which a comment silences too.
+A prototype of the first table's rules, run over them for this spec, left two places for a comment that
+silences the rule: `coffeeshop`'s skipped scenario, whose `Then` never runs, in both languages, and
+`isMobile` in the coffee kiosk's `When`, a fixture that the step's code depends on without naming it.
 
 `test:packed` packs the plugin and lints an example with it. The release workflow publishes it with
 the other packages under their one version, after the one-time setup
