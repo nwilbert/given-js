@@ -71,7 +71,8 @@ closed before this design (see [What this asked of the schema](#what-this-asked-
 - Gherkin feature files.
 - Node.js below 22.
 - The narration lint, its runtime rules and an ESLint plugin alike. The
-  [TypeScript narration lint](proposed/2026-11-27-typescript-lint-design.md) holds its design for later.
+  [narration lint](2026-11-27-typescript-lint-design.md) and the
+  [ESLint plugin](proposed/2026-11-27-typescript-eslint-plugin-design.md) have designs of their own.
 
 **Anti-goals**
 
@@ -287,8 +288,9 @@ substitutions, that the enclosing `test` or `test.for` call takes first. A `$nam
 the run, with the grouping refusals. A `test.for` scenario whose title cannot be read, because it
 is neither of those or the source is unreadable, reports one per-case scenario per row, with a
 warning. The type checker
-does not see into a title, so the [narration lint](proposed/2026-11-27-typescript-lint-design.md)'s ESLint
-rules check its placeholders and term tokens before a run.
+does not see into a title, so the
+[ESLint plugin](proposed/2026-11-27-typescript-eslint-plugin-design.md)'s rules check its
+placeholders and term tokens before a run.
 
 ### Steps
 
@@ -353,7 +355,8 @@ template without substitutions needs no such call, as ``When`I buy a coffee`;`` 
 **Lint configuration.** typescript-eslint's `no-unused-expressions`, part of its `recommended`
 configs, reports a tagged template standing as a statement of its own unless the rule's
 `allowTaggedTemplates` option is on. A project that uses the rule turns that option on, which the
-[narration lint](proposed/2026-11-27-typescript-lint-design.md)'s `recommended` config does once it lands.
+[ESLint plugin](proposed/2026-11-27-typescript-eslint-plugin-design.md)'s `recommended` config does
+once it lands.
 A plain-string step is a call, which the rule allows.
 
 ### Step text: tagged templates
@@ -974,7 +977,7 @@ and `--check` reports drift, as pytest-given's `skills install` does:
   `When.helper`, `Pg`. It also states the rule the spellings serve: removing Given.js from a test
   is deleting lines.
 - **Reviewing** keeps pytest-given's rubrics for judging step text against each step's code and drops
-  its tooling. It has no lint to run until the [narration lint](proposed/2026-11-27-typescript-lint-design.md)
+  its tooling. It has no lint to run until the [narration lint](2026-11-27-typescript-lint-design.md)
   lands, and no source view to read beside the narration: pytest-given's `--given-md-source` reads a
   Python test function and exists only in the plugin, so a reviewer opens the test file at each
   scenario's `source`.
@@ -1052,7 +1055,7 @@ project would have two sets that disagree on the runner.
   the recorder parses with a parser of its own.
 - **Steps as statements meet lint configs.** typescript-eslint's `recommended` configs report a
   tagged template standing alone, so every project using them sets `allowTaggedTemplates` until the
-  narration lint's `recommended` config does it (see [Steps](#steps)).
+  ESLint plugin's `recommended` config does it (see [Steps](#steps)).
 - **Runner churn.** Vitest has changed its reporter API in recent majors, and its `TestRunner`
   export too, which earlier majors named `VitestTestRunner` under `vitest/runners`. The adapter
   keeps Vitest-specific code to its runner and reporter, and the runner overrides only hooks the

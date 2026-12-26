@@ -103,5 +103,5 @@ As pytest-given's:
 
 - A delta of the examples, or of a release against the one before, as pytest-given keeps for its
   releases.
-- The narration lint, once Given.js has one
-  ([proposed](proposed/2026-11-27-typescript-lint-design.md)), as a gate on the self-report.
+- The narration lint as a gate on the self-report. It came with the lint's
+  [runtime rules](2026-11-27-typescript-lint-design.md).

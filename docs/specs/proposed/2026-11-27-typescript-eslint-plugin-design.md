@@ -1,71 +1,17 @@
-# TypeScript Narration Lint — Design Spec
+# TypeScript ESLint Plugin — Design Spec
 
 ## Goal
 
-Bring pytest-given's [narration lint](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-07-05-narration-lint-design.md)
-to Given.js, under both adapters. It has two halves, as in pytest-given: the runtime rules, which
-read the built report and run in Core when the report is built, and the rules that read a step's
-code, which become an ESLint plugin, `@given-js/eslint-plugin`. The plugin's rules read
-`@given-js/<rule>`, as ESLint names a scoped plugin's rules.
+Bring the rules of pytest-given's [narration lint](https://github.com/nwilbert/pytest-given/blob/main/docs/specs/2026-07-05-narration-lint-design.md)
+that read a step's code to Given.js, under both adapters, as an ESLint plugin,
+`@given-js/eslint-plugin`. The plugin's rules read `@given-js/<rule>`, as ESLint names a scoped
+plugin's rules.
 
-pytest-given runs every rule at the end of the test run, on the steps that ran, so it never has to
-tell a step from other code without running it. TypeScript's tooling turns that around: the type
-checker knows a step by its type, and an ESLint rule reports in the editor, before any run. So the
-rules that read code read it statically, and the runtime keeps only what needs the report.
+They read the code statically, so a finding shows in the editor, before any run. The rules that need
+the built report run in Core, and the [narration lint](../2026-11-27-typescript-lint-design.md) spec
+holds them, with the reason for the split.
 
-## The runtime rules
-
-`missing-phase`, `tag-shadows-term`, `avoided-word`, `unresolved-definition-ref` and the opt-in
-`dead-term`, with pytest-given's names, defaults and messages in TypeScript spellings. An `ignore`
-entry that matches nothing is a `stale-ignore` finding, always an error.
-
-**Configuration.** Each adapter takes a `lint` option, in the Vite plugin's options under Vitest
-and in the reporter's under Playwright, which mirrors the `given_lint*` settings:
-
-```ts
-given({
-  lint: {
-    enabled: true,
-    rules: { 'missing-phase': 'error', 'dead-term': 'warn' },
-    ignore: ['missing-phase: test/kiosk.test.ts > refunds > *', 'dead-term: legacy-*'],
-  },
-});
-```
-
-- **`enabled`** is the switch, off by default, as `given_lint` is. `GIVEN_LINT=true` or
-  `GIVEN_LINT=false` sets it for one run over the option, as `--given-lint` and `--no-given-lint`
-  do, and as `GIVEN_OUTPUT` sets the output. Core resolves both, as it resolves the other settings
-  that mean the same in every adapter.
-- **`rules`** maps a rule to `off`, `warn` or `error`, as `given_lint_rules` does with its
-  `rule-id=level` entries. An unknown rule or level fails the run before any test runs.
-- **`ignore`** holds globs, each optionally scoped to one rule with a `rule-id:` prefix, as
-  `given_lint_ignore` does. A scenario's finding matches its scenario ID (`path > describe >
-  title`), a case's finding its case's `node_id`, whose brackets match the case and are no glob
-  class. A `tag-shadows-term` finding matches the tag, and a `dead-term` or
-  `unresolved-definition-ref` finding the term's id.
-
-**When off, the lint costs nothing and changes nothing**: no call site is kept, no rule runs, and
-the report is the same whether the lint ran or not, as pytest-given requires.
-
-**Where it runs.** The rules live in a `lint/` folder of Core, on `markdown/` and `glossary/`, and
-`report/` runs them in `publishReport` on the report it has built, so each adapter's reporter gets
-the findings from the call it already makes. A sharded run lints once, in the merge
-(`vitest --merge-reports`, Playwright's `merge-reports`), and never in a shard. As in pytest-given, the lint is for whole runs: under a
-filter or a single shard's report, an entry for a scenario that did not run is stale.
-
-**Findings** print in one summary at the end of the run, one line each, errors first, and a run
-with none prints that it has none, so a clean run reads apart from one with the lint off. An
-`error` finding fails the run after the report is written, as pytest-given's `--given-lint` does,
-the way each reporter already fails a refused run: the Vitest reporter sets `process.exitCode`,
-and the Playwright reporter returns the status `failed`, or throws once it has printed under
-`merge-reports`, which ignores the status.
-
-**Call sites.** A finding points at a step's call site, which source reading already finds, so
-the recorder keeps it with each step while the lint is on, as pytest-given keeps
-`CapturedStep.source`, and the adapter carries it to the reporter beside the step. It never goes
-into the report.
-
-## The ESLint plugin
+## The plugin
 
 `@given-js/eslint-plugin` is built on typescript-eslint, so its rules see types, and ships a
 `recommended` config. Each rule takes the Python rule's name where one exists, and the table gives
@@ -151,18 +97,15 @@ type checker does not see into titles, which are plain strings to it, so
 The `recommended` config also turns on `allowTaggedTemplates` for typescript-eslint's
 `no-unused-expressions`, which otherwise reports every step written as a tagged template.
 
-## Phases
+## Delivery
 
-1. **The runtime rules**, with the `lint` option and `GIVEN_LINT`, in Core's `lint/` and both
-   reporters. The self-report runs with the lint on, as pytest-given's does.
-2. **`@given-js/eslint-plugin`** with its `recommended` config. Its tests use ESLint's `RuleTester`,
-   and a `coverage:eslint-plugin` gate holds it at 100%. This repository's ESLint config uses
-   the `recommended` config, `test:packed` packs the plugin and lints an example with it, and the
-   release workflow publishes it with the other packages, after the one-time setup
-   [docs/releasing.md](../../releasing.md) gives a new package.
+The plugin's tests use ESLint's `RuleTester`, and a `coverage:eslint-plugin` gate holds it at 100%.
+This repository's ESLint config uses the `recommended` config, `test:packed` packs the plugin and
+lints an example with it, and the release workflow publishes it with the other packages, after the
+one-time setup [docs/releasing.md](../../releasing.md) gives a new package.
 
-Each phase updates its page under `website/docs/` and the authoring and reviewing skills, whose
-reviewing checklist gains the lint's findings.
+The plugin gets its page under `website/docs/`, and the authoring and reviewing skills cover its
+rules: the reviewing checklist gains the plugin's findings.
 
 ## Risks
 
