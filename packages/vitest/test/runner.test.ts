@@ -1,8 +1,8 @@
-import { narrationText } from '@given-js/core/adapter';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
 import type { TestModule } from 'vitest/node';
+import { narrationText } from '../../core/src/capture.ts';
 import type { GivenResult } from '../src/meta.ts';
 import { given } from '../src/plugin.ts';
 import { moduleErrors, runFixtures, runner, sharedRuns } from './run-fixtures.ts';

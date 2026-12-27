@@ -2,14 +2,7 @@
 // command. It promises nothing to anyone else: the adapters pin Core's exact version.
 export type * from './schema.ts';
 export type * from './capture.ts';
-export {
-  narrationText,
-  piecesText,
-  rowKeyOf,
-  scenarioKey,
-  stepTitle,
-  UNNAMED_PROJECT,
-} from './capture.ts';
+export { piecesText, rowKeyOf, UNNAMED_PROJECT } from './capture.ts';
 export {
   endBlockSetup,
   enterBody,
@@ -25,7 +18,6 @@ export { releaseImages } from './record/images.ts';
 export { stageImages } from './record/staging.ts';
 export { Staging } from './report/staging.ts';
 export type { Image, ImageSource } from './images.ts';
-export type { TestIdentity } from './record/recorder.ts';
 export {
   configure,
   setEnv,
@@ -33,7 +25,6 @@ export {
   workerEnv,
   type StepMirror,
   type WorkerGlossary,
-  type WorkerSettings,
 } from './settings.ts';
 export { claimScenario, forgetFiles, rowsFor } from './record/rows.ts';
 export { caseRow, isObjectRow } from './record/case-row.ts';
@@ -42,19 +33,14 @@ export { declaredScenario } from './glossary/title-readings.ts';
 export { resolvedTitle } from './grouping/title-terms.ts';
 export { type FixtureDefinition, readFixtures, readUses } from './source/fixtures.ts';
 export { publishReport, type ReportOptions } from './report/publish.ts';
-export { checkLint, lintEnabled, type LintOption } from './lint/config.ts';
-export type { LintFinding, RuleId, Severity } from './lint/catalog.ts';
+export { checkLint, lintEnabled } from './lint/config.ts';
+export type { LintFinding } from './lint/catalog.ts';
 export { lintSummary } from './lint/summary.ts';
 export { findProjectRoot } from './report/metadata.ts';
 export { comparePaths, posix, relPath } from './paths.ts';
 export { requestedOutput } from './report/write.ts';
 export { givenCommand } from './command/main.ts';
-export type {
-  CommandAdapter,
-  GlossaryConfig,
-  OwnAdapter,
-  WithoutGiven,
-} from './command/adapters.ts';
+export type { GlossaryConfig, WithoutGiven } from './command/adapters.ts';
 export { GivenError, isRefusal, messageOf, prefixed } from './errors.ts';
 export { readWorkerGlossary } from './glossary/read.ts';
 export {
