@@ -90,7 +90,7 @@ A fix is a new commit on the branch and a new rehearsal, with its own number.
 | `verify`         | `pnpm check`, then `uv audit` of the pytest-given lock    | Re-run rather than trusted from CI, since a dispatch can name any ref.                    |
 | `pack`           | guards, then `pnpm build` and `pnpm pack` of each package | Sets the version first, never committed, and uploads the tarballs as an artifact.         |
 | `publish`        | `npm stage publish` of each tarball, Core first           | In the `npm` environment, with `id-token: write`. Skips a package already at the version. |
-| `published`      | `pnpm test:published <version>`                           | Waits for the approvals, installs the version, its dependencies a day old, and runs it.   |
+| `published`      | `pnpm test:published <version>`                           | Waits for the approvals, installs the version, its dependencies 7 days old, and runs it.  |
 | `github-release` | `gh release create`                                       | Tags `vx.y.z` at the dispatched commit and makes the GitHub Release. Skipped for `next`.  |
 
 `pack` refuses to go on when the three packages' versions differ, when a `latest` release was not

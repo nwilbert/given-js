@@ -9,6 +9,12 @@ export function minimumReleaseAge(workspaceYaml: string): number {
   return Number(minutes);
 }
 
+/** A pnpm-workspace.yaml's release age and the releases it excludes, as YAML for another one. */
+export function releaseAgeSettings(workspaceYaml: string): string {
+  const excluded = /^minimumReleaseAgeExclude:.*\n(?:[ -].*\n)*/m.exec(workspaceYaml)?.[0] ?? '';
+  return `minimumReleaseAge: ${String(minimumReleaseAge(workspaceYaml))}\n${excluded}`;
+}
+
 /** The executable and arguments that run that pnpm with `args`; `run` says how to start this. */
 export function pnpmCommand(args: string[], run: string): [string, string[]] {
   const pnpmPath = process.env.npm_execpath;

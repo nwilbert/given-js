@@ -21,7 +21,7 @@ import { promisify } from 'node:util';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { minimumReleaseAge, pnpmCommand } from '../scripts/pnpm.ts';
+import { pnpmCommand, releaseAgeSettings } from '../scripts/pnpm.ts';
 import { codeBlocks, gettingStarted, projects, reportProblems } from './getting-started.ts';
 import {
   examples,
@@ -74,10 +74,11 @@ beforeAll(async () => {
     },
   });
   // The packed adapters depend on @given-js/core at a version npm need not have. Without a
-  // lockfile, the install resolves afresh: the workspace's release age holds it back too.
+  // lockfile, the install resolves afresh: the workspace's release age holds it back too, but for
+  // the releases excluded there.
   writeFileSync(
     join(project, 'pnpm-workspace.yaml'),
-    `${releaseAge()}\noverrides:\n  '@given-js/core': 'file:../${tarballs.core}'\n`,
+    `${releaseAge()}overrides:\n  '@given-js/core': 'file:../${tarballs.core}'\n`,
   );
   // pnpm defaults to a frozen lockfile in CI, and this project has none.
   await pnpm(['install', '--no-frozen-lockfile'], project);
@@ -304,8 +305,7 @@ function copyGettingStarted(adapter: keyof typeof projects): string {
 }
 
 function releaseAge(): string {
-  const minutes = minimumReleaseAge(readFileSync(join(repo, 'pnpm-workspace.yaml'), 'utf8'));
-  return `minimumReleaseAge: ${String(minutes)}`;
+  return releaseAgeSettings(readFileSync(join(repo, 'pnpm-workspace.yaml'), 'utf8'));
 }
 
 /**

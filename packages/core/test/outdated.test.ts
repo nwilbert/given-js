@@ -13,7 +13,7 @@ import {
   outdated,
   uvPin,
 } from '../../../scripts/outdated.ts';
-import { minimumReleaseAge } from '../../../scripts/pnpm.ts';
+import { minimumReleaseAge, releaseAgeSettings } from '../../../scripts/pnpm.ts';
 
 const WORKFLOWS = new URL('../../../.github/workflows/', import.meta.url);
 const TOOL_VERSIONS = new URL('../../../.tool-versions', import.meta.url);
@@ -90,6 +90,27 @@ describe('minimumReleaseAge', () => {
   test('throws when the workspace sets none, since pnpm would then let a younger release in', () => {
     expect(() => minimumReleaseAge('packages: []\n')).toThrow(
       'pnpm-workspace.yaml sets no minimumReleaseAge',
+    );
+  });
+});
+
+describe('releaseAgeSettings', () => {
+  test('is the release age alone in a workspace that excludes nothing from it', () => {
+    expect(releaseAgeSettings('packages: []\nminimumReleaseAge: 10080\n\ncatalog: {}\n')).toBe(
+      'minimumReleaseAge: 10080\n',
+    );
+  });
+
+  test('takes the excluded releases along, with their comments', () => {
+    const excluded = [
+      'minimumReleaseAgeExclude:',
+      '  # Fixes GHSA-42h4-gpjh-8xhf.',
+      '  - css-what@8.1.0',
+      "  - '@scope/name@1.2.3'",
+    ];
+    const workspace = ['minimumReleaseAge: 10080', ...excluded, 'catalog:', '  vitest: 5.1.2', ''];
+    expect(releaseAgeSettings(workspace.join('\n'))).toBe(
+      ['minimumReleaseAge: 10080', ...excluded, ''].join('\n'),
     );
   });
 });

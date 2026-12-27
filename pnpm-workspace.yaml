@@ -2,9 +2,9 @@ packages:
   - packages/*
   - examples/*
 
-# A day, in minutes. Unset, pnpm installs a younger version when no older one fits a range, and
+# 7 days, in minutes. Unset, pnpm installs a younger version when no older one fits a range, and
 # adds it to minimumReleaseAgeExclude itself.
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
 
 catalog:
   '@playwright/test': 1.66.1

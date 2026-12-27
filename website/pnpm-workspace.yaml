@@ -2,7 +2,7 @@
 # see its dependencies.
 packages: []
 # The root workspace's release age, which its pnpm-workspace.yaml explains.
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
 # Neither script is needed: core-js only prints a notice, and pnpm installs @swc/core's binary.
 allowBuilds:
   '@swc/core': false

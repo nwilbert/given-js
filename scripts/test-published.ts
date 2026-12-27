@@ -17,10 +17,10 @@ const PACKAGES = ['core', 'vitest', 'playwright'];
 // npm serves a version a few minutes after publishing it, and a staged one only once it is approved.
 const WAIT_MINUTES = 120;
 // The install has no lockfile, and the release workflow runs it on main, where its code can write
-// the caches: what it pulls in must be a day old, as pnpm holds the workspace to an age. Only the
-// packages under test are new. In the environment, since the glob must not meet a shell.
+// the caches: what it pulls in must be 7 days old, as in the workspace. Only the packages under
+// test are new. In the environment, since the glob must not meet a shell.
 const NPM_AGE: NodeJS.ProcessEnv = {
-  npm_config_min_release_age: '1',
+  npm_config_min_release_age: '7',
   npm_config_min_release_age_exclude: '@given-js/*',
 };
 

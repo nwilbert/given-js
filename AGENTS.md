@@ -253,8 +253,10 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 
 - Versions are pinned exactly. Vitest's is in the `catalog:` of `pnpm-workspace.yaml`, since
   several packages need the same one.
-- pnpm refuses a version published too recently. Pin an older release instead of adding a
-  `minimumReleaseAgeExclude` entry.
+- pnpm refuses a version published in the last 7 days (`minimumReleaseAge`, in both workspaces). Pin
+  an older release instead, unless the new one fixes a vulnerability: then add its exact version to
+  that workspace's `minimumReleaseAgeExclude`, which `test:packed` copies, and drop the entry once
+  the release is 7 days old.
 - TypeScript stays on 6.0 until typescript-eslint supports TypeScript 7. The code stays valid
   under 7 (`erasableSyntaxOnly`, no deprecated options), so the upgrade is a version bump.
 - Every package a package's `src/` imports is declared in its own `package.json`. pnpm's
