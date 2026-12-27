@@ -37,6 +37,14 @@ describe('the rejected forms', () => {
     );
   });
 
+  test.for(['derived:', 'attachment:'])('a row key that starts with %s', (prefix) => {
+    const key = `${prefix}0`;
+    const results = cases('Pricing', [{ cells: { [key]: 'a' } }, { cells: { [key]: 'b' } }]);
+    expect(refusal(results)).toBe(
+      `the row key '${key}' in 'coffee.test.ts > Pricing' starts with '${prefix}', which the parameter table keeps for the columns it generates. Rename the row key, or use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+    );
+  });
+
   test('A substitution that varies across cases must be a bare name', scenario(), () => {
     Given`a ${Gj.Substitution.l} whose ${Gj['Source text'].l}, \`order.total\`, varies across the ${Gj.Case.l.s}`;
     const results = pricing((_f, i) => [

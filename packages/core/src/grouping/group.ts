@@ -12,7 +12,7 @@ import type {
   Status,
   Step,
 } from '../schema.ts';
-import { checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
+import { checkRowKeys, checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
 import { isGrouped } from './rows.ts';
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
@@ -95,6 +95,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
       error: input.error,
     })),
   );
+  checkRowKeys(group);
   checkSameTemplate(group);
   checkRowValues(group);
   const title = parseTitle(anchor.title, rowKeys);

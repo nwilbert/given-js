@@ -91,44 +91,62 @@ export function buildReport(
   };
 }
 
-/** Each result's ordinal among the scenarios declaring the same `id`: 1 for the first. */
+/**
+ * Each result's ordinal among the scenarios declaring the same `id`: 1 for the first, which a later
+ * one's numbered `id` never takes from a scenario declared with it.
+ */
 function declaredOrdinals(
   results: ScenarioResult[],
   root: string,
   separator: string,
   warnings: string[],
 ): number[] {
-  const owners = new Map<string, string[]>();
-  return results.map((result) => {
+  const declared = results.map((result) => {
     const title = piecesText(declaredTitle(result));
     const id = joinName(relPath(root, result.file), result.describes, title, separator);
-    const ids = owners.get(id) ?? [];
-    if (!ids.includes(result.meta.scenarioId)) {
-      ids.push(result.meta.scenarioId);
-      owners.set(id, ids);
-      if (ids.length > 1) {
-        warnings.push(
-          `"${id}" is declared ${String(ids.length)} times in one block; the later one reports as "${numbered(title, ids.length)}".`,
-        );
-      }
+    return { title, id, scenarioId: result.meta.scenarioId };
+  });
+  const taken = new Set(declared.map(({ id }) => id));
+  const owners = new Map<string, Map<string, number>>();
+  return declared.map(({ title, id, scenarioId }) => {
+    const ordinals = owners.get(id) ?? new Map<string, number>();
+    owners.set(id, ordinals);
+    const known = ordinals.get(scenarioId);
+    if (known !== undefined) return known;
+    const ordinal = ordinals.size === 0 ? 1 : takeOrdinal(id, taken);
+    ordinals.set(scenarioId, ordinal);
+    if (ordinal > 1) {
+      warnings.push(
+        `"${id}" is declared ${String(ordinals.size)} times in one block; the later one reports as "${numbered(title, ordinal)}".`,
+      );
     }
-    return ids.indexOf(result.meta.scenarioId) + 1;
+    return ordinal;
   });
 }
 
-/** Case IDs, unique within each scenario, with ` (n)` on repeats. */
+/** Case IDs, unique within each scenario, with the first free ` (n)` on repeats. */
 function uniqueCaseIds(results: ScenarioResult[]): (string | null)[] {
-  const seen = new Map<string, Map<string, number>>();
-  return results.map((result) => {
+  const cases = results.map((result) => {
     if (!result.row) return null;
-    const base = result.row.customId ?? Object.values(result.row.cells).map(String).join(', ');
-    const key = scenarioKey(result);
-    const counts = seen.get(key) ?? new Map<string, number>();
-    seen.set(key, counts);
-    const n = (counts.get(base) ?? 0) + 1;
-    counts.set(base, n);
-    return numbered(base, n);
+    const id = result.row.customId ?? Object.values(result.row.cells).map(String).join(', ');
+    return { id, key: `${scenarioKey(result)}\0${id}` };
   });
+  const taken = new Set(cases.map((c) => c?.key));
+  const seen = new Set<string>();
+  return cases.map((c) => {
+    if (!c) return null;
+    if (seen.has(c.key)) return numbered(c.id, takeOrdinal(c.key, taken));
+    seen.add(c.key);
+    return c.id;
+  });
+}
+
+/** The first ordinal from 2 whose numbered `text` is free, which it takes. */
+function takeOrdinal(text: string, taken: Set<string | undefined>): number {
+  let n = 2;
+  while (taken.has(numbered(text, n))) n++;
+  taken.add(numbered(text, n));
+  return n;
 }
 
 function numbered(text: string, n: number): string {

@@ -47,6 +47,10 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   run, as a code glossary's already did.
 - The refusal of a term ref without a configured glossary names the `glossary` option, which both
   adapters take, instead of the Vitest plugin's `given(…)`.
+- A repeated scenario title or case ID takes the first ` (n)` that no other scenario of the block, or
+  case of the scenario, has.
+- A row key that starts with `derived:` or `attachment:` fails the run, unless each case is a
+  scenario of its own.
 
 ## [0.1.0] - 2026-12-19
 

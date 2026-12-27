@@ -17,6 +17,8 @@ import type { TitlePart } from './title.ts';
 
 const PER_CASE = 'scenario({ groupCases: false }) to report one scenario per case';
 
+const GENERATED_PREFIXES = ['derived:', 'attachment:'];
+
 /** Rules 6 and 1: every passed case narrates the baseline's template. */
 export function checkSameTemplate(group: Group): void {
   const baseline = [...group.baseline.indexed];
@@ -41,6 +43,18 @@ export function checkSameTemplate(group: Group): void {
       if (!other || otherPath !== path || other.phase !== step.phase) break;
       checkNarration(c, step, other, group);
     }
+  }
+}
+
+/** A param column's id is its row key, so no key may look like a generated column's id. */
+export function checkRowKeys(group: Group): void {
+  for (const key of group.rowKeys) {
+    const prefix = GENERATED_PREFIXES.find((p) => key.startsWith(p));
+    if (prefix === undefined) continue;
+    throw error(
+      group,
+      `the row key '${key}' in '${group.id}' starts with '${prefix}', which the parameter table keeps for the columns it generates. Rename the row key, or use ${PER_CASE}.`,
+    );
   }
 }
 

@@ -209,6 +209,25 @@ describe('buildReport', () => {
     },
   );
 
+  test.for([
+    [
+      ['a', 'a', 'a (2)'],
+      ['a', 'a (3)', 'a (2)'],
+    ],
+    [
+      ['a', 'a (2)', 'a'],
+      ['a', 'a (2)', 'a (3)'],
+    ],
+  ])('numbers a repeated case ID past the ones other cases have: %j', ([values = [], ids]) => {
+    const specs = values.map((x) => ({
+      cells: { x },
+      steps: [step('then', [literal('it holds')])],
+    }));
+    const { report } = buildReport(cases('Probing', specs), context);
+    expect(report.scenarios[0]?.parameters?.cases.map((c) => c.id)).toEqual(ids);
+    expect(validateReport(report)).toEqual([]);
+  });
+
   test("A step's attachment and substitutions reach the report with it", scenario(), () => {
     Given`a ${Gj.Scenario.l} whose when ${Gj.Step.l} carries the ${Gj.Attachment.l} State, and whose then ${Gj.Step.l} substitutes 2 euros`;
     const recordedScenario = result();
@@ -222,6 +241,20 @@ describe('buildReport', () => {
       { value: 'I pay ' },
       { rendered: '2' },
       { value: ' €' },
+    ]);
+  });
+
+  test('numbers a repeated title past the ones other scenarios have', () => {
+    const titled = (title: string, scenarioId: string) =>
+      result({ title, meta: { ...result().meta, scenarioId, title: [{ literal: title }] } });
+    const { report, warnings } = buildReport(
+      [titled('Pay', 's1'), titled('Pay', 's2'), titled('Pay (2)', 's3')],
+      context,
+    );
+    expect(report.scenarios.map((s) => s.narration.text)).toEqual(['Pay', 'Pay (3)', 'Pay (2)']);
+    expect(validateReport(report)).toEqual([]);
+    expect(warnings).toEqual([
+      '"tests/coffee.test.ts > Coffee machine > Pay" is declared 2 times in one block; the later one reports as "Pay (3)".',
     ]);
   });
 
