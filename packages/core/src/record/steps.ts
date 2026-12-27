@@ -6,7 +6,6 @@ import {
   piecesText,
   stepTitle,
   type SubstitutionShape,
-  tagOf,
 } from '../capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from '../printer.ts';
 import { imageAttachment, readImage } from './images.ts';
@@ -19,12 +18,11 @@ import type { ImageType, Phase } from '../schema.ts';
 import { keepsSites, stepMirror, workerGlossary } from '../settings.ts';
 import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
-import { functionParams, readTemplate, type TemplateRead } from '../source/parse.ts';
+import { readTemplate, type TemplateRead } from '../source/parse.ts';
 
 export interface StepTag {
   (strings: TemplateStringsArray, ...values: unknown[]): void;
   (text: string): void;
-  helper<A extends unknown[], T>(text: string, fn: (...args: A) => T): (...args: A) => T;
 }
 
 export const Given: StepTag = stepTag('given');
@@ -87,12 +85,9 @@ function stepTag(phase: Phase): StepTag {
     const site = keeps || mirror ? siteOf(strings, tag) : null;
     // Kept for the lint alone: without it, a step records no site.
     recorder.openLine(phase, line, keeps ? site : null);
-    mirror?.line(phase, stepTitle(phase, line), site);
+    mirror?.(stepTitle(phase, line), site);
   };
-  return Object.assign(tag, {
-    helper: <A extends unknown[], T>(text: string, fn: (...args: A) => T) =>
-      helper(phase, text, fn),
-  });
+  return tag;
 }
 
 // A template's strings are one object for each place in the source, which never moves.
@@ -110,83 +105,6 @@ function siteOf(
     sites.set(strings, site);
   }
   return site;
-}
-
-function helper<A extends unknown[], T>(phase: Phase, text: string, fn: (...args: A) => T) {
-  const template = helperTemplate(phase, text, fn);
-  // `kept` is the site the step keeps, none while the lint is off.
-  const run = (args: A, kept: CallSite | null, within?: (title: string, body: () => T) => T): T => {
-    const recorder = stepTarget();
-    if (!recorder) return fn(...args);
-    const parts: CapturedPart[] = template.map((piece) => {
-      if (typeof piece === 'string') return { kind: 'literal', value: piece };
-      const arg = args[piece.index];
-      if (isTerm(arg)) return termPart(arg, piece.name);
-      return valuePart(printValue(arg), piece.name, recorder, printValue);
-    });
-    const called = { parts };
-    const body = () => fn(...args);
-    return recorder.runHelper(
-      phase,
-      called,
-      () => (within ? within(stepTitle(phase, called), body) : body()),
-      kept,
-    );
-  };
-  const call = (...args: A): T => {
-    const mirror = stepMirror();
-    const keeps = keepsSites();
-    const site = mirror || keeps ? captureCallSite(call) : null;
-    const kept = keeps ? site : null;
-    if (!mirror) return run(args, kept);
-    // Async, so that a refusal and what `fn` throws reject as the runner's own step does.
-    const mirrored = async () =>
-      await run(args, kept, (title, body) => mirror.helper(phase, title, site, body) as T);
-    return mirrored() as T;
-  };
-  return call;
-}
-
-type TemplatePiece = string | { name: string; index: number };
-
-/** `{name}` placeholders resolved against the function's parameters; `{{` and `}}` are braces. */
-function helperTemplate(
-  phase: Phase,
-  text: string,
-  fn: (...args: never[]) => unknown,
-): TemplatePiece[] {
-  const label = `${tagOf(phase)}.helper`;
-  const pieces: TemplatePiece[] = [];
-  let params: string[] | null | undefined;
-  let literal = '';
-  for (const token of text.split(/(\{\{|\}\}|\{[^{}]*\})/)) {
-    if (token === '{{' || token === '}}') literal += token.charAt(0);
-    else if (token.startsWith('{') && token.endsWith('}')) {
-      const name = token.slice(1, -1);
-      params ??= functionParams(fn);
-      if (params === null) {
-        throw new GivenError(
-          `${label}: {${name}} cannot name a destructured parameter; take it as a plain parameter.`,
-        );
-      }
-      const index = params.indexOf(name);
-      if (index < 0) {
-        throw new GivenError(`${label}: {${name}} names no parameter of the function.`);
-      }
-      if (literal) pieces.push(literal);
-      literal = '';
-      pieces.push({ name, index });
-    } else literal += token;
-  }
-  if (literal) pieces.push(literal);
-  const refusal = spanRefusal(
-    `${label}'s text "${text}"`,
-    pieces.map((piece) =>
-      typeof piece === 'string' ? { literal: piece } : { substitution: `{${piece.name}}` },
-    ),
-  );
-  if (refusal) throw new GivenError(refusal);
-  return pieces;
 }
 
 const templates = new WeakMap<

@@ -8,8 +8,6 @@ import { withPlaceholders } from '../src/title-tokens.ts';
 /** A Vitest title, read as Vitest's are. */
 const placeheld = (title: string, rowKeys: string[]) =>
   parseTitle(withPlaceholders([{ literal: title }]), rowKeys);
-const substituted = (pieces: TitlePiece[], rowKeys: string[]) => parseTitle(pieces, rowKeys);
-
 describe('a title with placeholders', () => {
   test('reads $name as a slot', () => {
     expect(placeheld('Paying $euros €', ['euros'])).toEqual([
@@ -76,7 +74,7 @@ describe('a term ref in a title', () => {
       { kind: 'literal', value: ' books a **room**' },
     ];
     const pieces = [{ literal: 'A ' }, guest, { literal: ' books' }, { literal: ' a **room**' }];
-    expect(substituted(pieces, [])).toEqual(parts);
+    expect(parseTitle(pieces, [])).toEqual(parts);
     expect(shownParts(pieces)).toEqual(parts);
   });
 });
@@ -103,7 +101,7 @@ describe('a title with substitutions', () => {
   });
 
   test('reads a substitution naming a row key as a slot', () => {
-    expect(substituted([{ literal: 'Paying ' }, euros, { literal: ' €' }], ['euros'])).toEqual([
+    expect(parseTitle([{ literal: 'Paying ' }, euros, { literal: ' €' }], ['euros'])).toEqual([
       { kind: 'literal', value: 'Paying ' },
       { kind: 'slot', token: '${euros}', name: 'euros', phrases: null },
       { kind: 'literal', value: ' €' },
@@ -111,43 +109,43 @@ describe('a title with substitutions', () => {
   });
 
   test('reads a conditional on a row key as a phrased slot', () => {
-    expect(
-      substituted([{ literal: 'It ' }, served('is served', 'is refused')], ['served']),
-    ).toEqual([
-      { kind: 'literal', value: 'It ' },
-      {
-        kind: 'slot',
-        token: "${served ? 'is served' : 'is refused'}",
-        name: 'served',
-        phrases: { true: 'is served', false: 'is refused' },
-      },
-    ]);
-    expect(() => substituted([served('pays', 'pays')], ['served'])).toThrow(
+    expect(parseTitle([{ literal: 'It ' }, served('is served', 'is refused')], ['served'])).toEqual(
+      [
+        { kind: 'literal', value: 'It ' },
+        {
+          kind: 'slot',
+          token: "${served ? 'is served' : 'is refused'}",
+          name: 'served',
+          phrases: { true: 'is served', false: 'is refused' },
+        },
+      ],
+    );
+    expect(() => parseTitle([served('pays', 'pays')], ['served'])).toThrow(
       'words true and false the same',
     );
   });
 
   test("leaves Vitest's placeholders as text", () => {
-    expect(substituted([{ literal: '$euros {x}' }], ['euros'])).toEqual([
+    expect(parseTitle([{ literal: '$euros {x}' }], ['euros'])).toEqual([
       { kind: 'literal', value: '$euros {x}' },
     ]);
   });
 
   test('a substitution naming no row key fails the run', () => {
     const total: TitlePiece = { substitution: '${total}', shape: { kind: 'name', text: 'total' } };
-    expect(() => substituted([{ literal: 'Paying ' }, total], ['euros'])).toThrow(
+    expect(() => parseTitle([{ literal: 'Paying ' }, total], ['euros'])).toThrow(
       '${total} in the title "Paying ${total}" names no row key (euros). A title\'s substitution is a row key as a bare name, a conditional on one that words a Boolean, or a term handle.',
     );
     const formatted: TitlePiece = {
       substitution: '${fmt(euros)}',
       shape: { kind: 'fmt', text: 'euros' },
     };
-    expect(() => substituted([formatted], ['euros'])).toThrow('names no row key (euros)');
-    expect(() => substituted([served('a', 'b')], ['euros'])).toThrow('names no row key');
+    expect(() => parseTitle([formatted], ['euros'])).toThrow('names no row key (euros)');
+    expect(() => parseTitle([served('a', 'b')], ['euros'])).toThrow('names no row key');
   });
 
   test('a Markdown span around a substitution is refused', () => {
-    expect(() => substituted([{ literal: '**' }, euros, { literal: '**' }], ['euros'])).toThrow(
+    expect(() => parseTitle([{ literal: '**' }, euros, { literal: '**' }], ['euros'])).toThrow(
       'puts ${euros} in bold',
     );
   });

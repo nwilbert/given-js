@@ -111,11 +111,11 @@ describe('a run of the outcomes suite', () => {
     expect(titled(written, 'a hung afterEach').steps).toHaveLength(1);
     const passes = titled(written, 'passes');
     expect(passes.tags).toEqual(['checkout', 'slow']);
-    expect(passes.steps.map((s) => [s.phase, s.narration.text, s.children.length])).toEqual([
-      ['given', 'a clean cup', 0],
-      ['given', 'a coffee machine', 0],
-      ['when', 'I brew 2 coffees', 1],
-      ['then', 'I have 2 coffees', 0],
+    expect(passes.steps.map((s) => [s.phase, s.narration.text])).toEqual([
+      ['given', 'a clean cup'],
+      ['given', 'a coffee machine'],
+      ['when', 'I brew 2 coffees'],
+      ['then', 'I have 2 coffees'],
     ]);
   });
 
@@ -123,42 +123,47 @@ describe('a run of the outcomes suite', () => {
     "A step shows in Playwright's step tree, at its own line",
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a ${gj.scenario} with ${gj.step.s} in a hook, a fixture, its body and a ${gj.helper}`;
+      Given`a ${gj.scenario} with ${gj.step.s} in a hook, a fixture, a \`test.step\` and its body`;
       const suite = 'outcomes';
       When`Playwright runs it`;
       const { stdout } = await report(suite);
-      Then`its ${gj.stepTree} holds every ${gj.step} in order, at its ${gj.callSite}, and nests the ones the ${gj.helper} ran`;
+      Then`its ${gj.stepTree} holds every ${gj.step} in order, at its ${gj.callSite}, and nests the one in the \`test.step\` under it`;
       expect(treeOf(stdout, 'passes')).toEqual([
-        'Given a clean cup @21',
+        'Given a clean cup @23',
         'Given a coffee machine @6',
-        'When I brew 2 coffees @25',
-        '  When I press the button @15',
-        'Then I have 2 coffees @26',
+        'brew 2 @15',
+        '  When I brew 2 coffees @16',
+        'Then I have 2 coffees @28',
       ]);
     },
   );
 
-  test('helpers that run in parallel keep their own steps', TIMEOUT, async () => {
-    const { report: written, stdout } = await report('steps');
-    expect(treeOf(stdout, 'helpers in parallel')).toEqual([
-      'Given a full tank @7',
-      'When I grind robusta @27',
-      '  When I tamp robusta @18',
-      'When I grind arabica @27',
-      '  When I tamp arabica @18',
-      'Then both are ground @28',
-    ]);
-    const { steps } = titled(written, 'helpers in parallel');
-    expect(
-      steps.map((s) => [s.narration.text, ...s.children.map((c) => c.narration.text)]),
-    ).toEqual([
-      // A beforeAll's step lands nowhere.
-      ['a full tank'],
-      ['I grind robusta', 'I tamp robusta'],
-      ['I grind arabica', 'I tamp arabica'],
-      ['both are ground'],
-    ]);
-  });
+  test(
+    'steps in parallel test.steps nest in the tree, and are recorded as they ran',
+    TIMEOUT,
+    async () => {
+      const { report: written, stdout } = await report('steps');
+      expect(treeOf(stdout, 'in parallel')).toEqual([
+        'Given a full tank @7',
+        'robusta @17',
+        '  When I grind robusta @18',
+        '  When I tamp robusta @20',
+        'arabica @17',
+        '  When I grind arabica @18',
+        '  When I tamp arabica @20',
+        'Then both are ground @30',
+      ]);
+      expect(titled(written, 'in parallel').steps.map((s) => s.narration.text)).toEqual([
+        // A beforeAll's step lands nowhere.
+        'a full tank',
+        'I grind robusta',
+        'I grind arabica',
+        'I tamp arabica',
+        'I tamp robusta',
+        'both are ground',
+      ]);
+    },
+  );
 
   test(
     "`fmt` formats in the locale the reporter's options name",

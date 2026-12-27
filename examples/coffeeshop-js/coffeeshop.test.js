@@ -1,6 +1,6 @@
 // pytest-given's coffee shop example, ported to Vitest as plain JavaScript: the TypeScript
 // example without its types. Removing Given.js from this file deletes the import, the step lines,
-// the attach lines and the scenario(…) arguments, and unwraps cases(…), named(…) and the helpers.
+// the attach lines and the scenario(…) arguments, and unwraps cases(…) and named(…).
 import { beforeEach, expect, test } from 'vitest';
 import { attach, cases, Given, named, scenario, Then, When } from '@given-js/vitest';
 
@@ -148,91 +148,63 @@ test.for(cases([{ flavor: 'vanilla' }, { flavor: 'mocha' }]))(
   },
 );
 
-const validateCoinStep = When.helper(
-  'the coin is validated for ${amount}',
-  (m, amount) => amount >= m.price,
-);
-
-const updateBalanceStep = When.helper('the balance is updated', (m, valid) => {
-  if (valid) m.coffees -= 1;
-});
-
-function validateCoin(m, amount) {
-  const valid = validateCoinStep(m, amount);
-  updateBalanceStep(m, valid);
-  return valid;
+// A function that narrates holds its step lines itself, and its caller writes none for the call.
+function insertCoins(m, amount) {
+  When`I insert $${amount}`;
+  const accepted = amount >= m.price;
+  if (accepted) m.coffees -= 1;
+  return accepted;
 }
 
-const checkConsistent = Then.helper('the machine state is consistent', (m) => {
+function expectConsistent(m) {
+  Then`the machine state is consistent`;
   expect(m.price).toBe(2);
   attach('Final state', m);
-});
+}
 
 test(
   'Helper functions can record their own steps',
   scenario({ tags: ['checkout', 'validation', 'ticket/CS-42'] }),
   () => {
-    When`I insert $2`;
-    const result = validateCoin(machine, 2);
-    Then`the coin is accepted`;
-    expect(result).toBe(true);
+    const accepted = insertCoins(machine, 2);
+    Then`the coins are accepted`;
+    expect(accepted).toBe(true);
     Then`a coffee is dispensed`;
     expect(machine.coffees).toBe(9);
-    checkConsistent(machine);
+    expectConsistent(machine);
   },
 );
 
-const selectCoffees = When.helper('I select {count} coffees', (count) => count);
-
-const validateCard = When.helper('the loyalty card is validated', (loyalty) => {
+function applyLoyaltyDiscount(loyalty, orderCount) {
+  When`the loyalty card is validated`;
   if (loyalty.points <= 0) throw new Error('no loyalty points');
-});
+  When`the discount is calculated`;
+  loyalty.points -= Math.min(loyalty.points, orderCount);
+}
 
-const calculateDiscount = When.helper('the discount is calculated', (loyalty, orderCount) => {
-  const discount = Math.min(loyalty.points, orderCount);
-  loyalty.points -= discount;
-});
-
-const applyLoyaltyDiscount = When.helper('I apply loyalty discount', (loyalty, orderCount) => {
-  validateCard(loyalty);
-  calculateDiscount(loyalty, orderCount);
-});
-
-const placeLargeOrder = When.helper('I place a large order', (loyalty) => {
-  const orderCount = selectCoffees(3);
-  applyLoyaltyDiscount(loyalty, orderCount);
-  return orderCount;
-});
-
-const pointsAreValid = Then.helper('the remaining points are valid', (loyalty) => {
-  expect(loyalty.points).toBeGreaterThanOrEqual(0);
-  attach('Loyalty state', loyalty);
-});
-
-const pointsAreDeducted = Then.helper('the loyalty points are deducted', (loyalty) => {
-  expect(loyalty.points).toBe(2);
-  pointsAreValid(loyalty);
-});
-
-const countIsUpdated = Then.helper('the coffee count is updated', (orderCount) => {
+function placeLargeOrder(loyalty, orderCount) {
+  When`I order ${orderCount} coffees`;
   machine.coffees -= orderCount;
-  expect(machine.coffees).toBe(7);
-});
+  applyLoyaltyDiscount(loyalty, orderCount);
+}
+
+function expectPointsDeducted(loyalty) {
+  Then`the loyalty points are deducted`;
+  expect(loyalty.points).toBe(2);
+  attach('Loyalty state', loyalty);
+}
 
 test(
-  'Top-level given step and deeply nested helper steps',
+  'Helpers that call helpers record one list of steps',
   scenario({ tags: ['checkout', 'loyalty', 'discounts', 'ticket/CS-7'] }),
   () => {
     Given`a loyalty card with 5 points`;
     const loyalty = { points: 5 };
-    When`I order`;
-    const orderCount = placeLargeOrder(loyalty);
-    Then`the order is processed correctly`;
-    countIsUpdated(orderCount);
-    pointsAreDeducted(loyalty);
-    Then`the machine state is consistent`;
-    expect(machine.price).toBe(2);
-    attach('Final machine state', machine);
+    placeLargeOrder(loyalty, 3);
+    Then`the machine has 7 coffees left`;
+    expect(machine.coffees).toBe(7);
+    expectPointsDeducted(loyalty);
+    expectConsistent(machine);
   },
 );
 

@@ -8,12 +8,7 @@ import type { CallSite } from '../src/capture.ts';
 import { captureCallSite, parseCallSiteLine, stackFrames } from '../src/source/call-site.ts';
 import { GivenError } from '../src/errors.ts';
 import { describeSite } from '../src/source/call-site.ts';
-import {
-  functionParams,
-  nodeStartAt,
-  readScenarioCall,
-  readTemplate,
-} from '../src/source/parse.ts';
+import { nodeStartAt, readScenarioCall, readTemplate } from '../src/source/parse.ts';
 import { fixture, siteOf } from './source-support.ts';
 
 describe('parseCallSiteLine', () => {
@@ -214,32 +209,6 @@ describe('readScenarioCall', () => {
 describe('nodeStartAt', () => {
   test('is null for an unreadable file', () => {
     expect(nodeStartAt({ file: fixture + '.missing', line: 1, column: 1 }, 'cases')).toBeNull();
-  });
-});
-
-describe('functionParams', () => {
-  test('reads names from a Babel-like arrow without parentheses', () => {
-    const babelLike = Object.assign((amount: number) => amount, {
-      toString: () => 'amount => amount',
-    });
-    expect(functionParams(babelLike)).toEqual(['amount']);
-  });
-
-  test('reads names with defaults', () => {
-    expect(
-      functionParams(async function f(a: number, b = 2) {
-        return Promise.resolve(a + b);
-      }),
-    ).toEqual(['a', 'b']);
-  });
-
-  test('returns null for text that does not parse', () => {
-    const unparsable = Object.assign((amount: number) => amount, { toString: () => '=> {' });
-    expect(functionParams(unparsable)).toBeNull();
-  });
-
-  test('returns null for a destructured parameter', () => {
-    expect(functionParams(({ a }: { a: number }) => a)).toBeNull();
   });
 });
 

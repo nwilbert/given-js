@@ -1102,39 +1102,16 @@
           "phase": "when",
           "narration": {
             "text": "I insert $2",
-            "parts": []
+            "parts": [
+              {
+                "value": "I insert $"
+              },
+              {
+                "rendered": "2"
+              }
+            ]
           },
-          "children": [
-            {
-              "phase": "when",
-              "narration": {
-                "text": "the coin is validated for $2",
-                "parts": [
-                  {
-                    "value": "the coin is validated for $"
-                  },
-                  {
-                    "rendered": "2"
-                  }
-                ]
-              },
-              "children": [],
-              "attachments": [],
-              "pins": null,
-              "fixture_name": null
-            },
-            {
-              "phase": "when",
-              "narration": {
-                "text": "the balance is updated",
-                "parts": []
-              },
-              "children": [],
-              "attachments": [],
-              "pins": null,
-              "fixture_name": null
-            }
-          ],
+          "children": [],
           "attachments": [],
           "pins": null,
           "fixture_name": null
@@ -1142,7 +1119,7 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the coin is accepted",
+            "text": "the coins are accepted",
             "parts": []
           },
           "children": [],
@@ -1156,26 +1133,25 @@
             "text": "a coffee is dispensed",
             "parts": []
           },
-          "children": [
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the machine state is consistent",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [
             {
-              "phase": "then",
-              "narration": {
-                "text": "the machine state is consistent",
-                "parts": []
-              },
-              "children": [],
-              "attachments": [
-                {
-                  "label": "Final state",
-                  "content": "{\n  \"coffees\": 9,\n  \"price\": 2,\n  \"waterMl\": 1000\n}",
-                  "content_type": "json"
-                }
-              ],
-              "pins": null,
-              "fixture_name": null
+              "label": "Final state",
+              "content": "{\n  \"coffees\": 9,\n  \"price\": 2,\n  \"waterMl\": 1000\n}",
+              "content_type": "json"
             }
           ],
-          "attachments": [],
           "pins": null,
           "fixture_name": null
         }
@@ -1185,22 +1161,22 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 173
+        "line": 167
       },
       "story_ids": [],
       "pins": null
     },
     {
-      "id": "coffeeshop.test.js > Top-level given step and deeply nested helper steps",
+      "id": "coffeeshop.test.js > Helpers that call helpers record one list of steps",
       "narration": {
-        "text": "Top-level given step and deeply nested helper steps",
+        "text": "Helpers that call helpers record one list of steps",
         "parts": []
       },
       "suite": [
         "coffeeshop.test.js"
       ],
       "case_identity": null,
-      "slug": "coffeeshop/top-level-given-step-and-deeply-nested-helper-steps",
+      "slug": "coffeeshop/helpers-that-call-helpers-record-one-list-of-steps",
       "tags": [
         "checkout",
         "loyalty",
@@ -1235,78 +1211,42 @@
         {
           "phase": "when",
           "narration": {
-            "text": "I order",
+            "text": "I order 3 coffees",
+            "parts": [
+              {
+                "value": "I order "
+              },
+              {
+                "rendered": "3"
+              },
+              {
+                "value": " coffees"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the loyalty card is validated",
             "parts": []
           },
-          "children": [
-            {
-              "phase": "when",
-              "narration": {
-                "text": "I place a large order",
-                "parts": []
-              },
-              "children": [
-                {
-                  "phase": "when",
-                  "narration": {
-                    "text": "I select 3 coffees",
-                    "parts": [
-                      {
-                        "value": "I select "
-                      },
-                      {
-                        "rendered": "3"
-                      },
-                      {
-                        "value": " coffees"
-                      }
-                    ]
-                  },
-                  "children": [],
-                  "attachments": [],
-                  "pins": null,
-                  "fixture_name": null
-                },
-                {
-                  "phase": "when",
-                  "narration": {
-                    "text": "I apply loyalty discount",
-                    "parts": []
-                  },
-                  "children": [
-                    {
-                      "phase": "when",
-                      "narration": {
-                        "text": "the loyalty card is validated",
-                        "parts": []
-                      },
-                      "children": [],
-                      "attachments": [],
-                      "pins": null,
-                      "fixture_name": null
-                    },
-                    {
-                      "phase": "when",
-                      "narration": {
-                        "text": "the discount is calculated",
-                        "parts": []
-                      },
-                      "children": [],
-                      "attachments": [],
-                      "pins": null,
-                      "fixture_name": null
-                    }
-                  ],
-                  "attachments": [],
-                  "pins": null,
-                  "fixture_name": null
-                }
-              ],
-              "attachments": [],
-              "pins": null,
-              "fixture_name": null
-            }
-          ],
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the discount is calculated",
+            "parts": []
+          },
+          "children": [],
           "attachments": [],
           "pins": null,
           "fixture_name": null
@@ -1314,52 +1254,28 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the order is processed correctly",
+            "text": "the machine has 7 coffees left",
             "parts": []
           },
-          "children": [
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the loyalty points are deducted",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [
             {
-              "phase": "then",
-              "narration": {
-                "text": "the coffee count is updated",
-                "parts": []
-              },
-              "children": [],
-              "attachments": [],
-              "pins": null,
-              "fixture_name": null
-            },
-            {
-              "phase": "then",
-              "narration": {
-                "text": "the loyalty points are deducted",
-                "parts": []
-              },
-              "children": [
-                {
-                  "phase": "then",
-                  "narration": {
-                    "text": "the remaining points are valid",
-                    "parts": []
-                  },
-                  "children": [],
-                  "attachments": [
-                    {
-                      "label": "Loyalty state",
-                      "content": "{\n  \"points\": 2\n}",
-                      "content_type": "json"
-                    }
-                  ],
-                  "pins": null,
-                  "fixture_name": null
-                }
-              ],
-              "attachments": [],
-              "pins": null,
-              "fixture_name": null
+              "label": "Loyalty state",
+              "content": "{\n  \"points\": 2\n}",
+              "content_type": "json"
             }
           ],
-          "attachments": [],
           "pins": null,
           "fixture_name": null
         },
@@ -1372,7 +1288,7 @@
           "children": [],
           "attachments": [
             {
-              "label": "Final machine state",
+              "label": "Final state",
               "content": "{\n  \"coffees\": 7,\n  \"price\": 2,\n  \"waterMl\": 1000\n}",
               "content_type": "json"
             }
@@ -1386,7 +1302,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 224
+        "line": 199
       },
       "story_ids": [],
       "pins": null
@@ -1460,7 +1376,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 246
+        "line": 218
       },
       "story_ids": [],
       "pins": null
@@ -1547,7 +1463,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 260
+        "line": 232
       },
       "story_ids": [],
       "pins": null
@@ -1596,7 +1512,7 @@
         "frames": [
           {
             "path": "coffeeshop.test.js",
-            "line": 276,
+            "line": 248,
             "func": "",
             "code": "  expect(machine.coffees).toBe(20);",
             "is_internal": false
@@ -1609,7 +1525,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 274
+        "line": 246
       },
       "story_ids": [],
       "pins": null
@@ -1646,7 +1562,7 @@
       "reason": "demonstrates skipped status",
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 279
+        "line": 251
       },
       "story_ids": [],
       "pins": null
@@ -1707,7 +1623,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 290
+        "line": 262
       },
       "story_ids": [],
       "pins": null
@@ -1776,7 +1692,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 301
+        "line": 273
       },
       "story_ids": [],
       "pins": null

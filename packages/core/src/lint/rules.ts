@@ -5,7 +5,6 @@ import { definitionRefText, resolveName } from '../glossary/names.ts';
 import { derivedId, nameKey, nameKeys } from '../glossary/text.ts';
 import { locatedSpans, unwrappedText } from '../markdown/markdown.ts';
 import {
-  allSteps,
   type Glossary,
   type GlossaryTerm,
   type Narration,
@@ -43,7 +42,7 @@ const PHASES: readonly Phase[] = ['given', 'when', 'then'];
 function missingPhase({ report }: Context): RawFinding[] {
   return report.scenarios.flatMap((scenario) => {
     if (scenario.status !== 'passed') return [];
-    const present = new Set(allSteps(scenario.steps).map((step) => step.phase));
+    const present = new Set(scenario.steps.map((step) => step.phase));
     const missing = PHASES.filter((phase) => !present.has(phase));
     if (missing.length === 0) return [];
     return [
@@ -190,7 +189,7 @@ interface Text {
  * Boolean phrase pair, which the facts hold since the report may show only the one a case took.
  */
 function textsOf(scenario: Scenario, facts: NarrationFacts): Text[] {
-  return [scenario, ...allSteps(scenario.steps)].flatMap((owner) => {
+  return [scenario, ...scenario.steps].flatMap((owner) => {
     const fact = facts.get(owner);
     const kind = owner === scenario ? 'scenario title' : 'step text';
     return proseOf(kind, fact?.source ?? scenario.source, owner.narration, fact?.phrases ?? []);
@@ -214,7 +213,7 @@ function proseOf(
 }
 
 function narrationsOf(scenario: Scenario): Narration[] {
-  return [scenario.narration, ...allSteps(scenario.steps).map((step) => step.narration)];
+  return [scenario.narration, ...scenario.steps.map((step) => step.narration)];
 }
 
 const RUNS: Readonly<Record<RuleId, (context: Context) => RawFinding[]>> = {

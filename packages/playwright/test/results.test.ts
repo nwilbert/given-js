@@ -161,7 +161,7 @@ describe('scenarios', () => {
     const recording: Recording = {
       file: '/__w/repo/tests/coffee.spec.ts',
       recorded: null,
-      mirrored: {},
+      mirrored: [],
     };
     const given = {
       ...(JSON.parse(scenario({ row: { euros: 1 } }).annotation.description) as object),
@@ -284,10 +284,18 @@ describe('refusals', () => {
     () => {
       Given`a test with a given and a when ${gj.step} in a beforeEach hook, and a then in an afterEach hook`;
       const titles = ['Given a cup', 'When I pay', 'Then I leave'];
-      const phases = ['given', 'when', 'then'] as const;
-      const mirrored = Object.fromEntries(
-        titles.map((title, i) => [stepKey(title, { line: 3, column: 1 }), phases[i] ?? 'given']),
-      );
+      const recording: Recording = {
+        file: 'C:/suite/coffee.spec.ts',
+        recorded: {
+          steps: (['given', 'when', 'then'] as const).map((phase) => ({
+            phase,
+            narration: { parts: [] },
+            attachments: [],
+          })),
+          unread: [],
+        },
+        mirrored: titles.map((title) => stepKey(title, { line: 3, column: 1 })),
+      };
       const steps = [
         fakeStep('hook', 'Before Hooks', {
           steps: [step('Given a cup'), step('When I pay'), step("When the suite's own step")],
@@ -298,9 +306,7 @@ describe('refusals', () => {
       When`the run ends`;
       const found = refusals({
         title: 'Paying',
-        results: [
-          fakeResult({ steps }, { file: 'C:/suite/coffee.spec.ts', recorded: null, mirrored }),
-        ],
+        results: [fakeResult({ steps }, recording)],
       });
       Then`the when and the then are refused: setup narrates given ${gj.step.s} only, and teardown none`;
       expect(found).toEqual([

@@ -73,22 +73,6 @@ function caseResult(cells: Record<string, string | boolean>, customId: string | 
 }
 
 describe('buildReport', () => {
-  test("nests a helper's steps under its step", () => {
-    const nested: CapturedCase = {
-      steps: [
-        step('when', [literal('I pay twice')], {
-          children: [step('when', [literal('I pay 1 €')])],
-        }),
-      ],
-      unread: [],
-    };
-    const { report } = buildReport([result({ recorded: nested })], context);
-    expect(report.scenarios[0]?.steps[0]?.children.map((s) => s.narration.text)).toEqual([
-      'I pay 1 €',
-    ]);
-    expect(validateReport(report)).toEqual([]);
-  });
-
   test('builds a plain scenario', () => {
     const { report } = buildReport([result()], context);
     expect(report.scenarios[0]).toEqual({
@@ -512,17 +496,16 @@ describe('the narration facts the lint reads', () => {
   };
 
   const at = (line: number) => ({ file, line, column: 5 });
-  const sited = (line: number, children: CapturedStep[] = []): CapturedStep => ({
-    ...step('when', [literal(`step ${String(line)}`)], { children }),
+  const sited = (line: number): CapturedStep => ({
+    ...step('when', [literal(`step ${String(line)}`)]),
     site: at(line),
   });
 
-  test('map each step of a plain scenario, nested ones too, to where it was written', () => {
-    const recorded = { steps: [sited(10, [sited(11)]), sited(12)], unread: [] };
+  test('map each step of a plain scenario to where it was written', () => {
+    const recorded = { steps: [sited(10), sited(12)], unread: [] };
     const { report, sourceOf } = factsOf([result({ recorded })]);
-    const [outer, last] = report.scenarios[0]?.steps ?? [];
-    expect(sourceOf(outer)).toEqual({ relpath: 'tests/coffee.test.ts', line: 10 });
-    expect(sourceOf(outer?.children[0])).toEqual({ relpath: 'tests/coffee.test.ts', line: 11 });
+    const [first, last] = report.scenarios[0]?.steps ?? [];
+    expect(sourceOf(first)).toEqual({ relpath: 'tests/coffee.test.ts', line: 10 });
     expect(sourceOf(last)).toEqual({ relpath: 'tests/coffee.test.ts', line: 12 });
   });
 
@@ -543,7 +526,7 @@ describe('the narration facts the lint reads', () => {
     });
   });
 
-  test("keep the phrases of a step's phrase tokens, which the report shows one of", () => {
+  test("keep the phrases of a step's phrase pairs, which the report shows one of", () => {
     const phrase = substitution('member', 'member', {
       phrases: { true: 'member', false: 'customer' },
     });

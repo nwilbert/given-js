@@ -1,5 +1,5 @@
-// What the report leaves out of its narrations, read back from what they were built from. Only the
-// lint needs it, so only a run with the lint on walks the report for it.
+// What the lint reads beside a narration: where a step was written and the phrases the report does
+// not show, from what it was built from. Only a run with the lint on walks the report for it.
 import { capturedOf } from '../origins.ts';
 import { invariant } from '../errors.ts';
 import { sourceLocation } from '../paths.ts';
@@ -17,8 +17,9 @@ export interface NarrationFact {
 
 export function narrationFacts(report: Report, root: string): NarrationFacts {
   const facts = new Map<Scenario | Step, NarrationFact>();
-  const note = (steps: Step[]): void => {
-    for (const step of steps) {
+  for (const scenario of report.scenarios) {
+    facts.set(scenario, { source: null, phrases: titlePhrases(scenario.narration) });
+    for (const step of scenario.steps) {
       const captured = capturedOf(step);
       invariant(captured, 'every report step is built from a captured one');
       const { site, narration } = captured;
@@ -28,12 +29,7 @@ export function narrationFacts(report: Report, root: string): NarrationFacts {
           part.kind === 'value' && part.phrases ? [part.phrases] : [],
         ),
       });
-      note(step.children);
     }
-  };
-  for (const scenario of report.scenarios) {
-    facts.set(scenario, { source: null, phrases: titlePhrases(scenario.narration) });
-    note(scenario.steps);
   }
   return facts;
 }

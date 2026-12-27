@@ -11,7 +11,7 @@ import {
 import { dirname, join } from 'node:path';
 import { invariant } from '../errors.ts';
 import { ATTACHMENTS, hashOf, type ImageSource, isStoredName } from '../images.ts';
-import { allSteps, type CellValue, type Report, type StepAttachment } from '../schema.ts';
+import type { CellValue, Report, StepAttachment } from '../schema.ts';
 
 /** Writes the images `report` names into its folder in `dir`, but those already there. */
 export function storeImages(report: Report, dir: string, source: ImageSource): void {
@@ -55,7 +55,7 @@ function namedImages(report: Report): Map<string, string> {
     images.set(value.path, value.sha256);
   };
   for (const { steps, parameters } of report.scenarios) {
-    for (const step of allSteps(steps)) step.attachments.forEach(add);
+    for (const step of steps) step.attachments.forEach(add);
     for (const { values } of parameters?.cases ?? []) values.forEach(add);
   }
   return images;

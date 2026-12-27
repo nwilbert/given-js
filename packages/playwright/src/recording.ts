@@ -1,6 +1,6 @@
 // What crosses from the processes that load and run the tests to the reporter: each scenario's
 // annotation, and each attempt's recording in an attachment.
-import type { CallSite, CapturedCase, CaseRow, Phase, TitlePiece } from '@given-js/core/adapter';
+import type { CallSite, CapturedCase, CaseRow, TitlePiece } from '@given-js/core/adapter';
 import type { TestResult } from '@playwright/test/reporter';
 
 /**
@@ -87,8 +87,8 @@ export interface Recording {
   /** The test file where the test ran, which may be another checkout than the one merging shards. */
   file: string;
   recorded: CapturedCase | null;
-  /** The phase of each step of Given.js's in Playwright's step tree, by its `stepKey`. */
-  mirrored: Record<string, Phase>;
+  /** The `stepKey` in Playwright's step tree of each recorded step, in the same order. */
+  mirrored: string[];
 }
 
 // The reporter reads each several times, with whatever the test attached to its steps.
@@ -105,6 +105,6 @@ export function recordingOf(result: TestResult): Recording | null {
 }
 
 /** A step of Playwright's tree, by what merging shards leaves as it is: a file's path it rewrites. */
-export function stepKey(title: string, site: { line: number; column: number }): string {
-  return `${title}\0${String(site.line)}:${String(site.column)}`;
+export function stepKey(title: string, site: Declared | null | undefined): string {
+  return site ? `${title}\0${String(site.line)}:${String(site.column)}` : title;
 }

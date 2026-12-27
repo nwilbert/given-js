@@ -47,7 +47,6 @@ function testInfo(
     titlePath: ['coffee.spec.ts', 'Paying'],
     annotations: details ? [{ ...details.annotation, location: { file, ...declared } }] : [],
     attachments: [],
-    errors: [],
   };
 }
 
@@ -63,16 +62,14 @@ const texts = (recording: Recording) =>
 describe('the test fixture', () => {
   test("records a scenario's steps, attaches them, and mirrors each at its line", async () => {
     const info = testInfo(scenario());
-    const pay = When.helper('I pay {euros} €', (euros: number) => euros * 2);
     await fixtures._given[0](
       {},
-      async () => {
+      () => {
         Given`a machine`;
         attach('Machine', { coffees: 10 });
-        // A synchronous function's helper returns a promise here.
-        const paid = pay(2);
-        expect(paid).toBeInstanceOf(Promise);
-        Then`I paid ${await paid} €`;
+        When`I pay ${2} €`;
+        Then`I get a coffee`;
+        return Promise.resolve();
       },
       info as TestInfo,
     );
@@ -85,15 +82,18 @@ describe('the test fixture', () => {
     expect(steps.map((s) => s.title)).toEqual([
       'Given a machine',
       'When I pay 2 €',
-      'Then I paid 4 €',
+      'Then I get a coffee',
     ]);
     expect(steps.every((s) => s.location?.file.endsWith('fixture.test.ts'))).toBe(true);
-    expect(Object.values(recording.mirrored)).toEqual(['given', 'when', 'then']);
-    expect(Object.keys(recording.mirrored)[0]).toMatch(/^Given a machine\0\d+:\d+$/);
+    expect(recording.mirrored).toEqual([
+      expect.stringMatching(/^Given a machine\0\d+:\d+$/),
+      expect.stringMatching(/^When I pay 2 €\0/),
+      expect.stringMatching(/^Then I get a coffee\0/),
+    ]);
   });
 
   test('a step whose call site is unknown is mirrored without one', () => {
-    stepMirror.line('given', 'Given a machine', null);
+    stepMirror('Given a machine', null);
     expect(steps).toEqual([{ title: 'Given a machine' }]);
   });
 
@@ -159,7 +159,7 @@ describe('the test fixture', () => {
     });
     const next = testInfo(scenario());
     await recordTest(next, () => Promise.resolve());
-    expect(recordingOf(next)).toMatchObject({ recorded: { steps: [] }, mirrored: {} });
+    expect(recordingOf(next)).toMatchObject({ recorded: { steps: [] }, mirrored: [] });
   });
 
   test('a step is compared with the row as the loop declared it', async () => {
@@ -205,20 +205,6 @@ describe('the test fixture', () => {
     expect(parts).toContainEqual(
       expect.objectContaining({ expression: 'euros', rowRendered: '1' }),
     );
-  });
-
-  test('a failed test keeps the step it failed in', async () => {
-    const info = testInfo(scenario());
-    await recordTest(info, () => {
-      When`I pay`;
-      Then`I get a coffee`;
-      info.errors.push({ message: 'Error: refused' });
-      return Promise.resolve();
-    });
-    expect(texts(recordingOf(info))).toEqual([
-      ['when', 0],
-      ['then', 0],
-    ]);
   });
 });
 

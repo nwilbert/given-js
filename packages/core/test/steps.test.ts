@@ -1,8 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { term } from '../src/glossary/term.ts';
-import type { CallSite, CapturedCase, CapturedPart } from '../src/capture.ts';
-import type { Phase } from '../src/schema.ts';
+import type { CapturedCase, CapturedPart } from '../src/capture.ts';
 import { fmt, literal } from '../src/printer.ts';
 import { enterBody, startTest } from '../src/record/running.ts';
 import { finishCurrent, record } from './recorder-support.ts';
@@ -154,49 +153,19 @@ describe('step lines', () => {
   });
 });
 
-describe('helpers', () => {
-  const insertCoins = When.helper('I insert {amount} coins', (amount: number) => amount * 2);
-
-  test('a helper call records its text with the argument and returns its result', () => {
-    let result = 0;
+describe('a function that narrates', () => {
+  test('records its steps among its caller’s, its substitutions naming its parameters', () => {
+    const insertCoins = (amount: number) => {
+      When`I insert ${amount} coins`;
+      return amount * 2;
+    };
     const recorded = record(() => {
-      result = insertCoins(3);
+      Given`a machine`;
+      const credit = insertCoins(3);
+      Then`it holds ${credit}`;
     });
-    expect(result).toBe(6);
-    expect(parts(recorded)).toEqual([
-      { kind: 'literal', value: 'I insert ' },
-      substitution('3', 'amount'),
-      { kind: 'literal', value: ' coins' },
-    ]);
-  });
-
-  test('doubled braces in its text are literal braces', () => {
-    const shown = When.helper('I see {{amount}} as {amount}', (amount: number) => amount);
-    const recorded = record(() => {
-      shown(3);
-    });
-    expect(parts(recorded)).toEqual([
-      { kind: 'literal', value: 'I see {amount} as ' },
-      substitution('3', 'amount'),
-    ]);
-  });
-
-  test('outside any test it only calls its function', () => {
-    const emit = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
-    expect(insertCoins(4)).toBe(8);
-    emit.mockRestore();
-  });
-
-  test('a placeholder naming no parameter throws when the helper is defined', () => {
-    expect(() => When.helper('I insert {coins}', (amount: number) => amount)).toThrow(
-      'When.helper: {coins} names no parameter of the function',
-    );
-  });
-
-  test('a destructured parameter throws when the helper is defined', () => {
-    expect(() =>
-      When.helper('I insert {amount}', ({ amount }: { amount: number }) => amount),
-    ).toThrow('destructured');
+    expect(recorded.steps.map((s) => s.phase)).toEqual(['given', 'when', 'then']);
+    expect(parts(recorded, 1)[1]).toEqual(substitution('3', 'amount'));
   });
 });
 
@@ -281,19 +250,6 @@ describe('term refs', () => {
       expression: 'Pg.Room.l',
     });
     expect(parts(recorded, 1)[0]).toMatchObject({ kind: 'term', name: 'Guest', display: 'Alice' });
-  });
-
-  test('a helper argument that is a term records a term part', () => {
-    const greet = When.helper('I greet {guest}', (guest: unknown) => guest);
-    const recorded = record(() => {
-      greet(Pg.Guest);
-    });
-    expect(parts(recorded)[1]).toEqual({
-      kind: 'term',
-      name: 'Guest',
-      display: 'Guest',
-      expression: 'guest',
-    });
   });
 
   test('a term the configured glossary lacks raises in the step', () => {
@@ -381,34 +337,14 @@ describe('a span around a substitution', () => {
       { kind: 'literal', value: ' **fresh** coffees' },
     ]);
   });
-
-  test("is refused in a helper's text when the helper is defined", () => {
-    expect(() => When.helper('I insert **{amount}** coins', (amount: number) => amount)).toThrow(
-      `When.helper's text "I insert **{amount}** coins" puts {amount} in bold, ${REST}`,
-    );
-  });
 });
 
 describe('a step mirror', () => {
   const titles: string[] = [];
   const lines: (number | undefined)[] = [];
-  const mirror: StepMirror = {
-    line(_phase, title, site) {
-      titles.push(title);
-      lines.push(site?.line);
-    },
-    async helper<T>(
-      _phase: Phase,
-      title: string,
-      site: CallSite | null,
-      fn: () => T,
-    ): Promise<Awaited<T>> {
-      titles.push(`[${title}`);
-      lines.push(site?.line);
-      const result = await fn();
-      titles.push(']');
-      return result;
-    },
+  const mirror: StepMirror = (title, site) => {
+    titles.push(title);
+    lines.push(site?.line);
   };
 
   beforeEach(() => {
@@ -442,33 +378,6 @@ describe('a step mirror', () => {
     expect(titles).toEqual(['When I pay 1 €', 'When I pay 2 €', 'Given a cup']);
     const [first = 0] = lines;
     expect(lines).toEqual([first, first, first + 1]);
-  });
-
-  test('runs a helper inside its step, which returns a promise whatever the function returns', async () => {
-    startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
-    enterBody();
-    const pay = When.helper('I pay {euros} €', (euros: number) => {
-      When`I insert ${euros} coins`;
-      return euros * 2;
-    });
-    const paid = pay(2) as unknown;
-    expect(paid).toBeInstanceOf(Promise);
-    expect(await paid).toBe(4);
-    expect(titles).toEqual(['[When I pay 2 €', 'When I insert 2 coins', ']']);
-    expect(lines[0]).toBeGreaterThan(0);
-    expect(finishCurrent()?.steps[0]?.children).toHaveLength(1);
-  });
-
-  test('a helper that throws, or is refused, rejects', async () => {
-    const broken = Given.helper('a broken machine', () => {
-      throw new Error('broken');
-    }) as unknown as () => Promise<void>;
-    await expect(broken()).rejects.toThrow('broken');
-    expect(titles).toEqual([]);
-    startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
-    const early = When.helper('I pay', () => undefined) as unknown as () => Promise<void>;
-    await expect(early()).rejects.toThrow('before the test body');
-    expect(titles).toEqual([]);
   });
 
   test('a refused step line is not mirrored', () => {

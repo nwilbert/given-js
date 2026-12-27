@@ -54,7 +54,8 @@ function recordingRefusals(test: TestCase, result: TestResult): string[] {
       : [];
   }
   return hookSteps(result).flatMap(({ step, after }) => {
-    const phase = step.location && recording.mirrored[stepKey(step.title, step.location)];
+    const at = recording.mirrored.indexOf(stepKey(step.title, step.location));
+    const phase = recording.recorded?.steps[at]?.phase;
     if (!phase) return [];
     if (after) {
       return [

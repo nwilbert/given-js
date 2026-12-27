@@ -221,23 +221,14 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
 }
 
 function toStep(step: CapturedStep, resolveTerm: TermResolver, where: string): Step {
-  return builtFrom(
-    {
-      phase: step.phase,
-      narration: narrationOf(
-        step.narration.parts.map((p): NarrationPart =>
-          p.kind === 'term'
-            ? resolveTerm(p.name, p.display, where)
-            : p.kind === 'literal'
-              ? { value: p.value }
-              : { rendered: p.rendered },
-        ),
-      ),
-      children: step.children.map((child) => toStep(child, resolveTerm, where)),
-      attachments: step.attachments.map(toAttachment),
-      pins: null,
-      fixture_name: null,
-    },
-    step,
+  const narration = narrationOf(
+    step.narration.parts.map((p): NarrationPart =>
+      p.kind === 'term'
+        ? resolveTerm(p.name, p.display, where)
+        : p.kind === 'literal'
+          ? { value: p.value }
+          : { rendered: p.rendered },
+    ),
   );
+  return builtFrom(step, narration, step.attachments.map(toAttachment));
 }

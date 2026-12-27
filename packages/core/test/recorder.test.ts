@@ -45,88 +45,6 @@ describe('step lines', () => {
   });
 });
 
-describe('helpers', () => {
-  test('a helper of the same phase nests in the open step, and lines inside it nest too', () => {
-    start();
-    recorder().openLine('when', text('I order'));
-    recorder().runHelper('when', text('I insert 2 coins'), () => {
-      recorder().openLine('when', text('the coin drops'));
-    });
-    recorder().openLine('then', text('I get a coffee'));
-    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
-      'when I order',
-      '  when I insert 2 coins',
-      '    when the coin drops',
-      'then I get a coffee',
-    ]);
-  });
-
-  test('the step open before a helper call is open again after it', () => {
-    start();
-    recorder().openLine('when', text('I order'));
-    recorder().runHelper('when', text('I insert 2 coins'), () => undefined);
-    recorder().runHelper('when', text('I press the button'), () => undefined);
-    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
-      'when I order',
-      '  when I insert 2 coins',
-      '  when I press the button',
-    ]);
-  });
-
-  test('a helper of another phase follows as a sibling', () => {
-    start();
-    recorder().openLine('when', text('I look'));
-    recorder().runHelper('then', text('it shows READY'), () => undefined);
-    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I look', 'then it shows READY']);
-  });
-
-  test('a step of another phase inside a helper throws', () => {
-    start();
-    expect(() => {
-      recorder().runHelper('when', text('I order'), () => {
-        recorder().openLine('then', text('too early'));
-      });
-    }).toThrow('a then step inside a when helper');
-  });
-
-  test('a helper returns what its function returns, a promise included', async () => {
-    start();
-    expect(recorder().runHelper('when', text('sync'), () => 1)).toBe(1);
-    await expect(
-      recorder().runHelper('when', text('async'), () => Promise.resolve(2)),
-    ).resolves.toBe(2);
-  });
-
-  test('a helper whose promise rejects keeps the steps it reached', async () => {
-    start();
-    await expect(
-      recorder().runHelper('when', text('I try twice'), () => {
-        recorder().openLine('when', text('I try'));
-        return Promise.reject(new Error('jammed'));
-      }),
-    ).rejects.toThrow('jammed');
-    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I try twice', '  when I try']);
-  });
-
-  test('two helpers under Promise.all are siblings', async () => {
-    start();
-    const pay = (ms: number) =>
-      recorder().runHelper('when', text(`I pay ${String(ms)}`), async () => {
-        await new Promise((resolve) => setTimeout(resolve, ms));
-        recorder().openLine('when', text(`paid ${String(ms)}`));
-      });
-    recorder().openLine('when', text('I pay twice'));
-    await Promise.all([pay(20), pay(5)]);
-    expect(outline(finishCurrent()?.steps ?? [])).toEqual([
-      'when I pay twice',
-      '  when I pay 20',
-      '    when paid 20',
-      '  when I pay 5',
-      '    when paid 5',
-    ]);
-  });
-});
-
 describe('attach', () => {
   test('attaches to the open step', () => {
     start();
@@ -207,7 +125,7 @@ describe("a test's stages", () => {
       'a when step before the test body ("I buy"), in a beforeEach hook. Setup narrates given steps only: Given`…`.',
     );
     expect(() => {
-      recorder().runHelper('then', text('it is sold'), () => undefined);
+      recorder().openLine('then', text('it is sold'));
     }).toThrow('a then step before the test body ("it is sold")');
     expect(outline(finishCurrent()?.steps ?? [])).toEqual(['given a machine']);
   });
@@ -228,9 +146,6 @@ describe("a test's stages", () => {
       'a step ("the machine is cleaned") after the test body, in an afterEach hook, an onTestFinished callback, a cleanup or a fixture\'s teardown. Narrate setup in a before hook and the rest in the test body.';
     expect(() => {
       recorder().openLine('given', text('the machine is cleaned'));
-    }).toThrow(message);
-    expect(() => {
-      recorder().runHelper('given', text('the machine is cleaned'), () => undefined);
     }).toThrow(message);
     expect(() => {
       recorder().attach({ label: 'Log', content: 'x', contentType: 'text' });

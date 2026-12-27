@@ -22,15 +22,15 @@ const GENERATED_PREFIXES = ['derived:', 'attachment:'];
 
 /** Rules 6 and 1: every passed case narrates the baseline's template. */
 export function checkSameTemplate(group: Group): void {
-  const baseline = [...group.baseline.indexed];
+  const baseline = group.baseline.steps;
   const shape = shapeOf(group.baseline);
   for (const c of group.comparable) {
     if (c === group.baseline) continue;
     if (shapeOf(c) !== shape) {
       throw divergence(c, 'a different step structure', group);
     }
-    for (const [path, step] of baseline) {
-      const other = c.indexed.get(path);
+    for (const [i, step] of baseline.entries()) {
+      const other = c.steps[i];
       if (other) checkNarration(c, step, other, group);
     }
   }
@@ -38,10 +38,9 @@ export function checkSameTemplate(group: Group): void {
   // parts from it: from there on it stopped, and its own error says why.
   for (const c of group.cases) {
     if (c.result.status === 'passed' || c === group.baseline) continue;
-    const steps = [...c.indexed];
-    for (const [i, [path, step]] of baseline.entries()) {
-      const [otherPath, other] = steps[i] ?? [];
-      if (!other || otherPath !== path || other.phase !== step.phase) break;
+    for (const [i, step] of baseline.entries()) {
+      const other = c.steps[i];
+      if (other?.phase !== step.phase) break;
       checkNarration(c, step, other, group);
     }
   }
@@ -62,7 +61,7 @@ export function checkRowKeys(group: Group): void {
 /** Rule 3: a substitution naming a row key narrates exactly what the row holds. */
 export function checkRowValues(group: Group): void {
   for (const c of group.comparable) {
-    for (const step of c.indexed.values()) {
+    for (const step of c.steps) {
       for (const part of step.narration.parts) {
         if (part.kind !== 'value' || part.expression === null) continue;
         if (!group.rowKeys.includes(part.expression) || part.rowRendered === null) continue;
@@ -119,10 +118,10 @@ function splitCall(expression: string | null): [string, string] | null {
 }
 
 /** Rule 5: a step attaches the same labels in every passed case. */
-export function checkAttachmentLabels(step: CapturedStep, path: string, group: Group): void {
+export function checkAttachmentLabels(step: CapturedStep, index: number, group: Group): void {
   const baseline = new Set(byLabel(step).keys());
   for (const c of group.comparable) {
-    const other = new Set(byLabel(c.indexed.get(path)).keys());
+    const other = new Set(byLabel(c.steps[index]).keys());
     const differing = [...baseline, ...other].filter((l) => !(baseline.has(l) && other.has(l)));
     const label = differing.sort()[0];
     if (label === undefined) continue;
@@ -161,9 +160,9 @@ export function checkTitleTerms(group: Group): void {
   }
 }
 
-/** Each step's path and phase: the tree's structure without its narration. */
+/** Each step's phase: the structure without its narration. */
 function shapeOf(c: GroupCase): string {
-  return [...c.indexed].map(([path, step]) => `${path}:${step.phase}`).join(' ');
+  return c.steps.map((step) => step.phase).join(' ');
 }
 
 function checkNarration(c: GroupCase, step: CapturedStep, other: CapturedStep, group: Group): void {

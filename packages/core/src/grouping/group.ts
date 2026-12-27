@@ -95,8 +95,9 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   const rowKeys = Object.keys(anchor.result.row?.cells ?? {});
   const group = buildGroup(
     { id: anchor.id, rowKeys, at: anchor.at, resolveTerm },
-    inputs.map((input): Omit<GroupCase, 'indexed'> => ({
+    inputs.map((input): GroupCase => ({
       result: input.result,
+      steps: input.result.recorded?.steps ?? [],
       caseId: input.case?.id ?? '',
       nodeId: input.case?.node_id ?? '',
       error: input.error,
@@ -109,7 +110,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   const title = parseTitle(anchor.title, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));
-  const steps = templatizeSteps(group.baseline.result.recorded?.steps ?? [], '', builder);
+  const steps = templatizeSteps(builder);
   const narration = templatizeTitle(title, group.resolveTerm, group.id);
   const table = builder.table(narratedOrder(narration, steps));
   return {

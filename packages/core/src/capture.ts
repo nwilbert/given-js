@@ -105,7 +105,6 @@ export type CapturedAttachment =
 export interface CapturedStep {
   phase: Phase;
   narration: CapturedNarration;
-  children: CapturedStep[];
   attachments: CapturedAttachment[];
   /** Where the step was written, kept only while the narration lint is on; never in the report. */
   site?: CallSite;

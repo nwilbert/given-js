@@ -1,13 +1,9 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import {
-  type CapturedStep,
-  type Phase,
-  type ScenarioResult,
-  stepTitle,
-} from '@given-js/core/adapter';
+import { type CapturedStep, type ScenarioResult } from '@given-js/core/adapter';
 import type { Location, TestResult, TestStep } from '@playwright/test/reporter';
+import { stepTitle } from '../../core/src/capture.ts';
 import { stepKey } from '../src/recording.ts';
 import { scenarioResults } from '../src/results.ts';
 import { siteIn } from '../../../test/source-site.ts';
@@ -21,15 +17,13 @@ const at = (needle: string): Location => siteIn(source, needle);
 
 /**
  * What a test's step tree holds: a given step by its text, the fixture Playwright titles so, a hook,
- * a helper that narrates a step of its own, a helper the recorder nested under the step before, and
- * a step of the suite's own.
+ * steps that ran in parallel and were recorded in the other order, and a step of the suite's own.
  */
 type Node =
   | string
   | { fixture: string; at?: string; inside: Node[]; failed?: boolean }
   | { hook: string; inside: Node[]; failed: boolean }
-  | { helper: string; inner: string }
-  | { nested: string }
+  | { parallel: string[] }
   | { own: string };
 
 const fxAt = (title: string, needle: string, ...inside: Node[]): Node => ({
@@ -40,10 +34,9 @@ const fxAt = (title: string, needle: string, ...inside: Node[]): Node => ({
 const fx = (title: string, ...inside: Node[]): Node => fxAt(title, 'extend<', ...inside);
 const hook = (needle: string, ...inside: Node[]): Node => ({ hook: needle, inside, failed: false });
 
-const given = (narration: string, children: CapturedStep[] = []): CapturedStep => ({
+const given = (narration: string): CapturedStep => ({
   phase: 'given',
   narration: { parts: [{ kind: 'literal', value: narration }] },
-  children,
   attachments: [],
 });
 
@@ -63,16 +56,13 @@ function ran(
   }: { body?: string[]; after?: Node[]; recorded?: boolean; worker?: number } = {},
 ): TestResult {
   const steps: CapturedStep[] = [];
-  const mirrored: Record<string, Phase> = {};
+  const keys = new Map<CapturedStep, string>();
   // Each of Given.js's steps in Playwright's tree, at a line of its own, as the fixture mirrors it.
-  const mirror = (step: CapturedStep, inner: TestStep[] = []): TestStep => {
+  const mirror = (step: CapturedStep): TestStep => {
     const title = stepTitle(step.phase, step.narration);
     line += 1;
-    mirrored[stepKey(title, { line, column: 1 })] = step.phase;
-    return fakeStep('test.step', title, {
-      steps: inner,
-      location: { file: source, line, column: 1 },
-    });
+    keys.set(step, stepKey(title, { line, column: 1 }));
+    return fakeStep('test.step', title, { location: { file: source, line, column: 1 } });
   };
   const tree = (node: Node): TestStep => {
     if (typeof node === 'string') {
@@ -80,19 +70,10 @@ function ran(
       steps.push(step);
       return mirror(step);
     }
-    if ('helper' in node) {
-      const step = given(node.helper, [given(node.inner)]);
-      steps.push(step);
-      return mirror(
-        step,
-        step.children.map((child) => mirror(child)),
-      );
-    }
-    if ('nested' in node) {
-      // The recorder nests a helper under the open line of its phase, wherever that line was.
-      const step = given(node.nested);
-      steps.at(-1)?.children.push(step);
-      return mirror(step);
+    if ('parallel' in node) {
+      const parallel = node.parallel.map(given);
+      steps.push(...parallel.toReversed());
+      return fakeStep('test.step', 'in parallel', { steps: parallel.map(mirror) });
     }
     if ('own' in node) return fakeStep('test.step', node.own, { line: 1 });
     const error = node.failed ? { error: { message: 'Error: broken' } } : {};
@@ -116,6 +97,7 @@ function ran(
     steps.push(step);
     mirror(step);
   }
+  const mirrored = steps.map((step) => keys.get(step) ?? '');
   const recording = { file: source, recorded: { steps, unread: [] }, mirrored };
   return fakeResult({ steps: hooks, workerIndex: worker }, recorded ? recording : null);
 }
@@ -129,14 +111,9 @@ const scenarioOf = (name: string, result: TestResult, project = ''): FakeTest =>
   results: [result],
 });
 
-/** Each step's text, a child's indented under its parent's. */
-const texts = ({ recorded }: ScenarioResult) => (recorded ? lines(recorded.steps, '') : undefined);
-
-const lines = (steps: CapturedStep[], indent: string): string[] =>
-  steps.flatMap((step) => [
-    indent + stepTitle(step.phase, step.narration).replace('Given ', ''),
-    ...lines(step.children, `${indent}  `),
-  ]);
+/** Each step's text. */
+const texts = ({ recorded }: ScenarioResult) =>
+  recorded?.steps.map((step) => stepTitle(step.phase, step.narration).replace('Given ', ''));
 
 function narrated(tests: FakeTest[], warnings: string[] = []) {
   const warn = (message: string) => warnings.push(message);
@@ -249,16 +226,16 @@ describe("a worker fixture's given steps", () => {
     ]);
   });
 
-  test("keep a helper's own step, though the next step has its title", () => {
-    const filling = fx('Fill the tank', { helper: 'a full tank', inner: 'a cup' });
+  test('are found where steps ran in parallel, though a body step has the title of one', () => {
+    const filling = fx('Fill the tank', { parallel: ['a full tank', 'a cup'] });
     expect(
       narrated([
         scenarioOf('both', ran([water, filling], { body: ['a cup'] })),
         scenarioOf('tank', ran([], { body: ['I pour'] })),
       ]),
     ).toEqual([
-      ['water', 'a full tank', '  a cup', 'a cup'],
-      ['water', 'a full tank', '  a cup', 'I pour'],
+      ['water', 'a cup', 'a full tank', 'a cup'],
+      ['water', 'a cup', 'a full tank', 'I pour'],
     ]);
   });
 
@@ -268,28 +245,6 @@ describe("a worker fixture's given steps", () => {
       ['a hot boiler'],
       ['a hot boiler'],
     ]);
-  });
-
-  test('leave a step another fixture or hook recorded under them where it was', () => {
-    const valve = hook('beforeEach(() =>', { nested: 'the valve is open' });
-    expect(
-      narrated([
-        scenarioOf('tank', ran([water, tank, valve])),
-        scenarioOf('both', ran([beans, hook('beforeEach(() =>', 'the valve is open')])),
-      ]),
-    ).toEqual([
-      ['water', 'a full tank', 'the valve is open'],
-      ['beans', 'water', 'a full tank', 'the valve is open'],
-    ]);
-  });
-
-  test('are found under a step another fixture recorded', () => {
-    expect(
-      narrated([
-        scenarioOf('beans', ran([fx('cup', 'a cup'), fx('beans', { nested: 'beans' })])),
-        scenarioOf('grind', ran([])),
-      ]),
-    ).toEqual([['beans', 'a cup'], ['beans']]);
   });
 
   test("are not a step of the suite's own that has the title of one", () => {

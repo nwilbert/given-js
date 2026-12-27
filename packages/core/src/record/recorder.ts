@@ -1,5 +1,4 @@
-// One test's or block's recording: the steps and attachments as a tree, in the stages of its run.
-import { AsyncLocalStorage } from 'node:async_hooks';
+// One test's or block's recording: its steps and their attachments, in the stages of its run.
 import {
   type CallSite,
   type CapturedAttachment,
@@ -24,7 +23,7 @@ export class Recorder {
   readonly name: string;
   readonly scenario: boolean;
   readonly row: Record<string, unknown> | null;
-  private readonly root: Frame = { list: [], open: null, owner: null };
+  private readonly steps: CapturedStep[] = [];
   private readonly unreadSites: string[] = [];
   private stage: Stage = 'setup';
   readonly kind: Kind;
@@ -40,7 +39,7 @@ export class Recorder {
   }
 
   recordedAny(): boolean {
-    return this.root.list.length > 0;
+    return this.steps.length > 0;
   }
 
   enter(stage: Stage): void {
@@ -48,38 +47,20 @@ export class Recorder {
   }
 
   openLine(phase: Phase, narration: CapturedNarration, site: CallSite | null = null): void {
-    const frame = this.frameFor(phase, narration);
-    const step = newStep(phase, narration, site);
-    frame.list.push(step);
-    frame.open = step;
-  }
-
-  runHelper<R>(
-    phase: Phase,
-    narration: CapturedNarration,
-    fn: () => R,
-    site: CallSite | null = null,
-  ): R {
-    const frame = this.frameFor(phase, narration);
-    const step = newStep(phase, narration, site);
-    if (frame.open?.phase === phase) frame.open.children.push(step);
-    else {
-      frame.open = null;
-      frame.list.push(step);
-    }
-    const inner: Frame = { list: step.children, open: null, owner: step };
-    return helperFrames.run({ recorder: this, frame: inner }, fn);
+    this.checkStage(phase, narration);
+    const step: CapturedStep = { phase, narration, attachments: [] };
+    if (site) step.site = site;
+    this.steps.push(step);
   }
 
   attach(attachment: CapturedAttachment): void {
     if (this.stage === 'teardown') throw this.tooLate('attach()', 'Attach in the test body.');
-    const frame = this.frame();
-    const target = frame.open ?? frame.owner;
-    if (!target)
+    const open = this.steps.at(-1);
+    if (!open)
       throw new GivenError(
         'attach() needs an open step: call it after a Given, When or Then line.',
       );
-    target.attachments.push(attachment);
+    open.attachments.push(attachment);
   }
 
   unread(reason: string): void {
@@ -88,24 +69,11 @@ export class Recorder {
 
   finish(): CapturedCase | null {
     if (!this.scenario) return null;
-    const leads = [...this.leads, { steps: this.root.list, unread: this.unreadSites }];
+    const leads = [...this.leads, { steps: this.steps, unread: this.unreadSites }];
     return {
       steps: leads.flatMap((lead) => lead.steps),
       unread: [...new Set(leads.flatMap((lead) => lead.unread))],
     };
-  }
-
-  private frame(): Frame {
-    const store = helperFrames.getStore();
-    return store?.recorder === this ? store.frame : this.root;
-  }
-
-  /** The frame a step of `phase` goes into, once the stage and an enclosing helper allow it. */
-  private frameFor(phase: Phase, narration: CapturedNarration): Frame {
-    const frame = this.frame();
-    this.checkStage(phase, narration);
-    this.checkPhase(frame, phase);
-    return frame;
   }
 
   private checkStage(phase: Phase, narration: CapturedNarration): void {
@@ -130,15 +98,6 @@ export class Recorder {
         : `after the test body, ${TEARDOWN}`;
     return new GivenError(`${subject} ${when}. ${advice}`);
   }
-
-  private checkPhase(frame: Frame, phase: Phase): void {
-    if (frame.owner && frame.owner.phase !== phase) {
-      throw new GivenError(
-        `a ${phase} step inside a ${frame.owner.phase} helper ("${narrationText(frame.owner.narration)}"). ` +
-          'A helper narrates steps of its own phase only.',
-      );
-    }
-  }
 }
 
 /** Before the body only given steps record; after it nothing does. */
@@ -150,21 +109,5 @@ type Stage = 'setup' | 'body' | 'teardown';
  */
 type Kind = 'test' | 'block' | 'dropped';
 
-interface Frame {
-  list: CapturedStep[];
-  open: CapturedStep | null;
-  owner: CapturedStep | null;
-}
-
-// A helper's frame follows the async call tree, so concurrent helper calls stay siblings. One for
-// all recorders: every live AsyncLocalStorage slows each later async operation in the process.
-const helperFrames = new AsyncLocalStorage<{ recorder: Recorder; frame: Frame }>();
-
 const TEARDOWN =
   "in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown";
-
-function newStep(phase: Phase, narration: CapturedNarration, site: CallSite | null): CapturedStep {
-  const step: CapturedStep = { phase, narration, children: [], attachments: [] };
-  if (site) step.site = site;
-  return step;
-}

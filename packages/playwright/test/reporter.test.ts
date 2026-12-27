@@ -54,11 +54,10 @@ function attaching() {
   const step: CapturedStep = {
     phase: 'given',
     narration: { parts: [{ kind: 'literal', value: 'a cart' }] },
-    children: [],
     attachments: [{ label: 'Cart', contentType: 'image/png', sha256 }],
   };
   const recorded = { steps: [step], unread: [] };
-  return { file, body, sha256, result: fakeResult({}, { file, recorded, mirrored: {} }) };
+  return { file, body, sha256, result: fakeResult({}, { file, recorded, mirrored: [] }) };
 }
 
 describe('the reporter', () => {

@@ -177,17 +177,14 @@ describe('what attach refuses', () => {
 });
 
 describe('the images of a recording', () => {
-  test('lists each once, a helper’s and a nested one’s included', () => {
+  test('lists each once, whichever steps hold it', () => {
     const jpeg = Buffer.from([0xff, 0xd8, 0xff]);
-    const grind = Given.helper('ground beans', () => {
-      Given`a grinder`;
-      attach('Grinder', jpeg);
-    });
     const recorded = record(() => {
       Given`a kitchen`;
       attach('Kitchen', PNG);
       attach('State', { cups: 1 });
-      grind();
+      Given`a grinder`;
+      attach('Grinder', jpeg);
       Then`it is unchanged`;
       attach('Kitchen', PNG);
     });

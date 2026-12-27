@@ -114,21 +114,44 @@ Write a tag with or without its `@`. The report shows it without.
 ## Steps in Playwright's own report
 
 Each step also appears in the step tree of Playwright's HTML report, trace viewer and UI mode, at the
-line that wrote it. A step line marks where the step begins; the actions after it follow it in the
-tree. A `.helper` step holds what its function did.
+line that wrote it. There a step line is a marker without a duration: the actions after it stand
+beside it, not inside it, and Playwright may list the first of them before the marker.
 
-A helper therefore always returns a promise under Playwright, even for a function that is not
-`async`, so `await` its calls:
+### Nested steps
+
+To group a step's actions, wrap them in Playwright's own `test.step` and write the step line inside:
 
 ```ts
-const insert = When.helper('I insert {euros} €', async (page: Page, euros: number) => {
-  for (let coin = 0; coin < euros; coin++) {
-    await page.getByRole('button', { name: 'Insert 1 €' }).click();
-  }
-});
+async function insert(page: Page, euros: number): Promise<void> {
+  await test.step(`insert ${euros} €`, async () => {
+    When`I insert ${euros} €`;
+    for (let coin = 0; coin < euros; coin++) {
+      await page.getByRole('button', { name: 'Insert 1 €' }).click();
+    }
+  });
+}
 
 await insert(page, 2);
 ```
+
+Playwright then shows one entry that holds the step and its actions, with their durations:
+
+```text
+insert 2 €                  74ms
+  When I insert 2 €
+  Click                     37ms
+  Click                     26ms
+```
+
+- **The Given.js report shows `When I insert 2 €`** as the next step of the scenario's one list. It
+  doesn't show the `test.step` or nest what is in it.
+- **Make the function `async` and `await` the `test.step`**, or Playwright shows the entry at the line
+  that called the function.
+- **Nest further** with a `test.step` inside a `test.step`. Each may hold step lines.
+- **In parallel**, under `Promise.all`, each `test.step` keeps its own steps in Playwright's tree, and
+  the Given.js report lists them in the order they ran. `attach` adds to the step that opened last, so
+  call it before the first `await` after its step line.
+- **Removing Given.js** deletes the step line. The `test.step` is Playwright's and stays.
 
 ## Setup in hooks and fixtures
 

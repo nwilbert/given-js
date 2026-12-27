@@ -66,8 +66,8 @@ the scenarios whose tests the branch changed, then go through the rest file by f
 A step's code is the statements from its line to the next step line. Open the test file at each
 scenario's `source` (its `relpath` and `line` in the report) and read the narration against it, so
 you cite `file:line` straight from the file. A step recorded by a `beforeEach` or `beforeAll` hook, a
-`test.extend` fixture or a `When.helper` sits elsewhere in the file or in a helper module, and a
-constant or helper the test uses may be elsewhere too, so read around before you judge a value.
+`test.extend` fixture or a function the test calls sits elsewhere in the file or in a helper module,
+and a constant or helper the test uses may be elsewhere too, so read around before you judge a value.
 
 **Step text may abstract, but it must never overstate.**
 

@@ -17,8 +17,8 @@ holds them, with the reason for the split.
   reviewing skill reads the meaning.
 - The rules that need the report: a scenario's phases, tags, avoided words and unused terms.
 - Fixing what a rule finds. Most findings ask for other code or other text, which the author knows.
-- Following a call into the function it names, `.helper` functions excepted. A plain function that
-  checks counts by its name, as in pytest-given.
+- Following a call into the function it names. A function that checks counts by its name, as in
+  pytest-given.
 
 ## The plugin
 
@@ -60,26 +60,11 @@ a checking call: a `toThrow…` matcher over a function, or one behind `.rejects
 code of both steps, so the `When` is not empty.
 
 The runtime draws the line elsewhere: a step stays open until the next step opens, so a step in an
-`if` keeps the statements after the `if`, and a step in a plain helper's body keeps the caller's
+`if` keeps the statements after the `if`, and a step in a helper's body keeps the caller's
 statements after the call. The lint reads the block, as pytest-given reads a `with` block, and a
-step whose code goes on past its block reads as shorter than it runs. A `Then` in a plain helper
-whose check the caller makes is reported by `then-without-check`, which is the fix it points to:
-put the check after the step, or narrate the helper with `Then.helper`.
-
-**A `.helper` step's code** is the body of the function it wraps, or the expression of an arrow
-function without a block. A function passed by name is read where the file declares it.
-
-**A call to a `.helper` function** is a step of its own, as at runtime:
-
-- One of the open step's phase nests in it, and counts as part of its code. So a `Then` whose code
-  only calls `Then.helper` functions checks, as the coffee shop example's do, and what each helper
-  checks is judged where the helper is declared.
-- One of another phase ends the open step's code. The statements after it, up to the next step's
-  line, belong to no step.
-
-A rule finds the helper behind a name in the same file through its scope, and in another file through
-the type checker. Without types, a call to a function imported from a module of the project may be a
-helper, so `then-without-check` and `action-in-then` skip a step or test that has one.
+step whose code goes on past its block reads as shorter than it runs. A `Then` in a helper whose
+check the caller makes is reported by `then-without-check`, which is the fix it points to: put the
+check after the step.
 
 ### What a check is
 
@@ -145,8 +130,7 @@ The second holds the rest:
 | `@given-js/check-outside-then` | `GIVEN104` | warn | A check in a `Given`'s or `When`'s code, an expected error's `When` excepted. |
 | `@given-js/action-in-then` | `GIVEN105` | warn | No `When` performs an action, and a `Then` folds it into its check. |
 | `@given-js/phase-in-setup` | `GIVEN002` | error | A step where the runtime takes none of its phase, in a hook, a fixture or a cleanup. |
-| `@given-js/phase-nesting` | `GIVEN003` | error | A step of one phase in the function a `.helper` of another phase wraps. |
-| `@given-js/title-placeholder` | `GIVEN010` | error | A placeholder in a scenario's title that is no key of its rows, or a `{name}` in a `.helper` text that is no parameter. |
+| `@given-js/title-placeholder` | `GIVEN010` | error | A placeholder in a scenario's title that is no key of its rows. |
 | `@given-js/unknown-term` | `GIVEN011` | error | A title's term token naming no glossary term. |
 | `@given-js/dynamic-step-text` | `GIVEN013` | warn | A step called with a string built at run time any other way than `untagged-template` reports. |
 | `@given-js/non-boolean-phrase` | | error | A phrase, a conditional whose test is a bare name and whose branches are string literals, whose test is not typed `boolean`. |
@@ -167,13 +151,10 @@ pytest-given's decisions carry over, in TypeScript's terms:
   or `literal`, whose expression the recorder records as that name. A phrase's test is a bare name
   too. Other expressions are skipped, as in pytest-given, and so is a name declared outside any
   function, such as a term destructured from the glossary's handle or the machine a suite shares. Under a `Given`, assigning to
-  the name uses it too. A name in the text of another step is no use of it. A `.helper` text's
-  `{name}` is out of scope: the runtime already ties it to a parameter, and an unused parameter is the
-  compiler's to report.
+  the name uses it too. A name in the text of another step is no use of it.
 - **`conditional-check`** leaves alone an `if` that fails on its own (`expect.unreachable()`,
   `assert.fail`, a `throw`), an `if` and `else` that check on every branch, and a loop or an
-  iteration method over an array literal with at least one element that is no spread. A `Then.helper`
-  call counts as a check here, and the helper's own code is judged on its own.
+  iteration method over an array literal with at least one element that is no spread.
 - **`action-in-then`**: a `When` acts when its code holds a call, a `new`, an `await` or an element
   access, the counterpart of pytest-given's subscript. An expected error's `When` acts always, and its
   `Then` is left out of the scan, as a `when_then`'s is. A `Then` folds the action in when a call

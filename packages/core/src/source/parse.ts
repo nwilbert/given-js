@@ -1,11 +1,8 @@
 import { readFileSync } from 'node:fs';
 import {
   type Argument,
-  type ArrowFunctionExpression,
   type CallExpression,
-  type Function as FunctionNode,
   type Node,
-  type ParamPattern,
   parseSync,
   type Program,
   type TaggedTemplateExpression,
@@ -104,24 +101,6 @@ export function nodeAt<T extends Node>(
 /** Drops every parsed file: a worker that runs file after file would otherwise keep them all. */
 export function forgetSources(): void {
   files().clear();
-}
-
-/**
- * The parameter names of `fn`, parsed from its text: a runner's transform keeps the names but
- * not the text (Babel drops the parentheses of a lone arrow parameter). `null` when a parameter
- * is destructured or the text does not parse.
- */
-export function functionParams(fn: (...args: never[]) => unknown): string[] | null {
-  const text = fn.toString();
-  const node = functionNode(`(${text});`) ?? functionNode(`({${text}});`);
-  if (!node) return null;
-  const names: string[] = [];
-  for (const param of node.params) {
-    const name = paramName(param);
-    if (name === null) return null;
-    names.push(name);
-  }
-  return names;
 }
 
 export interface ParsedFile {
@@ -308,25 +287,4 @@ export function calleeName(call: CallExpression): string | null {
 function tableOf(call: CallExpression): 'for' | 'each' | null {
   const name = calleeName(call);
   return name === 'for' || name === 'each' ? name : null;
-}
-
-function paramName(param: ParamPattern): string | null {
-  const target =
-    param.type === 'AssignmentPattern'
-      ? param.left
-      : param.type === 'RestElement'
-        ? param.argument
-        : param;
-  return target.type === 'Identifier' ? target.name : null;
-}
-
-function functionNode(code: string): ArrowFunctionExpression | FunctionNode | null {
-  const { program, errors } = parseSync('function.js', code);
-  if (errors.length > 0) return null;
-  let found: ArrowFunctionExpression | FunctionNode | null = null;
-  walk(program, [], (node) => {
-    if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') found = node;
-    return !found;
-  });
-  return found;
 }

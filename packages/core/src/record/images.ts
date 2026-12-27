@@ -4,7 +4,7 @@ import { isAnyArrayBuffer, isUint8Array } from 'node:util/types';
 import type { CapturedAttachment, CapturedCase } from '../capture.ts';
 import { GivenError, invariant } from '../errors.ts';
 import { hashOf, type Image } from '../images.ts';
-import { allSteps, type ImageType } from '../schema.ts';
+import type { ImageType } from '../schema.ts';
 import { shared } from '../shared.ts';
 
 /** The image `content` is, or null for text and JSON. Refuses what is neither. */
@@ -75,7 +75,7 @@ export function releaseImages(recorded: CapturedCase | null): void {
 }
 
 function namedIn(recorded: CapturedCase | null): CapturedAttachment[] {
-  return allSteps(recorded?.steps ?? [])
+  return (recorded?.steps ?? [])
     .flatMap((step) => step.attachments)
     .filter((attachment) => 'sha256' in attachment);
 }

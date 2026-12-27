@@ -11,10 +11,12 @@ const test = base.extend<{ machine: { coffees: number }; broken: undefined }>({
   },
 });
 
-const brew = When.helper('I brew {count} coffees', (count: number) => {
-  When`I press the button`;
-  return count;
-});
+async function brew(count: number): Promise<number> {
+  return await test.step(`brew ${count}`, () => {
+    When`I brew ${count} coffees`;
+    return count;
+  });
+}
 
 test.describe('Coffee machine', () => {
   test.beforeEach(() => {

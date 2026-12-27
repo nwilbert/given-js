@@ -10,9 +10,9 @@ import { finishCurrent, record } from './recorder-support.ts';
 
 const FILE = fileURLToPath(import.meta.url);
 
-/** Each step's line, children after their parent. */
+/** Each step's line. */
 function lines(steps: CapturedStep[]): (number | undefined)[] {
-  return steps.flatMap((s) => [s.site?.line, ...lines(s.children)]);
+  return steps.map((s) => s.site?.line);
 }
 
 function lineOf(needle: string): number {
@@ -28,20 +28,17 @@ describe('with the lint on', () => {
   test('every kind of step records where it was written', () => {
     configure({ sites: true });
     const coins = 2;
-    const shows = Then.helper('it shows {n} coins', (n: number) => n);
     const recorded = record(() => {
       Given`a machine with ${coins} coins`; // template line
       Given('a cup'); // plain line
       When`I buy`; // when line
       Then`it pours`; // then line
-      shows(coins); // helper call
     });
     expect(lines(recorded.steps)).toEqual([
       lineOf('// template line'),
       lineOf('// plain line'),
       lineOf('// when line'),
       lineOf('// then line'),
-      lineOf('// helper call'),
     ]);
     expect(posix(recorded.steps[0]?.site?.file ?? '')).toBe(posix(FILE));
   });
@@ -58,16 +55,12 @@ describe('with the lint on', () => {
 describe('with the lint off', () => {
   test('no step carries a site', () => {
     configure({});
-    const insert = When.helper('I insert {n} coins', (n: number) => n);
     const recorded = record(() => {
       Given`a machine`;
       Given('a cup');
       When`I buy`;
       Then`it pours`;
-      insert(2);
     });
-    const keys = (steps: CapturedStep[]): string[] =>
-      steps.flatMap((s) => [...Object.keys(s), ...keys(s.children)]);
-    expect(keys(recorded.steps)).not.toContain('site');
+    expect(recorded.steps.flatMap((s) => Object.keys(s))).not.toContain('site');
   });
 });

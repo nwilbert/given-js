@@ -4,19 +4,16 @@ import type { CapturedAttachment, CapturedStep } from '../capture.ts';
 import { storedPath } from '../images.ts';
 import type { Attachment, FileAttachment, StepAttachment } from '../schema.ts';
 import type { ColumnBuilder } from './columns.ts';
-import type { StepPath } from './context.ts';
 
 type ByLabel = Map<string, CapturedAttachment[]>;
 
 export function templatizeAttachments(
   step: CapturedStep,
-  path: StepPath,
+  index: number,
   builder: ColumnBuilder,
 ): StepAttachment[] {
   const baseline = byLabel(step);
-  const others = new Map(
-    builder.group.comparable.map((c) => [c.nodeId, byLabel(c.indexed.get(path))]),
-  );
+  const others = new Map(builder.group.comparable.map((c) => [c.nodeId, byLabel(c.steps[index])]));
   const out: StepAttachment[] = [];
   const seen = new Map<string, number>();
   for (const attachment of step.attachments) {

@@ -131,12 +131,6 @@ export function narratedOrder(title: Narration, steps: Step[]): string[] {
     for (const a of attachments) if ('column_id' in a) order.add(a.column_id);
   };
   visit(title, []);
-  const walk = (list: Step[]) => {
-    for (const step of list) {
-      visit(step.narration, step.attachments);
-      walk(step.children);
-    }
-  };
-  walk(steps);
+  for (const step of steps) visit(step.narration, step.attachments);
   return [...order];
 }

@@ -1,7 +1,6 @@
 // `@given-js/core/adapter`: what the adapters use to record a run, report it and run the `given`
 // command. It promises nothing to anyone else: the adapters pin Core's exact version.
 export type * from './schema.ts';
-export { allSteps } from './schema.ts';
 export type * from './capture.ts';
 export {
   narrationText,

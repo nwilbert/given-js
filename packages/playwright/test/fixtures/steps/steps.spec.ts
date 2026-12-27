@@ -13,17 +13,19 @@ const test = givenTest.extend<object, { tank: number }>({
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const grind = When.helper('I grind {beans}', async (beans: string, ms: number) => {
-  await pause(ms);
-  When`I tamp ${beans}`;
-  await pause(ms);
-});
+async function grind(beans: string, ms: number): Promise<void> {
+  await test.step(beans, async () => {
+    When`I grind ${beans}`;
+    await pause(ms);
+    When`I tamp ${beans}`;
+  });
+}
 
 test.beforeAll(() => {
   Given`shared setup`;
 });
 
-test('helpers in parallel', scenario(), async ({ tank }) => {
+test('in parallel', scenario(), async ({ tank }) => {
   await Promise.all([grind('robusta', 20), grind('arabica', 5)]);
   Then`both are ground`;
 });

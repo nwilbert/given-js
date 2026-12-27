@@ -1,10 +1,8 @@
 import {
-  type CallSite,
   configure,
   enterBody,
   finishTest,
   forgetFiles,
-  type Phase,
   startTest,
   type StepMirror,
   workerEnv,
@@ -25,36 +23,25 @@ import { rowOf } from './scenario.ts';
 /** The parts of a TestInfo the recording takes. */
 export type RecordedTest = Pick<
   TestInfo,
-  'annotations' | 'attachments' | 'column' | 'errors' | 'file' | 'line' | 'testId' | 'titlePath'
+  'annotations' | 'attachments' | 'column' | 'file' | 'line' | 'testId' | 'titlePath'
 >;
 
-let mirrored: Recording['mirrored'] = {};
+let mirrored: Recording['mirrored'] = [];
 let lastFile: string | null = null;
 
 /** Shows each step in Playwright's own step tree, at the line that wrote it. */
-export const stepMirror: StepMirror = {
+export const stepMirror: StepMirror = (title, site) => {
+  mirrored.push(stepKey(title, site));
   // Unawaited and empty: a step line takes no callback, so it can only mark where its step began.
-  line(phase, title, site) {
-    void base.step(title, () => undefined, located(phase, title, site));
-  },
-  helper<T>(phase: Phase, title: string, site: CallSite | null, fn: () => T): Promise<Awaited<T>> {
-    const step = base.step(title, async () => await fn(), located(phase, title, site));
-    return step as Promise<Awaited<T>>;
-  },
+  void base.step(title, () => undefined, site ? { location: site } : {});
 };
-
-function located(phase: Phase, title: string, site: CallSite | null): { location?: CallSite } {
-  if (!site) return {};
-  mirrored[stepKey(title, site)] = phase;
-  return { location: site };
-}
 
 /** Records the test while `use` runs it, and attaches the recording to its result. */
 export async function recordTest(testInfo: RecordedTest, use: () => Promise<void>): Promise<void> {
   const given = annotationOf(testInfo.annotations, testInfo);
   // A describe's scenario(…) has a row of its own, which the test does not take.
   const row = given?.row ? rowOf(given.key) : undefined;
-  mirrored = {};
+  mirrored = [];
   // A worker runs file after file, and would keep the sources of them all. It keeps every row: it
   // loads each file once, and a test of a file it returns to finds its row only here.
   if (testInfo.file !== lastFile) forgetFiles();
@@ -87,8 +74,6 @@ export const test: TestType<
   PlaywrightTestArgs & PlaywrightTestOptions,
   PlaywrightWorkerArgs & PlaywrightWorkerOptions
 > = base.extend<{ _given: undefined }, { _givenWorker: undefined }>({
-  // Automatic worker fixtures are set up before any hook, so a helper a beforeAll calls returns a
-  // promise as in a test.
   _givenWorker: [
     // eslint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from its first parameter
     async ({}, use) => {

@@ -113,8 +113,8 @@ a diff.
   property of the arranged state_, not the return value of an action, then `Given` + `Then` is
   truthful. Don't invent a `When` for it. Likewise, a pure "constructing X throws" check needs no
   `Given`.
-- **Steps do not nest in a test body.** Each step line closes the one before it. A helper that
-  narrates below its caller's step does it through `When.helper` (see [Helpers](#helpers)).
+- **Steps do not nest.** Each step line closes the one before it, in a function the test calls too
+  (see [Helpers and nested steps](#helpers-and-nested-steps)).
 
 ## Arrangement
 
@@ -197,15 +197,24 @@ a diff.
   usually the weak half of a rule: when the code does something instead, such as logging a warning
   or writing an empty output, assert that.
 
-## Helpers
+## Helpers and nested steps
 
-- A step line inside a helper's body is a statement like any other. It follows the caller's step as
-  a sibling and stays open after the helper returns, until the caller's next step.
-- `When.helper('I insert {amount} coins', (amount: number) => …)`, and `Given.helper` and
-  `Then.helper` likewise, wraps the function instead: each call is a step that closes when the call
-  returns or its promise settles. Called while a step of the same phase is open, it nests inside
-  it. `{amount}` names a parameter of the function, which must not be destructured. Removing
-  Given.js unwraps it to the function.
+- **A function that narrates holds its step lines itself.** Its substitutions name its parameters:
+  ```ts
+  function insertCoins(amount: number) {
+    When`I insert ${amount} coins`;
+    machine.insert(amount);
+  }
+  ```
+- **Write no step line for the call in the test.** The function records the step, so a line right
+  before the call is a step without code. Its step stays open after it returns: start the test's own
+  code after the call with a step line.
+- **The report shows one list of steps.** A step line in a function is the next step of that list, never
+  a child of the step before it. When an action has several parts, write one step line for the whole
+  action, or one of the same phase for each part a reader needs. Don't imitate nesting in the text
+  ("- insert a coin").
+- **To group a step's actions in Playwright's report and trace**, use Playwright's own `test.step` with
+  the step line inside: see "Nested steps" in `playwright.md`. Vitest has no counterpart.
 
 ## Vocabulary and tags
 

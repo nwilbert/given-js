@@ -11,12 +11,9 @@ its `scenario()` also takes a `row`. See [Playwright](../playwright.md).
 ## `Given`, `When`, `Then`
 
 A step line: a tagged template (``#!ts Given`a printed receipt`;``) or a call with a plain string
-(`#!ts When('I buy a coffee')`). Each returns nothing. See [Scenarios & steps](../narration/scenarios.md) and
+(`#!ts When('I buy a coffee')`). Each returns nothing, so a function that narrates holds step lines of
+its own. See [Scenarios & steps](../narration/scenarios.md) and
 [Step text](../narration/step-text.md).
-
-- `Given.helper(text, fn)`, `When.helper(text, fn)` and `Then.helper(text, fn)` return `fn`
-  wrapped, so each call records a step; `{name}` in `text` names a parameter of `fn`. See
-  [On helper functions](../narration/scenarios.md#on-helper-functions).
 
 ## `scenario(options?)`
 

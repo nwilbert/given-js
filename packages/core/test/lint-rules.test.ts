@@ -20,12 +20,12 @@ import type {
 const SOURCE = { relpath: 'test/kiosk.test.ts', line: 4 };
 const NO_FACTS: NarrationFacts = new Map();
 
-function stepOf(phase: Phase, parts: NarrationPart[] | string, children: Step[] = []): Step {
+function stepOf(phase: Phase, parts: NarrationPart[] | string): Step {
   const list = typeof parts === 'string' ? [{ value: parts }] : parts;
   return {
     phase,
     narration: { text: list.map(partText).join(''), parts: list },
-    children,
+    children: [],
     attachments: [],
     pins: null,
     fixture_name: null,
@@ -119,12 +119,12 @@ describe('missing-phase', () => {
     ]);
   });
 
-  test("the phases count over the whole step tree, and a failed scenario's not at all", () => {
-    const nested = scenarioOf({
-      steps: [stepOf('given', 'a kiosk', [stepOf('given', 'with cups')]), stepOf('when', 'I buy')],
+  test("the phases count over all steps, and a failed scenario's not at all", () => {
+    const served = scenarioOf({
+      steps: [stepOf('given', 'a kiosk'), stepOf('when', 'I buy')],
     });
     const failed = scenarioOf({ status: 'failed', steps: [] });
-    expect(run(reportOf([nested, failed])).map((f) => f.message)).toEqual(['missing: Then']);
+    expect(run(reportOf([served, failed])).map((f) => f.message)).toEqual(['missing: Then']);
     expect(run(reportOf([scenarioOf({ steps: [] })]))[0]?.message).toBe(
       'missing: Given, When, Then',
     );
@@ -199,13 +199,13 @@ describe('dead-term', () => {
     ]);
   });
 
-  test('a term ref in a title or a nested step keeps a term alive', () => {
+  test('a term ref in a title or a step keeps a term alive', () => {
     const glossary = { terms: [termOf('Guest'), termOf('Room')] };
     const report = reportOf(
       [
         scenarioOf({
           narration: { text: 'Guest', parts: [{ term_id: 'guest', display: 'Guest' }] },
-          steps: [stepOf('given', 'a', [stepOf('given', [{ term_id: 'room', display: 'room' }])])],
+          steps: [stepOf('given', [{ term_id: 'room', display: 'room' }])],
         }),
       ],
       glossary,
@@ -312,7 +312,7 @@ describe('avoided-word', () => {
     expect(run(report)).toEqual([]);
   });
 
-  test("both phrases of a title's phrase token are read from its facts", () => {
+  test("both phrases of a title's phrase pair are read from its facts", () => {
     const scenario = scenarioOf({
       narration: { text: 'pays as a VIP', parts: [{ value: 'pays as a VIP' }] },
       steps: [],
@@ -326,7 +326,7 @@ describe('avoided-word', () => {
     ]);
   });
 
-  test("both phrases of a step's phrase token are read from what it was captured with", () => {
+  test("both phrases of a step's phrase pair are read from what it was captured with", () => {
     const step = stepOf('when', [{ value: 'a ' }, { rendered: 'member' }, { value: ' pays' }]);
     const report = reportOf([scenarioOf({ steps: [step] })], glossary);
     const facts = new Map([

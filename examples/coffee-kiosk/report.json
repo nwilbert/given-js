@@ -245,7 +245,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 27
+        "line": 31
       },
       "story_ids": [],
       "pins": null
@@ -376,7 +376,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 42
+        "line": 46
       },
       "story_ids": [],
       "pins": null
@@ -526,7 +526,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 56
+        "line": 60
       },
       "story_ids": [],
       "pins": null
@@ -617,7 +617,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 65
+        "line": 69
       },
       "story_ids": [],
       "pins": null
@@ -692,7 +692,7 @@
               "frames": [
                 {
                   "path": "coffee-kiosk.spec.ts",
-                  "line": 77,
+                  "line": 81,
                   "func": "",
                   "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
                   "is_internal": false
@@ -717,7 +717,7 @@
               "frames": [
                 {
                   "path": "coffee-kiosk.spec.ts",
-                  "line": 77,
+                  "line": 81,
                   "func": "",
                   "code": "  expect(await page.getByRole('status').innerText()).toBe('Enjoy your coffee');",
                   "is_internal": false
@@ -736,7 +736,7 @@
       "reason": null,
       "source": {
         "relpath": "coffee-kiosk.spec.ts",
-        "line": 73
+        "line": 77
       },
       "story_ids": [],
       "pins": null

@@ -20,7 +20,7 @@ Import the steps and `scenario` from `@given-js/vitest`; `test`, `describe` and 
 Vitest's own. A runner the project configures still runs, with Given.js's on top of it, and a
 `--reporter` flag keeps Given.js's reporter beside the one it names.
 
-## Hooks, fixtures and helpers
+## Hooks and fixtures
 
 - A `Given` in a `beforeEach` hook or a `test.extend` fixture records in each test it runs for.
 - A `Given` in a `beforeAll` hook is recorded once and leads every scenario of its `describe`
@@ -31,7 +31,6 @@ Vitest's own. A runner the project configures still runs, with Given.js's on top
 - **No concurrent scenarios.** Given.js records one test at a time per worker: a scenario that runs
   at once with another test, under `test.concurrent` or in a `describe.concurrent` block, fails the
   run. A `beforeAll` step of a concurrent block records nothing and warns.
-- A `.helper` returns what its function returns: a promise only when its function returns one.
 
 ## Projects and shards
 

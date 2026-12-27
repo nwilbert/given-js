@@ -13,7 +13,7 @@ import {
   startTest,
 } from '../src/record/running.ts';
 import type { CallSite } from '../src/capture.ts';
-import { attach, Given, Then, When } from '../src/record/steps.ts';
+import { attach, Then, When } from '../src/record/steps.ts';
 import { finishCurrent } from './recorder-support.ts';
 
 afterEach(() => {
@@ -61,15 +61,6 @@ describe('every mistake Given.js refuses is a GivenError', () => {
     ).toContain('attach()');
   });
 
-  test('a step of another phase inside a helper', () => {
-    start();
-    enterBody();
-    const order = When.helper('I order', () => {
-      Then`too early`;
-    });
-    expect(refusal(order)).toContain('a then step inside a when helper');
-  });
-
   test('an attachment without an open step, with a label not text, or with bytes', () => {
     start();
     enterBody();
@@ -114,15 +105,6 @@ describe('every mistake Given.js refuses is a GivenError', () => {
       }),
     ).toContain('test.concurrent');
     finishBlock('block');
-  });
-
-  test("a helper's text that names no parameter, or a destructured one", () => {
-    expect(refusal(() => Given.helper('{coins}', (amount: number) => amount))).toContain(
-      '{coins} names no parameter',
-    );
-    expect(
-      refusal(() => Given.helper('{amount}', ({ amount }: { amount: number }) => amount)),
-    ).toContain('destructured');
   });
 
   test('rows that are not objects of the same keys, or that no scenario takes', () => {

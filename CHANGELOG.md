@@ -48,6 +48,10 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 - **Breaking.** ``When`…`.Then`…`;`` is gone, and with it the type `ThenChain` and `StepTag`'s type
   argument: write ``When`…`;`` and ``Then`…`;`` as two lines before the check, whose `then` the report
   now shows when the check fails too.
+- **Breaking.** `Given.helper`, `When.helper` and `Then.helper` are gone, and a report's steps no longer
+  nest: write the step line inside the function, with `${amount}` in place of `{amount}`, delete the
+  line that stood before its call, and under Playwright wrap the function's actions in Playwright's
+  `test.step` where its report should group them.
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.

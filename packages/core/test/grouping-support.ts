@@ -65,13 +65,12 @@ export function substitution(
 export function step(
   phase: Phase,
   parts: CapturedPart[],
-  extra: { attachments?: CapturedAttachment[]; children?: CapturedStep[] } = {},
+  { attachments = [] }: { attachments?: CapturedAttachment[] } = {},
 ): CapturedStep {
   return {
     phase,
     narration: { parts },
-    children: extra.children ?? [],
-    attachments: extra.attachments ?? [],
+    attachments,
   };
 }
 

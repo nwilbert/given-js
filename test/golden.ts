@@ -16,12 +16,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { expect } from 'vitest';
-import {
-  allSteps,
-  type ErrorInfo,
-  type FileAttachment,
-  type Report,
-} from '../packages/core/src/schema.ts';
+import { type ErrorInfo, type FileAttachment, type Report } from '../packages/core/src/schema.ts';
 import { validateReport } from './validate.ts';
 
 export const repo = fileURLToPath(new URL('../', import.meta.url));
@@ -110,7 +105,7 @@ export function imageProblems({ report, dir }: Written): string[] {
 export function imageAttachments(report: Report): FileAttachment[] {
   return report.scenarios
     .flatMap(({ steps, parameters }) => [
-      ...allSteps(steps).flatMap((step) => step.attachments),
+      ...steps.flatMap((step) => step.attachments),
       ...(parameters?.cases.flatMap((c) => c.values) ?? []),
     ])
     .filter((a) => typeof a === 'object' && a !== null && 'sha256' in a);

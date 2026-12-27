@@ -90,7 +90,7 @@ for (const { euros, served } of [
   a scenario of its own. The row goes on each test's `scenario({ row })`: one on the describe's
   fails the run.
 
-## Hooks, fixtures and helpers
+## Hooks and fixtures
 
 - A `Given` in a `beforeEach` hook or a fixture records in each test it runs for.
 - A worker-scoped fixture is set up once per worker, inside the first test that uses it. The
@@ -102,10 +102,35 @@ for (const { euros, served } of [
 - A step in a `beforeAll` or `afterAll` hook records nothing and warns, since Playwright does not
   say which tests the hook belongs to. Narrate shared setup in a `beforeEach` hook.
 - A `When` or `Then` before the test body, or any step after it, fails the run.
-- **A `.helper` returns a promise**, even for a function that is not `async`, because it runs inside
-  a Playwright step: `await` every call.
 
-Each step also shows in Playwright's own HTML report, trace viewer and UI mode, at its line.
+## Nested steps
+
+Each step also shows in Playwright's own HTML report, trace viewer and UI mode, at its line. There a
+step line is a marker without a duration, and the actions after it stand beside it. To group a step's
+actions under one entry with its duration, wrap them in Playwright's own `test.step` and write the step
+line inside:
+
+```ts
+async function insert(page: Page, euros: number): Promise<void> {
+  await test.step(`insert ${euros} €`, async () => {
+    When`I insert ${euros} €`;
+    for (let coin = 0; coin < euros; coin++) {
+      await page.getByRole('button', { name: 'Insert 1 €' }).click();
+    }
+  });
+}
+```
+
+- Use it where the grouping helps someone who reads the trace, such as a page action of several clicks.
+  Most steps need none.
+- Make the function `async` and `await` the `test.step`, or Playwright shows the entry at the caller's
+  line.
+- A `test.step` inside a `test.step` nests further. Each may hold step lines.
+- The Given.js report shows neither the `test.step` nor its nesting: `When I insert 2 €` is the next step
+  of the scenario's one list. So a `test.step` without a step line narrates nothing there.
+- Under `Promise.all`, the Given.js report lists the steps in the order they ran, and `attach` adds to
+  the step that opened last: call it before the first `await` after its step line.
+- Removing Given.js deletes the step line and leaves the `test.step`.
 
 ## Projects and shards
 

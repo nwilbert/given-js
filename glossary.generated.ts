@@ -18,13 +18,13 @@ export const gj = {
   status: term('Status', 'status'),
   /** How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails`, or Playwright's `test.fail`, is the expected failure, `xfailed` once it fails. */
   Status: term('Status'),
-  /** A unit of narration in one **phase**, recorded by a **step line**. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. */
+  /** A unit of narration in one **phase**, recorded by a **step line**. A **scenario**'s steps are one list, in the order they ran. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. */
   step: term('Step', 'step'),
-  /** A unit of narration in one **phase**, recorded by a **step line**. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. */
+  /** A unit of narration in one **phase**, recorded by a **step line**. A **scenario**'s steps are one list, in the order they ran. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. */
   Step: term('Step'),
-  /** A statement of its own in a test body or hook that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else. */
+  /** A statement of its own in a test body, a hook or a function they call that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else. */
   stepLine: term('Step line', 'step line'),
-  /** A statement of its own in a test body or hook that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else. */
+  /** A statement of its own in a test body, a hook or a function they call that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else. */
   StepLine: term('Step line'),
   /** The category of a **step**: `given`, `when` or `then`. A step has exactly one phase. */
   phase: term('Phase', 'phase'),
@@ -42,17 +42,13 @@ export const gj = {
   booleanPhrase: term('Boolean phrase', 'boolean phrase'),
   /** Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **substitution**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean. */
   BooleanPhrase: term('Boolean phrase'),
-  /** A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. */
-  helper: term('Helper', 'helper'),
-  /** A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. */
-  Helper: term('Helper'),
   /** A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**. Playwright names no block, so there such a step records nothing. */
   sharedStep: term('Shared step', 'shared step'),
   /** A `given` **step** recorded in a `beforeAll` hook, which leads every **scenario** of its **block**. Playwright names no block, so there such a step records nothing. */
   SharedStep: term('Shared step'),
-  /** What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**. */
+  /** What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**, and under the `test.step` its **step line** stands in. */
   stepTree: term('Step tree', 'step tree'),
-  /** What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**. */
+  /** What Playwright shows of a test's steps in its own report. Each **step** of Given.js's appears in it, at its **call site**, and under the `test.step` its **step line** stands in. */
   StepTree: term('Step tree'),
   /** A `describe` block, or a test file at its top level, as the **recorder** sees it: the scope of its `beforeAll` hooks' **shared steps**. */
   block: term('Block', 'block'),

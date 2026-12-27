@@ -1,6 +1,6 @@
 // A coffee kiosk's page, tested by Playwright on a desktop and a phone. Removing Given.js from this
 // file deletes the import of the steps, the step lines, the attach lines and the scenario(…)
-// arguments, unwraps named(…) and the helper, and imports test from @playwright/test again.
+// arguments, unwraps named(…), and imports test from @playwright/test again.
 import { expect, type Page } from '@playwright/test';
 import { attach, Given, named, scenario, test, Then, When } from '@given-js/playwright';
 
@@ -9,11 +9,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto(new URL('kiosk.html', import.meta.url).href);
 });
 
-const insert = When.helper('I insert {euros} €', async (page: Page, euros: number) => {
-  for (let coin = 0; coin < euros; coin++) {
-    await page.getByRole('button', { name: 'Insert 1 €' }).click();
-  }
-});
+// Playwright's own test.step nests the clicks under one entry of its report and trace.
+async function insert(page: Page, euros: number): Promise<void> {
+  await test.step(`insert ${euros} €`, async () => {
+    When`I insert ${euros} €`;
+    for (let coin = 0; coin < euros; coin++) {
+      await page.getByRole('button', { name: 'Insert 1 €' }).click();
+    }
+  });
+}
 
 // Each row is a test of its own, and the report shows them as one scenario with a parameter table.
 for (const row of [

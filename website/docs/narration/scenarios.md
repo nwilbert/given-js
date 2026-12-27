@@ -51,7 +51,7 @@ expect(cart).toHaveLength(1);
 
 A step opens when its line runs and stays open until the next step opens, or until the test, hook
 or helper that opened it ends. The statements in between are the step's code; code before the first
-step belongs to no step. Steps don't nest in a test body: each step line closes the one before it.
+step belongs to no step. Each step line closes the one before it; see [Nested steps](#nested-steps).
 
 ### Choosing the phase
 
@@ -97,21 +97,41 @@ under `test.concurrent` or in a `describe.concurrent` block, fails the run.
 
 ### On helper functions
 
-A step line inside a helper is a statement like any other: it follows the caller's step as a
-sibling and stays open after the helper returns, until the caller's next step.
-
-`When.helper(text, fn)`, and `Given.helper` and `Then.helper` likewise, wraps a function instead.
-Each call is a step that closes when the call returns or its promise settles:
+A function that narrates holds step lines of its own, whose substitutions name its parameters:
 
 ```ts
-const insert = When.helper('I insert {amount} coins', (amount: number) => {
+function insert(amount: number) {
+  When`I insert ${amount} coins`;
   machine.insert(amount);
-});
+}
 ```
 
-`{amount}` names a parameter of the function, which must not be destructured. Called while a step of
-the same phase is open, the helper's step nests inside it. To take Given.js out, you unwrap it
-to the function.
+- **The call records the step**, so write no step line for it in the test. One right before the call
+  would have no code of its own.
+- **The step stays open after the function returns**, until the next step line. Start the test's own
+  code after the call with a step line.
+- **Functions that call each other** record their steps in the order they run.
+
+### Nested steps
+
+The report shows a scenario's steps as one list. A step line inside a function, or inside a function
+that one calls, is the next step of that list and not a child of the step before it. When an action
+has several parts, choose what a reader needs:
+
+- **The action alone:** write one step line for it and leave its parts to the code.
+- **Its parts too:** give each part a step line of the same phase.
+
+```ts
+function placeOrder(coffees: number) {
+  When`I order ${coffees} coffees`;
+  const order = machine.order(coffees);
+  When`I pay for the order`;
+  machine.pay(order);
+}
+```
+
+Under Playwright, its own `test.step` nests the actions of a step in Playwright's report and trace
+viewer, with the step line inside. See [Playwright](../playwright.md#nested-steps).
 
 ## Expected errors
 

@@ -8,7 +8,7 @@
 
 | Export                  | Use                                                                                                                                                                                                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. `When.helper(text, fn)` wraps a helper as a step.                                                                                                                                    |
+| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. Each returns nothing.                                                                                                                                                                |
 | `scenario`              | `scenario({ tags, groupCases })` returns test options marking a test as a scenario. Spread to combine: `{ ...scenario(), timeout: 10_000 }`. Call it in each test's own options: one no test call takes, such as one bound to a variable, fails its file. |
 | `cases`                 | `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.                                                                                                                                                                   |
 | `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                                                                 |
@@ -38,7 +38,6 @@ Types: `ScenarioOptions`, `StepTag`, `TermHandle`, `TermRef`, `TermOptions`,
 - `scenario({ tags, groupCases, row })` returns Playwright's test details, a `tag` and an
   `annotation`; `row` names the row a test of a loop runs.
 - `cases` is Vitest's alone: a Playwright loop names its row through `scenario({ row })`.
-- `When.helper(text, fn)` returns a function that returns a promise: `await` its calls.
 
 ## Step text
 

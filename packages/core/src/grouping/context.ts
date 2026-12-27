@@ -5,15 +5,12 @@ import { invariant } from '../errors.ts';
 import type { TermResolver } from '../glossary/terms.ts';
 import type { ErrorInfo, Phase } from '../schema.ts';
 
-/** A step's position in a tree: its index among its siblings at each level, joined by `.`. */
-export type StepPath = string;
-
 export interface GroupCase {
   result: ScenarioResult;
   caseId: string;
   nodeId: string;
   error: ErrorInfo | null;
-  indexed: Map<StepPath, CapturedStep>;
+  steps: CapturedStep[];
 }
 
 export interface Group {
@@ -21,57 +18,43 @@ export interface Group {
   id: string;
   rowKeys: string[];
   cases: GroupCase[];
-  /** The case whose tree defines the shared structure. */
+  /** The case whose steps define the shared structure. */
   baseline: GroupCase;
-  /** The passed cases; a skipped one records no steps and a failed one may stop mid-tree. */
+  /** The passed cases; a skipped one records no steps and a failed one may stop between them. */
   comparable: GroupCase[];
   /** ` (file:line)` of the scenario(…) call, for messages. */
   at: string;
   resolveTerm: TermResolver;
 }
 
-/** Where the walk is: one narration part in the baseline tree. */
+/** Where the walk is: one narration part of a baseline step. */
 export interface PartSite {
-  path: StepPath;
-  index: number;
+  /** The step's position among its case's. */
+  step: number;
+  /** The part's in the step's narration. */
+  part: number;
   phase: Phase;
 }
 
 export function buildGroup(
   base: Omit<Group, 'baseline' | 'comparable' | 'cases'>,
-  cases: Omit<GroupCase, 'indexed'>[],
+  cases: GroupCase[],
 ): Group {
-  const indexedCases: GroupCase[] = cases.map((c) => ({
-    ...c,
-    indexed: new Map(walkSteps(c.result.recorded?.steps ?? [])),
-  }));
-  const comparable = indexedCases.filter((c) => c.result.status === 'passed');
-  const first = indexedCases[0];
+  const comparable = cases.filter((c) => c.result.status === 'passed');
+  const first = cases[0];
   invariant(first, 'a group without cases');
   return {
     ...base,
-    cases: indexedCases,
-    baseline: comparable[0] ?? indexedCases.find((c) => c.indexed.size > 0) ?? first,
+    cases,
+    baseline: comparable[0] ?? cases.find((c) => c.steps.length > 0) ?? first,
     comparable,
   };
-}
-
-export function childPath(prefix: StepPath, index: number): StepPath {
-  return prefix ? `${prefix}.${String(index)}` : String(index);
 }
 
 /** Each comparable case's part at the baseline's position; rule 6 makes every lookup succeed. */
 export function partsAt(group: Group, site: PartSite): [GroupCase, CapturedPart][] {
   return group.comparable.flatMap((c) => {
-    const part = c.indexed.get(site.path)?.narration.parts[site.index];
+    const part = c.steps[site.step]?.narration.parts[site.part];
     return part ? [[c, part] as [GroupCase, CapturedPart]] : [];
-  });
-}
-
-/** Each step with its path, depth first in pre-order. */
-function walkSteps(steps: CapturedStep[], prefix = ''): [StepPath, CapturedStep][] {
-  return steps.flatMap((step, index) => {
-    const path = childPath(prefix, index);
-    return [[path, step] as [StepPath, CapturedStep], ...walkSteps(step.children, path)];
   });
 }

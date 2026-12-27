@@ -1,10 +1,23 @@
 // What a report's steps were built from, which the report leaves out and the narration
 // lint reads back: report building notes it, and lint/ may not import report/.
 import type { CapturedStep } from './capture.ts';
-import type { Step } from './schema.ts';
+import type { Narration, Step } from './schema.ts';
 
-/** Notes that the report's `step` was built from `captured`, which keeps what the report leaves out. */
-export function builtFrom(step: Step, captured: CapturedStep): Step {
+/** The report's step for `captured`, noted as built from it. */
+export function builtFrom(
+  captured: CapturedStep,
+  narration: Narration,
+  attachments: Step['attachments'],
+): Step {
+  const { phase } = captured;
+  const step: Step = {
+    phase,
+    narration,
+    children: [],
+    attachments,
+    pins: null,
+    fixture_name: null,
+  };
   origins.set(step, captured);
   return step;
 }

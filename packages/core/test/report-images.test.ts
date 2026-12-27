@@ -109,16 +109,6 @@ describe("the report's folder of images", () => {
     expect(readdirSync(join(dir, FOLDER)).sort()).toEqual([cart.file, till.file].sort());
   });
 
-  test("holds a nested step's image", async () => {
-    const dir = temp();
-    const child = step('given', [literal('a cup')], { attachments: [cup.attachment] });
-    const results = cases('Sipping', [
-      { cells: {}, steps: [step('given', [literal('a table')], { children: [child] })] },
-    ]).map((result) => ({ ...result, row: null }));
-    await publishReport(results, reportedRun(results, source), {}, dir, () => undefined);
-    expect(readdirSync(join(dir, FOLDER))).toEqual([cup.file]);
-  });
-
   test('has a file that no longer matches its hash written again, and a good one left', async () => {
     const dir = temp();
     await publish(dir, [cart.attachment, till.attachment]);

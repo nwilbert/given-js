@@ -273,9 +273,9 @@
 ## ✓ A step shows in Playwright's step tree, at its own line
 `packages/playwright/test/e2e.test.ts > a run of the outcomes suite > A step shows in Playwright's step tree, at its own line`
 
-- **given** a «scenario» with «steps» in a hook, a fixture, its body and a «helper»
+- **given** a «scenario» with «steps» in a hook, a fixture, a `test.step` and its body
 - **when** Playwright runs it
-- **then** its «step tree» holds every «step» in order, at its «call site», and nests the ones the «helper» ran
+- **then** its «step tree» holds every «step» in order, at its «call site», and nests the one in the `test.step` under it
 
 ## ✓ `fmt` formats in the locale the reporter's options name
 `packages/playwright/test/e2e.test.ts > a run of the outcomes suite > `fmt` formats in the locale the reporter's options name`

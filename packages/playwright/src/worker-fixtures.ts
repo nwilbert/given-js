@@ -2,17 +2,15 @@
 // given steps are recorded there alone. pytest-given grafts a wider-scoped fixture's steps into every
 // test that uses it, and so does the reporter, with what each test uses read from the source.
 import {
-  allSteps,
   type CapturedStep,
   type FixtureDefinition,
   readFixtures,
   readUses,
   relPath,
   type ScenarioResult,
-  stepTitle,
 } from '@given-js/core/adapter';
 import type { Location, TestCase, TestResult, TestStep } from '@playwright/test/reporter';
-import { BEFORE_HOOKS, type Recording, recordingOf, stepKey } from './recording.ts';
+import { BEFORE_HOOKS, recordingOf, stepKey } from './recording.ts';
 import { phasesOf, placeOf } from './test-cases.ts';
 
 /** A scenario's case, the test it is and the attempt it reports. */
@@ -64,7 +62,7 @@ export function withWorkerFixtures(
       return definition === undefined ? [] : (narrated.get(keyOf(project, definition, name)) ?? []);
     });
     if (![...owners.keys()].some(moves) && grafted.length === 0) return scenario;
-    const steps = [...grafted, ...left(recorded.steps, moves)];
+    const steps = [...grafted, ...recorded.steps.filter((step) => !moves(step))];
     return { ...scenario, recorded: { ...recorded, steps } };
   });
   for (const message of graph.unread) warn(message);
@@ -86,13 +84,6 @@ function workerDefinitions(tests: TestCase[], graph: FixtureGraph): Map<string, 
     }
   }
   return definitions;
-}
-
-/** The steps without those that `moves`, each moved one's other children in its place. */
-function left(steps: CapturedStep[], moves: (step: CapturedStep) => boolean): CapturedStep[] {
-  return steps.flatMap((step) =>
-    moves(step) ? left(step.children, moves) : [{ ...step, children: left(step.children, moves) }],
-  );
 }
 
 function keyOf(...parts: (string | number)[]): string {
@@ -289,7 +280,7 @@ function placeKey({ file, line, column }: Location): string {
 
 /** A fixture a test set up before its body. */
 interface Setup {
-  /** The given steps recorded in it, each with only the children recorded in it too. */
+  /** The given steps recorded in it. */
   steps: CapturedStep[];
   /** Where the step tree shows its definition. */
   definition: string;
@@ -302,10 +293,7 @@ interface Setups {
   owners: Map<CapturedStep, string>;
 }
 
-/**
- * The fixtures a test set up before its body. The recorder nests a helper under the open line of its
- * phase, which may be another fixture's or a hook's, so each step is placed by its own mirror.
- */
+/** The fixtures a test set up before its body, each step placed by its mirror in the step tree. */
 function setupsIn(
   result: TestResult | undefined,
   nameOf: (step: TestStep) => string | null,
@@ -314,51 +302,22 @@ function setupsIn(
   const owners = new Map<CapturedStep, string>();
   const recording = result && recordingOf(result);
   const steps = recording?.recorded?.steps ?? [];
-  // In the order Playwright's step tree lists their mirrors: as recorded, the hooks' first.
-  const recorded = allSteps(steps);
-  const mirrored = recording?.mirrored ?? {};
+  // The hooks' come first. What runs in parallel may be recorded in another order than the tree's.
+  const unplaced: (string | null)[] = [...(recording?.mirrored ?? [])];
   const visit = (step: TestStep, around: string | null): void => {
     const fixture = step.category === 'fixture' ? nameOf(step) : around;
     // Only a fixture whose step shows a place has a name.
     if (fixture !== null && step.location && !fixtures.has(fixture)) {
       fixtures.set(fixture, { steps: [], definition: placeKey(step.location) });
     }
-    const [next] = recorded;
     // Found as the hook refusals find it.
-    if (next && isMirrored(step, next, mirrored)) {
-      if (fixture !== null) owners.set(next, fixture);
-      recorded.shift();
-    }
+    const at = unplaced.indexOf(stepKey(step.title, step.location));
+    const placed = steps[at];
+    if (placed) unplaced[at] = null;
+    if (placed && fixture !== null) owners.set(placed, fixture);
     for (const inner of step.steps) visit(inner, fixture);
   };
   for (const step of result?.steps ?? []) if (step.title === BEFORE_HOOKS) visit(step, null);
-  const collect = (list: CapturedStep[], parent: string | undefined): void => {
-    for (const step of list) {
-      const owner = owners.get(step);
-      if (owner !== undefined && owner !== parent) {
-        fixtures.get(owner)?.steps.push(within(step, owner, owners));
-      }
-      collect(step.children, owner);
-    }
-  };
-  collect(steps, undefined);
+  for (const step of steps) fixtures.get(owners.get(step) ?? '')?.steps.push(step);
   return { fixtures, owners };
-}
-
-/** `step` with only the children recorded in `owner` too. */
-function within(
-  step: CapturedStep,
-  owner: string,
-  owners: Map<CapturedStep, string>,
-): CapturedStep {
-  const children = step.children.filter((child) => owners.get(child) === owner);
-  return { ...step, children: children.map((child) => within(child, owner, owners)) };
-}
-
-/** Whether `step` of Playwright's tree is the mirror of the recorded step `next`. */
-function isMirrored(step: TestStep, next: CapturedStep, mirrored: Recording['mirrored']): boolean {
-  const title = stepTitle(next.phase, next.narration);
-  if (step.title !== title) return false;
-  // A step whose call site could not be captured was mirrored without a location.
-  return !step.location || mirrored[stepKey(title, step.location)] === next.phase;
 }

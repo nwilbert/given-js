@@ -15,32 +15,18 @@ import type {
 import { templatizeAttachments } from './attachments.ts';
 import { checkAttachmentLabels, checkConstantTerm, checkPromotable } from './checks.ts';
 import { cellText, type ColumnBuilder } from './columns.ts';
-import { childPath, type Group, type PartSite, partsAt } from './context.ts';
+import { type Group, type PartSite, partsAt } from './context.ts';
 import type { TitlePart } from './title.ts';
 
-export function templatizeSteps(
-  steps: CapturedStep[],
-  prefix: string,
-  builder: ColumnBuilder,
-): Step[] {
-  return steps.map((step, index) => {
-    const path = childPath(prefix, index);
-    checkAttachmentLabels(step, path, builder.group);
-    return builtFrom(
-      {
-        phase: step.phase,
-        narration: templatizeNarration(step, path, builder),
-        children: templatizeSteps(step.children, path, builder),
-        attachments: templatizeAttachments(step, path, builder),
-        pins: null,
-        fixture_name: null,
-      },
-      step,
-    );
+export function templatizeSteps(builder: ColumnBuilder): Step[] {
+  return builder.group.baseline.steps.map((step, index) => {
+    checkAttachmentLabels(step, index, builder.group);
+    const narration = templatizeNarration(step, index, builder);
+    return builtFrom(step, narration, templatizeAttachments(step, index, builder));
   });
 }
 
-/** A title's narration, its term tokens resolved; `where` locates a term ref's refusal. */
+/** A title's narration, its term refs resolved; `where` locates a term ref's refusal. */
 export function templatizeTitle(
   parts: TitlePart[],
   resolveTerm: TermResolver,
@@ -68,7 +54,7 @@ export function paramFormats(group: Group): Map<string, Map<string, string>> {
     let differs = false;
     for (const c of group.cases) {
       const seen = new Set<string>();
-      for (const step of c.indexed.values()) {
+      for (const step of c.steps) {
         for (const part of step.narration.parts) {
           if (
             part.kind === 'value' &&
@@ -97,10 +83,10 @@ export function narrationOf(parts: NarrationPart[]): Narration {
   return { text, parts: parts.every((part) => 'value' in part) ? [] : parts };
 }
 
-function templatizeNarration(step: CapturedStep, path: string, builder: ColumnBuilder): Narration {
+function templatizeNarration(step: CapturedStep, index: number, builder: ColumnBuilder): Narration {
   return narrationOf(
-    step.narration.parts.map((part, index) =>
-      templatizePart(part, { path, index, phase: step.phase }, builder),
+    step.narration.parts.map((part, i) =>
+      templatizePart(part, { step: index, part: i, phase: step.phase }, builder),
     ),
   );
 }

@@ -1,12 +1,9 @@
 import { type CapturedCase, type CapturedStep, narrationText } from '../src/capture.ts';
 import { currentRecorder, enterBody, finishTest, startTest } from '../src/record/running.ts';
 
-/** Each step as `phase text`, children indented. */
-export function outline(steps: CapturedStep[], depth = 0): string[] {
-  return steps.flatMap((s) => [
-    `${'  '.repeat(depth)}${s.phase} ${narrationText(s.narration)}`,
-    ...outline(s.children, depth + 1),
-  ]);
+/** Each step as `phase text`. */
+export function outline(steps: CapturedStep[]): string[] {
+  return steps.map((s) => `${s.phase} ${narrationText(s.narration)}`);
 }
 
 /** What a test with this body records. */
