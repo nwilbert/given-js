@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cases, Given, scenario, Then, When } from '@given-js/vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
 import type { CommandAdapter, GlossaryConfig } from '../src/command/adapters.ts';
 import type { GlossaryOption } from '../src/glossary/option.ts';
@@ -441,9 +441,10 @@ describe('npx given skills install', () => {
 });
 
 describe('npx given report, citations and delta', () => {
-  test.for(cases([{ command: 'report' }, { command: 'citations' }, { command: 'delta' }]))(
+  const commands = [{ command: 'report' }, { command: 'citations' }, { command: 'delta' }];
+  test.for(commands)(
     `The ${gj.givenCommand} hands $command to pytest-given with every argument as written`,
-    scenario(),
+    scenario({ rows: commands }),
     async ({ command }) => {
       Given`a pytest-given that writes out the arguments it gets`;
       vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" "${fakePytestGiven}"`);

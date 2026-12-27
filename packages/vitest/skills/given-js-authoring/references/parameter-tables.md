@@ -1,28 +1,27 @@
 # Parameter tables
 
 A `test.for` scenario renders as one narrated tree above a parameter table. A reader uses that
-table as a decision table: one row per input combination, with its outcomes. Its rows go through
-`cases(…)`, which returns them unchanged. Under Playwright Test a loop that names each test's row
+table as a decision table: one row per input combination, with its outcomes. Its rows have a name,
+which `test.for` and `scenario({ rows })` both take. Under Playwright Test a loop that names each test's row
 through `scenario({ row })` takes its place, as `references/playwright.md` shows, and every rule
 below holds for it:
 
 ```ts
-test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2, allowed: true }]))(
-  'Paying for a coffee',
-  scenario(),
-  ({ euros, allowed }) => {
-    When`I insert ${euros} euros`;
-    const purchase = machine.pay(euros);
-    Then`the purchase ${allowed ? 'is allowed' : 'is refused'}`;
-    expect(purchase.allowed).toBe(allowed);
-  },
-);
+const payments = [named('a-euro-short', { euros: 1, allowed: false }), { euros: 2, allowed: true }];
+
+test.for(payments)('Paying for a coffee', scenario({ rows: payments }), ({ euros, allowed }) => {
+  When`I insert ${euros} euros`;
+  const purchase = machine.pay(euros);
+  Then`the purchase ${allowed ? 'is allowed' : 'is refused'}`;
+  expect(purchase.allowed).toBe(allowed);
+});
 ```
 
 - **Rows are objects with the same keys.** The keys are the columns, and every row has them all.
   Destructure them in the body's parameter list, so each is a bare name in the substitutions. Array rows
-  have no names to make columns from, so they fail the run. A forgotten `cases(…)` fails too, naming
-  its line, and so do rows handed to `test.for` through a variable: write `test.for(cases([…]))`.
+  have no names to make columns from, so they fail the run. So does a
+  `test.for` whose `scenario()` names no `rows`, or others than its own. Name them for what they are
+  (`payments`), or `rows` where no word fits: `test.for(rows)('…', scenario({ rows }), …)`.
 - **Step structure must not depend on row values.** Every row is shown against the step structure
   of the first case, so a step line inside an `if` on a row value fails the run. When the steps
   really differ per case, decline the merge with `scenario({ groupCases: false })`. When the cases

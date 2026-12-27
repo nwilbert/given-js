@@ -100,7 +100,7 @@ describe('a Markdown glossary', () => {
 
   test('has its terms in the scenario titles that name them through handles', async () => {
     const titled = `import { test } from 'vitest';
-import { cases, scenario, term } from '${source}';
+import { scenario, term } from '${source}';
 
 const guest = term('Guest', 'guest');
 const MAX = 3;
@@ -108,8 +108,10 @@ String(term('Guest', 'a stray one'));
 
 test(\`A \${guest} books \${MAX} rooms\`, scenario(), () => {});
 test.skip(\`A \${guest('client')} waits\`, { ...scenario(), timeout: 1000 }, () => {});
-test.for(cases([{ nights: 1 }, { nights: 2 }]))(\`A \${guest} stays $nights nights\`, scenario(), () => {});
-test.for(cases([{ nights: 3 }]))(\`\${guest.s} pay $nights nights\`, scenario({ groupCases: false }), () => {});
+const short = [{ nights: 1 }, { nights: 2 }];
+test.for(short)(\`A \${guest} stays $nights nights\`, scenario({ rows: short }), () => {});
+const long = [{ nights: 3 }];
+test.for(long)(\`\${guest.s} pay $nights nights\`, scenario({ rows: long, groupCases: false }), () => {});
 `;
     const root = project(glossary(''), titled);
     await run(root, false, { ...options, output: join(root, 'reports') });

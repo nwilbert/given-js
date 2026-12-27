@@ -10,11 +10,11 @@ test('ships the skills of @given-js/vitest, byte for byte: pnpm skills:copy copi
   expect(checkSkills(vitest, skills)).toEqual([]);
 });
 
-test("the API reference names what @given-js/playwright exports: Vitest's, with test for cases", async () => {
+test("the API reference names what @given-js/playwright exports: Vitest's, and test", async () => {
   const exported = Object.keys(await import('../src/index.ts'));
   const named = apiExports(skills);
   const playwright = apiSection(skills, 'Under Playwright');
   expect(playwright).toContain("- `test` is Playwright's own");
-  expect(playwright).toContain("- `cases` is Vitest's alone");
-  expect(exported.sort()).toEqual([...named.filter((name) => name !== 'cases'), 'test'].sort());
+  expect(playwright).toContain('`scenario({ tags, groupCases, row })`');
+  expect(exported.sort()).toEqual([...named, 'test'].sort());
 });

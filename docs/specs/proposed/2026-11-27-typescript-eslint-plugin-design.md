@@ -36,7 +36,7 @@ recognize, rows it cannot see or a function it cannot find are no finding.
 
 ### What a step is
 
-A rule knows a step, `attach`, `fmt`, `literal`, `cases` and `scenario` by where the name comes from,
+A rule knows a step, `attach`, `fmt`, `literal` and `scenario` by where the name comes from,
 not by the name itself: an import from `@given-js/vitest`, `@given-js/playwright` or
 `@given-js/core`, under an alias or through a namespace import too. A local function named `When` is
 no step.
@@ -174,7 +174,7 @@ The others are Given.js's own, or follow its runtime:
 
   It also reports what the runtime lets through: a `When` or `Then` in a fixture's setup under Vitest.
 - **`title-placeholder`** reads a title as its runner fills it, and only where the cases are grouped:
-  - Under Vitest, the title of a `test.for` or `test.each` whose rows `cases(…)` holds. `$name`
+  - Under Vitest, the title of a `test.for` or `test.each` whose `scenario({ rows })` names its rows. `$name`
     names a row key, and a property path, `$guest.name`, is refused as grouping refuses it.
   - Under Playwright, a title in a template literal beside `scenario({ row })`. A substitution is a
     row key as a bare name, a conditional on one that words a Boolean, or a term handle.

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { cases, Given, named, scenario, Then, When } from '../../../src/index.ts';
+import { Given, named, scenario, Then, When } from '../../../src/index.ts';
 
 test('passes', scenario(), () => {
   When`I buy a coffee`;
@@ -47,9 +47,10 @@ describe('rows', () => {
   test('a plain test beside the rows', () => undefined);
 
   // The second row's keys come in another order, which the first row's order sets for both.
-  test.for(cases([named('a-euro-short', { euros: 1, served: false }), { served: true, euros: 2 }]))(
+  const payments = [named('a-euro-short', { euros: 1, served: false }), { served: true, euros: 2 }];
+  test.for(payments)(
     'Paying $euros',
-    { ...scenario(), timeout: 5_000 },
+    { ...scenario({ rows: payments }), timeout: 5_000 },
     ({ euros }) => {
       When`I pay ${euros} €`;
     },

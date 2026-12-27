@@ -6,7 +6,7 @@
 // `A declined payment leaves the booking pending` fails its gift card case on purpose: gift cards
 // are not wired into the payment processor yet.
 import { test as base, expect } from 'vitest';
-import { cases, Given, scenario, Then, When } from '@given-js/vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
 import {
   Booking,
   BookingSystem,
@@ -116,17 +116,16 @@ test('A paid booking is confirmed to every guest', scenario(), ({ carol, alice, 
   expect(checkedIn).toEqual(['Alice', 'Bob']);
 });
 
-test.for(
-  cases([
-    { paymentMethod: 'credit card', declineReason: 'insufficient funds' },
-    { paymentMethod: 'debit card', declineReason: 'expired card' },
-    { paymentMethod: 'bank transfer', declineReason: 'fraud check failed' },
-    // Gift cards aren't wired into the payment processor yet: this case fails until they are.
-    { paymentMethod: 'gift card', declineReason: 'partial balance' },
-  ]),
-)(
+const declinedPayments = [
+  { paymentMethod: 'credit card', declineReason: 'insufficient funds' },
+  { paymentMethod: 'debit card', declineReason: 'expired card' },
+  { paymentMethod: 'bank transfer', declineReason: 'fraud check failed' },
+  // Gift cards aren't wired into the payment processor yet: this case fails until they are.
+  { paymentMethod: 'gift card', declineReason: 'partial balance' },
+];
+test.for(declinedPayments)(
   'A declined payment leaves the booking pending',
-  scenario({ tags: ['error-handling', 'ticket/HB-17'] }),
+  scenario({ rows: declinedPayments, tags: ['error-handling', 'ticket/HB-17'] }),
   ({ paymentMethod, declineReason }, { carol, alice, bob }) => {
     Given`${Organizer('Carol')} has added ${Guest('Alice')} and ${Guest('Bob')} to the ${Booking}`;
     const booking: BookingState = {

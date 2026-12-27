@@ -1,6 +1,5 @@
 export {
   attach,
-  cases,
   fmt,
   Given,
   glossary,

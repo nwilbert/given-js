@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cases, Given, scenario, Then, When } from '@given-js/vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
 import { GivenError, isRefusal, messageOf, prefixed } from '../src/errors.ts';
 import { publishReport } from '../src/report/publish.ts';
@@ -98,14 +98,13 @@ describe('the narration lint', () => {
     ]);
   });
 
-  test.for(
-    cases([
-      { lintOption: false, GIVEN_LINT: 'true', runs: true },
-      { lintOption: true, GIVEN_LINT: 'false', runs: false },
-    ]),
-  )(
+  const settings = [
+    { lintOption: false, GIVEN_LINT: 'true', runs: true },
+    { lintOption: true, GIVEN_LINT: 'false', runs: false },
+  ];
+  test.for(settings)(
     '`GIVEN_LINT` turns the narration lint on or off for one run, over the option',
-    scenario(),
+    scenario({ rows: settings }),
     async ({ lintOption, GIVEN_LINT, runs }) => {
       Given`a ${gj.scenario} with only a Given ${gj.step}, and the lint option ${lintOption ? 'on' : 'off'}`;
       const options = lintOption ? { lint: { enabled: true } } : {};

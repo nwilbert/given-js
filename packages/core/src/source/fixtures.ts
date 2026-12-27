@@ -7,11 +7,10 @@ import type {
   Function as FunctionNode,
   Node,
   ObjectExpression,
-  PropertyKey,
   Program,
 } from 'oxc-parser';
 import type { CallSite } from '../capture.ts';
-import { calleeName, nodeAt, unwrap } from './parse.ts';
+import { calleeName, keyName, nodeAt, unwrap } from './parse.ts';
 
 /** The names a function's first parameter destructures. */
 export type UsesRead = { uses: string[] } | { unread: string };
@@ -146,10 +145,4 @@ function usesOf(fn: FunctionLike): UsesRead {
     if (name !== null) uses.push(name);
   }
   return { uses };
-}
-
-/** A property's name, where a computed one is a literal. */
-function keyName({ key, computed }: { key: PropertyKey; computed: boolean }): string | null {
-  if (key.type === 'Identifier' && !computed) return key.name;
-  return key.type === 'Literal' ? String(key.value) : null;
 }

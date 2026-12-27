@@ -47,15 +47,13 @@ To word a Boolean in a step, write a conditional with two string literals. The t
 first:
 
 ```ts
-test.for(cases([{ paid: false }, { paid: true }]))(
-  'Paying confirms a booking',
-  scenario(),
-  ({ paid }) => {
-    // …
-    Then`the booking ${paid ? 'is confirmed' : 'stays pending'}`;
-    expect(booking.confirmed).toBe(paid);
-  },
-);
+const bookings = [{ paid: false }, { paid: true }];
+
+test.for(bookings)('Paying confirms a booking', scenario({ rows: bookings }), ({ paid }) => {
+  // …
+  Then`the booking ${paid ? 'is confirmed' : 'stays pending'}`;
+  expect(booking.confirmed).toBe(paid);
+});
 ```
 
 In the merged scenario, the step shows `the booking {is confirmed / stays pending}`, and the

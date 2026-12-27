@@ -1,8 +1,8 @@
 // pytest-given's coffee shop example, ported to Vitest. Removing Given.js from this file deletes
-// the import, the step lines, the attach lines and the scenario(…) arguments, and unwraps cases(…)
-// and named(…).
+// the import, the step lines, the attach lines and the scenario(…) arguments, and unwraps
+// named(…).
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { attach, cases, Given, named, scenario, Then, When } from '@given-js/vitest';
+import { attach, Given, named, scenario, Then, When } from '@given-js/vitest';
 
 const TANK_ML = 1000;
 
@@ -96,15 +96,14 @@ describe('Shared setup (`beforeAll`)', () => {
   });
 });
 
-test.for(
-  cases([
-    named('a-euro-short', { euros: 1, allowed: false }),
-    { euros: 2, allowed: true },
-    { euros: 3, allowed: true },
-  ]),
-)(
+const payments = [
+  named('a-euro-short', { euros: 1, allowed: false }),
+  { euros: 2, allowed: true },
+  { euros: 3, allowed: true },
+];
+test.for(payments)(
   'Parametrized test (renders as a parameter table)',
-  scenario({ tags: ['pricing'] }),
+  scenario({ rows: payments, tags: ['pricing'] }),
   ({ euros, allowed }) => {
     When`I insert $${euros}`;
     const purchaseAllowed = euros >= machine.price;
@@ -113,17 +112,14 @@ test.for(
   },
 );
 
-test.for(cases([{ cupSize: 200 }, { cupSize: 350 }]))(
-  'Row value surfaced as a given',
-  scenario(),
-  ({ cupSize }) => {
-    Given`an order for a ${cupSize} ml cup`;
-    When`I brew the cup`;
-    machine.coffees -= 1;
-    Then`the machine has one fewer coffee`;
-    expect(machine.coffees).toBe(9);
-  },
-);
+const orders = [{ cupSize: 200 }, { cupSize: 350 }];
+test.for(orders)('Row value surfaced as a given', scenario({ rows: orders }), ({ cupSize }) => {
+  Given`an order for a ${cupSize} ml cup`;
+  When`I brew the cup`;
+  machine.coffees -= 1;
+  Then`the machine has one fewer coffee`;
+  expect(machine.coffees).toBe(9);
+});
 
 test('Template with a value that is not a row key (neutral highlight)', scenario(), () => {
   Given`I have some coins in hand`;
@@ -135,9 +131,10 @@ test('Template with a value that is not a row key (neutral highlight)', scenario
   expect(machine.coffees).toBe(9);
 });
 
-test.for(cases([{ cupSize: 200 }, { cupSize: 300 }]))(
+const brews = [{ cupSize: 200 }, { cupSize: 300 }];
+test.for(brews)(
   'Brew $cupSize ml (templated scenario title)',
-  scenario(),
+  scenario({ rows: brews }),
   ({ cupSize }) => {
     When`I brew a ${cupSize} ml cup`;
     brew(machine, cupSize);
@@ -147,9 +144,10 @@ test.for(cases([{ cupSize: 200 }, { cupSize: 300 }]))(
   },
 );
 
-test.for(cases([{ cupSize: 200 }, { cupSize: 400 }]))(
+const servings = [{ cupSize: 200 }, { cupSize: 400 }];
+test.for(servings)(
   'Serve a $cupSize ml cup (one scenario per case)',
-  scenario({ groupCases: false }),
+  scenario({ rows: servings, groupCases: false }),
   ({ cupSize }) => {
     // The large cup needs a step the small one doesn't, so the cases share no tree to merge.
     if (cupSize > 300) {
@@ -164,9 +162,10 @@ test.for(cases([{ cupSize: 200 }, { cupSize: 400 }]))(
   },
 );
 
-test.for(cases([{ flavor: 'vanilla' }, { flavor: 'mocha' }]))(
+const flavors = [{ flavor: 'vanilla' }, { flavor: 'mocha' }];
+test.for(flavors)(
   'Brew a $flavor coffee (per-case columns)',
-  scenario({ tags: ['pricing'] }),
+  scenario({ rows: flavors, tags: ['pricing'] }),
   ({ flavor }) => {
     Given`the machine is primed for ${flavor}`;
     attach(
@@ -314,7 +313,8 @@ test.fails(
   },
 );
 
-test.for(cases([{ n: 1 }, { n: 2 }]))('All cases skipped', scenario(), ({ n }, { skip }) => {
+const skipped = [{ n: 1 }, { n: 2 }];
+test.for(skipped)('All cases skipped', scenario({ rows: skipped }), ({ n }, { skip }) => {
   skip('awaiting fixture');
   Then`this case never runs`;
   expect(machine.coffees).toBe(n);

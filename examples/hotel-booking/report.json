@@ -773,7 +773,7 @@
               "frames": [
                 {
                   "path": "hotel-booking.test.ts",
-                  "line": 142,
+                  "line": 141,
                   "func": "",
                   "code": "    expect(response).toBe(declineReason);",
                   "is_internal": false
@@ -792,7 +792,7 @@
       "reason": null,
       "source": {
         "relpath": "hotel-booking.test.ts",
-        "line": 129
+        "line": 128
       },
       "story_ids": [],
       "pins": null
@@ -953,7 +953,7 @@
       "reason": null,
       "source": {
         "relpath": "hotel-booking.test.ts",
-        "line": 168
+        "line": 167
       },
       "story_ids": [],
       "pins": null
@@ -1047,7 +1047,7 @@
       "reason": null,
       "source": {
         "relpath": "hotel-booking.test.ts",
-        "line": 184
+        "line": 183
       },
       "story_ids": [],
       "pins": null
@@ -1217,7 +1217,7 @@
       "reason": null,
       "source": {
         "relpath": "hotel-booking.test.ts",
-        "line": 200
+        "line": 199
       },
       "story_ids": [],
       "pins": null

@@ -84,8 +84,7 @@ describe.each(['vitest', 'playwright'])('the %s adapter', (name) => {
   test("exports all of Core's authoring API, its types too", () => {
     const exported = exportsOf(join(adapter, 'index.ts'));
     const missing = exportsOf(join(CORE, 'index.ts')).filter((each) => !exported.includes(each));
-    // A Playwright loop names its row through scenario({ row }).
-    expect(missing).toEqual(name === 'playwright' ? ['cases'] : []);
+    expect(missing).toEqual([]);
   });
 });
 

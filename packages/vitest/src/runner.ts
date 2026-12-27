@@ -17,7 +17,6 @@ import {
   settleTest,
   startBlock,
   startTest,
-  takeUnclaimedRows,
   workerEnv,
 } from '@given-js/core/adapter';
 import {
@@ -42,7 +41,6 @@ const Base = configured
 interface OptionalHooks {
   runTask?: (test: RunnerTestCase) => Promise<void>;
   onTaskFinished?: (test: RunnerTestCase) => unknown;
-  onCollected?: (files: RunnerTestFile[]) => unknown;
 }
 const baseHooks = Base.prototype as OptionalHooks;
 
@@ -74,26 +72,6 @@ export default class GivenRunner extends Base {
       attributes: Record<string, unknown> | (() => T),
       cb?: () => T,
     ): T => bounded(base, name, attributes, cb);
-  }
-
-  // Vitest's worker collects and runs one file at a time, even a batch a non-isolated single
-  // worker gets, so rows still pending here are the file's own.
-  async onCollected(files: RunnerTestFile[]): Promise<void> {
-    await baseHooks.onCollected?.call(this, files);
-    const unclaimed = takeUnclaimedRows();
-    const [file] = files;
-    if (!unclaimed || !file) return;
-    const error = {
-      name: unclaimed.name,
-      message: unclaimed.message,
-      stack: unclaimed.stack ?? '',
-    };
-    // Beside the error of a file whose collection failed, which says more.
-    file.result = {
-      ...file.result,
-      state: 'fail',
-      errors: [...(file.result?.errors ?? []), error],
-    };
   }
 
   // Once per test file, which under isolate: false shares the worker with the files before it.
@@ -139,7 +117,7 @@ export default class GivenRunner extends Base {
   override onBeforeTryTask(test: RunnerTestCase, options: TestTryOptions): void {
     super.onBeforeTryTask(test, options);
     const row = rowOf(test);
-    // Each attempt gets its own copy, so a retry starts from the row as cases(…) declared it.
+    // Each attempt gets its own copy, so a retry starts from the row as its test.for declared it.
     const values = row ? { ...row } : null;
     const running = attempt?.test;
     attempt = { test, errorsAtStart: errorCount(test), errorsAtFinish: null, bodyStarted: false };

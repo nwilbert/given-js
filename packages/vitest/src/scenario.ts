@@ -3,6 +3,11 @@ import type { TestOptions } from 'vitest';
 
 export interface ScenarioOptions {
   tags?: string[];
+  /**
+   * The rows of the `test.for` or `test.each` this marks, the same array it takes: objects whose keys
+   * are the parameter table's columns.
+   */
+  rows?: readonly object[];
   /** On a `test.for` scenario: group its cases into one scenario with a parameter table. */
   groupCases?: boolean;
 }
@@ -10,12 +15,10 @@ export interface ScenarioOptions {
 /** Vitest test options that make the test a scenario: `test('…', scenario(), () => …)`. */
 export function scenario(options: ScenarioOptions = {}): TestOptions {
   const site = captureCallSite(scenario);
-  const { scenarioId, title } = claimScenario(site);
   const given: ScenarioMeta = {
-    scenarioId,
+    ...claimScenario(site, options.rows),
     tags: options.tags ?? [],
     groupCases: options.groupCases ?? true,
-    title,
     site,
   };
   return { meta: { given } };

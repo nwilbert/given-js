@@ -1,5 +1,5 @@
-// A case's row, however a runner hands it over: Vitest's through cases(…), Playwright's through
-// scenario({ row }).
+// A case's row, however a runner hands it over: Vitest's through scenario({ rows }),
+// Playwright's through scenario({ row }).
 import type { CaseRow } from '../capture.ts';
 import { printValue } from '../printer.ts';
 

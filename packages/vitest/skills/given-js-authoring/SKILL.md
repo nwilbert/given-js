@@ -18,8 +18,8 @@ them, then write the code to match. When the text comes before the code, the two
 from the start.
 
 **Removing Given.js from a test is deleting lines.** Every spelling serves this rule: a step is a
-statement of its own, `scenario()` is one more argument to the runner's own `test`, `cases(…)` and
-`named(…)` return what they take, and no test logic depends on Given.js. Never make a test read a
+statement of its own, `scenario()` is one more argument to the runner's own `test`, `named(…)`
+returns the row it takes, a term handle in a title reads as plain text, and no test logic depends on Given.js. Never make a test read a
 value from a step, move code into a callback for Given.js's sake, or replace a runner's function.
 
 ## What to read when

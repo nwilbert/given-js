@@ -458,6 +458,13 @@
 - **then** its file fails, naming the line of the call and saying to call it in each test's options
 - **then** neither test runs
 
+## ✓ A `test.for` whose `scenario()` names no rows fails its file
+`packages/vitest/test/runner.test.ts > A `test.for` whose `scenario()` names no rows fails its file`
+
+- **given** a `test.for` whose `scenario()` names no «rows»
+- **when** the file runs
+- **then** its file fails, naming the line of the call and saying to name the «rows» in `scenario({ rows })`
+
 ## ✓ Merged Vitest shards write the report an unsharded run writes
 `packages/vitest/test/shards.test.ts > sharded runs > Merged Vitest shards write the report an unsharded run writes`
 

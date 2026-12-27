@@ -5,8 +5,8 @@ title: Authoring API
 # Authoring API
 
 `@given-js/vitest` exports what a test uses; `@given-js/vitest/plugin` exports the
-[plugin](./plugin-options.md). `@given-js/playwright` exports the same, less `cases` and with `test`;
-its `scenario()` also takes a `row`. See [Playwright](../playwright.md).
+[plugin](./plugin-options.md). `@given-js/playwright` exports the same, and `test`;
+its `scenario()` takes a `row` instead of `rows`. See [Playwright](../playwright.md).
 
 ## `Given`, `When`, `Then`
 
@@ -22,14 +22,14 @@ Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`.
 test's own options: a `scenario()` that no test call takes, such as one bound to a variable, fails
 its file.
 
-| Option       | Type       | Default |                                                                                     |
-| ------------ | ---------- | ------- | ----------------------------------------------------------------------------------- |
-| `tags`       | `string[]` | `[]`    | The report's tags; `/` nests them.                                                  |
-| `groupCases` | `boolean`  | `true`  | On a `test.for` scenario: merge its cases into one scenario with a parameter table. |
+| Option       | Type       | Default |                                                                                                              |
+| ------------ | ---------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| `tags`       | `string[]` | `[]`    | The report's tags; `/` nests them.                                                                           |
+| `rows`       | `object[]` | none    | The rows a `test.for` or `test.each` runs over, the same array: required there, and refused on a plain test. |
+| `groupCases` | `boolean`  | `true`  | On a `test.for` scenario: merge its cases into one scenario with a parameter table.                          |
 
-## `cases(rows)` and `named(id, row)`
+## `named(id, row)`
 
-`cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.
 `#!ts named('case-id', row)` gives a row a case ID and returns the row. See
 [Parameter tables](../narration/parameter-tables.md).
 

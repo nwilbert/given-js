@@ -2,7 +2,6 @@
 // What the adapters themselves use is the `@given-js/core/adapter` entry point (adapter.ts).
 export { attach, Given, Then, When, type StepTag } from './record/steps.ts';
 export type { ImageType } from './schema.ts';
-export { cases } from './record/cases.ts';
 export { named } from './record/case-row.ts';
 export { fmt, literal, type Format, type Formatted, type Literal } from './printer.ts';
 export { term, type TermHandle, type TermRef } from './glossary/term.ts';

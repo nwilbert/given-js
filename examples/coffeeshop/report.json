@@ -517,7 +517,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 107
+        "line": 106
       },
       "story_ids": [],
       "pins": null
@@ -632,7 +632,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 118
+        "line": 116
       },
       "story_ids": [],
       "pins": null
@@ -719,7 +719,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 128
+        "line": 124
       },
       "story_ids": [],
       "pins": null
@@ -849,7 +849,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 140
+        "line": 137
       },
       "story_ids": [],
       "pins": null
@@ -931,7 +931,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 152
+        "line": 150
       },
       "story_ids": [],
       "pins": null
@@ -1024,7 +1024,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 152
+        "line": 150
       },
       "story_ids": [],
       "pins": null
@@ -1205,7 +1205,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 169
+        "line": 168
       },
       "story_ids": [],
       "pins": null
@@ -1303,7 +1303,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 207
+        "line": 206
       },
       "story_ids": [],
       "pins": null
@@ -1444,7 +1444,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 243
+        "line": 242
       },
       "story_ids": [],
       "pins": null
@@ -1518,7 +1518,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 262
+        "line": 261
       },
       "story_ids": [],
       "pins": null
@@ -1605,7 +1605,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 276
+        "line": 275
       },
       "story_ids": [],
       "pins": null
@@ -1654,7 +1654,7 @@
         "frames": [
           {
             "path": "coffeeshop.test.ts",
-            "line": 292,
+            "line": 291,
             "func": "",
             "code": "  expect(machine.coffees).toBe(20);",
             "is_internal": false
@@ -1667,7 +1667,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 290
+        "line": 289
       },
       "story_ids": [],
       "pins": null
@@ -1704,7 +1704,7 @@
       "reason": "demonstrates skipped status",
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 295
+        "line": 294
       },
       "story_ids": [],
       "pins": null
@@ -1765,7 +1765,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.ts",
-        "line": 306
+        "line": 305
       },
       "story_ids": [],
       "pins": null

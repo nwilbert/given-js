@@ -70,9 +70,9 @@ export const gj = {
   case: term('Case', 'case'),
   /** One row of a **parameterized scenario**: its **case ID**, its row, its **status**, any error and a skip reason. */
   Case: term('Case'),
-  /** The object a **case** runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. */
+  /** The object a **case** runs with: one of those a `test.for` takes and its `scenario({ rows })` names, or the one a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. */
   row: term('Row', 'row'),
-  /** The object a **case** runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. */
+  /** The object a **case** runs with: one of those a `test.for` takes and its `scenario({ rows })` names, or the one a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. */
   Row: term('Row'),
   /** A key of a **row**. A **substitution** that is a bare row key, or a **title token**, becomes a `param` column. */
   rowKey: term('Row key', 'row key'),
@@ -106,9 +106,9 @@ export const gj = {
   sourceReading: term('Source reading', 'source reading'),
   /** Reading a test file's source at a **call site**, which gives a **substitution** its **source text**: what a template tag receives holds only the substitution's value. */
   SourceReading: term('Source reading'),
-  /** The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. The tests a Playwright loop declares share their `scenario()` call's. */
+  /** The file, line and column a **step line** or `scenario()` was called from. The tests a Playwright loop declares share their `scenario()` call's. */
   callSite: term('Call site', 'call site'),
-  /** The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. The tests a Playwright loop declares share their `scenario()` call's. */
+  /** The file, line and column a **step line** or `scenario()` was called from. The tests a Playwright loop declares share their `scenario()` call's. */
   CallSite: term('Call site'),
   /** A **substitution**'s expression as the test file writes it, such as `euros` or `order.total`. */
   sourceText: term('Source text', 'source text'),

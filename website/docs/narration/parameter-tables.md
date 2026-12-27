@@ -10,31 +10,31 @@ its outcomes. Under Playwright, a [loop](../playwright.md#parameter-tables) take
 
 ## Rows
 
-The rows go through `cases(…)`, which hands them to `scenario()` and returns them unchanged:
+Give the rows a name, and pass them to `test.for` and to `scenario({ rows })`, since Vitest doesn't tell
+Given.js which row a case runs with:
 
 ```ts
-test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2, allowed: true }]))(
-  'Paying for a coffee',
-  scenario(),
-  ({ euros, allowed }) => {
-    When`I insert ${euros} euros`;
-    const purchase = machine.pay(euros);
-    Then`the purchase ${allowed ? 'is allowed' : 'is refused'}`;
-    expect(purchase.allowed).toBe(allowed);
-  },
-);
+const payments = [named('a-euro-short', { euros: 1, allowed: false }), { euros: 2, allowed: true }];
+
+test.for(payments)('Paying for a coffee', scenario({ rows: payments }), ({ euros, allowed }) => {
+  When`I insert ${euros} euros`;
+  const purchase = machine.pay(euros);
+  Then`the purchase ${allowed ? 'is allowed' : 'is refused'}`;
+  expect(purchase.allowed).toBe(allowed);
+});
 ```
 
 - **Rows are objects with the same keys.** The keys are the columns. Destructure them in the body's
   parameter list, so each is a bare name in the substitutions. Array rows have no names to make columns
   from, so they fail the run.
-- **Write `#!ts test.for(cases([…]))`.** A forgotten `cases(…)` fails the run, naming its line, and so do
-  rows handed to `test.for` through a variable.
+- **Name the same rows twice.** A `test.for` whose `scenario()` names no `rows`, or others than its own,
+  fails the run, naming its line. `#!ts const rows = […]` makes it `#!ts scenario({ rows })`.
 - **`#!ts named('case-id', row)` gives a row a case ID.** The table then starts with a `case ID` column.
   Name the row's purpose, such as `touching-edges`, never a value the columns already show. Rows
   without one get generated IDs, which only repeat their values.
 
-`cases` and `named` return what they are given, so to take Given.js out you unwrap them.
+To take Given.js out, you delete the `scenario(…)` argument and unwrap `named(…)`, which returns the
+row it is given.
 
 ## Grouping
 
@@ -60,9 +60,11 @@ A title names row keys with Vitest's own `$name` placeholder, so it reads the sa
 without Given.js. It takes [term refs](./glossary.md#term-refs) as any title does:
 
 ```ts
-test.for(cases([{ cupSize: 200 }, { cupSize: 300 }]))(
+const cups = [{ cupSize: 200 }, { cupSize: 300 }];
+
+test.for(cups)(
   `The ${terms.barista} brews a $cupSize ml cup`,
-  scenario(),
+  scenario({ rows: cups }),
   ({ cupSize }) => {
     // …
   },

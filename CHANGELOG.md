@@ -52,6 +52,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   nest: write the step line inside the function, with `${amount}` in place of `{amount}`, delete the
   line that stood before its call, and under Playwright wrap the function's actions in Playwright's
   `test.step` where its report should group them.
+- **Breaking.** `cases(…)` is gone: name a `test.for`'s rows and pass them to `scenario({ rows })` too, as in
+  `test.for(payments)('…', scenario({ rows: payments }), …)`.
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.

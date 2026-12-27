@@ -25,8 +25,8 @@ test('Cancelling a paid booking refunds it and notifies the guest', scenario(), 
 wherever a step names them; `.s` adds the -s ending.
 
 The tests stay plain Vitest tests. To take Given.js out of one, you delete its step lines and the
-`scenario()` argument by hand, and unwrap `cases(…)` in a parameterized one; nothing else in the
-test changes.
+`scenario()` argument by hand, unwrap `named(…)` where a row has a case ID, and write out a term that
+a title names; nothing else in the test changes.
 
 <p align="center">
   <a href="https://nwilbert.github.io/given-js/examples/hotel-booking.html#scenario=hotel-booking/cancelling-a-paid-booking-refunds-it-and-notifies-the-guest">

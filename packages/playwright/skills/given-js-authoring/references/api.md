@@ -6,17 +6,16 @@
 
 ## Exports
 
-| Export                  | Use                                                                                                                                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. Each returns nothing.                                                                                                                                                                |
-| `scenario`              | `scenario({ tags, groupCases })` returns test options marking a test as a scenario. Spread to combine: `{ ...scenario(), timeout: 10_000 }`. Call it in each test's own options: one no test call takes, such as one bound to a variable, fails its file. |
-| `cases`                 | `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.                                                                                                                                                                   |
-| `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                                                                 |
-| `attach`                | `attach(label, content, { contentType })` attaches to the open step: a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as an image, anything else as JSON. See below.                                                                           |
-| `fmt`                   | `fmt(value, options \| (value) => string)` renders a substitution with `Intl` options or a function.                                                                                                                                                      |
-| `literal`               | `literal(value)` shows a substitution's exact characters, quotes included.                                                                                                                                                                                |
-| `term`                  | `term('Name')` is a hand-written handle for a glossary term; `term('Name', 'name')` reads as its second argument.                                                                                                                                         |
-| `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                                                                    |
+| Export                  | Use                                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. Each returns nothing.                                                                                                                                                                                                                                |
+| `scenario`              | `scenario({ tags, rows, groupCases })` returns test options marking a test as a scenario. `rows` is the array its `test.for` takes, required there. Spread to combine: `{ ...scenario(), timeout: 10_000 }`. Call it in each test's own options: one no test call takes, such as one bound to a variable, fails its file. |
+| `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                                                                                                                                 |
+| `attach`                | `attach(label, content, { contentType })` attaches to the open step: a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as an image, anything else as JSON. See below.                                                                                                                                           |
+| `fmt`                   | `fmt(value, options \| (value) => string)` renders a substitution with `Intl` options or a function.                                                                                                                                                                                                                      |
+| `literal`               | `literal(value)` shows a substitution's exact characters, quotes included.                                                                                                                                                                                                                                                |
+| `term`                  | `term('Name')` is a hand-written handle for a glossary term; `term('Name', 'name')` reads as its second argument.                                                                                                                                                                                                         |
+| `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                                                                                                                                    |
 
 An image attached with `attach`:
 
@@ -37,7 +36,6 @@ Types: `ScenarioOptions`, `StepTag`, `TermHandle`, `TermRef`, `TermOptions`,
   `@given-js/playwright`.
 - `scenario({ tags, groupCases, row })` returns Playwright's test details, a `tag` and an
   `annotation`; `row` names the row a test of a loop runs.
-- `cases` is Vitest's alone: a Playwright loop names its row through `scenario({ row })`.
 
 ## Step text
 

@@ -78,8 +78,9 @@ export default function Home(): ReactNode {
         </p>
         <p>
           The tests stay plain Vitest or Playwright tests. To take Given.js out of one, you delete
-          its step lines and the <code>scenario()</code> argument by hand, and unwrap{' '}
-          <code>cases(…)</code> in a parameterized one; nothing else in the test changes.
+          its step lines and the <code>scenario()</code> argument by hand, unwrap{' '}
+          <code>named(…)</code> where a row has a case ID, and write out a term that a title names;
+          nothing else in the test changes.
         </p>
         <figure className={styles.shot}>
           <a href={hotelReport} target="_blank" rel="noopener">

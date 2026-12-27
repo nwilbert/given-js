@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { attach, cases, Given, scenario, Then, When } from '../../../src/index.ts';
+import { attach, Given, scenario, Then, When } from '../../../src/index.ts';
 import { png } from '../../../../../test/png.ts';
 
 describe('in a block', () => {
@@ -8,7 +8,8 @@ describe('in a block', () => {
     attach('Kiosk', png('kiosk'));
   });
 
-  test.for(cases([{ euros: 1 }, { euros: 2 }]))('Paying $euros', scenario(), ({ euros }) => {
+  const payments = [{ euros: 1 }, { euros: 2 }];
+  test.for(payments)('Paying $euros', scenario({ rows: payments }), ({ euros }) => {
     When`I pay ${euros} €`;
     attach('Display', png(`${String(euros)} €`));
   });

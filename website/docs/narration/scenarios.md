@@ -30,6 +30,7 @@ tests share, fails its file.
 - `tags` takes any strings. Use `/` to nest tags in the report's Tags sidebar: `ticket/ABC-123`
   appears under a `ticket` heading. Tags only affect the report; they are not Vitest's own `tags`
   option.
+- `rows` names the rows of a `test.for` scenario; see [Parameter tables](./parameter-tables.md#rows).
 - `groupCases: false` turns off grouping for a `test.for` scenario; see
   [Parameter tables](./parameter-tables.md#declining-the-merge).
 

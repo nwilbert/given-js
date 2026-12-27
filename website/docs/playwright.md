@@ -222,8 +222,6 @@ The report shows one scenario, _Paying {euros} €_, with a column for `euros` a
   `scenario({ row })`: a row on the describe's `scenario()` fails the run, since a row is a test's
   own.
 
-`cases(…)` is Vitest's alone.
-
 ### Titles
 
 Playwright refuses two tests of one title, so a loop's title names its row. Given.js reads the

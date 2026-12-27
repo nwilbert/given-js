@@ -54,7 +54,7 @@ A scenario's tags are Playwright tags too, and every scenario also gets `@given`
 
 ## Parameter tables: loops
 
-Playwright has no `test.for`, and Given.js has no `cases(…)` there. A loop declares one test per
+Playwright has no `test.for`, so `scenario()` takes a `row` there and no `rows`. A loop declares one test per
 row, and `scenario({ row })` names the row a test runs; the tests of one loop become one scenario
 with a parameter table:
 

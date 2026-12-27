@@ -5,6 +5,7 @@ import {
   type Node,
   parseSync,
   type Program,
+  type PropertyKey,
   type TaggedTemplateExpression,
   visitorKeys,
 } from 'oxc-parser';
@@ -27,7 +28,11 @@ export interface ScenarioCall {
   /** The test's title, its term handles as term refs; null when it is no literal. */
   title: TitlePiece[] | null;
   table: 'for' | 'each' | null;
-  casesArgument: { start: number } | null;
+  /**
+   * Whether `scenario({ rows })` names what the table call takes, as the source writes both; null where
+   * either cannot be told.
+   */
+  sameRows: boolean | null;
 }
 
 /** The tagged template at `site`, confirmed by its literal parts, with each substitution's shape. */
@@ -56,7 +61,7 @@ export function readScenarioCall(
   rowKeys: readonly string[] = [],
 ): ScenarioCall | null {
   if (!site) return null;
-  const found = nodeAt(site, (n) => isCallTo(n, 'scenario'), 'scenario(…) call');
+  const found = nodeAt(site, isScenarioCall, 'scenario(…) call');
   if ('unread' in found) return null;
   const { file } = found;
   const enclosing = callTaking(found);
@@ -69,20 +74,31 @@ export function readScenarioCall(
   const tableCall = callee.type === 'CallExpression' ? callee : undefined;
   const table = tableCall ? tableOf(tableCall) : null;
   const rows = table ? tableCall?.arguments[0] : undefined;
+  const named = optionOf(found.node, 'rows');
   const readings = readingsFor(enclosing.start).flatMap(({ name, display, site: at }) =>
     at?.file === site.file ? [{ term: { name, display }, offset: offsetOf(file, at) }] : [],
   );
   return {
     title: args[0] ? titlePieces(args[0], { source: file.source, readings, rowKeys }) : null,
     table,
-    casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
+    sameRows: rows && named ? textOf(rows, file.source) === textOf(named, file.source) : null,
   };
 }
 
-/** Where the innermost call of `callee` at `site` starts, to tell two calls apart. */
-export function nodeStartAt(site: CallSite, callee: string): number | null {
-  const found = nodeAt(site, (n) => isCallTo(n, callee), callee);
-  return 'unread' in found ? null : found.node.start;
+/** The value a call's options, an object literal, give the option `name`. */
+function optionOf(call: CallExpression, name: string): Argument | null {
+  const options = call.arguments[0];
+  if (options?.type !== 'ObjectExpression') return null;
+  const property = options.properties.find(
+    (each) => each.type === 'Property' && keyName(each) === name,
+  );
+  return property?.type === 'Property' ? property.value : null;
+}
+
+/** An expression as written, but for its parentheses, its type assertions and its spacing. */
+function textOf(expression: Argument, source: string): string {
+  const { start, end } = unwrap(expression);
+  return source.slice(start, end).replace(/\s+/g, '');
 }
 
 /** The innermost node at `site` that `accept` takes; `what` names it where there is none. */
@@ -271,8 +287,14 @@ export function unwrap(node: Argument): Argument {
   }
 }
 
-function isCallTo(node: Node, name: string): node is CallExpression {
-  return node.type === 'CallExpression' && calleeName(node) === name;
+function isScenarioCall(node: Node): node is CallExpression {
+  return node.type === 'CallExpression' && calleeName(node) === 'scenario';
+}
+
+/** A property's name, where a computed one is a literal. */
+export function keyName({ key, computed }: { key: PropertyKey; computed: boolean }): string | null {
+  if (key.type === 'Identifier' && !computed) return key.name;
+  return key.type === 'Literal' ? String(key.value) : null;
 }
 
 export function calleeName(call: CallExpression): string | null {

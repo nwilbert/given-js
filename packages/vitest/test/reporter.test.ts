@@ -413,8 +413,8 @@ describe('a mistake Given.js refuses in a worker fails the run and writes no rep
   });
 
   test('while Vitest collects a file', async () => {
-    const modules = await runFixtures('cases', ['forgot.test.ts'], { runner });
-    expect(await refusedRun(modules)).toContain('in cases(…)');
+    const modules = await runFixtures('rows', ['forgot.test.ts'], { runner });
+    expect(await refusedRun(modules)).toContain('name the rows of this test.for(…)');
   });
 });
 

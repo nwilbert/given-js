@@ -8,11 +8,11 @@ import type { Plugin, TestProjectInlineConfiguration, ViteUserConfig } from 'vit
 // scenario()'s own. Given.js's runner keeps that state on the worker's global object, so under it
 // they would record into the test that runs them.
 export const WORKER_STATE_TESTS = [
-  'packages/core/test/cases.test.ts',
   'packages/core/test/given-errors.test.ts',
   'packages/core/test/images.test.ts',
   'packages/core/test/printer.test.ts',
   'packages/core/test/recorder.test.ts',
+  'packages/core/test/rows.test.ts',
   'packages/core/test/shared-steps.test.ts',
   'packages/core/test/step-sites.test.ts',
   'packages/core/test/source.test.ts',

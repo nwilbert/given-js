@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os';
 import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { forgetFiles } from '../src/record/cases.ts';
+import { forgetFiles } from '../src/record/rows.ts';
 import type { CallSite } from '../src/capture.ts';
 import { captureCallSite, parseCallSiteLine, stackFrames } from '../src/source/call-site.ts';
 import { GivenError } from '../src/errors.ts';
 import { describeSite } from '../src/source/call-site.ts';
-import { nodeStartAt, readScenarioCall, readTemplate } from '../src/source/parse.ts';
+import { readScenarioCall, readTemplate } from '../src/source/parse.ts';
 import { fixture, siteOf } from './source-support.ts';
 
 describe('parseCallSiteLine', () => {
@@ -152,7 +152,7 @@ describe('readScenarioCall', () => {
     expect(readScenarioCall(siteOf('scenario({ tags'))).toMatchObject({
       title: [{ literal: 'Buying a coffee' }],
       table: null,
-      casesArgument: null,
+      sameRows: null,
     });
   });
 
@@ -165,10 +165,13 @@ describe('readScenarioCall', () => {
     });
   });
 
-  test('reads a test.for with cases(…)', () => {
-    const read = readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n  test.each'));
-    expect(read).toMatchObject({ title: [{ literal: 'Paying for a coffee' }], table: 'for' });
-    expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases(['), 'cases'));
+  test("tells whether a test.for's scenario(…) names its rows", () => {
+    const paying = readScenarioCall(siteOf('scenario({ rows: payments })'));
+    expect(paying).toMatchObject({ title: [{ literal: 'Paying for a coffee' }], table: 'for' });
+    expect(paying?.sameRows).toBe(true);
+    expect(readScenarioCall(siteOf('scenario({ rows }) }'))?.sameRows).toBe(true);
+    expect(readScenarioCall(siteOf('scenario({ rows: refunds'))?.sameRows).toBe(false);
+    expect(readScenarioCall(siteOf('scenario(options)'))?.sameRows).toBeNull();
   });
 
   test('is null without a call site, for an unreadable file and where no scenario(…) call is', () => {
@@ -181,18 +184,17 @@ describe('readScenarioCall', () => {
     expect(readScenarioCall(siteOf('scenario(), timeout'))).toMatchObject({
       title: [{ literal: 'Spread title' }],
       table: null,
-      casesArgument: null,
+      sameRows: null,
     });
-    const read = readScenarioCall(siteOf('scenario() }, ({ a })'));
+    const read = readScenarioCall(siteOf('scenario({ rows }) }'));
     expect(read).toMatchObject({ title: [{ literal: 'Spread rows $a' }], table: 'for' });
-    expect(read).toHaveProperty('casesArgument.start', nodeStartAt(siteOf('cases([{ a'), 'cases'));
   });
 
-  test('reads a test.each without cases(…)', () => {
-    expect(readScenarioCall(siteOf('scenario(), ({ euros }) => {});\n});'))).toMatchObject({
-      title: [{ literal: 'Each without cases' }],
+  test('reads a test.each whose scenario(…) names no rows', () => {
+    expect(readScenarioCall(siteOf('scenario(), ({ euros })'))).toMatchObject({
+      title: [{ literal: 'Each without rows' }],
       table: 'each',
-      casesArgument: null,
+      sameRows: null,
     });
   });
 
@@ -203,12 +205,6 @@ describe('readScenarioCall', () => {
         `scenario(…) at ${describeSite(site)} is not in a test's options, so the report would show each test it marks at that line. Call scenario() in each test's own options: test('…', scenario(), …).`,
       ),
     );
-  });
-});
-
-describe('nodeStartAt', () => {
-  test('is null for an unreadable file', () => {
-    expect(nodeStartAt({ file: fixture + '.missing', line: 1, column: 1 }, 'cases')).toBeNull();
   });
 });
 

@@ -40,7 +40,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 |---|---|
 | Parameterized scenario | A **scenario** that runs once per **case**: a `test.for` under Vitest, and under Playwright a loop that declares one test per **row**, or a test that ran in several **projects**. Given.js **groups** the results. |
 | Case | One row of a **parameterized scenario**: its **case ID**, its row, its **status**, any error and a skip reason. |
-| Row | The object a **case** runs with: what `test.for` hands it, through `cases(…)`, or what a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. |
+| Row | The object a **case** runs with: one of those a `test.for` takes and its `scenario({ rows })` names, or the one a Playwright test names with `scenario({ row })`. An array row has no names, so it makes no columns. |
 | Row key | A key of a **row**. A **substitution** that is a bare row key, or a **title token**, becomes a `param` column. |
 | Project | One of the configurations a test runner runs tests under: a Vitest project, or a Playwright one such as a browser. A Vitest run records one project, and under Playwright it is the first column of a **scenario** that ran in more than one. |
 | Case ID | A **case**'s ID, unique within its **parameter table**: the runner's own, or a custom one from `named('case-id', row)`. |
@@ -54,7 +54,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Term | Meaning |
 |---|---|
 | Source reading | Reading a test file's source at a **call site**, which gives a **substitution** its **source text**: what a template tag receives holds only the substitution's value. |
-| Call site | The file, line and column a **step line**, `scenario()` or `cases(…)` was called from. The tests a Playwright loop declares share their `scenario()` call's. |
+| Call site | The file, line and column a **step line** or `scenario()` was called from. The tests a Playwright loop declares share their `scenario()` call's. |
 | Source text | A **substitution**'s expression as the test file writes it, such as `euros` or `order.total`. |
 | Current test | The test whose **steps** a **step line** records into, which the **runner** sets around each test and hook, and the **automatic fixture** around a Playwright test. Scenarios cannot run concurrently, since each **worker** records one test at a time. |
 | Recorder | What gathers one test's **steps** and **attachments**, or one **block**'s **shared steps**, in the **worker** it runs in. |

@@ -265,32 +265,32 @@ test("A `scenario()` outside a test's options fails its file", scenario(), async
   expect(tests).toEqual([]);
 });
 
-describe('rows no scenario(…) takes', () => {
-  test('fail their file once it is collected', async () => {
-    const modules = await runFixtures('runner', ['unclaimed.test.ts'], { runner });
-    expect(moduleErrors(modules, 'unclaimed.test.ts').join('\n')).toContain(
-      'unclaimed.test.ts:4: these cases(…) rows were never taken by a scenario(…)',
-    );
-  });
+test('A `test.for` whose `scenario()` names no rows fails its file', scenario(), async () => {
+  Given`a \`test.for\` whose \`scenario()\` names no ${gj.row.s}`;
+  const file = 'forgot.test.ts';
+  When`the file runs`;
+  const modules = await runFixtures('rows', [file]);
+  Then`its file fails, naming the line of the call and saying to name the ${gj.row.s} in \`scenario({ rows })\``;
+  expect(moduleErrors(modules, file)).toEqual([
+    expect.stringContaining(
+      "forgot.test.ts:4: name the rows of this test.for(…) in its scenario({ rows }), so Given.js knows each case's row.",
+    ),
+  ]);
+});
 
-  test('join the error of a file whose collection failed, which stays', async () => {
-    const modules = await runFixtures('runner', ['unclaimed-broken.test.ts'], { runner });
-    const errors = moduleErrors(modules, 'unclaimed-broken.test.ts');
-    expect(errors).toEqual([
-      'the file breaks while it is collected',
-      expect.stringContaining('these cases(…) rows were never taken by a scenario(…)'),
-    ]);
+test('one worker that runs file after file hands each case the row of its own file', async () => {
+  const modules = await runFixtures('isolate', ['a-coffee.test.ts', 'b-tea.test.ts'], {
+    runner,
+    isolate: false,
   });
-
-  test('fail their own file, not the next one, when one worker collects both', async () => {
-    const modules = await runFixtures('isolate', ['a-stray.test.ts', 'b-plain.test.ts'], {
-      runner,
-      isolate: false,
-    });
-    expect(moduleErrors(modules, 'a-stray.test.ts').join('\n')).toContain(
-      'a-stray.test.ts:5: these cases(…) rows were never taken by a scenario(…)',
-    );
-    expect(moduleErrors(modules, 'b-plain.test.ts')).toEqual([]);
+  const rows = modules
+    .flatMap((module) => [...module.children.allTests()])
+    .map((each) => [each.name, each.meta().givenResult?.row?.cells]);
+  expect(Object.fromEntries(rows)).toEqual({
+    'Paying 1 for a coffee': { euros: '1' },
+    'Paying 2 for a coffee': { euros: '2' },
+    'Paying 3 for a tea': { euros: '3' },
+    'Paying 4 for a tea': { euros: '4' },
   });
 });
 

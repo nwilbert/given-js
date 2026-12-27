@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { cases, claimScenario, takeUnclaimedRows } from '../src/record/cases.ts';
+import { claimScenario } from '../src/record/rows.ts';
 import { GivenError } from '../src/errors.ts';
 import {
   endBlockSetup,
@@ -19,7 +19,6 @@ import { finishCurrent } from './recorder-support.ts';
 afterEach(() => {
   finishCurrent();
   finishBlock('file');
-  takeUnclaimedRows();
 });
 
 /** What `fn` throws, which must be a GivenError. */
@@ -107,20 +106,14 @@ describe('every mistake Given.js refuses is a GivenError', () => {
     finishBlock('block');
   });
 
-  test('rows that are not objects of the same keys, or that no scenario takes', () => {
-    expect(refusal(() => cases([[1]]))).toContain('rows are objects');
-    cases([{ euros: 1 }]);
-    expect(refusal(() => cases([{ euros: 2 }]))).toContain('never taken');
-    expect(takeUnclaimedRows()).toBeInstanceOf(GivenError);
-    cases([{ euros: 1 }]);
-    expect(refusal(() => claimScenario(siteIn('plain(scenario());', 'scenario')))).toContain(
-      'a plain test',
-    );
-  });
-
-  test('a test.for whose rows are not wrapped in cases(…)', () => {
-    const site = siteIn("test.for([{ euros: 1 }])('Paying', scenario(), () => {});", 'scenario');
-    expect(refusal(() => claimScenario(site))).toContain('in cases(…)');
+  test('rows that are not objects of the same keys, or not where they belong', () => {
+    const rows = [{ euros: 1 }];
+    expect(refusal(() => claimScenario(null, [[1]]))).toContain('objects with the same keys');
+    expect(
+      refusal(() => claimScenario(siteIn('plain(scenario({ rows }));', 'scenario'), rows)),
+    ).toContain('and this test has none');
+    const unnamed = siteIn("test.for(rows)('Paying', scenario(), () => {});", 'scenario');
+    expect(refusal(() => claimScenario(unnamed))).toContain('name the rows of this test.for(…)');
   });
 });
 
