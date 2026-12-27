@@ -16,6 +16,7 @@ import { Gj } from '../../../glossary.generated.ts';
 import { readReport } from '../../../test/golden.ts';
 import { validateReport } from '../../../test/validate.ts';
 import type { CapturedAttachment } from '../src/capture.ts';
+import { GivenError } from '../src/errors.ts';
 import { hashOf } from '../src/images.ts';
 import { publishReport } from '../src/report/publish.ts';
 import { cases, literal, reportedRun, step } from './grouping-support.ts';
@@ -144,6 +145,20 @@ describe("the report's folder of images", () => {
     await publish(dir, []);
     expect(existsSync(stuck)).toBe(true);
     expect(existsSync(join(dir, 'report.json'))).toBe(true);
+  });
+
+  test.for<[string, object]>([
+    ['a path for its hash', { sha256: '../../escaped' }],
+    ['an unknown type', { contentType: 'text/html' }],
+  ])('refuses an image that a blob gives %s, and writes nothing', async ([, edited]) => {
+    const parent = temp();
+    const attachment = { ...cart.attachment, ...edited };
+    const steps = [step('then', [literal('x')], { attachments: [attachment] })];
+    const results = cases('Paying', [{ cells: {}, steps }]);
+    const run = reportedRun(results, () => cart.bytes);
+    const published = publishReport(results, run, {}, join(parent, 'report'), () => undefined);
+    await expect(published).rejects.toThrow(GivenError);
+    expect(readdirSync(parent)).toEqual([]);
   });
 
   test('is not made by a run that writes no report', async () => {
