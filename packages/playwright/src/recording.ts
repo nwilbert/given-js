@@ -26,10 +26,10 @@ export interface GivenAnnotation {
   groupCases: boolean;
   /** The `scenario(…)` call. */
   site: CallSite | null;
-  /** The declared title, read for a test with a row: null when it is no literal. */
+  /** The declared title; null when it is no literal. */
   title: TitlePiece[] | null;
   row: CaseRow | null;
-  /** The test's title as the row fills the declared one; null when only the test file can tell. */
+  /** The title as its row fills it; null without a row, or where it names anything else. */
   filledTitle: string | null;
 }
 

@@ -442,7 +442,7 @@ describe('npx given skills install', () => {
 
 describe('npx given report, citations and delta', () => {
   test.for(cases([{ command: 'report' }, { command: 'citations' }, { command: 'delta' }]))(
-    'The {@Given command.l} hands $command to pytest-given with every argument as written',
+    `The ${gj.givenCommand} hands $command to pytest-given with every argument as written`,
     scenario(),
     async ({ command }) => {
       Given`a pytest-given that writes out the arguments it gets`;

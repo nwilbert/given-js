@@ -27,7 +27,7 @@ rule takes the Python rule's name where one exists, and the table gives the matc
 `// eslint-disable-next-line @given-js/conditional-check` silences a rule, in place of
 `given_lint_ignore` for these rules.
 
-It depends on `@given-js/core` at its exact version, as the adapters do, for the title tokens, the
+It depends on `@given-js/core` at its exact version, as the adapters do, for Vitest's placeholders, the
 glossary and the names of its messages. Its peer dependencies are `eslint` and `typescript-eslint`,
 whose ranges start at the lowest versions CI proves.
 
@@ -190,28 +190,26 @@ The others are Given.js's own, or follow its runtime:
 
   It also reports what the runtime lets through: a `When` or `Then` in a fixture's setup under Vitest.
 - **`title-placeholder`** reads a title as its runner fills it, and only where the cases are grouped:
-  - Under Vitest, the title of a `test.for` or `test.each` whose rows `cases(…)` holds. `$name` and
-    the phrase token `{name:a|b}` name a row key, and a property path, `$guest.name`, is refused as
-    grouping refuses it.
+  - Under Vitest, the title of a `test.for` or `test.each` whose rows `cases(…)` holds. `$name`
+    names a row key, and a property path, `$guest.name`, is refused as grouping refuses it.
   - Under Playwright, a title in a template literal beside `scenario({ row })`. A substitution is a
-    row key as a bare name, or a conditional on one that words a Boolean.
+    row key as a bare name, a conditional on one that words a Boolean, or a term handle.
 
   The keys are read from the rows where they are written as object literals, and from their type
-  where there are types. A `.helper` text takes no term token, so `{@Guest}` there is reported with
-  the fix: pass the term ref as an argument, and name its parameter.
+  where there are types.
 - **`dynamic-step-text`** leaves alone a string literal, a template literal without substitutions, and
   a `const` that holds one of them.
 
 The type checker does what `GIVEN011` does in step text, where a term ref is a property of the
-glossary's handle and a misspelled term is a missing property. It does not see into titles, which are
-plain strings to it, so `title-placeholder` and `unknown-term` check them. A handle generated from a
-Markdown glossary keys each term by its canonical name, so two terms cannot collide as `GIVEN020`
-reports on the other platforms. `GIVEN021` waits for
+glossary's handle and a misspelled term is a missing property, in titles too. It does not see a
+title's `$name`, which `title-placeholder` checks. Generating the handles refuses two terms with one
+key, which `GIVEN020` reports on the other platforms. `GIVEN021` waits for
 [stories](2026-12-04-typescript-stories-design.md).
 
 **typescript-eslint's `no-unused-expressions`** reports every step written as a tagged template. The
 `recommended` config turns its `allowTaggedTemplates` on, and comes after typescript-eslint's configs
-for that to hold. The plugin's page gives the option for a project that sets the rule itself.
+for that to hold. It also allows `TermHandle` and `TermRef` in `restrict-template-expressions`, for the
+titles that name terms. The plugin's page gives both options for a project that sets the rules itself.
 
 ## Phases
 

@@ -356,21 +356,6 @@ describe('grouping a test.for', () => {
     ]);
   });
 
-  test('a phrased title token over Boolean row values reads both phrases', () => {
-    const scenario = grouped(
-      cases('The coffee {served:is served|is refused}', [
-        { cells: { served: true }, steps: [plain('then', 'done')] },
-        { cells: { served: false }, steps: [plain('then', 'done')] },
-      ]),
-    );
-    expect(scenario.narration.parts[1]).toEqual({
-      name: 'served',
-      column_id: 'served',
-      literal: false,
-      phrases: { true: 'is served', false: 'is refused' },
-    });
-  });
-
   test('no case passed: the first case that recorded steps leads, and no rule fires', () => {
     const scenario = grouped(
       cases('Paying $euros', [
@@ -453,13 +438,35 @@ describe('grouping cases whose title holds substitutions', () => {
     expect(report.scenarios[0]?.narration.parts[1]).toMatchObject({ column_id: 'euros' });
   });
 
+  test('a conditional over Boolean row values reads both phrases', () => {
+    const phrased: TitlePiece[] = [
+      { literal: 'The coffee ' },
+      {
+        substitution: "${served ? 'is served' : 'is refused'}",
+        shape: { kind: 'phrase', name: 'served', whenTrue: 'is served', whenFalse: 'is refused' },
+      },
+    ];
+    const results = titled(
+      [{ cells: { served: true } }, { cells: { served: false } }],
+      'a',
+      phrased,
+    );
+    const [grouped] = buildReport(results, context).report.scenarios;
+    expect(grouped?.narration.parts[1]).toEqual({
+      name: 'served',
+      column_id: 'served',
+      literal: false,
+      phrases: { true: 'is served', false: 'is refused' },
+    });
+  });
+
   test('a conditional over a value that is no Boolean fails the run as written', () => {
     const substitution = "${euros ? 'a' : 'b'}";
     const phrased: TitlePiece[] = [
       { substitution, shape: { kind: 'phrase', name: 'euros', whenTrue: 'a', whenFalse: 'b' } },
     ];
     expect(() => buildReport(titled([{ cells: { euros: '1' } }], 'a', phrased), context)).toThrow(
-      `${substitution} in the title of`,
+      `${substitution} in the title of 'coffee.test.ts > ${substitution}' words a Boolean, but case [1] binds it to '1'. Make the row value a Boolean, or drop the phrase and let the column hold the value.`,
     );
   });
 });

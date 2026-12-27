@@ -57,18 +57,20 @@ pytest-given's
 ## Scenario titles
 
 A title names row keys with Vitest's own `$name` placeholder, so it reads the same with and
-without Given.js, and words a Boolean row key with `{flag:true phrase|false phrase}`. It takes
-[term refs](./glossary.md#term-refs) as any title does:
+without Given.js. It takes [term refs](./glossary.md#term-refs) as any title does:
 
 ```ts
 test.for(cases([{ cupSize: 200 }, { cupSize: 300 }]))(
-  'Brew a $cupSize ml cup',
+  `The ${terms.barista} brews a $cupSize ml cup`,
   scenario(),
   ({ cupSize }) => {
     // …
   },
 );
 ```
+
+A constant in the title, such as `${MAX}`, is text. Put a word or a sign of your own between it and a
+`$name`: where Given.js can't tell the two apart, each case is a scenario of its own, and the run warns.
 
 ## Declining the merge
 

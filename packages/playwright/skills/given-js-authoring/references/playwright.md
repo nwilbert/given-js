@@ -81,10 +81,11 @@ for (const { euros, served } of [
 (const row of [named('a-euro-short', { euros: 1 }), { euros: 2 }])`, then `scenario({ row })`.
 - **The title names its row**, since Playwright refuses two tests of one title. Write it as a string
   or template in the `test(…)` call itself: `${euros}` becomes a placeholder, and
-  `${served ? 'served' : 'refused'}` on a Boolean row key shows both phrases. Any other substitution
-  in the title fails the run, and so does a title that shows other values than its row; give the
-  value a row key of its own. A title in a variable, as in a helper that declares tests, makes each
-  row a scenario of its own, with a warning.
+  `${served ? 'served' : 'refused'}` on a Boolean row key shows both phrases. A term
+  handle, `${terms.guest}`, is a term ref, the same in every row. Any other substitution in the title fails the run, and so
+  does a title that shows other values than its row; give the value a row key of its own. A title in
+  a variable, as in a helper that declares tests, makes each row a scenario of its own, with a
+  warning.
 - **A loop around a `test.describe`** works too. If the describe's title names the row, each row is
   a scenario of its own. The row goes on each test's `scenario({ row })`: one on the describe's
   fails the run.

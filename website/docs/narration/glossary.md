@@ -119,14 +119,15 @@ break. A bold span is a definition ref: bold another term's name or its S-form, 
 
 A term ref is a glossary term used in a step or a scenario title. Every handle has four forms; use
 the simplest one that fits the sentence. With a generated module, that is the bare handle of the key
-that reads right, and `.l` is for a code glossary, whose handles read as declared:
+that reads right, and `.l` is for a code glossary, whose handles read as declared. A title takes them
+in a [template literal](./step-text.md#scenario-titles):
 
-| Form | In a step | In a title | Renders |
-| --- | --- | --- | --- |
-| Bare | `${Room}`, `${terms.room}` | `{@Room}` | the term as declared, _Room_, or as the generated key is written, _room_ |
-| Lowercase | `${Room.l}` | `{@Room.l}` | _room_, the usual form mid-sentence; acronyms keep their case |
-| S-form | `${Room.l.s}`, `${terms.room.s}` | `{@Room.l.s}` | _rooms_: adds -s, -es or -ies to the last word |
-| Called | `#!ts ${terms.person('people')}` | `{@person:people}` | any other wording: an irregular form, or an instance like `#!ts terms.organizer('Carol')` |
+| Form | Example | Renders |
+| --- | --- | --- |
+| Bare | `${Room}`, `${terms.room}` | the term as declared, _Room_, or as the generated key is written, _room_ |
+| Lowercase | `${Room.l}` | _room_, the usual form mid-sentence; acronyms keep their case |
+| S-form | `${Room.l.s}`, `${terms.room.s}` | _rooms_: adds -s, -es or -ies to the last word |
+| Called | `#!ts ${terms.person('people')}` | any other wording: an irregular form, or an instance like `#!ts terms.organizer('Carol')` |
 
 `.l` and `.s` chain, and apply to the called form too. The Glossary tab lists every called form of
 a term under _Other forms_.

@@ -1,5 +1,6 @@
 // The authoring forms a grouped scenario would misreport, each failing the run with its
 // TypeScript fix. A port of pytest-given's grouping/checks.py, which numbers the rules.
+import { isDeepStrictEqual } from 'node:util';
 import {
   type CapturedPart,
   type CapturedStep,
@@ -132,7 +133,7 @@ export function checkAttachmentLabels(step: CapturedStep, path: string, group: G
   }
 }
 
-/** Rule 7: a phrased title token words a Boolean, so every case's row value is one. */
+/** Rule 7: a conditional in a title words a Boolean, so every case's row value is one. */
 export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
   for (const part of parts) {
     if (part.kind !== 'slot' || !part.phrases) continue;
@@ -144,6 +145,19 @@ export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
         `${part.token} in the title of '${group.id}' words a Boolean, but case [${c.caseId}] binds it to '${String(value)}'. Make the row value a Boolean, or drop the phrase and let the column hold the value.`,
       );
     }
+  }
+}
+
+/** A grouped title shows its term refs once, for every case. */
+export function checkTitleTerms(group: Group): void {
+  const [first, ...others] = group.cases.map((c) => c.result.meta.title ?? []);
+  for (const [i, piece] of (first ?? []).entries()) {
+    if (!('term' in piece)) continue;
+    if (others.every((title) => isDeepStrictEqual(title[i], piece))) continue;
+    throw error(
+      group,
+      `the term ref ${piece.substitution} in the title of '${group.id}' varies across cases — a term ref must name the same term and read the same in every case. Give the row a key for it and name that, or use ${PER_CASE}.`,
+    );
   }
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { term } from '@given-js/core';
 import { piecesText } from '@given-js/core/adapter';
 import { annotationOf, type GivenAnnotation } from '../src/recording.ts';
 import { rowOf, scenario, type ScenarioDetails } from '../src/scenario.ts';
@@ -25,7 +26,6 @@ describe('scenario(…)', () => {
     expect(declared('Paying', scenario({ tags: ['checkout', '@slow'] }))).toMatchObject({
       tags: ['checkout', 'slow'],
       groupCases: true,
-      title: null,
       row: null,
     });
   });
@@ -36,6 +36,26 @@ describe('scenario(…)', () => {
     expect(given.row?.cells).toEqual({ euros: '2', served: true });
     expect(piecesText(given.title ?? [])).toBe('Paying ${String(row.euros)} euros');
     expect(rowOf(given.key)).toBe(row);
+  });
+
+  test('the title carries the term refs it names, and how it reads with its row', () => {
+    const { euros, served } = { euros: 2, served: false };
+    const given = declared(
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- as a suite writes it
+      `A ${term('Guest', 'guest')} pays ${euros} and ${served ? 'drinks' : 'leaves'}`,
+      scenario({ row: { euros, served } }),
+    );
+    expect(given.title).toContainEqual({
+      substitution: "${term('Guest', 'guest')}",
+      term: { name: 'Guest', display: 'guest' },
+    });
+    expect(given.filledTitle).toBe('A guest pays 2 and leaves');
+  });
+
+  test('a title that names something else than its row keys has no text of its own', () => {
+    const [euros, total] = ['2', '5'];
+    const given = declared(`Paying ${euros} of ${total}`, scenario({ row: { euros } }));
+    expect(given.filledTitle).toBeNull();
   });
 
   test('the tests of one loop share their call site', () => {

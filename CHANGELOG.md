@@ -41,6 +41,10 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `terms.CancellationPolicy`: set `handle: 'Pg'` to keep the name, and replace
   `Pg['Cancellation Policy']` with `Pg.CancellationPolicy`, and with `Pg.cancellationPolicy` where `.l`
   followed.
+- **Breaking.** A scenario title names a glossary term through its handle in a template literal,
+  `` `A ${terms.guest} books` ``, and the tokens `{@Term}`, `{name:a|b}`, `{{` and `}}` are plain text:
+  replace `{@Term}` with the handle, whose scenario's ID and slug then read as the title does, and
+  reword a Vitest title that worded a Boolean.
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.

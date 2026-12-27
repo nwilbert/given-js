@@ -51,8 +51,11 @@ describe('cases', () => {
     expect(rowsFor(scenarioId)).toBeUndefined();
   });
 
-  test('a title with substitutions is none, since Vitest titles hold placeholders', () => {
-    expect(claimScenario(siteOf('scenario(), () => {});\n  test.for')).title).toBeNull();
+  test('a title keeps its substitutions', () => {
+    expect(claimScenario(siteOf('scenario(), () => {});\n  test.for')).title).toMatchObject([
+      { literal: 'Held ' },
+      { substitution: '${1}' },
+    ]);
   });
 
   test('rows pending for a test.each without cases(…) name where cases(…) belongs', () => {

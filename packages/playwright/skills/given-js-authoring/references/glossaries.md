@@ -85,22 +85,21 @@ glossary module that exports two fails the run.
 
 ## Using terms in narration
 
-Every handle offers the same four forms, in step text and, as term tokens, in scenario titles. Pick
+Every handle offers the same four forms, in step text and in scenario titles alike. Pick
 the simplest form that gives the word you need:
 
 - **Bare handle:** `${terms.room}` renders _room_, the usual form in the middle of a sentence, and
   `${terms.Room}` renders _Room_, for the start of a sentence or a term that holds a proper name
   (`terms.MarkdownGlossary`). Acronyms keep their case (`terms.llmCall` renders _LLM call_). A code
-  glossary's handle renders the term as declared. In a title: `{@Room}`, as the glossary spells it.
+  glossary's handle renders the term as declared.
 - **`.l`:** `${Room.l}` renders a code glossary's term in lowercase, as the generated module's
-  lowercase key does by itself. In a title: `{@Room.l}`.
+  lowercase key does by itself.
 - **`.s`:** the S-form. `terms.room.s` renders _rooms_ and `terms.book.s` renders _books_. It chains
   with `.l` (`Room.l.s` renders _rooms_). It only adds -s, -es or -ies to the last word; anything else
-  (_people_, _checks in_) needs the called form. In a title: `{@Room.l.s}`.
+  (_people_, _checks in_) needs the called form.
 - **Called:** `terms.search('searches for')` supplies any _other_ wording: an irregular plural
   (`terms.person('people')`), another inflection, or a concrete instance (`terms.organizer('Carol')`). The
-  Glossary tab lists them all under _Other forms_. `.l` and `.s` work on it too. In a title:
-  `{@Organizer:Carol}`.
+  Glossary tab lists them all under _Other forms_. `.l` and `.s` work on it too.
 
 A Markdown glossary is a **closed vocabulary**: to add vocabulary, add it to the file. A
 hand-written `term('Name')` handle must name a term the glossary has, or the run fails.

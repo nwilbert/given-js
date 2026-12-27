@@ -98,6 +98,39 @@ describe('a Markdown glossary', () => {
     expect(readReport(join(root, 'reports')).glossary?.terms.map((t) => t.id)).toEqual(['guest']);
   });
 
+  test('has its terms in the scenario titles that name them through handles', async () => {
+    const titled = `import { test } from 'vitest';
+import { cases, scenario, term } from '${source}';
+
+const guest = term('Guest', 'guest');
+const MAX = 3;
+String(term('Guest', 'a stray one'));
+
+test(\`A \${guest} books \${MAX} rooms\`, scenario(), () => {});
+test.skip(\`A \${guest('client')} waits\`, { ...scenario(), timeout: 1000 }, () => {});
+test.for(cases([{ nights: 1 }, { nights: 2 }]))(\`A \${guest} stays $nights nights\`, scenario(), () => {});
+test.for(cases([{ nights: 3 }]))(\`\${guest.s} pay $nights nights\`, scenario({ groupCases: false }), () => {});
+`;
+    const root = project(glossary(''), titled);
+    await run(root, false, { ...options, output: join(root, 'reports') });
+    const { scenarios } = readReport(join(root, 'reports'));
+    const guest = (display: string) => ({ term_id: 'guest', display });
+    expect(scenarios.map((s) => s.narration.parts)).toMatchObject([
+      [{ value: 'A ' }, guest('guest'), { value: ' books 3 rooms' }],
+      [{ value: 'A ' }, guest('client'), { value: ' waits' }],
+      [
+        { value: 'A ' },
+        guest('guest'),
+        { value: ' stays ' },
+        { column_id: 'nights' },
+        { value: ' nights' },
+      ],
+      [guest('guests'), { value: ' pay 3 nights' }],
+    ]);
+    // The runner's own output, and so the ID, reads as the title without Given.js would.
+    expect(scenarios[0]?.id).toBe('booking.test.ts > A guest books 3 rooms');
+  });
+
   test('that cannot be read fails the step that names a term, with why', async () => {
     await run(project(null, steps('Guest')));
     expect(outcome()).toEqual({

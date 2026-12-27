@@ -2,8 +2,9 @@
 // options, which claims them while Vitest collects the file, and the runner finds each case's row.
 // Core holds it, not the adapter, since it reads the source through source/.
 import type { CallSite, TitlePiece } from '../capture.ts';
+import { declaredScenario } from '../glossary/title-readings.ts';
 import { captureCallSite, describeSite } from '../source/call-site.ts';
-import { forgetSources, nodeStartAt, readScenarioCall } from '../source/parse.ts';
+import { forgetSources, nodeStartAt } from '../source/parse.ts';
 import { GivenError } from '../errors.ts';
 import { shared } from '../shared.ts';
 import { withPlaceholders } from '../title-tokens.ts';
@@ -28,6 +29,7 @@ export function cases<T extends object>(rows: readonly T[]): T[] {
 
 export interface ClaimedScenario {
   scenarioId: string;
+  /** The title as declared, each of Vitest's placeholders a substitution too. */
   title: TitlePiece[] | null;
 }
 
@@ -41,7 +43,7 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
   const pending = s.pending;
   s.pending = null;
   const scenarioId = `scenario-${String(s.nextId++)}`;
-  const read = readScenarioCall(site);
+  const read = declaredScenario(site);
   if (read && site) {
     if (read.table && !read.casesArgument) {
       throw new GivenError(
@@ -61,15 +63,7 @@ export function claimScenario(site: CallSite | null): ClaimedScenario {
     }
   }
   if (pending) s.rows.set(scenarioId, pending.rows);
-  return {
-    scenarioId,
-    title: read?.title ? vitestTitle(read.title) : null,
-  };
-}
-
-/** Vitest's titles hold placeholders, not substitutions: one with a substitution is none it can read. */
-function vitestTitle(pieces: TitlePiece[]): TitlePiece[] | null {
-  return pieces.every((piece) => 'literal' in piece) ? withPlaceholders(pieces) : null;
+  return { scenarioId, title: read?.title ? withPlaceholders(read.title) : null };
 }
 
 export function rowsFor(scenarioId: string): readonly object[] | undefined {

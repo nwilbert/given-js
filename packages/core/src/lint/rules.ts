@@ -187,7 +187,7 @@ interface Text {
 
 /**
  * The prose a reader reads, title first: literal parts without code spans, and both phrases of each
- * phrase token, which the facts hold since the report may show only the one a case took.
+ * Boolean phrase pair, which the facts hold since the report may show only the one a case took.
  */
 function textsOf(scenario: Scenario, facts: NarrationFacts): Text[] {
   return [scenario, ...allSteps(scenario.steps)].flatMap((owner) => {

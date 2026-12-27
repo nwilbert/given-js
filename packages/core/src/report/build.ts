@@ -1,16 +1,16 @@
 import { type CapturedStep, piecesText, scenarioKey, type ScenarioResult } from '../capture.ts';
-import { builtFrom, shownWith } from '../origins.ts';
+import { builtFrom } from '../origins.ts';
 import { type TermResolver, termResolver } from '../glossary/terms.ts';
 import { toAttachment } from '../grouping/attachments.ts';
 import { narrationOf, templatizeTitle } from '../grouping/templatize.ts';
 import { declaredTitle, withSharedColumns } from '../grouping/rows.ts';
-import { parseShownTitle } from '../grouping/title.ts';
+import { shownParts } from '../grouping/title.ts';
+import { shownTitle } from '../grouping/title-terms.ts';
 import { forgetPaths, relPath, sourceLocation } from '../paths.ts';
 import {
   REPORT_SCHEMA_URL,
   scenarioName,
   type Glossary,
-  type Narration,
   type NarrationPart,
   type Report,
   type Scenario,
@@ -35,11 +35,6 @@ export interface BuildContext {
   internalPaths: string[];
   /** What the runner joins a test's full name with. */
   separator: string;
-  /**
-   * Whether the runner prints Given.js's `{name:a|b}` as written, as Vitest does, for the report to
-   * word by each case's Boolean. A template literal's title words it itself.
-   */
-  phraseTokens: boolean;
   /** The glossary term refs resolve against, and the report carries. */
   glossary?: Glossary | null;
 }
@@ -63,9 +58,7 @@ export function buildReport(
   const parts = new Map<Scenario, SlugParts>();
   for (const entry of groupScenarios(inputs, warnings, resolveTerm)) {
     const grouped = 'kind' in entry;
-    const scenario = grouped
-      ? fromGroup(entry, context, resolveTerm)
-      : toScenario(entry, context, resolveTerm);
+    const scenario = grouped ? fromGroup(entry, resolveTerm) : toScenario(entry, resolveTerm);
     scenarios.push(scenario);
     parts.set(scenario, slugParts(scenario, grouped ? entry.anchor : entry));
   }
@@ -161,17 +154,17 @@ function caseInput(
   context: ErrorContext,
 ): CaseInput {
   const relpath = relPath(context.root, result.file);
-  const title = [...declaredTitle(result), { literal: numbered('', ordinal) }];
-  const declared = piecesText(title);
-  const shown = caseId === null ? declared : numbered(result.title, ordinal);
+  const suffix = { literal: numbered('', ordinal) };
+  const title = [...declaredTitle(result), suffix];
+  const shown = [...shownTitle(declaredTitle(result), result.title), suffix];
   const source = sourceLocation(context.root, result.meta.site);
-  const name = joinName(relpath, result.describes, shown, separator);
+  const name = joinName(relpath, result.describes, piecesText(shown), separator);
   const [error, ...further] = FAILURES.includes(result.status) ? result.errors : [];
   const project = result.project ? `${result.project}${separator}` : '';
   return {
     result,
     relpath,
-    id: joinName(relpath, result.describes, declared, separator),
+    id: joinName(relpath, result.describes, piecesText(title), separator),
     title,
     shown,
     case: caseId === null ? null : { id: caseId, node_id: `${project}${name} [${caseId}]` },
@@ -183,13 +176,9 @@ function caseInput(
 
 const FAILURES: Status[] = ['failed', 'error'];
 
-function fromGroup(
-  group: GroupedScenario,
-  context: BuildContext,
-  resolveTerm: TermResolver,
-): Scenario {
+function fromGroup(group: GroupedScenario, resolveTerm: TermResolver): Scenario {
   return {
-    ...toScenario(group.anchor, context, resolveTerm),
+    ...toScenario(group.anchor, resolveTerm),
     narration: group.narration,
     case_identity: null,
     status: group.status,
@@ -201,11 +190,11 @@ function fromGroup(
   };
 }
 
-function toScenario(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Scenario {
+function toScenario(input: CaseInput, resolveTerm: TermResolver): Scenario {
   const { result } = input;
   return {
     id: input.id,
-    narration: shownTitle(input, context, resolveTerm),
+    narration: templatizeTitle(shownParts(input.shown), resolveTerm, input.id),
     suite: suiteOf(input.relpath, result.describes),
     case_identity: input.case,
     slug: '',
@@ -229,13 +218,6 @@ function slugParts(scenario: Scenario, input: CaseInput): SlugParts {
     parents: slugParents(input.relpath),
     fallback: scenarioName(scenario),
   };
-}
-
-/** A plain or per-case scenario's title: its term tokens resolved, a phrase token read. */
-function shownTitle(input: CaseInput, context: BuildContext, resolveTerm: TermResolver): Narration {
-  const cells = context.phraseTokens ? (input.result.row?.cells ?? null) : null;
-  const { parts, phrases } = parseShownTitle(input.shown, cells);
-  return shownWith(templatizeTitle(parts, resolveTerm, input.id), phrases);
 }
 
 function toStep(step: CapturedStep, resolveTerm: TermResolver, where: string): Step {

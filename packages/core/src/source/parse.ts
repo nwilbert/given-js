@@ -13,14 +13,21 @@ import {
 } from 'oxc-parser';
 import { GivenError } from '../errors.ts';
 import { shared } from '../shared.ts';
-import type { CallSite, SubstitutionShape, TitlePiece } from '../capture.ts';
+import {
+  type CallSite,
+  type LoggedReading,
+  rowKeyOf,
+  type SubstitutionShape,
+  type TermReading,
+  type TitlePiece,
+} from '../capture.ts';
 import { describeSite as where } from './call-site.ts';
 
 export type TemplateRead = { substitutions: SubstitutionShape[] } | { unread: string };
 
 /** The test a `scenario(…)` marks, as the call that takes it declares it. */
 export interface ScenarioCall {
-  /** The test's title, null when it is no literal. */
+  /** The test's title, its term handles as term refs; null when it is no literal. */
   title: TitlePiece[] | null;
   table: 'for' | 'each' | null;
   casesArgument: { start: number } | null;
@@ -43,9 +50,14 @@ export function readTemplate(site: CallSite, raw: readonly string[]): TemplateRe
  * The `test`, `test.for(…)` or `test.each(…)` call whose arguments hold the `scenario(…)` at `site`,
  * or null where the source cannot be read. Refuses a `scenario(…)` that no call takes, such as one
  * bound to a variable: a scenario's source is its `scenario(…)` call, so every test it marks would
- * show at that line.
+ * show at that line. The title's term refs are the readings made in it, of those `readingsFor` the test
+ * whose call starts there, but for what names one of the `rowKeys` in its scope.
  */
-export function readScenarioCall(site: CallSite | null): ScenarioCall | null {
+export function readScenarioCall(
+  site: CallSite | null,
+  readingsFor: (start: number) => readonly LoggedReading[] = () => [],
+  rowKeys: readonly string[] = [],
+): ScenarioCall | null {
   if (!site) return null;
   const found = nodeAt(site, (n) => isCallTo(n, 'scenario'), 'scenario(…) call');
   if ('unread' in found) return null;
@@ -60,8 +72,11 @@ export function readScenarioCall(site: CallSite | null): ScenarioCall | null {
   const tableCall = callee.type === 'CallExpression' ? callee : undefined;
   const table = tableCall ? tableOf(tableCall) : null;
   const rows = table ? tableCall?.arguments[0] : undefined;
+  const readings = readingsFor(enclosing.start).flatMap(({ name, display, site: at }) =>
+    at?.file === site.file ? [{ term: { name, display }, offset: offsetOf(file, at) }] : [],
+  );
   return {
-    title: args[0] ? titlePieces(args[0], file.source) : null,
+    title: args[0] ? titlePieces(args[0], { source: file.source, readings, rowKeys }) : null,
     table,
     casesArgument: rows && isCallTo(rows, 'cases') ? { start: rows.start } : null,
   };
@@ -199,10 +214,24 @@ function substitutionShape(expression: Argument, source: string): SubstitutionSh
   return { kind: 'expression', text };
 }
 
+interface TitleSource {
+  source: string;
+  readings: { term: TermReading; offset: number }[];
+  rowKeys: readonly string[];
+}
+
 /** On one line, since a title is one. */
-function titleSubstitution(expression: Argument, source: string): TitlePiece {
-  const written = source.slice(expression.start, expression.end).replace(/\s+/g, ' ');
-  return { substitution: '${' + written + '}', shape: substitutionShape(expression, source) };
+function titleSubstitution(expression: Argument, title: TitleSource): TitlePiece {
+  const { source, readings, rowKeys } = title;
+  const { start, end } = expression;
+  const substitution = '${' + source.slice(start, end).replace(/\s+/g, ' ') + '}';
+  const shape = substitutionShape(expression, source);
+  const key = rowKeyOf(shape);
+  const read =
+    key !== null && rowKeys.includes(key)
+      ? undefined
+      : readings.findLast(({ offset }) => start <= offset && offset < end);
+  return read ? { substitution, term: read.term } : { substitution, shape };
 }
 
 /** The call that takes `found` as an argument, or an object holding it: `{ ...scenario(), timeout }`. */
@@ -230,7 +259,7 @@ const DETAILS = new Set<Node['type']>([
 ]);
 
 /** A title's text and substitutions; null when it is neither a string nor a template. */
-function titlePieces(declared: Argument, source: string): TitlePiece[] | null {
+function titlePieces(declared: Argument, title: TitleSource): TitlePiece[] | null {
   const node = unwrap(declared);
   const text = stringValue(node);
   if (text !== null) return [{ literal: text }];
@@ -240,7 +269,7 @@ function titlePieces(declared: Argument, source: string): TitlePiece[] | null {
     const literal = quasi.value.cooked ?? '';
     return [
       ...(literal ? [{ literal }] : []),
-      ...(expression ? [titleSubstitution(expression, source)] : []),
+      ...(expression ? [titleSubstitution(expression, title)] : []),
     ];
   });
 }

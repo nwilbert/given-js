@@ -3,6 +3,7 @@ import { stripVTControlCharacters } from 'node:util';
 import {
   isRefusal,
   relPath,
+  resolvedTitle,
   type RunnerError,
   type ScenarioMeta,
   type ScenarioResult,
@@ -16,12 +17,22 @@ export const SEPARATOR = ' > ';
 
 /** Every scenario's results, in the order of `modules` and as each declares them. */
 export function scenarioResults(modules: readonly TestModule[]): ScenarioResult[] {
-  return modules.flatMap((module) =>
-    [...module.children.allTests()].flatMap((testCase) => {
-      const meta = testCase.meta();
-      return meta.given ? [toResult(testCase, meta.given, meta.givenResult)] : [];
-    }),
-  );
+  return modules.flatMap((module) => {
+    const scenarios = [...module.children.allTests()].flatMap((testCase) => {
+      const { given: meta, givenResult } = testCase.meta();
+      return meta ? [{ testCase, meta, givenResult }] : [];
+    });
+    const titles = new Map(
+      [...Map.groupBy(scenarios, ({ meta }) => meta.scenarioId)].map(([id, cases]) => {
+        const shown = cases.map(({ testCase }) => testCase.name);
+        return [id, resolvedTitle(cases[0]?.meta.title ?? null, shown, false)];
+      }),
+    );
+    return scenarios.map(({ testCase, meta, givenResult }) => {
+      const title = titles.get(meta.scenarioId) ?? null;
+      return toResult(testCase, { ...meta, title }, givenResult);
+    });
+  });
 }
 
 /**

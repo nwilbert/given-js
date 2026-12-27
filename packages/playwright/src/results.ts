@@ -4,10 +4,12 @@ import { stripVTControlCharacters } from 'node:util';
 import {
   comparePaths,
   GivenError,
+  resolvedTitle,
   type RunnerError,
   type ScenarioResult,
   stackFrames,
   type Status,
+  type TitlePiece,
 } from '@given-js/core/adapter';
 import type { Suite, TestCase, TestError, TestResult } from '@playwright/test/reporter';
 import { type Move, movesOf } from './checkouts.ts';
@@ -72,7 +74,7 @@ function supportProjects(tests: TestCase[]): Set<string> {
 }
 
 function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioResult {
-  checkTitle(test, given);
+  const title = titleOf(test, given);
   const { file, describes, project } = placeOf(test);
   const result = test.results.at(-1);
   const status = statusOf(test, result);
@@ -89,7 +91,7 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
       scenarioId: JSON.stringify([...describes, ...shared]),
       tags: given.tags,
       groupCases: given.groupCases,
-      title: row ? given.title : [{ literal: test.title }],
+      title,
       site,
     },
     project,
@@ -102,13 +104,19 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
   };
 }
 
-/** A title that shows other values than its row would have the report show the row's. */
-function checkTitle(test: TestCase, given: GivenAnnotation): void {
-  const { filledTitle, groupCases } = given;
-  if (!groupCases || filledTitle === null || filledTitle === test.title) return;
-  throw new GivenError(
-    `the title "${test.title}" shows other values than its row, which reads "${filledTitle}". Give the row the values the title shows, under the same names.`,
-  );
+/** The declared title, its term refs resolved. A test without a row has its own, however declared. */
+function titleOf(test: TestCase, given: GivenAnnotation): TitlePiece[] | null {
+  const { row, filledTitle, groupCases } = given;
+  const title = resolvedTitle(given.title, [test.title], row !== null);
+  if (!row) return title ?? [{ literal: test.title }];
+  // A title that shows other values than its row would have the report show the row's. One whose term
+  // refs were dropped names something else than its row, which grouping refuses.
+  if (groupCases && title === given.title && filledTitle !== null && filledTitle !== test.title) {
+    throw new GivenError(
+      `the title "${test.title}" shows other values than its row, which reads "${filledTitle}". Give the row the values the title shows, under the same names.`,
+    );
+  }
+  return title;
 }
 
 function statusOf(test: TestCase, result: TestResult | undefined): Status {

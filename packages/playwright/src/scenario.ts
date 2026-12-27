@@ -1,9 +1,11 @@
 import {
   captureCallSite,
   caseRow,
+  declaredScenario,
   GivenError,
   isObjectRow,
-  readScenarioCall,
+  piecesText,
+  rowKeyOf,
   type TitlePiece,
 } from '@given-js/core/adapter';
 import { GIVEN_TAG, type GivenAnnotation, RESERVED } from './recording.ts';
@@ -30,8 +32,8 @@ let calls = 0;
 /** Playwright test details that make the test a scenario: `test('…', scenario(), async () => …)`. */
 export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
   const site = captureCallSite(scenario);
-  const call = readScenarioCall(site);
   const { row } = options;
+  const title = declaredScenario(site, Object.keys(row ?? {}))?.title ?? null;
   const key = calls++;
   if (row !== undefined) {
     if (!isObjectRow(row)) {
@@ -42,7 +44,6 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
     rows.set(key, row);
   }
   const tags = (options.tags ?? []).map((tag) => tag.replace(/^@/, ''));
-  const title = row ? (call?.title ?? null) : null;
   const given: GivenAnnotation = {
     key,
     tags,
@@ -50,7 +51,7 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
     site,
     title,
     row: row ? caseRow(row, Object.keys(row)) : null,
-    filledTitle: row && title ? filled(title, row as Record<string, unknown>) : null,
+    filledTitle: row && title ? filledTitle(title, row as Record<string, unknown>) : null,
   };
   return {
     tag: [...tags.map((tag) => `@${tag}`), GIVEN_TAG],
@@ -62,18 +63,19 @@ export function rowOf(key: number): object | undefined {
   return rows.get(key);
 }
 
-function filled(title: TitlePiece[], row: Record<string, unknown>): string | null {
-  let text = '';
+/** The title as Playwright shows it for `row`, or null where a substitution names no row key. */
+function filledTitle(title: TitlePiece[], row: Record<string, unknown>): string | null {
+  let filled = '';
   for (const piece of title) {
-    if ('literal' in piece) {
-      text += piece.literal;
+    if (!('shape' in piece)) {
+      filled += piecesText([piece]);
       continue;
     }
     const { shape } = piece;
-    if (shape.kind === 'name' && Object.hasOwn(row, shape.text)) text += String(row[shape.text]);
-    else if (shape.kind === 'phrase' && Object.hasOwn(row, shape.name)) {
-      text += row[shape.name] ? shape.whenTrue : shape.whenFalse;
-    } else return null;
+    const key = rowKeyOf(shape);
+    if (key === null || !Object.hasOwn(row, key)) return null;
+    const value = row[key];
+    filled += shape.kind === 'phrase' ? (value ? shape.whenTrue : shape.whenFalse) : String(value);
   }
-  return text;
+  return filled;
 }

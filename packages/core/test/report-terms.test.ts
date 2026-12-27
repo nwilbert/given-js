@@ -2,10 +2,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
-import type { CapturedPart } from '../src/capture.ts';
+import type { CapturedPart, TitlePiece } from '../src/capture.ts';
 import { GivenError } from '../src/errors.ts';
 import { readGlossary } from '../src/glossary/read.ts';
 import { buildReport } from '../src/report/build.ts';
+import { withPlaceholders } from '../src/title-tokens.ts';
 import { validateReport } from '../../../test/validate.ts';
 import { cases, context, literal, step } from './grouping-support.ts';
 
@@ -19,7 +20,14 @@ function termPart(name: string, display = name): CapturedPart {
   return { kind: 'term', name, display, expression: `Pg.${name}` };
 }
 
-function plainScenario(parts: CapturedPart[], title = 'A {@Guest} books') {
+/** `A ${terms.guest} …`, as an adapter resolves it. */
+const guestTitle = (rest: string): TitlePiece[] => [
+  { literal: 'A ' },
+  { substitution: '${terms.guest}', term: { name: 'Guest', display: 'guest' } },
+  ...withPlaceholders([{ literal: rest }]),
+];
+
+function plainScenario(parts: CapturedPart[], title = 'Plain') {
   const [result] = cases(title, [{ cells: {}, steps: [step('when', parts)] }]);
   if (!result) throw new Error('no case');
   return { ...result, row: null };
@@ -53,36 +61,51 @@ describe('term refs in the report', () => {
     },
   );
 
-  test('a plain title reads its term tokens', () => {
-    const { report } = buildReport([plainScenario([literal('x')])], { ...context, glossary });
-    expect(report.scenarios[0]?.narration).toEqual({
-      text: 'A Guest books',
-      parts: [{ value: 'A ' }, { term_id: 'guest', display: 'Guest' }, { value: ' books' }],
+  test('a plain title shows its term refs, and its ID and slug read as it does', () => {
+    const plain = plainScenario([literal('x')]);
+    const result = {
+      ...plain,
+      title: 'A guest books',
+      meta: { ...plain.meta, title: guestTitle(' books') },
+    };
+    const { report } = buildReport([result], { ...context, glossary });
+    expect(report.scenarios[0]).toMatchObject({
+      id: 'coffee.test.ts > A guest books',
+      slug: 'coffee/a-guest-books',
+      narration: {
+        text: 'A guest books',
+        parts: [{ value: 'A ' }, { term_id: 'guest', display: 'guest' }, { value: ' books' }],
+      },
     });
   });
 
-  test('a per-case title reads its phrase tokens with the case’s row', () => {
-    const results = cases('The coffee {served:is served|is refused}', [
-      { cells: { served: true }, steps: [step('then', [literal('done')])] },
-      { cells: { served: false }, steps: [step('then', [literal('done')])] },
-    ]).map((r) => ({ ...r, meta: { ...r.meta, groupCases: false } }));
-    const { report } = buildReport(results, context);
-    expect(report.scenarios.map((s) => s.narration.text)).toEqual([
-      'The coffee is served',
-      'The coffee is refused',
+  const paying = (groupCases: boolean) =>
+    cases('A guest pays $euros', [
+      { cells: { euros: '1' }, steps: [step('when', [literal('I pay')])] },
+      { cells: { euros: '2' }, steps: [step('when', [literal('I pay')])] },
+    ]).map((r) => ({ ...r, meta: { ...r.meta, groupCases, title: guestTitle(' pays $euros') } }));
+
+  test("resolve in a grouped scenario's title, beside its placeholders", () => {
+    const { report } = buildReport(paying(true), { ...context, glossary });
+    expect(report.scenarios.map((s) => s.id)).toEqual(['coffee.test.ts > A guest pays $euros']);
+    expect(report.scenarios[0]?.narration.parts).toMatchObject([
+      { value: 'A ' },
+      { term_id: 'guest', display: 'guest' },
+      { value: ' pays ' },
+      { column_id: 'euros' },
     ]);
   });
 
-  test("resolve in a grouped scenario's title", () => {
-    const results = cases('A {@Guest} pays $euros', [
-      { cells: { euros: '1' }, steps: [step('when', [literal('I pay')])] },
-      { cells: { euros: '2' }, steps: [step('when', [literal('I pay')])] },
-    ]);
-    const { report } = buildReport(results, { ...context, glossary });
-    expect(report.scenarios[0]?.narration.parts.slice(0, 2)).toEqual([
-      { value: 'A ' },
-      { term_id: 'guest', display: 'Guest' },
-    ]);
+  test("resolve in a per-case scenario's title, beside its case's values", () => {
+    const { report } = buildReport(paying(false), { ...context, glossary });
+    expect(report.scenarios.map((s) => s.narration.parts)).toEqual(
+      ['1', '2'].map((euros) => [
+        { value: 'A ' },
+        { term_id: 'guest', display: 'guest' },
+        { value: ` pays ${euros}` },
+      ]),
+    );
+    expect(report.scenarios[0]?.case_identity?.node_id).toBe('coffee.test.ts > A guest pays 1 [1]');
   });
 
   test('A term ref to a term the glossary lacks fails the run', scenario(), () => {

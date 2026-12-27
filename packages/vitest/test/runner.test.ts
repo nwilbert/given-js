@@ -70,7 +70,7 @@ describe('the runner', () => {
     },
   );
 
-  test('An error in the body drops the then of a {@when_then}', scenario(), async () => {
+  test(`An error in the body drops the then of a ${gj.whenThen}`, scenario(), async () => {
     Given`a ${gj.scenario} whose body throws after its ${gj.whenThen}`;
     const name = 'fails in its body';
     When`the test runs`;

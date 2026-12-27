@@ -1,3 +1,6 @@
+import type { LoggedReading } from '../capture.ts';
+import { shared } from '../shared.ts';
+import { captureCallSite } from '../source/call-site.ts';
 import { lForm, sForm } from './text.ts';
 
 // Symbol.for, since each test file imports its own copy of Core.
@@ -14,6 +17,8 @@ export interface TermRef {
   readonly l: TermRef;
   /** This reading's S-form: `Room.s` reads `Rooms`. */
   readonly s: TermRef;
+  /** How this reference reads, which a scenario title's template literal takes. */
+  toString(): string;
 }
 
 /** A term as its handle reads; called, it reads as another form: `terms.guest('Alice')`. */
@@ -33,6 +38,11 @@ export function isTerm(value: unknown): value is TermRef {
   );
 }
 
+/** The handles turned into text since the last call, the latest last, for a title that names them. */
+export function takeReadings(): LoggedReading[] {
+  return readings().splice(0);
+}
+
 function reading(name: string, display: string): TermRef {
   return withReading({}, name, display) as TermRef;
 }
@@ -44,6 +54,21 @@ function withReading<T extends object>(target: T, name: string, display: string)
     display: { value: display },
     l: { get: () => reading(name, lForm(display)) },
     s: { get: () => reading(name, sForm(display)) },
-    toString: { value: () => display },
+    toString: {
+      value: function toString() {
+        const taken = readings();
+        // Past String(…) too, a frame without a place of its own.
+        taken.push({ name, display, site: captureCallSite(toString, 2) });
+        if (taken.length > KEPT) taken.shift();
+        return display;
+      },
+    },
   });
+}
+
+// More than a title names, so that a suite turning handles into text all along keeps no more.
+const KEPT = 32;
+
+function readings(): LoggedReading[] {
+  return shared('given-js.term-readings', () => []);
 }

@@ -12,12 +12,19 @@ import type {
   Status,
   Step,
 } from '../schema.ts';
-import { checkRowKeys, checkRowValues, checkSameTemplate, checkTitlePhrases } from './checks.ts';
+import {
+  checkRowKeys,
+  checkRowValues,
+  checkSameTemplate,
+  checkTitlePhrases,
+  checkTitleTerms,
+} from './checks.ts';
 import { isGrouped } from './rows.ts';
 import { ColumnBuilder, narratedOrder } from './columns.ts';
 import { buildGroup, type GroupCase } from './context.ts';
 import { paramFormats, templatizeSteps, templatizeTitle } from './templatize.ts';
 import { parseTitle } from './title.ts';
+import type { ShownPiece } from './title-terms.ts';
 
 /** One scenario test as report building sees it, before grouping. */
 export interface CaseInput {
@@ -28,8 +35,8 @@ export interface CaseInput {
   id: string;
   /** The declared title, with any ` (n)` its id got. */
   title: TitlePiece[];
-  /** The title a per-case scenario shows: the runner's formatted one. */
-  shown: string;
+  /** The title a scenario of its own shows: the runner's formatted one, with its term refs. */
+  shown: ShownPiece[];
   case: CaseIdentity | null;
   error: ErrorInfo | null;
   /** Where the scenario(…) call is. */
@@ -64,7 +71,7 @@ export function groupScenarios(
       if (row && meta.groupCases && !warned.has(key)) {
         warned.add(key);
         warnings.push(
-          `the title of ${input.id} could not be read, so its cases report one scenario each.`,
+          `the title of ${input.id} could not be read, or a \${…} in it not told from its $name placeholders, so its cases report one scenario each.`,
         );
       }
       out.push(input);
@@ -98,6 +105,7 @@ function grouped(inputs: CaseInput[], resolveTerm: TermResolver): GroupedScenari
   checkRowKeys(group);
   checkSameTemplate(group);
   checkRowValues(group);
+  checkTitleTerms(group);
   const title = parseTitle(anchor.title, rowKeys);
   checkTitlePhrases(title, group);
   const builder = ColumnBuilder.forParams(group, paramFormats(group));

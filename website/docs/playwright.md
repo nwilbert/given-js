@@ -83,7 +83,8 @@ own details: the report shows a scenario at the line of its `scenario()` call, s
 call takes, such as one bound to a variable, fails its file.
 
 `scenario()` on a `test.describe` makes each test in it a scenario. A test there with a `scenario()`
-of its own adds its tags to the block's, and its other options stand.
+of its own adds its tags to the block's, and its other options stand. Only the title of a test with a
+`scenario()` of its own shows its [term refs](./narration/step-text.md#scenario-titles).
 
 ## Options
 
@@ -204,8 +205,8 @@ The report shows one scenario, _Paying {euros} €_, with a column for `euros` a
 
 Playwright refuses two tests of one title, so a loop's title names its row. Given.js reads the
 title from the test file, as it reads a step: `${euros}` becomes a placeholder, and
-`${served ? 'served' : 'refused'}` on a Boolean shows both phrases. Any other substitution in the
-title fails the run: give its value a row key of its own. So does a title that shows other values than
+`${served ? 'served' : 'refused'}` on a Boolean shows both phrases. A term handle is a term
+ref, the same in every row. Any other substitution in the title fails the run: give its value a row key of its own. So does a title that shows other values than
 its row holds.
 
 The title has to be a string or a template in the `test(…)` call itself. Where it is a variable, as

@@ -498,21 +498,11 @@ describe("an adapter's names", () => {
       'chromium › tests/coffee.test.ts › Coffee machine › Paying 1 [1]',
     );
   });
-
-  test('a per-case scenario words a phrase token only where the runner prints it as written', () => {
-    const one = caseResult({ served: true }, null);
-    const title = 'It {served:is served|is refused}';
-    const declared = { ...one, title, meta: { ...one.meta, title: [{ literal: title }] } };
-    const shown = (phraseTokens: boolean) =>
-      buildReport([declared], { ...context, phraseTokens }).report.scenarios[0]?.narration.text;
-    expect(shown(true)).toBe('It is served');
-    expect(shown(false)).toBe(title);
-  });
 });
 
 describe('the narration facts the lint reads', () => {
-  const factsOf = (results: ScenarioResult[], phraseTokens = context.phraseTokens) => {
-    const { report } = buildReport(results, { ...context, phraseTokens });
+  const factsOf = (results: ScenarioResult[]) => {
+    const { report } = buildReport(results, context);
     const facts = narrationFacts(report, context.root);
     return {
       report,
@@ -563,19 +553,6 @@ describe('the narration facts the lint reads', () => {
     expect(first && facts.get(first)).toEqual({
       source: null,
       phrases: [{ true: 'member', false: 'customer' }],
-    });
-  });
-
-  test('keep both phrases of a title shown on its own, which reads as the one its case took', () => {
-    const one = caseResult({ served: true }, null);
-    const title = 'It {served:is served|is refused}';
-    const shown = { ...one, title, meta: { ...one.meta, title: [{ literal: title }] } };
-    const { report, facts } = factsOf([shown], true);
-    const [scenario] = report.scenarios;
-    expect(scenario?.narration.text).toBe('It is served');
-    expect(scenario && facts.get(scenario)).toEqual({
-      source: null,
-      phrases: [{ true: 'is served', false: 'is refused' }],
     });
   });
 

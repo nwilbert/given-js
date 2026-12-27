@@ -19,14 +19,14 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Term | Meaning |
 |---|---|
 | Scenario | A test that narrates the rule it demonstrates, marked by `scenario()` among its test options. Tests without it stay out of the **report**. |
-| Scenario title | The statement of the rule a **scenario** demonstrates: the test's own name, which may hold **title tokens** under Vitest and **substitutions** under Playwright. |
+| Scenario title | The statement of the rule a **scenario** demonstrates: the test's own name. Its **substitutions** are **term handles**, or **row keys** in the title of a Playwright loop's test, and under Vitest a **title token** names a **row key**. |
 | Title token | A `$name` in a **scenario title**, Vitest's own placeholder for a **row key**. A **parameter table** shows it as a placeholder. |
 | Status | How a **scenario** or **case** came out: `passed`, `failed`, `error`, `skipped` or `xfailed`. `error` means the test could not reach a verdict, such as when a hook fails. `test.fails`, or Playwright's `test.fail`, is the expected failure, `xfailed` once it fails. |
 | Step | A unit of narration in one **phase**, recorded by a **step line**. Steps have no **status** of their own: a failure belongs to the **scenario**, and to its **case** in a **parameter table**. |
 | Step line | A statement of its own in a test body or hook that records a **step**: a tagged template (``Given`a printed receipt`;``) or a call with a plain string (`When('I buy a coffee')`). It returns nothing a test reads, so deleting it changes nothing else. |
 | Phase | The category of a **step**: `given`, `when` or `then`. A step has exactly one phase. |
 | Narration | The human-readable text of a **step** or a **scenario title**, which may mix plain text with values and **term refs**. |
-| Substitution | A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. The **scenario title** of a Playwright loop's test holds them too. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too. |
+| Substitution | A `${…}` in a **step line**'s tagged template, as ECMAScript names it: a value the **report** highlights. The template literal of a **scenario title** holds them too. Its **source text** names a **parameter table** column when it varies across **cases**. A **Boolean phrase**, `fmt(…)`, `literal(…)` and a **term handle** are substitutions too. |
 | Boolean phrase | Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **substitution**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean. |
 | when_then | A `when` and its `then` written as one **step line**, ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps. |
 | Helper | A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. |

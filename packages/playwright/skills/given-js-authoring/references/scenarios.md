@@ -58,14 +58,14 @@ a diff.
   guest", not "Carol completes the booking". A reader must understand the title without its steps.
   Aim for 60 to 70 characters and move detail into the steps.
 - **A title is a heading.** Use sentence case and no trailing period. A code identifier at the start
-  keeps its case. When the title starts with a term token, use the bare form (`{@Guest}`), not
-  `.l`. Steps stay lowercase, because each one continues its keyword's sentence. Leave status out
+  keeps its case. When the title starts with a term ref, use the capitalized form
+  (`${terms.Guest}`). Steps stay lowercase, because each one continues its keyword's sentence. Leave status out
   of the title ("planned feature", "failing"): `test.fails`, `test.skip` and `test.todo` show in the
   report.
 - **Don't format unless asked.** Put a code identifier in a code span (`` `test.extend` ``); leave
   bold and italic to the user. Titles and steps render `**bold**`, `*italic*` and `` `code` ``.
-  Underscores never format. Markdown is read only in the text beside a substitution, a `$name` placeholder
-  or a term token, so a span around one fails: keep the markers inside the plain text next to it.
+  Underscores never format. Markdown is read only in the text beside a substitution or a `$name`
+  placeholder, so a span around one fails: keep the markers inside the plain text next to it.
 - **Statements only.** No questions, and no phrases like "how much detail is recorded" next to
   statements. A table's title states the rule its rows decide: "Open alerts of any tool suppress,
   dismissed ones only of the same tool", not "Which alert may suppress". It doesn't list the rows,
@@ -78,13 +78,16 @@ a diff.
   integration test cover one rule. Keep the scenario on the test that proves the title (see
   [one scenario per rule](#what-to-mark)). Give the other test a title that names what its own
   layer decides, or remove its `scenario()` and its steps.
-- **Title tokens.** A `test.for` title names row keys with Vitest's own `$name`
-  (`'Brew a $cupSize ml cup'`), so it reads the same with and without Given.js. A property path
-  such as `$order.total` is refused, and so is a dot right after a key (`$euros.`), which Vitest
-  reads as one. Given.js's tokens are in braces: `{flag:true phrase|false phrase}` words a Boolean
-  row key, and `{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are term refs. `{{` and
-  `}}` are braces. A Playwright loop's title is a template literal instead; see
-  `playwright.md`.
+- **Term refs in a title.** Write the title as a template literal in the `test(…)` call and name the
+  term through its handle, as in a step: `` `A ${terms.guest} can cancel until noon` ``. The runner
+  prints it as plain text. Any other value, such as a constant, is text too, and a title in a variable
+  shows no term refs.
+- **Row keys in a title.** A `test.for` title names them with Vitest's own `$name`
+  (`'Brew a $cupSize ml cup'`). A property path such as `$order.total` is refused, and so is a dot
+  right after a key (`$euros.`), which Vitest reads as one. A Boolean prints as `true` or `false`, so
+  state the rule instead of wording the flag. Put text of your own between a constant (`${MAX}`) and a
+  `$name`, or the cases may not merge, with a warning. A Playwright loop's title names them with
+  `${euros}`; see `playwright.md`.
 
 ## Phase structure
 

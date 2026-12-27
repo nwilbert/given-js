@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Given, scenario as narrated, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
+import { term } from '@given-js/core';
 import type { TestError } from '@playwright/test/reporter';
 import { scenario } from '../src/scenario.ts';
 import { refusalOf, refusalsIn } from '../src/refusals.ts';
@@ -129,6 +130,31 @@ describe('scenarios', () => {
     expect(() => results(paying(1, true, { euros: 100, served: false }))).toThrow(
       'the title "Paying 1 well" shows other values than its row, which reads "Paying 100 badly"',
     );
+  });
+
+  test('a title whose substitution names neither a row key nor a term is left for the refusal', () => {
+    const total = 5;
+    const details = declared(
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- as a suite writes it
+      `Paying ${total}`,
+      scenario({ row: { euros: 2 } }),
+    );
+    expect(results({ title: 'Paying 5', details })[0]?.meta.title).toMatchObject([
+      { literal: 'Paying ' },
+      { substitution: '${total}', shape: { kind: 'name' } },
+    ]);
+  });
+
+  test('so is a term handle that became part of a longer text', () => {
+    const guest = term('Guest', 'guest');
+    const euros = '2';
+    const details = declared(
+      `${['by', guest.s].join(' ')} pays ${euros}`,
+      scenario({ row: { euros } }),
+    );
+    expect(results({ title: 'by guests pays 2', details })[0]?.meta.title?.[0]).toMatchObject({
+      shape: { kind: 'expression' },
+    });
   });
 
   test("a shard's paths move from the checkout it ran in to the one that merges", () => {

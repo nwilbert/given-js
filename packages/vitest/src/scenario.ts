@@ -10,12 +10,12 @@ export interface ScenarioOptions {
 /** Vitest test options that make the test a scenario: `test('…', scenario(), () => …)`. */
 export function scenario(options: ScenarioOptions = {}): TestOptions {
   const site = captureCallSite(scenario);
-  const claimed = claimScenario(site);
+  const { scenarioId, title } = claimScenario(site);
   const given: ScenarioMeta = {
-    scenarioId: claimed.scenarioId,
+    scenarioId,
     tags: options.tags ?? [],
     groupCases: options.groupCases ?? true,
-    title: claimed.title,
+    title,
     site,
   };
   return { meta: { given } };

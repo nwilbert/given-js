@@ -55,6 +55,13 @@ syntax questions.
   `references/glossaries.md`.
 - **ESLint reports a step line as an unused expression:** turn on `allowTaggedTemplates` in
   `no-unused-expressions`. A step is a tagged template standing as a statement of its own.
+- **ESLint reports a term handle in a title:** allow its types in typescript-eslint's rule:
+  ```js
+  '@typescript-eslint/restrict-template-expressions': [
+    'error',
+    { allow: [{ from: 'package', package: '@given-js/core', name: ['TermHandle', 'TermRef'] }] },
+  ],
+  ```
 
 ## Adoption levels
 

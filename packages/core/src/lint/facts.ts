@@ -1,6 +1,6 @@
 // What the report leaves out of its narrations, read back from what they were built from. Only the
 // lint needs it, so only a run with the lint on walks the report for it.
-import { capturedOf, shownPhrasesOf } from '../origins.ts';
+import { capturedOf } from '../origins.ts';
 import { invariant } from '../errors.ts';
 import { sourceLocation } from '../paths.ts';
 import type { Narration, Phrases, Report, Scenario, SourceLocation, Step } from '../schema.ts';
@@ -11,7 +11,7 @@ export type NarrationFacts = ReadonlyMap<Scenario | Step, NarrationFact>;
 export interface NarrationFact {
   /** Where a step was written, while the workers kept it; a title's is its scenario's. */
   source: SourceLocation | null;
-  /** Both phrases of each phrase token, where the narration may show only the one a case took. */
+  /** Both phrases of each Boolean phrase pair, where the narration may show only the one a case took. */
   phrases: Phrases[];
 }
 
@@ -38,10 +38,9 @@ export function narrationFacts(report: Report, root: string): NarrationFacts {
   return facts;
 }
 
-/** A grouped title's placeholders keep both phrases; a title shown on its own read one. */
+/** Both phrases of each of a grouped title's placeholders that words a Boolean. */
 function titlePhrases(narration: Narration): Phrases[] {
-  const placeheld = narration.parts.flatMap((part) =>
+  return narration.parts.flatMap((part) =>
     'phrases' in part && part.phrases ? [part.phrases] : [],
   );
-  return [...placeheld, ...shownPhrasesOf(narration)];
 }

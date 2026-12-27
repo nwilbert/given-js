@@ -149,7 +149,6 @@ export default class GivenReporter implements Reporter {
         runner: { name: '@playwright/test', version },
         recorder: { name: '@given-js/playwright', version: VERSION },
         separator: SEPARATOR,
-        phraseTokens: false,
         internalPaths: [SOURCE_DIR],
         images: this.images.source(suite.allTests()),
         // Node.js loads the module as TypeScript or JavaScript alike.

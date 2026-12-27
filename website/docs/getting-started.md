@@ -74,7 +74,8 @@ The coffeeshop example's report shows this same scenario:
 [Buying a coffee takes one from the machine](pathname:///given-js/examples/coffeeshop.html#scenario=coffeeshop/buying-a-coffee-takes-one-from-the-machine).
 
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
-step is a tagged template standing as a statement of its own.
+step is a tagged template standing as a statement of its own. A title that names glossary terms needs
+[one more option](./narration/step-text.md#scenario-titles).
 
 Next: [Scenarios & steps](./narration/scenarios.md) for the full API, or the [Examples](/examples)
 page for finished reports, with the test code behind each.

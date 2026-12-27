@@ -4,16 +4,17 @@ import { relPath } from '../paths.ts';
 
 /**
  * The caller of `below`, read from the `stack` text: runners map that text to the original
- * file, while structured frames keep the transformed position.
+ * file, while structured frames keep the transformed position. The innermost of `depth` frames that
+ * has a place.
  */
-export function captureCallSite(below: (...args: never[]) => unknown): CallSite | null {
+export function captureCallSite(below: (...args: never[]) => unknown, depth = 1): CallSite | null {
   const limit = Error.stackTraceLimit;
-  Error.stackTraceLimit = 1;
+  Error.stackTraceLimit = depth;
   const holder: { stack?: string } = {};
   Error.captureStackTrace(holder, below);
   Error.stackTraceLimit = limit;
-  const last = holder.stack?.split('\n').at(-1);
-  return last === undefined ? null : parseCallSiteLine(last);
+  const sites = holder.stack?.split('\n').map(parseCallSiteLine);
+  return sites?.find((site) => site !== null) ?? null;
 }
 
 export function parseCallSiteLine(line: string): CallSite | null {

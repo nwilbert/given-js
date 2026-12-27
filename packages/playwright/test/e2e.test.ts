@@ -273,6 +273,32 @@ describe('loops', () => {
   );
 });
 
+describe('titles', () => {
+  test('show the term refs their handles name, beside constants and rows', TIMEOUT, async () => {
+    const { report: written, stdout } = await report('titles');
+    const guest = (display: string) => ({ term_id: 'guest', display });
+    expect(written.scenarios.map((s) => s.narration.parts)).toMatchObject([
+      [
+        { value: 'A ' },
+        guest('guest'),
+        { value: ' books 3 ' },
+        { term_id: 'room', display: 'rooms' },
+      ],
+      [{ value: 'A ' }, guest('client'), { value: ' waits' }],
+      [
+        { value: 'A ' },
+        guest('guest'),
+        { value: ' stays ' },
+        { column_id: 'nights' },
+        { value: ' nights and ' },
+        { column_id: 'paid', phrases: { true: 'pays', false: 'owes' } },
+      ],
+    ]);
+    expect(written.scenarios[0]?.id).toMatch(/ › A guest books 3 rooms$/);
+    expect(stdout).toContain('A guest stays 1 nights and pays');
+  });
+});
+
 describe('projects', () => {
   test(
     'A scenario that ran in several projects takes the project as its first parameter',

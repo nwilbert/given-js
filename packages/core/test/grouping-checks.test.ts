@@ -45,6 +45,23 @@ describe('the rejected forms', () => {
     );
   });
 
+  test.for([
+    ['another term', { name: 'VIP', display: 'guest' }],
+    ['another form', { name: 'Guest', display: 'guests' }],
+  ] as const)('a title whose term ref is %s in another case', ([, other]) => {
+    const results = cases('Pricing', [{ cells: { a: '1' } }, { cells: { a: '2' } }]);
+    const titled = results.map((result, i) => {
+      const term = i === 0 ? { name: 'Guest', display: 'guest' } : other;
+      return {
+        ...result,
+        meta: { ...result.meta, title: [{ substitution: '${row.who}', term }] },
+      };
+    });
+    expect(refusal(titled)).toBe(
+      `the term ref \${row.who} in the title of 'coffee.test.ts > guest' varies across cases — a term ref must name the same term and read the same in every case. Give the row a key for it and name that, or use scenario({ groupCases: false }) to report one scenario per case.${at}`,
+    );
+  });
+
   test('A substitution that varies across cases must be a bare name', scenario(), () => {
     Given`a ${gj.substitution} whose ${gj.sourceText}, \`order.total\`, varies across the ${gj.case.s}`;
     const results = pricing((_f, i) => [
@@ -156,16 +173,6 @@ describe('the rejected forms', () => {
         ]),
       ),
     ).toContain("narrates a different formatting of 'flavor' in its when step");
-  });
-
-  test('rule 7: a phrased title token over a row value that is not a Boolean', () => {
-    const results = cases('The coffee {served:is served|is refused}', [
-      { cells: { served: 'yes' }, steps: [plain('then', 'done')] },
-      { cells: { served: 'no' }, steps: [plain('then', 'done')] },
-    ]);
-    expect(refusal(results)).toBe(
-      `{served:is served|is refused} in the title of 'coffee.test.ts > The coffee {served:is served|is refused}' words a Boolean, but case [yes] binds it to 'yes'. Make the row value a Boolean, or drop the phrase and let the column hold the value.${at}`,
-    );
   });
 
   test('rule 4: a term ref whose reading varies across cases', () => {

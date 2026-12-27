@@ -29,7 +29,7 @@
 - **then** it writes each bundled skill into `.claude/skills`
 
 ## ✓ The «given command» hands {command} to pytest-given with every argument as written · 3 cases
-`packages/core/test/command.test.ts > npx given report, citations and delta > The {@Given command.l} hands $command to pytest-given with every argument as written`
+`packages/core/test/command.test.ts > npx given report, citations and delta > The given command hands $command to pytest-given with every argument as written`
 
 - **given** a pytest-given that writes out the arguments it gets
 - **when** the «given command» runs as given {command}, with arguments for pytest-given
@@ -256,6 +256,13 @@
 - **when** the «report» is built
 - **then** the run fails, saying the «glossary» does not have Customer
 
+## ✓ A term handle in a scenario title is a term ref, and a constant is text
+`packages/core/test/title-terms.test.ts > resolvedTitle > A term handle in a scenario title is a term ref, and a constant is text`
+
+- **given** a «scenario title» that names the «term» Guest, a constant and the «term» Room
+- **when** the «reporter» reads it beside the title the runner shows
+- **then** the «term handles» are «term refs», and the constant is text
+
 ## ✓ `given glossary` writes the module of term handles a Playwright config generates
 `packages/playwright/test/command.test.ts > npx given glossary > `given glossary` writes the module of term handles a Playwright config generates`
 
@@ -429,7 +436,7 @@
 - **then** its record shows a body that started and threw nothing, so the failure is the teardown's
 
 ## ✓ An error in the body drops the then of a «when_then»
-`packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a {@when_then}`
+`packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a when_then`
 
 - **given** a «scenario» whose body throws after its «when_then»
 - **when** the test runs

@@ -34,7 +34,7 @@ export interface ReportOptions {
 /** What an adapter knows of the run it reports. */
 export interface ReportedRun extends Pick<
   BuildContext,
-  'root' | 'separator' | 'phraseTokens' | 'internalPaths' | 'glossary'
+  'root' | 'separator' | 'internalPaths' | 'glossary'
 > {
   /** Absolute paths, whose extensions say which languages the suite is written in. */
   testFiles: string[];

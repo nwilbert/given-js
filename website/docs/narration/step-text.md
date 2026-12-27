@@ -66,7 +66,26 @@ the column's name says.
 
 ## Scenario titles
 
-A title is Vitest's own test name, so it can't hold substitutions. It takes tokens instead:
-`{@Term}`, `{@Term.l}`, `{@Term.s}` and `{@Term:other form}` are
-[term refs](./glossary.md#term-refs), and `{{` and `}}` are literal braces. A `test.for` scenario's
-title also names its row keys; see [Parameter tables](./parameter-tables.md#scenario-titles).
+A title is the test's own name, so the runner's output shows it as the report does. Write it as a
+template literal in the `test(…)` call to name [glossary terms](./glossary.md#term-refs) through
+their handles, as a step does:
+
+```ts
+test(`A ${terms.guest} can cancel until noon`, scenario(), () => {
+  // …
+});
+```
+
+Any other value in a title, such as a constant, is plain text. A title that isn't written in the call
+itself, such as one in a variable, shows as text without term refs. A `test.for` scenario's title
+also names its row keys; see [Parameter tables](./parameter-tables.md#scenario-titles).
+
+typescript-eslint's type-checked configs report a handle in a template literal. Allow the two types,
+beside any options you set for the rule:
+
+```js
+'@typescript-eslint/restrict-template-expressions': [
+  'error',
+  { allow: [{ from: 'package', package: '@given-js/core', name: ['TermHandle', 'TermRef'] }] },
+],
+```

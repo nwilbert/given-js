@@ -41,14 +41,38 @@ export type SubstitutionShape =
   | { kind: 'name' | 'expression' | 'fmt' | 'literal' | 'path'; text: string }
   | { kind: 'phrase'; name: string; whenTrue: string; whenFalse: string };
 
-/** A piece of a title as its template literal declares it, a substitution as written. */
-export type TitlePiece = { literal: string } | { substitution: string; shape: SubstitutionShape };
+/** The row key a substitution may name: a bare name, or the condition of two phrases. */
+export function rowKeyOf(shape: SubstitutionShape): string | null {
+  return shape.kind === 'phrase' ? shape.name : shape.kind === 'name' ? shape.text : null;
+}
 
-/** The pieces as the source writes them: a title, or a step's text. */
+/** A term handle as it read when it became text. */
+export interface TermReading {
+  /** The term's name as the handle names it. */
+  name: string;
+  display: string;
+}
+
+/** A reading, and where the handle became text. */
+export interface LoggedReading extends TermReading {
+  site: CallSite | null;
+}
+
+/** A piece of a title as its template literal declares it, a substitution as written. */
+export type TitlePiece =
+  | { literal: string }
+  | { substitution: string; shape: SubstitutionShape }
+  | { substitution: string; term: TermReading };
+
+/** The pieces as the source writes them, a term ref as it reads: a title, or a step's text. */
 export function piecesText(
-  pieces: readonly ({ literal: string } | { substitution: string })[],
+  pieces: readonly (
+    { literal: string } | { substitution: string } | { substitution: string; term: TermReading }
+  )[],
 ): string {
-  return pieces.map((p) => ('literal' in p ? p.literal : p.substitution)).join('');
+  return pieces
+    .map((p) => ('literal' in p ? p.literal : 'term' in p ? p.term.display : p.substitution))
+    .join('');
 }
 
 export interface CapturedNarration {
@@ -98,7 +122,7 @@ export interface ScenarioMeta {
   scenarioId: string;
   tags: string[];
   groupCases: boolean;
-  /** The title as declared in the source, when it could be read. */
+  /** The title as declared in the source, its term refs resolved, when it could be read. */
   title: TitlePiece[] | null;
   /** The `scenario(…)` call. */
   site: CallSite | null;

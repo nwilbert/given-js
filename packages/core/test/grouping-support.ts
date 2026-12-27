@@ -21,7 +21,6 @@ export const context: BuildContext = {
   reportUrl: null,
   internalPaths: [],
   separator: ' > ',
-  phraseTokens: true,
 };
 
 /** The Vitest run `results` come from, which hands over `images`. */
@@ -35,7 +34,6 @@ export function reportedRun(
     runner: { name: 'vitest', version: '5.1.2' },
     recorder: { name: '@given-js/vitest', version: '0.0.0' },
     separator: ' > ',
-    phraseTokens: true,
     internalPaths: [],
     images,
   };
