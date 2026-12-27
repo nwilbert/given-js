@@ -14,7 +14,7 @@ export default defineConfig({
         file: 'GLOSSARY.md',
         format: 'table',
         avoidColumn: 'Avoid',
-        generate: 'pg.generated.ts',
+        generate: 'terms.generated.ts',
       },
     }),
   ],

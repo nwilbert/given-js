@@ -175,7 +175,7 @@ a diff.
   whose rows are partly refused (``When`…`.Then`…`;`` can't narrate a refusal per row) and a
   scenario showing that a call returns normally. Assert the caught error like any other outcome:
   ```ts
-  When`the ${Pg.Guest.l} books ${nights} nights`;
+  When`the ${terms.guest} books ${nights} nights`;
   let refusal = '';
   try {
     book(room, nights);
@@ -204,16 +204,16 @@ a diff.
 ## Vocabulary and tags
 
 - **Narrate in glossary vocabulary.** Reference terms through handles in step text, like
-  ``When`a ${Pg.Room.l} is booked`;`` (see [glossaries.md](glossaries.md)). They then render as
-  kind-colored words and feed the Glossary tab's per-term filter. Use `.l` in the middle of a
-  sentence and the bare handle at its start. Use `.s` for a regular plural or verb -s (`.l.s` in the
-  middle of a sentence). Pick a term for its meaning, not its word: a term ref whose definition
-  isn't what the sentence means sends the reader to the wrong row. (Skip this rule if the project
-  has no glossary yet.)
+  ``When`a ${terms.room} is booked`;`` (see [glossaries.md](glossaries.md)). They then render as
+  kind-colored words and feed the Glossary tab's per-term filter. Use the lowercase key in the
+  middle of a sentence and the capitalized one at its start (with a code glossary, `.l` and the bare
+  handle). Use `.s` for a regular plural or verb -s. Pick a term for its meaning, not its word: a
+  term ref whose definition isn't what the sentence means sends the reader to the wrong row. (Skip
+  this rule if the project has no glossary yet.)
 - **The code speaks the language too.** Each referenced term should show up in the names of the
   step's code: in the statements after it, and in the names of the code they call directly.
   `Room type` over a `RoomType` class matches by design, since term names are natural language. But
-  `${Pg.Reservation}` over code that only knows `Booking` is language drift, so rename one side.
+  `${terms.reservation}` over code that only knows `Booking` is language drift, so rename one side.
 - **Keep step text short.** A step with two or three term refs reaches your line-length limit fast.
   Split detail into further steps instead of one long sentence.
 - **Keep tags separate from the glossary.** A tag that repeats a term is redundant; filter by the

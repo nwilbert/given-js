@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { readReport } from '../../../test/golden.ts';
 import { validateReport } from '../../../test/validate.ts';
 import type { CapturedAttachment } from '../src/capture.ts';
@@ -57,12 +57,12 @@ test(
   'An attached image lands in a folder beside the report, which names it by path and hash',
   scenario(),
   async () => {
-    Given`a ${Gj.Scenario.l} whose ${Gj.Step.l} carries an image as an ${Gj.Attachment.l}`;
+    Given`a ${gj.scenario} whose ${gj.step} carries an image as an ${gj.attachment}`;
     const attachments = [cart.attachment];
-    When`the ${Gj.Report.l} is published`;
+    When`the ${gj.report} is published`;
     const dir = temp();
     await publish(dir, attachments);
-    Then`the ${Gj.Attachment.l} names the image's file and its SHA-256`;
+    Then`the ${gj.attachment} names the image's file and its SHA-256`;
     const report = readReport(dir);
     expect(validateReport(report)).toEqual([]);
     expect(report.scenarios[0]?.steps[0]?.attachments).toEqual([
@@ -82,14 +82,14 @@ test(
   'Writing a report again removes the images it no longer names, and no other file',
   scenario(),
   async () => {
-    Given`a ${Gj.Report.l} with an image, in whose folder someone keeps files of their own`;
+    Given`a ${gj.report} with an image, in whose folder someone keeps files of their own`;
     const dir = temp();
     await publish(dir, [cart.attachment]);
     writeFileSync(join(dir, FOLDER, 'notes.txt'), 'mine');
     writeFileSync(join(dir, FOLDER, 'mine.png'), 'mine');
     When`the next run attaches another image instead`;
     await publish(dir, [till.attachment]);
-    Then`the folder holds the new image, and the files that are no image of a ${Gj.Report.l}`;
+    Then`the folder holds the new image, and the files that are no image of a ${gj.report}`;
     expect(readdirSync(join(dir, FOLDER)).sort()).toEqual(
       [till.file, 'mine.png', 'notes.txt'].sort(),
     );

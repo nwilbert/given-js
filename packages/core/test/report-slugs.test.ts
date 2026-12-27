@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { type SlugParts, uniqueSlugs } from '../src/report/slugs.ts';
 
 function parts(name: string, parents: string[] = [], tail = '', fallback = ''): SlugParts {
@@ -17,7 +17,7 @@ describe('uniqueSlugs', () => {
   });
 
   test('Colliding names take their tails, then their parents', scenario(), () => {
-    Given`three ${Gj.Scenario.l.s} whose titles fold to the ${Gj.Slug.l} cart/adds`;
+    Given`three ${gj.scenario.s} whose titles fold to the ${gj.slug} cart/adds`;
     const name = 'cart/adds';
     Given`two of them sit under web, with the tails [a] and [b], and the third under api, with the tail [a]`;
     const colliding = new Map([
@@ -25,9 +25,9 @@ describe('uniqueSlugs', () => {
       [2, parts(name, ['web'], '[b]', '2')],
       [3, parts(name, ['api'], '[a]', '3')],
     ]);
-    When`each gets its ${Gj.Slug.l}`;
+    When`each gets its ${gj.slug}`;
     const slugs = uniqueSlugs(colliding);
-    Then`the tail [b] alone tells its ${Gj.Scenario.l} apart`;
+    Then`the tail [b] alone tells its ${gj.scenario} apart`;
     expect(slugs.get(2)).toBe('cart/adds[b]');
     Then`the two with the tail [a] take their parents too`;
     expect([slugs.get(1), slugs.get(3)]).toEqual(['web/cart/adds[a]', 'api/cart/adds[a]']);

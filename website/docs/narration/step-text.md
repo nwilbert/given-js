@@ -15,7 +15,7 @@ string, as in `#!ts When('I buy a coffee')`, is shown as written.
 | A Boolean phrase pair | ``#!ts Then`the coffee ${served ? 'is served' : 'is refused'}`;``                  | The phrase that applies. In a parameter table, both phrases, when the condition is a bare row key and both branches are string literals (see [below](#boolean-phrases)). |
 | A formatted value     | ``#!ts Then`the total is ${fmt(total, { style: 'currency', currency: 'EUR' })}`;`` | The value formatted with `Intl` options, or with a function: `#!ts fmt(total, (t) => t.toFixed(2))`.                                                                     |
 | A literal value       | ``#!ts Given`a guest named ${literal(name)}`;``                                    | The value's exact characters, quotes included, so a padded or an empty string can be seen.                                                                               |
-| A term ref            | ``#!ts When`${Pg.Guest} ${Pg.book.s} a ${Pg.Room.l}`;``                            | The term, linked to its definition. See [Glossary](./glossary.md#term-refs).                                                                                             |
+| A term ref            | ``#!ts When`a ${terms.guest} ${terms.book.s} a ${terms.room}`;``                   | The term, linked to its definition. See [Glossary](./glossary.md#term-refs).                                                                                             |
 
 A name in parentheses or under TypeScript's `as`, `satisfies` or `!` counts as bare: `${euros as number}` is
 the value of `euros`, and a column where `euros` is a row key.

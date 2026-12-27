@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import type { TitlePiece } from '../src/capture.ts';
 import { buildReport } from '../src/report/build.ts';
 import type { ImageType, Scenario } from '../src/schema.ts';
@@ -74,11 +74,11 @@ describe('grouping a test.for', () => {
     'The cases of a parameterized scenario group into one with a parameter table',
     scenario(),
     () => {
-      Given`two ${Gj.Case.l.s} of a ${Gj['Parameterized scenario'].l} that pay 1 and 2 euros`;
+      Given`two ${gj.case.s} of a ${gj.parameterizedScenario} that pay 1 and 2 euros`;
       const results = cases('Paying $euros', [paying('1', false), paying('2', true)]);
-      When`the ${Gj.Report.l} is built from them`;
+      When`the ${gj.report} is built from them`;
       const scenario = grouped(results);
-      Then`they ${Gj.Group.l} into one ${Gj.Scenario.l}, whose ${Gj['Title token'].l} names a column`;
+      Then`they ${gj.group} into one ${gj.scenario}, whose ${gj.titleToken} names a column`;
       expect(scenario.id).toBe('coffee.test.ts > Paying $euros');
       expect(scenario.case_identity).toBeNull();
       expect(scenario.narration).toEqual({
@@ -88,19 +88,19 @@ describe('grouping a test.for', () => {
           { name: 'euros', column_id: 'euros', literal: false, phrases: null },
         ],
       });
-      Then`each step's varying ${Gj.Substitution.l} names its column`;
+      Then`each step's varying ${gj.substitution} names its column`;
       expect(scenario.steps.map((s) => s.narration.text)).toEqual([
         'I pay {euros} €',
         'the coffee {is served / is refused}',
       ]);
-      Then`the placeholder of served keeps both its ${Gj['Boolean phrase'].s}`;
+      Then`the placeholder of served keeps both its ${gj.BooleanPhrase.s}`;
       expect(scenario.steps[1]?.narration.parts[1]).toEqual({
         name: 'served',
         column_id: 'served',
         literal: false,
         phrases,
       });
-      Then`its ${Gj['Parameter table'].l} holds each ${Gj.Case.l} by its ${Gj['Case ID'].l} and values`;
+      Then`its ${gj.parameterTable} holds each ${gj.case} by its ${gj.caseID} and values`;
       expect(scenario.parameters?.columns).toEqual([
         { id: 'euros', name: 'euros', kind: 'param' },
         { id: 'served', name: 'served', kind: 'param' },

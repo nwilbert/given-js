@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { oneProjectError, projectDir, reportDir } from '../src/projects.ts';
 import { runNode } from '../../../test/golden.ts';
 import { vitestCli } from './run-vitest.ts';
@@ -75,7 +75,7 @@ test(
   'A Vitest project without the plugin runs beside one with it, which alone records',
   { timeout: 60_000, ...scenario() },
   async () => {
-    Given`a config with two Vitest ${Gj.Project.l.s}, the ${Gj.Plugin.l} in only one of them`;
+    Given`a config with two Vitest ${gj.project.s}, the ${gj.plugin} in only one of them`;
     const config = oneRecording;
     const output = temp();
     When`\`vitest run\` runs them both`;
@@ -85,7 +85,7 @@ test(
     Then`the run passes`;
     expect(stderr).not.toContain('Given.js');
     expect(code).toBe(0);
-    Then`the ${Gj.Project.l} with the ${Gj.Plugin.l} alone writes a ${Gj.Report.l}`;
+    Then`the ${gj.project} with the ${gj.plugin} alone writes a ${gj.report}`;
     expect(scenarioIds(join(output, 'narrated', 'report.json'))).toEqual([
       'test/fixtures/one-recording/narrated.test.ts > Buying a coffee',
     ]);

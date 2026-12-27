@@ -10,21 +10,21 @@ export interface TermRef {
   readonly name: string;
   /** How this reference reads. */
   readonly display: string;
-  /** This reading lowercased: `Pg.Guest.l` reads `guest`. */
+  /** This reading lowercased: `Guest.l` reads `guest`. */
   readonly l: TermRef;
-  /** This reading's S-form: `Pg.Room.s` reads `Rooms`. */
+  /** This reading's S-form: `Room.s` reads `Rooms`. */
   readonly s: TermRef;
 }
 
-/** A term reading as its name; called, it reads as another form: `Pg.Guest('Alice')`. */
+/** A term as its handle reads; called, it reads as another form: `terms.guest('Alice')`. */
 export interface TermHandle extends TermRef {
   (display: string): TermRef;
 }
 
-/** A handle for the glossary term `name`, as a hand-written or generated `Pg` module holds it. */
-export function term(name: string): TermHandle {
-  const handle = (display: string) => reading(name, display);
-  return withReading(handle, name, name) as TermHandle;
+/** A handle for the glossary term `name`, which reads as `display`: its name, unless given. */
+export function term(name: string, display = name): TermHandle {
+  const handle = (other: string) => reading(name, other);
+  return withReading(handle, name, display) as TermHandle;
 }
 
 export function isTerm(value: unknown): value is TermRef {

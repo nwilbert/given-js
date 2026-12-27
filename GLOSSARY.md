@@ -96,7 +96,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Term | A **glossary** entry: an actor, a work object, an activity, or a term without a kind. Each carries a canonical name, an optional definition, an optional **glossary section** and any **avoided words**. |
 | Glossary section | A named group of **terms**: the heading a **Markdown glossary** term sits under, or the `pg.section(…)` a **code glossary** declares it through. |
 | Avoided word | A rejected synonym a **term** lists. |
-| Term handle | What stands for a **term** in a **substitution**: from a **code glossary**, from `term('Name')`, or from the module Given.js generates from a **Markdown glossary**. It renders as a **term ref** in one of four forms: bare, `.l` (lowercased), `.s` (the **S-form**) or called (`Pg.person('people')`). |
+| Term handle | What stands for a **term** in a **substitution**: from a **code glossary**, from `term('Name')`, or from the module Given.js generates from a **Markdown glossary**, which holds two for each **term**, each reading as its key is written: `terms.termRef` and `terms.TermRef`. It renders as a **term ref** in one of four forms: bare, `.l` (lowercased), `.s` (the **S-form**) or called (`terms.person('people')`). |
 | S-form | A **term**'s name with the regular English -s ending, from the `.s` form of its **term handle**: *rooms*, *books*. |
 | Term ref | An occurrence of a **term** in **narration** or in a definition. |
 | Definition ref | A bold span in a **term**'s definition that names another term of the same **glossary**. The **report** renders it as a **term ref**. |

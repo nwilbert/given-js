@@ -36,6 +36,12 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 - **Breaking.** The `given` command runs pytest-given 0.8.0, whose `delta` writes
   `given-report/delta.json` instead of `given-report/delta-data.json`: update scripts that name the
   old path.
+- **Breaking.** The module generated from a Markdown glossary exports `terms` instead of `Pg`, with two
+  handles for each term that read as their keys are written, `terms.cancellationPolicy` and
+  `terms.CancellationPolicy`: set `handle: 'Pg'` to keep the name, and replace
+  `Pg['Cancellation Policy']` with `Pg.CancellationPolicy`, and with `Pg.cancellationPolicy` where `.l`
+  followed.
+- `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.
 - A failure's stack frame in a file outside the project shows its source line only for a JavaScript or

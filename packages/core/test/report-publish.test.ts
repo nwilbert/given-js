@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cases, Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { GivenError, isRefusal, messageOf, prefixed } from '../src/errors.ts';
 import { publishReport } from '../src/report/publish.ts';
 import type { Report } from '../src/schema.ts';
@@ -68,13 +68,13 @@ describe('publishReport', () => {
     vi.stubEnv('GIVEN_FORMATS', 'pdf');
     const dir = mkdtempSync(join(tmpdir(), 'given-publish-'));
     const warnings: string[] = [];
-    When`the ${Gj.Report.l} is published`;
+    When`the ${gj.report} is published`;
     const { path } = await publishReport(results, run, {}, dir, (w) => warnings.push(w));
     Then`a warning names the format and those it may name`;
     expect(warnings).toEqual([
       "GIVEN_FORMATS names the unknown format 'pdf', which is not rendered; expected html or md.",
     ]);
-    Then`the ${Gj.Report.l} is written all the same`;
+    Then`the ${gj.report} is written all the same`;
     expect(path).toBe(join(dir, 'report.json'));
     expect(existsSync(join(dir, 'report.json'))).toBe(true);
   });
@@ -82,11 +82,11 @@ describe('publishReport', () => {
 
 describe('the narration lint', () => {
   test('The narration lint runs on the report it is published with', scenario(), async () => {
-    Given`a ${Gj.Scenario.l} with only a Given ${Gj.Step.l}, and the lint on`;
+    Given`a ${gj.scenario} with only a Given ${gj.step}, and the lint on`;
     const options = { lint: { enabled: true } };
-    When`the ${Gj.Report.l} is published`;
+    When`the ${gj.report} is published`;
     const { lint } = await publishReport(results, run, options, null, ignore);
-    Then`it holds the ${Gj['Lint finding'].l} for the missing ${Gj.Phase.l.s}`;
+    Then`it holds the ${gj.lintFinding} for the missing ${gj.phase.s}`;
     expect(lint).toEqual([
       {
         rule: 'missing-phase',
@@ -107,13 +107,13 @@ describe('the narration lint', () => {
     '`GIVEN_LINT` turns the narration lint on or off for one run, over the option',
     scenario(),
     async ({ lintOption, GIVEN_LINT, runs }) => {
-      Given`a ${Gj.Scenario.l} with only a Given ${Gj.Step.l}, and the lint option ${lintOption ? 'on' : 'off'}`;
+      Given`a ${gj.scenario} with only a Given ${gj.step}, and the lint option ${lintOption ? 'on' : 'off'}`;
       const options = lintOption ? { lint: { enabled: true } } : {};
       Given`\`GIVEN_LINT\` set to ${GIVEN_LINT}`;
       vi.stubEnv('GIVEN_LINT', GIVEN_LINT);
-      When`the ${Gj.Report.l} is published`;
+      When`the ${gj.report} is published`;
       const { lint } = await publishReport(results, run, options, null, ignore);
-      Then`the ${Gj['Narration lint'].l} ${runs ? 'runs' : 'does not run'}`;
+      Then`the ${gj.narrationLint} ${runs ? 'runs' : 'does not run'}`;
       expect(lint === null).toBe(!runs);
     },
   );

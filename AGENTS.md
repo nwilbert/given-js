@@ -207,7 +207,7 @@ Examples page.
   `references/lint.md`.
 - **Delta reports.** On a pull request, the job also comments pytest-given's delta of the
   self-report against the base's, and keeps its HTML as the `self-report-delta` artifact.
-- Steps name the terms of [GLOSSARY.md](GLOSSARY.md) through `Gj`, from `glossary.generated.ts`,
+- Steps name the terms of [GLOSSARY.md](GLOSSARY.md) through `gj`, from `glossary.generated.ts`,
   which the plugin regenerates on every run: commit it with the glossary. A term's rename updates
   the steps that name it in the same commit.
 - **New or changed user-facing behavior needs a scenario, not only a test.** Narrate the test that

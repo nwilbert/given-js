@@ -15,7 +15,7 @@ module of term handles from it:
 // vitest.config.ts
 given({
   output: 'reports/given',
-  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
+  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/terms.generated.ts' },
 });
 ```
 
@@ -30,7 +30,7 @@ glossary: {
   definitionColumn: 'Meaning',
   kindColumn: 'Kind',
   avoidColumn: 'Avoid',
-  generate: 'tests/pg.generated.ts',
+  generate: 'tests/terms.generated.ts',
 }
 ```
 
@@ -49,9 +49,12 @@ break; `__bold__` shows as written.
 in any case (`A **Booking** for one **room**`), and the report renders it as a term ref. Use italics
 for emphasis and a code span or quotes for an example word.
 
-**The generated module** exports `Pg` (the `handle` option names another), an object whose keys are
-the term names as written: `Pg.Guest`, `Pg['Cancellation Policy']`. A misspelled term is then a type
-error, and hovering a handle shows its definition. Never edit the module: edit the glossary.
+**The generated module** exports `terms` (the `handle` option names another), an object with two
+handles for each term, each reading the way its key is written: `terms.cancellationPolicy` reads
+_cancellation policy_, `terms.CancellationPolicy` reads _Cancellation Policy_. A key joins the words of
+the name and leaves out everything else (_S-form_ is `terms.sForm`), and two terms that give the same
+key fail the run. A misspelled term is a type error, and hovering a handle shows its definition. Never
+edit the module: edit the glossary.
 
 - The plugin rewrites the module when Vitest starts and whenever the glossary changes, the
   Playwright reporter as a run starts. Each runner's module imports its handles from its own
@@ -85,16 +88,17 @@ glossary module that exports two fails the run.
 Every handle offers the same four forms, in step text and, as term tokens, in scenario titles. Pick
 the simplest form that gives the word you need:
 
-- **Bare handle:** `${Pg.Room}` renders the term's canonical text. Use it whenever the word appears
-  unchanged. In a title: `{@Room}`.
-- **`.l`:** `${Pg.Attachment.l}` renders the canonical text in lowercase, the usual form in the
-  middle of a sentence. Acronyms keep their case (`LLM Call` becomes _LLM call_). In a title:
-  `{@Attachment.l}`.
-- **`.s`:** the S-form. `Pg.Room.s` renders _Rooms_ and `Pg.book.s` renders _books_. It chains with
-  `.l` (`Pg.Room.l.s` renders _rooms_). It only adds -s, -es or -ies to the last word; anything else
+- **Bare handle:** `${terms.room}` renders _room_, the usual form in the middle of a sentence, and
+  `${terms.Room}` renders _Room_, for the start of a sentence or a term that holds a proper name
+  (`terms.MarkdownGlossary`). Acronyms keep their case (`terms.llmCall` renders _LLM call_). A code
+  glossary's handle renders the term as declared. In a title: `{@Room}`, as the glossary spells it.
+- **`.l`:** `${Room.l}` renders a code glossary's term in lowercase, as the generated module's
+  lowercase key does by itself. In a title: `{@Room.l}`.
+- **`.s`:** the S-form. `terms.room.s` renders _rooms_ and `terms.book.s` renders _books_. It chains
+  with `.l` (`Room.l.s` renders _rooms_). It only adds -s, -es or -ies to the last word; anything else
   (_people_, _checks in_) needs the called form. In a title: `{@Room.l.s}`.
-- **Called:** `Pg.search('searches for')` supplies any _other_ wording: an irregular plural
-  (`Pg.person('people')`), another inflection, or a concrete instance (`Pg.Organizer('Carol')`). The
+- **Called:** `terms.search('searches for')` supplies any _other_ wording: an irregular plural
+  (`terms.person('people')`), another inflection, or a concrete instance (`terms.organizer('Carol')`). The
   Glossary tab lists them all under _Other forms_. `.l` and `.s` work on it too. In a title:
   `{@Organizer:Carol}`.
 

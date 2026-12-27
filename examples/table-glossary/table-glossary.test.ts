@@ -4,7 +4,7 @@
 // 'Overbooking' is in the glossary but no step names it; the report's glossary holds it anyway.
 import { expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Pg } from './pg.generated.ts';
+import { terms } from './terms.generated.ts';
 
 interface Booking {
   room: string;
@@ -19,21 +19,21 @@ function book(catalog: Record<string, boolean>): Booking | null {
 }
 
 test('A Guest booking an available room receives a Confirmation', scenario(), () => {
-  Given`the ${Pg.Room} is available`;
+  Given`the ${terms.Room} is available`;
   const catalog = { Standard: true, Suite: false };
-  When`${Pg.Guest} ${Pg.book.s} the ${Pg.Room}`;
+  When`${terms.Guest} ${terms.book.s} the ${terms.Room}`;
   const confirmation = book(catalog);
-  Then`the ${Pg.Guest} receives a ${Pg.Confirmation}`;
+  Then`the ${terms.Guest} receives a ${terms.Confirmation}`;
   expect(confirmation?.room).toBe('Standard');
-  Then`the ${Pg['Cancellation Policy']} applies to the ${Pg.Room}`;
+  Then`the ${terms.CancellationPolicy} applies to the ${terms.Room}`;
   expect(confirmation?.cancellationPolicy).toBeTruthy();
 });
 
 test('A Guest cannot book an unavailable room', scenario(), () => {
-  Given`no ${Pg.Room} is available`;
+  Given`no ${terms.Room} is available`;
   const catalog = { Suite: false };
-  When`${Pg.Guest} ${Pg.book.s} a ${Pg.Room}`;
+  When`${terms.Guest} ${terms.book.s} a ${terms.Room}`;
   const confirmation = book(catalog);
-  Then`no ${Pg.Confirmation} is issued`;
+  Then`no ${terms.Confirmation} is issued`;
   expect(confirmation).toBeNull();
 });

@@ -3,6 +3,7 @@
 // JSON-serializable and never leaves the run, so it carries no version.
 import type { ImageName } from './images.ts';
 import type { ContentType, Phase, Phrases, Status } from './schema.ts';
+import { capitalized } from './strings.ts';
 
 export type CapturedPart =
   | { kind: 'literal'; value: string }
@@ -65,7 +66,7 @@ export function hasSubstitutions(narration: CapturedNarration): boolean {
 
 /** The tag that narrates a phase: `When` for `when`. */
 export function tagOf(phase: Phase): string {
-  return `${phase.charAt(0).toUpperCase()}${phase.slice(1)}`;
+  return capitalized(phase);
 }
 
 /** A step as the runner's own step tree shows it. */

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { startVitest, type Vitest } from 'vitest/node';
 import { nestedCoverage } from './nested-coverage.ts';
 import { given } from '../src/plugin.ts';
@@ -105,14 +105,14 @@ describe('a code glossary', () => {
     'A code glossary is in the report, with its kinds, definitions, sections and sources',
     scenario(),
     async () => {
-      Given`a ${Gj['Code glossary'].l} declaring the actor Guest, and the work object Room in the ${Gj['Glossary section'].l} Booking`;
+      Given`a ${gj.codeGlossary} declaring the actor Guest, and the work object Room in the ${gj.glossarySection} Booking`;
       const root = project(
         language(`export const Room = pg.section('Booking').workObject('Room');`),
       );
-      When`a run whose ${Gj.Step.l} names Guest writes its ${Gj.Report.l}`;
+      When`a run whose ${gj.step} names Guest writes its ${gj.report}`;
       await run(root, new GivenReporter(options(root)));
       const report = readReport(join(root, 'reports'));
-      Then`the ${Gj.Report.l} holds each ${Gj.Term.l} with its kind, definition, section and the line that declared it`;
+      Then`the ${gj.report} holds each ${gj.term} with its kind, definition, section and the line that declared it`;
       expect(report.glossary?.terms).toEqual([
         {
           id: 'guest',
@@ -140,7 +140,7 @@ describe('a code glossary', () => {
           avoid: [],
         },
       ]);
-      Then`the ${Gj.Step.l}'s ${Gj['Term ref'].l} resolves to Guest`;
+      Then`the ${gj.step}'s ${gj.termRef} resolves to Guest`;
       expect(report.scenarios[0]?.steps[0]?.narration.parts[0]).toEqual({
         term_id: 'guest',
         display: 'Guest',

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import type { CapturedCase, CapturedStep, TitlePiece } from '../src/capture.ts';
 import type { Step } from '../src/schema.ts';
 import type { RunnerError, ScenarioResult } from '../src/capture.ts';
@@ -146,9 +146,9 @@ describe('buildReport', () => {
   });
 
   test('A title declared twice in one block gets (2), with a warning', scenario(), () => {
-    Given`two ${Gj.Scenario.l.s} declared with the ${Gj['Scenario title'].l} "Buying a coffee" in one ${Gj.Block.l}`;
+    Given`two ${gj.scenario.s} declared with the ${gj.scenarioTitle} "Buying a coffee" in one ${gj.block}`;
     const twice = [result(), result({ meta: { ...result().meta, scenarioId: 's2' } })];
-    When`the ${Gj.Report.l} is built`;
+    When`the ${gj.report} is built`;
     const { report, warnings } = buildReport(twice, context);
     Then`the later one reports as "Buying a coffee (2)"`;
     expect(report.scenarios.map((s) => s.id)).toEqual([
@@ -167,22 +167,22 @@ describe('buildReport', () => {
     'A `test.for` that declines the group reports each case as a per-case scenario',
     scenario(),
     () => {
-      Given`three ${Gj.Case.l.s} of a ${Gj['Parameterized scenario'].l} with \`groupCases: false\`, the last two with one ${Gj.Row.l}`;
+      Given`three ${gj.case.s} of a ${gj.parameterizedScenario} with \`groupCases: false\`, the last two with one ${gj.row}`;
       const results = [
         caseResult({ euros: '1', served: false }, 'a-euro-short'),
         caseResult({ euros: '2', served: true }, null),
         caseResult({ euros: '2', served: true }, null),
       ];
-      When`the ${Gj.Report.l} is built`;
+      When`the ${gj.report} is built`;
       const { report } = buildReport(results, context);
-      Then`each ${Gj.Case.l} is a ${Gj['Per-case scenario'].l} without a ${Gj['Parameter table'].l}, titled with its own values`;
+      Then`each ${gj.case} is a ${gj.perCaseScenario} without a ${gj.parameterTable}, titled with its own values`;
       expect(report.scenarios.map((s) => [s.narration.text, s.parameters])).toEqual([
         ['Paying 1', null],
         ['Paying 2', null],
         ['Paying 2', null],
       ]);
       expect(validateReport(report)).toEqual([]);
-      Then`each carries its ${Gj['Case ID'].l}, custom or the runner's, and a repeat takes (2)`;
+      Then`each carries its ${gj.caseID}, custom or the runner's, and a repeat takes (2)`;
       expect(report.scenarios.map((s) => [s.id, s.case_identity, s.slug])).toEqual([
         [
           'tests/coffee.test.ts > Coffee machine > Paying $euros',
@@ -229,14 +229,14 @@ describe('buildReport', () => {
   });
 
   test("A step's attachment and substitutions reach the report with it", scenario(), () => {
-    Given`a ${Gj.Scenario.l} whose when ${Gj.Step.l} carries the ${Gj.Attachment.l} State, and whose then ${Gj.Step.l} substitutes 2 euros`;
+    Given`a ${gj.scenario} whose when ${gj.step} carries the ${gj.attachment} State, and whose then ${gj.step} substitutes 2 euros`;
     const recordedScenario = result();
-    When`the ${Gj.Report.l} is built`;
+    When`the ${gj.report} is built`;
     const { report } = buildReport([recordedScenario], context);
     const [when, then] = report.scenarios[0]?.steps ?? [];
-    Then`the when ${Gj.Step.l} holds the ${Gj.Attachment.l}, as JSON`;
+    Then`the when ${gj.step} holds the ${gj.attachment}, as JSON`;
     expect(when?.attachments).toEqual([{ label: 'State', content: '{}', content_type: 'json' }]);
-    Then`the then ${Gj.Step.l} shows 2 as a value of its own, between its texts`;
+    Then`the then ${gj.step} shows 2 as a value of its own, between its texts`;
     expect(then?.narration.parts).toEqual([
       { value: 'I pay ' },
       { rendered: '2' },
@@ -299,7 +299,7 @@ test(
   () => {
     Given`a failure whose stack names a module and a credentials file, both outside the project`;
     const { project, files } = besideProject('const price = 2;', 'price.ts', 'credentials');
-    When`the ${Gj.Reporter.l} builds the failure's frames`;
+    When`the ${gj.reporter} builds the failure's frames`;
     const [module, credentials] = framesOf(project, ...files);
     Then`the module's frame has its source line`;
     expect(module?.code).toBe('const price = 2;');

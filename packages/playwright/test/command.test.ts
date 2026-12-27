@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import * as command from '../src/command.ts';
 import type { GivenOptions } from '../src/reporter.ts';
 import { runGiven } from '../../../test/given-command.ts';
@@ -42,11 +42,11 @@ describe('npx given glossary', () => {
     '`given glossary` writes the module of term handles a Playwright config generates',
     scenario(),
     async () => {
-      Given`a Playwright config whose ${Gj.Reporter.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
+      Given`a Playwright config whose ${gj.reporter} generates ${gj.termHandle.s} from a ${gj.MarkdownGlossary}`;
       const root = project(withReporter(withModule));
-      When`the ${Gj['Given command'].l} that \`@given-js/playwright\` installs runs as \`given glossary\``;
+      When`the ${gj.givenCommand} that \`@given-js/playwright\` installs runs as \`given glossary\``;
       const result = await given(root, ['glossary']);
-      Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}, imported from \`@given-js/playwright\``;
+      Then`it writes the module, with a ${gj.termHandle} for each ${gj.term}, imported from \`@given-js/playwright\``;
       expect(result).toEqual({
         code: 0,
         stdout: 'Given.js: wrote tests/pg.generated.ts.\n',

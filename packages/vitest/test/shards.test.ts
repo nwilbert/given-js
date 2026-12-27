@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { validateReport } from '../../../test/validate.ts';
 import { imageProblems, imagesIn, normalized, readReport, runNode } from '../../../test/golden.ts';
 import { vitestCli } from './run-vitest.ts';
@@ -46,14 +46,14 @@ describe('sharded runs', () => {
     'Merged Vitest shards write the report an unsharded run writes',
     { timeout: 120_000, ...scenario() },
     async () => {
-      Given`a suite of two ${Gj.Scenario.l.s} run as two ${Gj.Shard.l.s}, each writing a blob`;
+      Given`a suite of two ${gj.scenario.s} run as two ${gj.shard.s}, each writing a blob`;
       const blobs = temp();
       await shard(1, blobs, temp());
       await shard(2, blobs, temp());
       When`\`vitest --merge-reports\` merges the blobs`;
       const merged = temp();
       const stdout = await run(merged, 'run', '--merge-reports', blobs, '--reporter=dot');
-      Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
+      Then`it writes the ${gj.report} an unsharded run of the suite writes`;
       const unsharded = temp();
       await run(unsharded, 'run', '--reporter=dot');
       const report = readReport(merged);
@@ -64,7 +64,7 @@ describe('sharded runs', () => {
       expect(imageProblems({ report, dir: merged })).toEqual([]);
       expect(Object.keys(imagesIn(merged))).toHaveLength(3);
       expect(imagesIn(merged)).toEqual(imagesIn(unsharded));
-      Then`the ${Gj['Narration lint'].l} runs on the merged ${Gj.Report.l}`;
+      Then`the ${gj.narrationLint} runs on the merged ${gj.report}`;
       expect(stdout).toContain('Given.js: narration lint');
     },
   );

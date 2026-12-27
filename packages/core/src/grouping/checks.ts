@@ -111,7 +111,7 @@ export function checkConstantTerm(part: CapturedTerm, site: PartSite, group: Gro
   }
 }
 
-/** `Pg.Guest(name)` as its handle and its argument, the fix-it's own names; else null. */
+/** `terms.guest(name)` as its handle and its argument, the fix-it's own names; else null. */
 function splitCall(expression: string | null): [string, string] | null {
   const call = /^([\p{ID_Start}$_][\p{ID_Continue}$.]*)\((.+)\)$/u.exec(expression ?? '');
   return call?.[1] && call[2] ? [call[1], call[2]] : null;

@@ -48,7 +48,7 @@ Vitest's root.
 | `kindColumn`       | none     | A table's kind column, read only when named.                                   |
 | `avoidColumn`      | none     | A table's column of avoided words.                                             |
 | `generate`         | none     | The module of term handles to generate: a `.ts`, `.mts`, `.js` or `.mjs` path. |
-| `handle`           | `Pg`     | The name of the object the generated module exports.                           |
+| `handle`           | `terms`  | The name of the object the generated module exports.                           |
 
 **A code glossary**, `{ module }`: the module that exports the suite's `glossary()`.
 

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { FullConfig } from '@playwright/test/reporter';
 import type { CapturedStep } from '@given-js/core/adapter';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import GivenReporter, { type GivenOptions } from '../src/reporter.ts';
 import { imageProblems, imagesIn, readReport } from '../../../test/golden.ts';
 import { type FakeTest, fakeConfig, fakeResult, fakeSuite, fakeTest } from './fakes.ts';
@@ -182,9 +182,9 @@ describe('the narration lint', () => {
     'An error finding fails the Playwright run, and a merge by throwing',
     scenario(),
     async () => {
-      Given`a passed ${Gj.Scenario.l} without ${Gj.Step.l.s}, and \`missing-phase\` set to error`;
+      Given`a passed ${gj.scenario} without ${gj.step.s}, and \`missing-phase\` set to error`;
       const failing = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
-      When`the ${Gj.Reporter.l} ends the run, and a merge of ${Gj.Shard.l.s}`;
+      When`the ${gj.reporter} ends the run, and a merge of ${gj.shard.s}`;
       const status = await run(reporterOf({ lint: failing }));
       const merge = await run(reporterOf({ lint: failing, _mode: 'merge' })).then(
         () => null,
@@ -192,7 +192,7 @@ describe('the narration lint', () => {
       );
       Then`the run fails`;
       expect(status).toEqual({ status: 'failed' });
-      Then`the ${Gj.Report.l} is still written`;
+      Then`the ${gj.report} is still written`;
       expect(written()).toBe(true);
       Then`the merge throws, saying the lint found errors`;
       expect(merge).toBeInstanceOf(Error);

@@ -66,11 +66,12 @@ term and returns its handle: `name`, then an optional `definition` and `{ avoid 
 
 See [Code glossary](../narration/glossary.md#code-glossary).
 
-## `term(name)`
+## `term(name, display?)`
 
-A hand-written handle for the glossary term `name`; the generated module of a Markdown glossary
-holds one per term. A handle renders the term in a substitution, `.l` lowercases it, `.s` gives its S-form,
-and calling it with any text, as in `#!ts Pg.person('people')`, gives another wording. See
+A hand-written handle for the glossary term `name`, which reads as `display`, or as the name without
+one; the generated module of a Markdown glossary holds two per term. A handle renders the term in a
+substitution, `.l` lowercases it, `.s` gives its S-form, and calling it with any text, as in
+`#!ts terms.person('people')`, gives another wording. See
 [Term refs](../narration/glossary.md#term-refs).
 
 ## Types

@@ -24,8 +24,11 @@ pytest-given's forms, as the integration's design first wrote them:
 
 ```ts
 export const checkout = story('Checking out', {
-  place: sentence(Pg.Guest, Pg.places, 'an', Pg.Order),
-  brew: sentence(clause(Pg.Barista, Pg.brews, Pg.Coffee), clause(Pg.Barista, Pg.serves, Pg.Guest)),
+  place: sentence(terms.Guest, terms.places, 'an', terms.Order),
+  brew: sentence(
+    clause(terms.Barista, terms.brews, terms.Coffee),
+    clause(terms.Barista, terms.serves, terms.Guest),
+  ),
 });
 ```
 

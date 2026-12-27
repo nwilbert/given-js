@@ -234,7 +234,7 @@ describe.for(['vitest', 'playwright'] as const)("the packed %s adapter's given b
     const example = join(project, `glossary-playwright-${adapter}`);
     mkdirSync(example);
     cpSync(join(repo, 'examples', 'table-glossary', 'GLOSSARY.md'), join(example, 'GLOSSARY.md'));
-    const glossary = { file: 'GLOSSARY.md', format: 'table', generate: 'pg.generated.ts' };
+    const glossary = { file: 'GLOSSARY.md', format: 'table', generate: 'terms.generated.ts' };
     writeFileSync(
       join(example, 'playwright.config.ts'),
       "import { defineConfig } from '@playwright/test';\n\n" +
@@ -242,7 +242,7 @@ describe.for(['vitest', 'playwright'] as const)("the packed %s adapter's given b
     );
     const config = join(example, 'playwright.config.ts');
     expect(await given(['glossary', '--config', config])).toMatchObject({ code: 0 });
-    expect(readFileSync(join(example, 'pg.generated.ts'), 'utf8')).toContain(
+    expect(readFileSync(join(example, 'terms.generated.ts'), 'utf8')).toContain(
       "import { term } from '@given-js/playwright';",
     );
   });

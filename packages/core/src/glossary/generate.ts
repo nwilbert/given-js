@@ -1,12 +1,15 @@
 // The module of term handles generated from a Markdown glossary, so the type checker knows its
-// terms: `Pg.Guest` autocompletes, shows its definition on hover, and a misspelling is a type error.
+// terms: `terms.guest` autocompletes, shows its definition on hover, and a misspelling is a type
+// error. Each term has two keys, which read as they are written: `terms.guest` and `terms.Guest`.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { GivenError } from '../errors.ts';
 import { relPath } from '../paths.ts';
-import type { Glossary } from '../schema.ts';
+import type { Glossary, GlossaryTerm } from '../schema.ts';
 import { isIdentifier } from '../identifier.ts';
 import { type GlossaryOptions, readGlossary } from './read.ts';
+import { capitalized } from '../strings.ts';
+import { isUpper, lForm } from './text.ts';
 
 export interface ModuleOptions {
   /** The name of the exported object. */
@@ -30,18 +33,17 @@ export function generateGlossaryModule(
 ): { module: string; declarations: string | null } {
   const header = `${HEADER} from ${options.source}. Do not edit: run \`npx given glossary\`.\n`;
   const from = quoted(options.importFrom);
-  const entries = (line: (key: string, name: string) => string) =>
-    glossary.terms
-      .map((t) => docComment(t.definition?.text) + line(key(t.canonical), t.canonical))
-      .join('');
+  const handles = handlesOf(glossary);
+  const entries = (line: (handle: Handle) => string) =>
+    handles.map((h) => docComment(h.term.definition?.text) + line(h)).join('');
   const module =
     `${header}import { term } from ${from};\n\nexport const ${options.handle} = {\n` +
-    entries((k, name) => `  ${k}: term(${quoted(name)}),\n`) +
+    entries((h) => `  ${h.key}: ${termCall(h)},\n`) +
     (options.language === 'ts' ? '} as const;\n' : '};\n');
   if (options.language === 'ts') return { module, declarations: null };
   const declarations =
     `${header}import type { TermHandle } from ${from};\n\nexport declare const ${options.handle}: {\n` +
-    entries((k) => `  readonly ${k}: TermHandle;\n`) +
+    entries((h) => `  readonly ${h.key}: TermHandle;\n`) +
     '};\n';
   return { module, declarations };
 }
@@ -63,7 +65,7 @@ export function syncGlossaryModule(
       `the glossary's generate path must end in .ts, .mts, .js or .mjs: ${options.generate}.`,
     );
   }
-  const handle = options.handle ?? 'Pg';
+  const handle = options.handle ?? 'terms';
   if (!isIdentifier(handle) || RESERVED.has(handle)) {
     throw new GivenError(`the glossary's handle must be a JavaScript identifier: '${handle}'.`);
   }
@@ -123,8 +125,59 @@ function reads(file: string, text: string): boolean {
   return existsSync(file) && readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === text;
 }
 
-function key(name: string): string {
-  return isIdentifier(name) ? name : quoted(name);
+interface Handle {
+  key: string;
+  term: GlossaryTerm;
+  /** How the bare handle reads. */
+  display: string;
+}
+
+/** Each term's two handles, or its one where both keys are the same, which reads as the glossary. */
+function handlesOf(glossary: Glossary): Handle[] {
+  const owners = new Map<string, GlossaryTerm>();
+  return glossary.terms.flatMap((term) => {
+    const name = term.canonical;
+    const words = keyWords(name);
+    const [first = '', ...rest] = words;
+    const tail = rest.map(capitalized).join('');
+    const lower = identifier((isUpper(first) ? first.toLowerCase() : uncapitalized(first)) + tail);
+    const capital = identifier(capitalized(first) + tail);
+    // A name such as iPhone, whose first word mixes its case, keeps it at the start of a sentence.
+    const sentenceStart = first === first.toLowerCase() ? capitalized(name) : name;
+    const handles = [
+      ...(lower === capital ? [] : [{ key: lower, term, display: lForm(name) }]),
+      { key: capital, term, display: sentenceStart },
+    ];
+    for (const { key } of handles) {
+      const owner = owners.get(key);
+      if (owner) {
+        throw new GivenError(
+          `the terms '${owner.canonical}' and '${name}' both generate the key '${key}'; rename one.`,
+        );
+      }
+      owners.set(key, term);
+    }
+    return handles;
+  });
+}
+
+/** A name's words, of characters an identifier can hold; an apostrophe splits none. */
+function keyWords(name: string): string[] {
+  return name.replace(/['’]/g, '').match(/(?:(?!\p{Pc})\p{ID_Continue})+/gu) ?? [];
+}
+
+function uncapitalized(word: string): string {
+  const [first = '', ...rest] = word;
+  return first.toLowerCase() + rest.join('');
+}
+
+function identifier(words: string): string {
+  return isIdentifier(words) ? words : `_${words}`;
+}
+
+function termCall({ term, display }: Handle): string {
+  const name = quoted(term.canonical);
+  return display === term.canonical ? `term(${name})` : `term(${name}, ${quoted(display)})`;
 }
 
 function quoted(text: string): string {

@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cases, Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import type { CommandAdapter, GlossaryConfig } from '../src/command/adapters.ts';
 import type { GlossaryOption } from '../src/glossary/option.ts';
 import { runGiven } from '../../../test/given-command.ts';
@@ -126,11 +126,11 @@ describe('npx given glossary', () => {
     '`given glossary` reads a Playwright config through the Playwright adapter the project installs',
     scenario(),
     async () => {
-      Given`a project with both adapters, whose only config is Playwright's and generates ${Gj['Term handle'].l.s}`;
+      Given`a project with both adapters, whose only config is Playwright's and generates ${gj.termHandle.s}`;
       const root = project(['playwright.config.ts'], { playwright: generating('pg.ts') });
-      When`the ${Gj['Given command'].l} of the Vitest adapter runs as \`given glossary\``;
+      When`the ${gj.givenCommand} of the Vitest adapter runs as \`given glossary\``;
       const result = await given(root, ['glossary']);
-      Then`it writes the module the ${Gj.Reporter.l} would, importing from the Playwright adapter`;
+      Then`it writes the module the ${gj.reporter} would, importing from the Playwright adapter`;
       expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
       expect(moduleOf(root, 'pg.ts')).toContain("import { term } from '@given-js/playwright';");
     },
@@ -176,13 +176,13 @@ describe('npx given glossary', () => {
     '`given glossary` passes over a config that uses no Given.js, beside one that does',
     scenario(),
     async () => {
-      Given`a Vitest config without the ${Gj.Plugin.l}, beside a Playwright config that generates ${Gj['Term handle'].l.s}`;
+      Given`a Vitest config without the ${gj.plugin}, beside a Playwright config that generates ${gj.termHandle.s}`;
       const root = project(['vitest.config.ts', 'playwright.config.ts'], {
         playwright: generating('pg.ts'),
       });
-      When`the ${Gj['Given command'].l} runs as \`given glossary\``;
+      When`the ${gj.givenCommand} runs as \`given glossary\``;
       const result = await given(root, ['glossary'], reader(WITHOUT_GIVEN));
-      Then`it writes the module the ${Gj.Reporter.l} would`;
+      Then`it writes the module the ${gj.reporter} would`;
       expect(result).toEqual({ code: 0, stdout: 'Given.js: wrote pg.ts.\n', stderr: '' });
     },
   );
@@ -234,7 +234,7 @@ describe('npx given glossary', () => {
     async () => {
       Given`a project with both adapters, and only a Playwright config`;
       const root = project(['playwright.config.ts'], { playwright: generating('pg.ts') });
-      When`the ${Gj['Given command'].l} runs as \`given glossary\` with Vitest's \`--configLoader\``;
+      When`the ${gj.givenCommand} runs as \`given glossary\` with Vitest's \`--configLoader\``;
       const result = await given(root, ['glossary', '--configLoader', 'native']);
       Then`it fails, naming the runner the option is for, and writes nothing`;
       expect(result).toEqual({
@@ -398,7 +398,7 @@ describe('npx given skills install', () => {
     async () => {
       Given`a project without the bundled skills`;
       const root = mkdtempSync(join(tmpdir(), 'given-command-'));
-      When`the ${Gj['Given command'].l} runs as \`given skills install\``;
+      When`the ${gj.givenCommand} runs as \`given skills install\``;
       const result = await given(root, ['skills', 'install']);
       Then`it writes each bundled skill into \`.claude/skills\``;
       expect(result.code).toBe(0);
@@ -448,7 +448,7 @@ describe('npx given report, citations and delta', () => {
       Given`a pytest-given that writes out the arguments it gets`;
       vi.stubEnv('PYTEST_GIVEN_COMMAND', `"${process.execPath}" "${fakePytestGiven}"`);
       const root = mkdtempSync(join(tmpdir(), 'given-command-'));
-      When`the ${Gj['Given command'].l} runs as given ${command}, with arguments for pytest-given`;
+      When`the ${gj.givenCommand} runs as given ${command}, with arguments for pytest-given`;
       const args = [command, 'report.json', '--theme', 'dark', '-o', 'out.txt'];
       const result = await given(root, args);
       Then`pytest-given's command of that name gets every argument as written`;

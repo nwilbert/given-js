@@ -41,6 +41,15 @@
 | citations |
 | delta |
 
+## ✓ A generated term handle reads as its key is written
+`packages/core/test/glossary-generate.test.ts > syncGlossaryModule > A generated term handle reads as its key is written`
+
+- **given** a «Markdown glossary» with the «term» Cancellation Policy
+- **when** the module of «term handles» is generated and imported
+- **then** `cancellationPolicy` reads cancellation policy, as in the middle of a sentence
+- **then** `CancellationPolicy` reads Cancellation Policy, as the «glossary» spells it
+- **then** both refer to the «term» Cancellation Policy
+
 ## ✓ A Markdown glossary reads each term paragraph as a term of its section
 `packages/core/test/glossary-read.test.ts > readGlossary > A Markdown glossary reads each term paragraph as a term of its section`
 

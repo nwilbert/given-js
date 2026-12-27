@@ -15,7 +15,7 @@
 | `attach`                | `attach(label, content, { contentType })` attaches to the open step: a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as an image, anything else as JSON. See below.                                                                           |
 | `fmt`                   | `fmt(value, options \| (value) => string)` renders a substitution with `Intl` options or a function.                                                                                                                                                      |
 | `literal`               | `literal(value)` shows a substitution's exact characters, quotes included.                                                                                                                                                                                |
-| `term`                  | `term('Name')` is a hand-written handle for a glossary term.                                                                                                                                                                                              |
+| `term`                  | `term('Name')` is a hand-written handle for a glossary term; `term('Name', 'name')` reads as its second argument.                                                                                                                                         |
 | `glossary`              | `glossary()` starts a code glossary: `.actor`, `.workObject`, `.activity`, `.section`.                                                                                                                                                                    |
 
 An image attached with `attach`:
@@ -50,7 +50,8 @@ A substitution in a step's template records:
 - `${fmt(price, { minimumFractionDigits: 2 })}`: a formatted value.
 - `${literal(name)}`: a value shown with its exact characters.
 - A name in parentheses or under `as`, `satisfies` or `!` counts as bare: `${euros as number}`.
-- `${Pg.Guest}`, `${Pg.Guest.l}`, `${Pg.Guest.s}`, `${Pg.Guest('guests')}`: a term ref.
+- `${terms.guest}`, `${terms.Guest}`, `${terms.guest.s}`, `${terms.guest('Alice')}`: a term ref. A code
+  glossary's handle also takes `.l`: `${Guest.l}`.
 
 Values render with one printer: strings as they are, numbers and Booleans as `String()` writes
 them, `null` and `undefined` by name, a `Date` as its ISO string, anything else through Node's
@@ -67,7 +68,7 @@ given({
   reportUrl: 'https://example.com/report', // where the published report lives
   locale: 'en-US', // for fmt's Intl options
   formats: ['html'], // also rendered next to report.json, through uv, which has to be installed
-  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
+  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/terms.generated.ts' },
   // or a code glossary: glossary: { module: 'tests/language.ts' }
   lint: { enabled: true, rules: { 'dead-term': 'warn' }, ignore: [] }, // or GIVEN_LINT; see lint.md
 });

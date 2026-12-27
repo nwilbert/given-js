@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { GroupingError } from '../src/grouping/errors.ts';
 import { buildReport } from '../src/report/build.ts';
 import { cases, context, substitution, literal, plain, step } from './grouping-support.ts';
@@ -46,12 +46,12 @@ describe('the rejected forms', () => {
   });
 
   test('A substitution that varies across cases must be a bare name', scenario(), () => {
-    Given`a ${Gj.Substitution.l} whose ${Gj['Source text'].l}, \`order.total\`, varies across the ${Gj.Case.l.s}`;
+    Given`a ${gj.substitution} whose ${gj.sourceText}, \`order.total\`, varies across the ${gj.case.s}`;
     const results = pricing((_f, i) => [
       literal('it costs '),
       substitution(String(2 + i), 'order.total'),
     ]);
-    When`the ${Gj.Case.l.s} ${Gj.Group.l}`
+    When`the ${gj.case.s} ${gj.group}`
       .Then`the run fails, saying to bind it to a local and narrate that`;
     expect(refusal(results)).toBe(
       `'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,

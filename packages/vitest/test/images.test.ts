@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Report } from '@given-js/core/adapter';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import type { Reporter, TestModule } from 'vitest/node';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { imageAttachments, imageProblems, imagesIn, readReport } from '../../../test/golden.ts';
 import { validateReport } from '../../../test/validate.ts';
 import { RunImages } from '../src/images.ts';
@@ -142,7 +142,7 @@ describe('a run that attaches images', () => {
     'Attaching bytes that are no image fails the run, even one that writes no report',
     scenario(),
     async () => {
-      Given`a ${Gj.Scenario.l} that attaches the bytes of a text, and a ${Gj.Reporter.l} without an output`;
+      Given`a ${gj.scenario} that attaches the bytes of a text, and a ${gj.reporter} without an output`;
       const files = ['refused.test.ts'];
       const reporter = new GivenReporter();
       const previous = process.exitCode;
@@ -151,7 +151,7 @@ describe('a run that attaches images', () => {
         const [module] = await runFixtures('images', files, { runner, reporters: [reporter] });
         Then`the run fails`;
         expect(process.exitCode).toBe(1);
-        Then`the message names the ${Gj.Attachment.l} and says what to pass instead`;
+        Then`the message names the ${gj.attachment} and says what to pass instead`;
         const [refused] = module?.children.allTests() ?? [];
         expect(refused?.meta().givenResult?.refusals).toEqual([
           "cannot attach 'Kiosk': its bytes are no PNG, JPEG, GIF or WebP image. Pass { contentType: 'image/svg+xml' } for an SVG, or the text to show instead, as a string.",

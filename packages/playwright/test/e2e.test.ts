@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import type { Report, Scenario } from '@given-js/core/adapter';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { validateReport } from '../../../test/validate.ts';
 import {
   examples,
@@ -123,11 +123,11 @@ describe('a run of the outcomes suite', () => {
     "A step shows in Playwright's step tree, at its own line",
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a ${Gj.Scenario.l} with ${Gj.Step.l.s} in a hook, a fixture, its body and a ${Gj.Helper.l}`;
+      Given`a ${gj.scenario} with ${gj.step.s} in a hook, a fixture, its body and a ${gj.helper}`;
       const suite = 'outcomes';
       When`Playwright runs it`;
       const { stdout } = await report(suite);
-      Then`its ${Gj['Step tree'].l} holds every ${Gj.Step.l} in order, at its ${Gj['Call site'].l}, and nests the ones the ${Gj.Helper.l} ran`;
+      Then`its ${gj.stepTree} holds every ${gj.step} in order, at its ${gj.callSite}, and nests the ones the ${gj.helper} ran`;
       expect(treeOf(stdout, 'passes')).toEqual([
         'Given a clean cup @21',
         'Given a coffee machine @6',
@@ -164,11 +164,11 @@ describe('a run of the outcomes suite', () => {
     "`fmt` formats in the locale the reporter's options name",
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a ${Gj.Reporter.l} with the locale de-DE, and a ${Gj.Step.l} that formats a price with \`fmt\``;
+      Given`a ${gj.reporter} with the locale de-DE, and a ${gj.step} that formats a price with \`fmt\``;
       const suite = 'steps';
       When`Playwright runs it`;
       const { report: written } = await report(suite);
-      Then`the ${Gj.Step.l} reads the price as de-DE writes it, though a ${Gj.Worker.l} formatted it`;
+      Then`the ${gj.step} reads the price as de-DE writes it, though a ${gj.worker} formatted it`;
       expect(titled(written, 'a price').steps.map((s) => s.narration.text)).toEqual([
         'it costs 1.234,50\u00a0€',
       ]);
@@ -179,11 +179,11 @@ describe('a run of the outcomes suite', () => {
     'A lint finding points at the line a worker recorded its step at',
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a ${Gj.Glossary.l} that avoids "client", and a ${Gj.Step.l} that says it`;
+      Given`a ${gj.glossary} that avoids "client", and a ${gj.step} that says it`;
       const suite = 'lint';
-      When`Playwright runs it with the ${Gj['Narration lint'].l} on`;
+      When`Playwright runs it with the ${gj.narrationLint} on`;
       const { stderr } = await report(suite);
-      Then`the ${Gj['Lint finding'].l} names the ${Gj.Step.l}'s line, which the ${Gj.Worker.l} kept`;
+      Then`the ${gj.lintFinding} names the ${gj.step}'s line, which the ${gj.worker} kept`;
       expect(stderr).toContain('Given.js: narration lint (1 finding, 0 errors)');
       expect(stderr).toMatch(
         /WARN {2}avoided-word .* step text uses 'client', .* \(lint\.spec\.ts:6\)/,
@@ -223,11 +223,11 @@ describe('loops', () => {
     'The tests a loop declares are one scenario with a parameter table',
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a loop that declares one test per ${Gj.Row.l}, each with \`scenario({ row })\``;
+      Given`a loop that declares one test per ${gj.row}, each with \`scenario({ row })\``;
       const suite = 'loops';
       When`Playwright runs the tests`;
       const { report: written } = await report(suite);
-      Then`the ${Gj.Report.l} holds one ${Gj.Scenario.l}, whose ${Gj['Parameter table'].l} has a ${Gj.Case.l} per ${Gj.Row.l}`;
+      Then`the ${gj.report} holds one ${gj.scenario}, whose ${gj.parameterTable} has a ${gj.case} per ${gj.row}`;
       expect(table(titled(written, 'Paying {euros} euros, coffee {served / refused}'))).toEqual({
         columns: ['euros', 'served', 'change'],
         cases: [
@@ -278,13 +278,13 @@ describe('projects', () => {
     'A scenario that ran in several projects takes the project as its first parameter',
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`two ${Gj.Project.l.s} that run one suite, after a setup ${Gj.Project.l}`;
+      Given`two ${gj.project.s} that run one suite, after a setup ${gj.project}`;
       const suite = 'projects';
       When`Playwright runs them all`;
       const { report: written } = await report(suite);
-      Then`the setup's ${Gj.Scenario.l} ran in one ${Gj.Project.l}, so it has no ${Gj['Parameter table'].l}`;
+      Then`the setup's ${gj.scenario} ran in one ${gj.project}, so it has no ${gj.parameterTable}`;
       expect(titled(written, 'Turning on the power').parameters).toBeNull();
-      Then`the ${Gj['Parameter table'].l} of every other ${Gj.Scenario.l} starts with the ${Gj.Project.l}`;
+      Then`the ${gj.parameterTable} of every other ${gj.scenario} starts with the ${gj.project}`;
       expect(table(titled(written, 'Buying a coffee'))).toEqual({
         columns: ['project', 'name'],
         cases: [
@@ -307,14 +307,14 @@ describe('projects', () => {
     "A worker fixture's step is first in every scenario that uses it, however the workers share them",
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`${Gj.Scenario.l.s} that use a fixture Playwright sets up once per ${Gj.Worker.l}, directly, through a hook or through another fixture`;
+      Given`${gj.scenario.s} that use a fixture Playwright sets up once per ${gj.worker}, directly, through a hook or through another fixture`;
       const suite = 'worker-fixtures';
       const runs = [['--workers=1'], ['--workers=4', '--fully-parallel']];
       for (const args of runs) {
         When`it runs with ${args.join(' ')}`;
         const { report: written, stderr } = await report(suite, ...args);
         const steps = (title: string) => titled(written, title).steps.map((s) => s.narration.text);
-        Then`each ${Gj.Scenario.l} narrates the fixture's ${Gj.Step.l.s} before its own, in every ${Gj.Case.l}`;
+        Then`each ${gj.scenario} narrates the fixture's ${gj.step.s} before its own, in every ${gj.case}`;
         expect(steps('Paying {euros}')).toEqual([
           'a full tank',
           expect.stringContaining('beans in hopper'),
@@ -367,14 +367,14 @@ describe('shards', () => {
     'Merged Playwright shards write the report an unsharded run writes',
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a suite run as two ${Gj.Shard.l.s}, which split the tests of its loops`;
+      Given`a suite run as two ${gj.shard.s}, which split the tests of its loops`;
       const blobs = temp('blobs');
       await blob('loops', blobs, 'one.zip', '--shard=1/2');
       await blob('loops', blobs, 'two.zip', '--shard=2/2');
       When`\`playwright merge-reports\` merges their blobs`;
       const output = temp('merged');
       await merge('loops', blobs, output);
-      Then`it writes the ${Gj.Report.l} an unsharded run of the suite writes`;
+      Then`it writes the ${gj.report} an unsharded run of the suite writes`;
       const { report: unsharded } = await report('loops');
       expect(normalized(readReport(output))).toEqual(normalized(unsharded));
     },
@@ -399,9 +399,9 @@ describe('shards', () => {
     'Images reach the report of merged Playwright shards as they reach that of one run',
     { ...scenario(), ...TIMEOUT },
     async () => {
-      Given`a suite whose tests attach images, one of them in a fixture set up once per ${Gj.Worker.l}`;
+      Given`a suite whose tests attach images, one of them in a fixture set up once per ${gj.worker}`;
       const suite = 'images';
-      Given`two ${Gj.Shard.l.s} of it, each writing a blob`;
+      Given`two ${gj.shard.s} of it, each writing a blob`;
       const blobs = temp('blobs');
       await Promise.all(
         [1, 2].map((n) => blob(suite, blobs, `${String(n)}.zip`, `--shard=${String(n)}/2`)),
@@ -409,7 +409,7 @@ describe('shards', () => {
       When`\`playwright merge-reports\` merges the blobs`;
       const output = temp('merged');
       await merge(suite, blobs, output);
-      Then`the ${Gj.Report.l} and the images beside it are those of an unsharded run`;
+      Then`the ${gj.report} and the images beside it are those of an unsharded run`;
       const whole = temp('whole');
       expect((await runTests(fixture(suite), whole)).code).toBe(0);
       const merged = readReport(output);

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { runGiven } from '../../../test/given-command.ts';
 import type { Exit } from '../../../test/golden.ts';
 import * as command from '../src/command.ts';
@@ -57,11 +57,11 @@ describe('npx given glossary', () => {
     '`given glossary` writes the module of term handles a Vitest config generates',
     scenario(),
     async () => {
-      Given`a Vitest config whose ${Gj.Plugin.l} generates ${Gj['Term handle'].l.s} from a ${Gj['Markdown glossary']}`;
+      Given`a Vitest config whose ${gj.plugin} generates ${gj.termHandle.s} from a ${gj.MarkdownGlossary}`;
       const root = project(withModule);
-      When`the ${Gj['Given command'].l} runs as \`given glossary\``;
+      When`the ${gj.givenCommand} runs as \`given glossary\``;
       const result = await given(root, glossaryArgs);
-      Then`it writes the module, with a ${Gj['Term handle'].l} for each ${Gj.Term.l}`;
+      Then`it writes the module, with a ${gj.termHandle} for each ${gj.term}`;
       expect(result).toEqual({
         code: 0,
         stdout: 'Given.js: wrote tests/pg.generated.ts.\n',

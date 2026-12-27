@@ -35,7 +35,7 @@ export const SELF_REPORT: GivenOptions = {
     file: 'GLOSSARY.md',
     format: 'table',
     generate: 'glossary.generated.ts',
-    handle: 'Gj',
+    handle: 'gj',
   },
   // The self-report runs the narration lint, as pytest-given's self-report session does.
   ...(output ? { output, lint: { enabled: true } } : {}),

@@ -13,7 +13,7 @@ import {
   vi,
 } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import type { Report } from '@given-js/core/adapter';
 import type { TestModule } from 'vitest/node';
 import { validateReport } from '../../../test/validate.ts';
@@ -101,16 +101,16 @@ describe('the narration lint', () => {
     'An error finding fails the Vitest run, which still writes its report',
     scenario(),
     async () => {
-      Given`a passed ${Gj.Scenario.l} without a When ${Gj.Step.l}, and \`missing-phase\` set to error`;
+      Given`a passed ${gj.scenario} without a When ${gj.step}, and \`missing-phase\` set to error`;
       const lint = { enabled: true, rules: { 'missing-phase': 'error' } } as const;
-      When`the ${Gj.Reporter.l} ends the run`;
+      When`the ${gj.reporter} ends the run`;
       const { logs, exitCode, written } = await linted(lint);
-      Then`it prints the ${Gj['Lint finding'].l}`;
+      Then`it prints the ${gj.lintFinding}`;
       expect(logs).toEqual([
         'Given.js: narration lint (1 finding, 1 error)',
         'ERROR missing-phase  lint.test.ts > serves without being asked  missing: When (lint.test.ts:4)',
       ]);
-      Then`it writes the ${Gj.Report.l}`;
+      Then`it writes the ${gj.report}`;
       expect(written).not.toBeNull();
       Then`the run fails`;
       expect(exitCode).toBe(1);
@@ -151,14 +151,14 @@ describe('the reporter', () => {
   });
 
   test('The reporter gives each outcome the status pytest-given names', scenario(), async () => {
-    Given`${Gj.Scenario.l.s} that pass, fail, fail in a hook, are skipped, to do, or \`test.fails\``;
+    Given`${gj.scenario.s} that pass, fail, fail in a hook, are skipped, to do, or \`test.fails\``;
     const files = ['outcomes.test.ts', 'statuses.test.ts'];
-    When`the ${Gj.Reporter.l} has built the ${Gj.Report.l} of their run`;
+    When`the ${gj.reporter} has built the ${gj.report} of their run`;
     const report = await reported(files);
     const status = Object.fromEntries(
       report.scenarios.map((s) => [s.case_identity?.node_id ?? s.id, [s.status, s.reason]]),
     );
-    Then`each has the ${Gj.Status.l} pytest-given names: passed, failed, error, skipped or xfailed`;
+    Then`each has the ${gj.status} pytest-given names: passed, failed, error, skipped or xfailed`;
     expect(status).toMatchObject({
       'outcomes.test.ts > passes': ['passed', null],
       'outcomes.test.ts > a failing beforeEach > never starts': ['error', null],
@@ -203,11 +203,11 @@ describe('the reporter', () => {
   });
 
   test('A test without `scenario()` stays out of the report', scenario(), async () => {
-    Given`a test with ${Gj['Step line'].l.s}, but without \`scenario()\` among its options`;
+    Given`a test with ${gj.stepLine.s}, but without \`scenario()\` among its options`;
     const files = ['outcomes.test.ts', 'statuses.test.ts'];
-    When`the ${Gj.Reporter.l} has built the ${Gj.Report.l} of its run`;
+    When`the ${gj.reporter} has built the ${gj.report} of its run`;
     const report = await reported(files);
-    Then`the ${Gj.Report.l} holds no ${Gj.Scenario.l} of it, beside the ones of the tests with \`scenario()\``;
+    Then`the ${gj.report} holds no ${gj.scenario} of it, beside the ones of the tests with \`scenario()\``;
     const ids = report.scenarios.map((s) => s.id);
     expect(ids).not.toContain('outcomes.test.ts > not a scenario');
     expect(ids).toContain('outcomes.test.ts > passes');
@@ -345,11 +345,11 @@ describe('the reporter at the edges of a run', () => {
       const modules = await runFixtures('runner', ['outcomes.test.ts', 'statuses.test.ts'], {
         runner,
       });
-      When`Vitest hands them to the ${Gj.Reporter.l} with \`statuses.test.ts\` first`;
+      When`Vitest hands them to the ${gj.reporter} with \`statuses.test.ts\` first`;
       const reversed = [...modules].sort((a, b) => b.moduleId.localeCompare(a.moduleId));
       const output = outputDir();
       await endRun(new GivenReporter({ output }), reversed);
-      Then`the ${Gj.Report.l} holds the ${Gj.Scenario.l.s} of \`outcomes.test.ts\` first`;
+      Then`the ${gj.report} holds the ${gj.scenario.s} of \`outcomes.test.ts\` first`;
       const files = readReport(output).scenarios.map((s) => s.id.split(' > ')[0]);
       expect(files.indexOf('statuses.test.ts')).toBeGreaterThan(
         files.lastIndexOf('outcomes.test.ts'),

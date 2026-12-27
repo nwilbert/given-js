@@ -47,8 +47,9 @@ export function nameKeys(name: string): Set<string> {
   return new Set([nameKey(name), nameKey(sForm(name)), nameKey(sForm(name.toLowerCase()))]);
 }
 
-function isUpper(char: string): boolean {
-  return char !== char.toLowerCase() && char === char.toUpperCase();
+/** Python's `str.isupper`: at least one cased character, and none lowercase. */
+export function isUpper(text: string): boolean {
+  return text !== text.toLowerCase() && text === text.toUpperCase();
 }
 
 /** Python's `str.islower`: at least one cased character, and none uppercase. */

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { resolveName } from '../src/glossary/names.ts';
 import { readGlossary, readWorkerGlossary } from '../src/glossary/read.ts';
 import type { GlossaryTerm } from '../src/schema.ts';
@@ -35,11 +35,11 @@ describe('readGlossary', () => {
   });
 
   test('A Markdown glossary reads each term paragraph as a term of its section', scenario(), () => {
-    Given`a ${Gj['Markdown glossary']} of ${Gj['Term paragraph'].l.s} under the headings Lending, Penalties and Q&A`;
+    Given`a ${gj.MarkdownGlossary} of ${gj.termParagraph.s} under the headings Lending, Penalties and Q&A`;
     const root = fixture('paragraph');
     When`it is read`;
     const glossary = readGlossary({ file: 'GLOSSARY.md', format: 'paragraph' }, root);
-    Then`each ${Gj['Term paragraph'].l} is a ${Gj.Term.l}, in the ${Gj['Glossary section'].l} of its heading`;
+    Then`each ${gj.termParagraph} is a ${gj.term}, in the ${gj.glossarySection} of its heading`;
     expect(glossary.terms.map((t) => [t.canonical, t.section])).toEqual([
       ['Member', 'Lending'],
       ['Item', 'Lending'],
@@ -49,7 +49,7 @@ describe('readGlossary', () => {
       ['Fine', 'Penalties'],
       ['Renewal', 'Q&A'],
     ]);
-    Then`each keeps its definition, its ${Gj['Definition ref'].l.s} and its ${Gj['Avoided word'].l.s}`;
+    Then`each keeps its definition, its ${gj.definitionRef.s} and its ${gj.avoidedWord.s}`;
     expect(glossary.terms).toEqual(expected('paragraph'));
   });
 
@@ -263,14 +263,14 @@ describe('avoided words', () => {
   });
 
   test('An avoid entry that is only a note fails the run', scenario(), () => {
-    Given`a ${Gj['Markdown glossary']} whose ${Gj.Term.l} Guest avoids "Client, (legacy screens only)"`;
+    Given`a ${gj.MarkdownGlossary} whose ${gj.term} Guest avoids "Client, (legacy screens only)"`;
     const root = glossaryFile(
       '| Term | Definition | Avoid |',
       '|---|---|---|',
       '| Guest | A person booking. | Client, (legacy screens only) |',
     );
-    When`the ${Gj.Glossary.l} is read`
-      .Then`the run fails, naming the entry and its line, which holds no ${Gj['Avoided word'].l}`;
+    When`the ${gj.glossary} is read`
+      .Then`the run fails, naming the entry and its line, which holds no ${gj.avoidedWord}`;
     expect(() =>
       readGlossary({ file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' }, root),
     ).toThrow(

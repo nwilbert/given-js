@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { startVitest, type Vitest } from 'vitest/node';
 import { nestedCoverage } from './nested-coverage.ts';
 import { type GivenOptions, GivenReporter } from '../src/reporter.ts';
@@ -76,11 +76,11 @@ function outcome(): { state: string | undefined; errors: string[] } {
 
 describe('a Markdown glossary', () => {
   test('A step that names a term the Markdown glossary lacks fails', scenario(), async () => {
-    Given`a ${Gj['Markdown glossary']} with the ${Gj.Term.l} Guest`;
+    Given`a ${gj.MarkdownGlossary} with the ${gj.term} Guest`;
     const glossaryText = glossary('');
-    When`a ${Gj.Step.l} names Guestt through \`term('Guestt')\``;
+    When`a ${gj.step} names Guestt through \`term('Guestt')\``;
     await run(project(glossaryText, steps('Guestt')));
-    Then`that ${Gj.Step.l}'s test fails, saying the ${Gj.Glossary.l} has no such ${Gj.Term.l}`;
+    Then`that ${gj.step}'s test fails, saying the ${gj.glossary} has no such ${gj.term}`;
     expect(outcome()).toEqual({
       state: 'failed',
       errors: [expect.stringMatching(/^term\('Guestt'\) names no term of .*GLOSSARY\.md\.$/)],

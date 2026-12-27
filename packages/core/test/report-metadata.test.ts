@@ -4,7 +4,7 @@ import { join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { collectMetadata, findProjectRoot } from '../src/report/metadata.ts';
 import { requestedOutput, writeReport } from '../src/report/write.ts';
 import type { Report } from '../src/schema.ts';
@@ -100,11 +100,11 @@ describe('requestedOutput', () => {
     '`GIVEN_OUTPUT` moves the report of one run away from the configured output',
     scenario(),
     () => {
-      Given`a ${Gj.Reporter.l} whose output option is \`reports/given\``;
+      Given`a ${gj.reporter} whose output option is \`reports/given\``;
       const configured = 'reports/given';
       Given`a run with \`GIVEN_OUTPUT\` naming another directory`;
       vi.stubEnv('GIVEN_OUTPUT', 'from-env');
-      When`the ${Gj.Reporter.l} asks where the ${Gj.Report.l} goes`;
+      When`the ${gj.reporter} asks where the ${gj.report} goes`;
       const output = requestedOutput(configured);
       Then`it goes into the directory \`GIVEN_OUTPUT\` names`;
       expect(output).toBe('from-env');

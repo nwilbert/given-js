@@ -27,7 +27,7 @@ export interface GlossaryOptions {
   avoidColumn?: ColumnSpec;
   /** The module of term handles to generate, a .ts, .mts, .js or .mjs path; none by default. */
   generate?: string;
-  /** The name of the object the generated module exports; `Pg` by default. */
+  /** The name of the object the generated module exports; `terms` by default. */
   handle?: string;
 }
 

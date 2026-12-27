@@ -1,7 +1,7 @@
 import { narrationText } from '@given-js/core/adapter';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import type { TestModule } from 'vitest/node';
 import type { GivenResult } from '../src/meta.ts';
 import { given } from '../src/plugin.ts';
@@ -59,7 +59,7 @@ describe('the runner', () => {
     'The runner tells a failing afterEach after a passing body from a failing body',
     scenario(),
     async () => {
-      Given`a ${Gj.Scenario.l} whose body passes, and whose afterEach hook throws`;
+      Given`a ${gj.scenario} whose body passes, and whose afterEach hook throws`;
       const name = 'passes, then its teardown fails';
       When`the test runs`;
       const ran = outcome(await run(files), name);
@@ -71,7 +71,7 @@ describe('the runner', () => {
   );
 
   test('An error in the body drops the then of a {@when_then}', scenario(), async () => {
-    Given`a ${Gj.Scenario.l} whose body throws after its ${Gj.when_then}`;
+    Given`a ${gj.scenario} whose body throws after its ${gj.whenThen}`;
     const name = 'fails in its body';
     When`the test runs`;
     const ran = outcome(await run(files), name);
@@ -156,9 +156,9 @@ describe('hooks and blocks', () => {
     test('A beforeAll at the top of a file leads its scenarios', scenario(), async () => {
       Given`a beforeAll at a test file's top level that records "a coffee machine"`;
       const name = 'at the top level';
-      When`a ${Gj.Scenario.l} in that file runs`;
+      When`a ${gj.scenario} in that file runs`;
       const ran = outcome(await run(files), name);
-      Then`its ${Gj.Step.l.s} start with that ${Gj['Shared step'].l}, before its own`;
+      Then`its ${gj.step.s} start with that ${gj.sharedStep}, before its own`;
       expect(ran.steps).toEqual(['given a coffee machine', 'when I buy a coffee']);
     });
 

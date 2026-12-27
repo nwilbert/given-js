@@ -33,5 +33,5 @@
   (behavior, mechanism), so having few tags is no finding. A tag missing from some of the scenarios
   it describes is a finding, because filtering by it misses them. A work-item tag (`ticket/…`,
   `spec/…`) is the exception: it marks only what one piece of work added.
-- A **hand-edited generated module** is a finding: edits to the generated `Pg` module are
+- A **hand-edited generated module** is a finding: edits to the generated module are
   overwritten at the next run. Edit the glossary instead.

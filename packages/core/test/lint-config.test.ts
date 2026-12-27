@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
-import { Gj } from '../../../glossary.generated.ts';
+import { gj } from '../../../glossary.generated.ts';
 import { GivenError } from '../src/errors.ts';
 import { DEFAULTS, type RawFinding, RULES } from '../src/lint/catalog.ts';
 import { applyConfig, checkLint, lintConfig, lintEnabled } from '../src/lint/config.ts';
@@ -19,7 +19,7 @@ function finding(overrides: Partial<RawFinding> = {}): RawFinding {
 
 describe('severities', () => {
   test("A lint rule's configured severity overrides its default", scenario(), () => {
-    Given`a ${Gj['Lint rule'].l} set to warn where its default ${Gj.Severity.l} is off`;
+    Given`a ${gj.lintRule} set to warn where its default ${gj.severity} is off`;
     const option = { rules: { 'dead-term': 'warn' } } as const;
     When`the lint option is read`;
     const config = lintConfig(option, VITEST);
@@ -45,11 +45,11 @@ describe('severities', () => {
 
 describe('ignore entries', () => {
   test('An ignore entry that suppresses nothing is a `stale-ignore` error', scenario(), () => {
-    Given`an ignore entry for ${Gj['Lint finding'].l.s} of the \`dead-term\` rule`;
+    Given`an ignore entry for ${gj.lintFinding.s} of the \`dead-term\` rule`;
     const config = lintConfig({ ignore: ['dead-term: legacy-*'] }, VITEST);
-    When`the ${Gj['Narration lint'].l} finds nothing`;
+    When`the ${gj.narrationLint} finds nothing`;
     const findings = applyConfig([], config);
-    Then`the entry is itself an error ${Gj['Lint finding'].l}`;
+    Then`the entry is itself an error ${gj.lintFinding}`;
     expect(findings).toEqual([
       {
         rule: 'stale-ignore',

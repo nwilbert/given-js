@@ -8,7 +8,7 @@ description: Use when exploring or onboarding to a TypeScript or JavaScript code
 The test suite describes itself. The rendered scenarios are a behavioral spec, and the glossary maps
 the domain. Read the narration instead of working backwards from test bodies. Answer every "which
 scenarios …?" question from the report JSON, not with grep: term refs go through handles such as
-`Pg.Guest.l`, so a text search misses some or counts them twice.
+`terms.guest`, so a text search misses some or counts them twice.
 
 Run the tests the way the project does, under Vitest or Playwright Test.
 

@@ -29,7 +29,7 @@ the plugin generates a typed module of term handles from it.
 // vitest.config.ts
 given({
   output: 'reports/given',
-  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/pg.generated.ts' },
+  glossary: { file: 'GLOSSARY.md', format: 'table', generate: 'tests/terms.generated.ts' },
 });
 ```
 
@@ -46,7 +46,7 @@ glossary: {
   definitionColumn: 'Meaning',
   kindColumn: 'Kind',
   avoidColumn: 'Avoid',
-  generate: 'tests/pg.generated.ts',
+  generate: 'tests/terms.generated.ts',
 }
 ```
 
@@ -63,16 +63,24 @@ has no kind.
 
 ### The generated module
 
-The module exports `Pg`, or the name the `handle` option gives, an object whose keys are the term
-names as written: `Pg.Guest`, `Pg['Cancellation Policy']`. A misspelled term is then a type error,
-and hovering a handle shows its definition.
+The module exports `terms`, or the name the `handle` option gives, an object with two handles for each
+term. A handle reads the way its key is written: for the term _Cancellation Policy_,
+`terms.cancellationPolicy` reads _cancellation policy_, and `terms.CancellationPolicy` reads
+_Cancellation Policy_. A misspelled term is a type error, and hovering a handle shows its definition.
 
 ```ts
-import { Pg } from './pg.generated.ts';
+import { terms } from './terms.generated.ts';
 
-When`${Pg.Guest} ${Pg.book.s} the ${Pg.Room.l}`;
+When`a ${terms.guest} ${terms.book.s} a ${terms.room}`;
 ```
 
+- The lowercase key is the usual one, since a step continues a sentence. Acronyms keep their case:
+  `terms.llmCall` reads _LLM call_.
+- The capitalized key reads as the glossary spells the term, with a capital first letter. Use it at
+  the start of a title or for a term that holds a proper name: `terms.MarkdownGlossary` reads
+  _Markdown glossary_.
+- A key joins the words of the term's name and leaves out everything else, so _S-form_ is
+  `terms.sForm`. Two terms that give the same key fail the run: rename one.
 - The plugin rewrites the module when Vitest starts and whenever the glossary changes. Never edit
   it: edit the glossary.
 - `npx given glossary` writes it without a test run, and `npx given glossary --check` fails when the
@@ -110,14 +118,15 @@ break. A bold span is a definition ref: bold another term's name or its S-form, 
 ## Term refs
 
 A term ref is a glossary term used in a step or a scenario title. Every handle has four forms; use
-the simplest one that fits the sentence:
+the simplest one that fits the sentence. With a generated module, that is the bare handle of the key
+that reads right, and `.l` is for a code glossary, whose handles read as declared:
 
-| Form      | In a step                        | In a title         | Renders                                                                                |
-| --------- | -------------------------------- | ------------------ | -------------------------------------------------------------------------------------- |
-| Bare      | `${Pg.Room}`                     | `{@Room}`          | the term as declared: _Room_                                                           |
-| Lowercase | `${Pg.Room.l}`                   | `{@Room.l}`        | _room_, the usual form mid-sentence; acronyms keep their case                          |
-| S-form    | `${Pg.Room.l.s}`, `${Pg.book.s}` | `{@Room.l.s}`      | _rooms_, _books_: adds -s, -es or -ies to the last word                                |
-| Called    | `#!ts ${Pg.person('people')}`    | `{@person:people}` | any other wording: an irregular form, or an instance like `#!ts Pg.Organizer('Carol')` |
+| Form | In a step | In a title | Renders |
+| --- | --- | --- | --- |
+| Bare | `${Room}`, `${terms.room}` | `{@Room}` | the term as declared, _Room_, or as the generated key is written, _room_ |
+| Lowercase | `${Room.l}` | `{@Room.l}` | _room_, the usual form mid-sentence; acronyms keep their case |
+| S-form | `${Room.l.s}`, `${terms.room.s}` | `{@Room.l.s}` | _rooms_: adds -s, -es or -ies to the last word |
+| Called | `#!ts ${terms.person('people')}` | `{@person:people}` | any other wording: an irregular form, or an instance like `#!ts terms.organizer('Carol')` |
 
 `.l` and `.s` chain, and apply to the called form too. The Glossary tab lists every called form of
 a term under _Other forms_.
