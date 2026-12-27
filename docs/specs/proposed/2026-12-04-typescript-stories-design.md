@@ -69,8 +69,7 @@ Open points a plan settles, each with the lead the first reading found:
   merges stories by ID, keeps identical copies as one, and refuses two stories with one ID declared
   at different places. Scenario metadata travels from worker to reporter as plain data, so a story
   in it is its data, not the object.
-- **Pins on chains and helpers.** ``When`…`.Then`…`.pin(p)`` pins the `then`. Whether
-  `When.helper` takes pins is open.
+- **Pins on helpers.** Whether `When.helper` takes pins is open.
 - **Grouping.** A step whose pins differ between the cases of a grouped `test.for` scenario fails
   the run, as pytest-given's grouping refuses varying `pins=`, `[]` and none counting as different.
 - **Where kinds are checked.** pytest-given checks a declared kind when `clause(…)` runs. A

@@ -128,12 +128,11 @@ describe('step lines', () => {
     expect(recorded.unread[0]).toContain('no tagged template at');
   });
 
-  test('When…Then records both steps', () => {
-    const recorded = record(() => {
-      When`a customer tries to buy`.Then`the machine reports it is sold out`;
+  test('a step line returns nothing, whatever its phase', () => {
+    const tags: ((text: string) => unknown)[] = [Given, When, Then];
+    record(() => {
+      for (const tag of tags) expect(tag('a step')).toBeUndefined();
     });
-    expect(recorded.steps.map((s) => s.phase)).toEqual(['when', 'then']);
-    expect(recorded.unread).toEqual([]);
   });
 
   test('warns once for a step outside any test', () => {
@@ -426,11 +425,12 @@ describe('a step mirror', () => {
     const euros = 1;
     record(() => {
       Given`a machine`;
-      When`I pay ${euros} €`.Then`it refuses`;
+      When`I pay ${euros} €`;
+      Then`it refuses`;
     });
     expect(titles).toEqual(['Given a machine', 'When I pay 1 €', 'Then it refuses']);
     const [first = 0] = lines;
-    expect(lines).toEqual([first, first + 1, first + 1]);
+    expect(lines).toEqual([first, first + 1, first + 2]);
     expect(first).toBeGreaterThan(0);
   });
 
@@ -473,7 +473,9 @@ describe('a step mirror', () => {
 
   test('a refused step line is not mirrored', () => {
     startTest({ testId: 'steps', name: 'steps', scenario: true, row: null });
-    expect(() => When`I pay`).toThrow('before the test body');
+    expect(() => {
+      When`I pay`;
+    }).toThrow('before the test body');
     expect(titles).toEqual([]);
   });
 });

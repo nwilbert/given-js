@@ -20,6 +20,5 @@ export {
   type TermHandle,
   type TermOptions,
   type TermRef,
-  type ThenChain,
 } from '@given-js/core';
 export { scenario, type ScenarioOptions } from './scenario.ts';

@@ -45,6 +45,9 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `` `A ${terms.guest} books` ``, and the tokens `{@Term}`, `{name:a|b}`, `{{` and `}}` are plain text:
   replace `{@Term}` with the handle, whose scenario's ID and slug then read as the title does, and
   reword a Vitest title that worded a Boolean.
+- **Breaking.** ``When`…`.Then`…`;`` is gone, and with it the type `ThenChain` and `StepTag`'s type
+  argument: write ``When`…`;`` and ``Then`…`;`` as two lines before the check, whose `then` the report
+  now shows when the check fails too.
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.

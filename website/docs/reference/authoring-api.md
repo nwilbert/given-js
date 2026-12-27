@@ -11,12 +11,9 @@ its `scenario()` also takes a `row`. See [Playwright](../playwright.md).
 ## `Given`, `When`, `Then`
 
 A step line: a tagged template (``#!ts Given`a printed receipt`;``) or a call with a plain string
-(`#!ts When('I buy a coffee')`). Each returns nothing a test reads, except `When`, whose result offers
-`.Then`. See [Scenarios & steps](../narration/scenarios.md) and
+(`#!ts When('I buy a coffee')`). Each returns nothing. See [Scenarios & steps](../narration/scenarios.md) and
 [Step text](../narration/step-text.md).
 
-- ``#!ts When`…`.Then`…`;`` records a sibling `then` once the `when` closes without an error. See
-  [Expected errors](../narration/scenarios.md#expected-errors).
 - `Given.helper(text, fn)`, `When.helper(text, fn)` and `Then.helper(text, fn)` return `fn`
   wrapped, so each call records a step; `{name}` in `text` names a parameter of `fn`. See
   [On helper functions](../narration/scenarios.md#on-helper-functions).
@@ -76,5 +73,5 @@ substitution, `.l` lowercases it, `.s` gives its S-form, and calling it with any
 
 ## Types
 
-`ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`, `CodeGlossary`,
+`ScenarioOptions`, `StepTag`, `TermHandle`, `TermRef`, `TermOptions`, `CodeGlossary`,
 `GlossarySection`, `Declare`, `Format`, `Formatted` and `Literal`.

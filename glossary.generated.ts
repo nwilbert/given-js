@@ -42,10 +42,6 @@ export const gj = {
   booleanPhrase: term('Boolean phrase', 'boolean phrase'),
   /** Either of the two texts that word a Boolean in a **step**, written as a conditional with two string literals in a **substitution**: `${served ? 'is served' : 'is refused'}`. A grouped step shows both phrases, and its **parameter table** keeps the Boolean. */
   BooleanPhrase: term('Boolean phrase'),
-  /** A `when` and its `then` written as one **step line**, ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps. */
-  whenThen: term('when_then'),
-  /** A `when` and its `then` written as one **step line**, ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps. */
-  WhenThen: term('when_then', 'When_then'),
   /** A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. */
   helper: term('Helper', 'helper'),
   /** A function wrapped by `Given.helper`, `When.helper` or `Then.helper`, which records a **step** each time it is called, its text filled in from the arguments. */

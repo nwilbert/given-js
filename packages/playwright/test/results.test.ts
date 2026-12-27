@@ -313,7 +313,8 @@ describe('refusals', () => {
   test("A scenario under Playwright's own `test` is refused", narrated(), () => {
     Given`a ${gj.scenario} whose test comes from \`@playwright/test\`, so no ${gj.automaticFixture} recorded it`;
     const unrecorded = (status: 'passed' | 'failed') => [fakeResult({ status }, null)];
-    When`it passes`.Then`the run is refused, naming the import it needs`;
+    When`it passes`;
+    Then`the run is refused, naming the import it needs`;
     expect(refusals({ title: 'Paying', results: unrecorded('passed') })).toEqual([
       expect.stringContaining('Import test from @given-js/playwright.'),
     ]);

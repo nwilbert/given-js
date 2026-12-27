@@ -32,7 +32,8 @@ test.describe('Coffee machine', () => {
 test('not a scenario', () => {});
 
 test('fails', scenario(), () => {
-  When`I pay`.Then`I get a coffee`;
+  When`I pay`;
+  Then`I get a coffee`;
   expect(1).toBe(2);
 });
 

@@ -93,7 +93,9 @@ a diff.
 
 - **Every step maps to code that matters.** `Given` arranges, `When` performs the one call under
   test, and `Then` asserts its result. Never write a placeholder step, a step line followed directly
-  by the next one. A step with no code is a lie in the report, so delete it.
+  by the next one. A step with no code is a lie in the report, so delete it. The one exception is a `When`
+  right before a `Then` whose check catches the call's error, as `toThrow` and `rejects` do (see
+  [Expected errors](#expected-errors)).
 - **Put the call under test after `When`, not inside the `Then`'s assertion.** Write
   ``When`I check out`; const total = cart.checkout();`` and then
   ``Then`the total is 12`; expect(total).toBe(12);``, not
@@ -158,10 +160,11 @@ a diff.
 
 ## Expected errors
 
-- **Narrate an expected error with ``When`…`.Then`…`;``.** It records a `when` around the call and
-  its check, and a sibling `then` once the `when` closes without an error:
+- **Narrate an expected error with a `When` and a `Then` on two lines, before the check.** `toThrow`, or
+  `rejects` for a promise, makes the call to catch its error, so the `When` has no code of its own:
   ```ts
-  When`a customer tries to buy a coffee`.Then`the machine reports it is sold out`;
+  When`a customer tries to buy a coffee`;
+  Then`the machine reports it is sold out`;
   expect(() => machine.buy()).toThrow('sold out');
   ```
   - **Write the `then` as a real outcome.** Name the error. When the `toThrow` argument pins a
@@ -175,7 +178,7 @@ a diff.
     can break unnoticed. An alternation (`toThrow(/odd|dangling|ends/)`) is only as strong as its
     weakest branch, so pin the detail that tells sibling refusals apart.
 - **When whether it throws is the outcome, catch the error after the `When`.** This covers a table
-  whose rows are partly refused (``When`…`.Then`…`;`` can't narrate a refusal per row) and a
+  whose rows are partly refused (`toThrow` can't narrate a refusal per row) and a
   scenario showing that a call returns normally. Assert the caught error like any other outcome:
   ```ts
   When`the ${terms.guest} books ${nights} nights`;
@@ -190,7 +193,7 @@ a diff.
   Then`a refusal names the minimum stay`;
   expect(refusal.includes('minimum stay')).toBe(!accepted);
   ```
-  Keep ``When`…`.Then`…`;`` for a scenario where every row is refused. "It returns normally" is
+  Keep `toThrow` for a scenario where every row is refused. "It returns normally" is
   usually the weak half of a rule: when the code does something instead, such as logging a warning
   or writing an empty output, assert that.
 

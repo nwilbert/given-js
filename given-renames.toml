@@ -157,7 +157,3 @@ new = "packages/vitest/test/shards.test.ts > sharded runs > Merged Vitest shards
 [[scenario]]
 old = "packages/core/test/command.test.ts > npx given report, citations and delta > The {@Given command.l} hands $command to pytest-given with every argument as written"
 new = "packages/core/test/command.test.ts > npx given report, citations and delta > The given command hands $command to pytest-given with every argument as written"
-
-[[scenario]]
-old = "packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a {@when_then}"
-new = "packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a when_then"

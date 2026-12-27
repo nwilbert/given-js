@@ -84,7 +84,8 @@ constant or helper the test uses may be elsewhere too, so read around before you
   produced. A "never called" claim needs a `vi.fn()` asserted with `not.toHaveBeenCalled()`, not a
   stub that throws, whose error the code may catch.
 - **Empty steps:** a step line followed directly by the next step line has no code: it is a lie in
-  the report.
+  the report. A `When` right before a `Then` whose check catches the call's error (`toThrow`,
+  `rejects`) is no finding. Before any other check, the call belongs after the `When`.
 - **Rows:** in a parameter table, every step, a `Given` too, must hold for every row: "the run fails,
   saying ${error}" over a row that passes is false for that row. A conditional claim ("a coffee is
   brewed when the machine has beans") still holds on a contrast row where its condition fails, such
@@ -92,7 +93,7 @@ constant or helper the test uses may be elsewhere too, so read around before you
 - **Strength:** an assertion must fail when its claim is false.
   `expect(total).toBeGreaterThan(0)` under "the total includes the late fee" passes without the fee
   too. Data that keeps two parts in separate fields can't show their order.
-- **Expected errors:** the `then` of ``When`…`.Then`…`;`` must not claim more than the `toThrow`
+- **Expected errors:** the `Then` of an expected error must not claim more than the `toThrow`
   argument checks. When it promises that the message names the offender, offers a hint or includes a
   file and line, the argument must fail without that detail: `toThrow('Gues')` matches the echoed bad
   input, not the did-you-mean suggestion. An alternation is only as strong as its weakest branch, so

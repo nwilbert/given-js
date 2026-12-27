@@ -269,8 +269,8 @@ describe('avoided words', () => {
       '|---|---|---|',
       '| Guest | A person booking. | Client, (legacy screens only) |',
     );
-    When`the ${gj.glossary} is read`
-      .Then`the run fails, naming the entry and its line, which holds no ${gj.avoidedWord}`;
+    When`the ${gj.glossary} is read`;
+    Then`the run fails, naming the entry and its line, which holds no ${gj.avoidedWord}`;
     expect(() =>
       readGlossary({ file: 'GLOSSARY.md', format: 'table', avoidColumn: 'Avoid' }, root),
     ).toThrow(

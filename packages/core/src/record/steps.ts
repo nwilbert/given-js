@@ -21,21 +21,15 @@ import { captureCallSite } from '../source/call-site.ts';
 import { spanRefusal, type TextPiece } from '../markdown/spans.ts';
 import { functionParams, readTemplate, type TemplateRead } from '../source/parse.ts';
 
-type Narrate = (strings: TemplateStringsArray | string, ...values: unknown[]) => void;
-
-export interface ThenChain {
-  Then: Narrate;
-}
-
-export interface StepTag<R> {
-  (strings: TemplateStringsArray, ...values: unknown[]): R;
-  (text: string): R;
+export interface StepTag {
+  (strings: TemplateStringsArray, ...values: unknown[]): void;
+  (text: string): void;
   helper<A extends unknown[], T>(text: string, fn: (...args: A) => T): (...args: A) => T;
 }
 
-export const Given: StepTag<void> = stepTag('given', false);
-export const When: StepTag<ThenChain> = stepTag('when', true);
-export const Then: StepTag<void> = stepTag('then', false);
+export const Given: StepTag = stepTag('given');
+export const When: StepTag = stepTag('when');
+export const Then: StepTag = stepTag('then');
 
 /**
  * Attaches to the open step: a string as text, a `Uint8Array`, `Buffer` or `ArrayBuffer` as the
@@ -83,49 +77,22 @@ function toJson(content: unknown): string {
   return json ?? 'null';
 }
 
-function stepTag(phase: Phase, chains: boolean) {
-  const tag = (strings: TemplateStringsArray | string, ...values: unknown[]) => {
+function stepTag(phase: Phase): StepTag {
+  const tag = (strings: TemplateStringsArray | string, ...values: unknown[]): void => {
     const recorder = stepTarget();
-    if (recorder) {
-      const opened = narration(strings, values, recorder, tag);
-      recordLine(phase, opened, strings, tag, (site) => {
-        recorder.openLine(phase, opened, site);
-      });
-    }
-    if (!chains) return undefined;
-    const then: Narrate = (s, ...v) => {
-      const r = stepTarget();
-      if (r) {
-        const chained = narration(s, v, r, then);
-        recordLine('then', chained, s, then, (site) => {
-          r.chainThen(chained, site);
-        });
-      }
-    };
-    return { Then: then };
+    if (!recorder) return;
+    const line = narration(strings, values, recorder, tag);
+    const keeps = keepsSites();
+    const mirror = stepMirror();
+    const site = keeps || mirror ? siteOf(strings, tag) : null;
+    // Kept for the lint alone: without it, a step records no site.
+    recorder.openLine(phase, line, keeps ? site : null);
+    mirror?.line(phase, stepTitle(phase, line), site);
   };
   return Object.assign(tag, {
     helper: <A extends unknown[], T>(text: string, fn: (...args: A) => T) =>
       helper(phase, text, fn),
-  }) as StepTag<never>;
-}
-
-/**
- * Hands `record` where the caller of the tag `below` wrote the line, while the lint keeps sites,
- * and shows the line in the mirror. Without the lint a step keeps none, so it records as it did.
- */
-function recordLine(
-  phase: Phase,
-  narration: CapturedNarration,
-  strings: TemplateStringsArray | string,
-  below: (...args: never[]) => unknown,
-  record: (site: CallSite | null) => void,
-): void {
-  const keeps = keepsSites();
-  const mirror = stepMirror();
-  const site = keeps || mirror ? siteOf(strings, below) : null;
-  record(keeps ? site : null);
-  mirror?.line(phase, stepTitle(phase, narration), site);
+  });
 }
 
 // A template's strings are one object for each place in the source, which never moves.

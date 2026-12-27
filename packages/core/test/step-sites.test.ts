@@ -32,14 +32,15 @@ describe('with the lint on', () => {
     const recorded = record(() => {
       Given`a machine with ${coins} coins`; // template line
       Given('a cup'); // plain line
-      When`I buy`.Then`it pours`; // chained line
+      When`I buy`; // when line
+      Then`it pours`; // then line
       shows(coins); // helper call
     });
     expect(lines(recorded.steps)).toEqual([
       lineOf('// template line'),
       lineOf('// plain line'),
-      lineOf('// chained line'),
-      lineOf('// chained line'),
+      lineOf('// when line'),
+      lineOf('// then line'),
       lineOf('// helper call'),
     ]);
     expect(posix(recorded.steps[0]?.site?.file ?? '')).toBe(posix(FILE));
@@ -61,7 +62,8 @@ describe('with the lint off', () => {
     const recorded = record(() => {
       Given`a machine`;
       Given('a cup');
-      When`I buy`.Then`it pours`;
+      When`I buy`;
+      Then`it pours`;
       insert(2);
     });
     const keys = (steps: CapturedStep[]): string[] =>

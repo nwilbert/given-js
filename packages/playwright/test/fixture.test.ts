@@ -207,14 +207,18 @@ describe('the test fixture', () => {
     );
   });
 
-  test('a failed test leaves out the result its step announced', async () => {
+  test('a failed test keeps the step it failed in', async () => {
     const info = testInfo(scenario());
     await recordTest(info, () => {
-      When`I pay`.Then`I get a coffee`;
+      When`I pay`;
+      Then`I get a coffee`;
       info.errors.push({ message: 'Error: refused' });
       return Promise.resolve();
     });
-    expect(texts(recordingOf(info))).toEqual([['when', 0]]);
+    expect(texts(recordingOf(info))).toEqual([
+      ['when', 0],
+      ['then', 0],
+    ]);
   });
 });
 

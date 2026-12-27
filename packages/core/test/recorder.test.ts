@@ -43,32 +43,6 @@ describe('step lines', () => {
       'then it is sold',
     ]);
   });
-
-  test('When…Then records the then after the when', () => {
-    start();
-    recorder().openLine('when', text('I try'));
-    recorder().chainThen(text('it refuses'));
-    expect(outline(finishCurrent()?.steps ?? [])).toEqual(['when I try', 'then it refuses']);
-  });
-
-  test('When…Then keeps only the when when an error escapes it', () => {
-    start();
-    recorder().openLine('when', text('I try'));
-    recorder().chainThen(text('it refuses'));
-    expect(outline(finishCurrent(true)?.steps ?? [])).toEqual(['when I try']);
-  });
-
-  test('When…Then followed by another line keeps both', () => {
-    start();
-    recorder().openLine('when', text('I try'));
-    recorder().chainThen(text('it refuses'));
-    recorder().openLine('then', text('nothing changed'));
-    expect(outline(finishCurrent(true)?.steps ?? [])).toEqual([
-      'when I try',
-      'then it refuses',
-      'then nothing changed',
-    ]);
-  });
 });
 
 describe('helpers', () => {
@@ -123,12 +97,11 @@ describe('helpers', () => {
     ).resolves.toBe(2);
   });
 
-  test('a helper whose promise rejects keeps only the when of a When…Then inside it', async () => {
+  test('a helper whose promise rejects keeps the steps it reached', async () => {
     start();
     await expect(
       recorder().runHelper('when', text('I try twice'), () => {
         recorder().openLine('when', text('I try'));
-        recorder().chainThen(text('it refuses'));
         return Promise.reject(new Error('jammed'));
       }),
     ).rejects.toThrow('jammed');
@@ -199,7 +172,7 @@ describe('the current test', () => {
   test('finishing a test that no longer holds the slot leaves it to the one that does', () => {
     startTest({ testId: 'plain1', name: 'plain1', scenario: false, row: null });
     startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });
-    expect(finishTest('plain1', false)).toBeNull();
+    expect(finishTest('plain1')).toBeNull();
     expect(currentRecorder()?.testId).toBe('plain2');
   });
 

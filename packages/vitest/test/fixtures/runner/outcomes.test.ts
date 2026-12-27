@@ -30,7 +30,8 @@ describe('a failing afterEach', () => {
 });
 
 test('fails in its body', scenario(), () => {
-  When`a customer tries to buy`.Then`the machine refuses`;
+  When`a customer tries to buy`;
+  Then`the machine refuses`;
   throw new Error('sold out');
 });
 

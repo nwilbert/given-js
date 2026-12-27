@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Given, scenario, When } from '@given-js/vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
 import { GroupingError } from '../src/grouping/errors.ts';
 import { buildReport } from '../src/report/build.ts';
@@ -68,8 +68,8 @@ describe('the rejected forms', () => {
       literal('it costs '),
       substitution(String(2 + i), 'order.total'),
     ]);
-    When`the ${gj.case.s} ${gj.group}`
-      .Then`the run fails, saying to bind it to a local and narrate that`;
+    When`the ${gj.case.s} ${gj.group}`;
+    Then`the run fails, saying to bind it to a local and narrate that`;
     expect(refusal(results)).toBe(
       `'order.total' in ${id} varies across cases — bind it to a local and narrate that: const value = order.total; When\`… \${value} …\`.${at}`,
     );

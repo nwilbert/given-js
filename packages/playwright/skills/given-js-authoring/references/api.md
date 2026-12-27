@@ -8,7 +8,7 @@
 
 | Export                  | Use                                                                                                                                                                                                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. ``When`…`.Then`…`;`` records a sibling `then` once the `when` closes without an error. `When.helper(text, fn)` wraps a helper as a step.                                             |
+| `Given`, `When`, `Then` | A step line: ``Given`a printed receipt`;``, or `When('plain text')`. `When.helper(text, fn)` wraps a helper as a step.                                                                                                                                    |
 | `scenario`              | `scenario({ tags, groupCases })` returns test options marking a test as a scenario. Spread to combine: `{ ...scenario(), timeout: 10_000 }`. Call it in each test's own options: one no test call takes, such as one bound to a variable, fails its file. |
 | `cases`                 | `cases(rows)` hands a `test.for`'s rows to its `scenario()` and returns them unchanged.                                                                                                                                                                   |
 | `named`                 | `named('case-id', row)` gives a row a custom case ID and returns the row.                                                                                                                                                                                 |
@@ -28,7 +28,7 @@ An image attached with `attach`:
   `npx given report … --embed-attachments` puts the images into the HTML instead. A committed report
   needs `**/*.attachments/** -text` in `.gitattributes`, or Git may break an SVG's hash.
 
-Types: `ScenarioOptions`, `StepTag`, `ThenChain`, `TermHandle`, `TermRef`, `TermOptions`,
+Types: `ScenarioOptions`, `StepTag`, `TermHandle`, `TermRef`, `TermOptions`,
 `CodeGlossary`, `GlossarySection`, `Declare`, `Format`, `Formatted`, `Literal`, `ImageType`.
 
 ## Under Playwright

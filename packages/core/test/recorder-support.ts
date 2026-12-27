@@ -20,7 +20,7 @@ export function record(body: () => void, row: Record<string, unknown> | null = n
 }
 
 /** Finishes whichever test holds the slot, if any. */
-export function finishCurrent(errored = false): CapturedCase | null {
+export function finishCurrent(): CapturedCase | null {
   const recorder = currentRecorder();
-  return recorder ? finishTest(recorder.testId, errored) : null;
+  return recorder ? finishTest(recorder.testId) : null;
 }

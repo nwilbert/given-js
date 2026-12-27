@@ -70,7 +70,7 @@ export async function recordTest(testInfo: RecordedTest, use: () => Promise<void
   // steps of hooks in Playwright's step tree, and refuses those that do not belong there.
   enterBody();
   await use();
-  const recorded = finishTest(testInfo.testId, testInfo.errors.length > 0);
+  const recorded = finishTest(testInfo.testId);
   if (!given) return;
   const recording: Recording = { file: testInfo.file, recorded, mirrored };
   // Not testInfo.attach(), which adds a step of its own to the tree.

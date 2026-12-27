@@ -80,7 +80,7 @@ test.for(cases([named('a-euro-short', { euros: 1, allowed: false }), { euros: 2,
   `named(…)`.
 - **A refusal is a row too.** When a table keeps accepted and refused inputs and they share the
   steps, catch the refusal after the `When`. A table of refusals alone narrates them with
-  ``When`…`.Then`…`;`` (see [Expected errors](scenarios.md#expected-errors)).
+  a `When` and a `Then` before the check (see [Expected errors](scenarios.md#expected-errors)).
 - **Outcomes are columns, and the `Then` asserts against them.** An outcome that varies gets a row
   key of its own, each row's expected value written out. A `Then` names it and holds for every row
   (`expect(result.clashes.includes(0)).toBe(clashes)` under

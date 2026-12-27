@@ -70,13 +70,13 @@ describe('the runner', () => {
     },
   );
 
-  test(`An error in the body drops the then of a ${gj.whenThen}`, scenario(), async () => {
-    Given`a ${gj.scenario} whose body throws after its ${gj.whenThen}`;
+  test('An error in the body keeps every step it reached', scenario(), async () => {
+    Given`a ${gj.scenario} whose body throws in its last ${gj.step}`;
     const name = 'fails in its body';
     When`the test runs`;
     const ran = outcome(await run(files), name);
-    Then`only its when is recorded`;
-    expect(ran.steps).toEqual(['when a customer tries to buy']);
+    Then`that ${gj.step} is recorded too`;
+    expect(ran.steps).toEqual(['when a customer tries to buy', 'then the machine refuses']);
     Then`the error counts as the body's`;
     expect(ran.result).toMatchObject({ errorsBeforeTeardown: 1 });
   });

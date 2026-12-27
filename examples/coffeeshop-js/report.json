@@ -1392,16 +1392,16 @@
       "pins": null
     },
     {
-      "id": "coffeeshop.test.js > An expected error, narrated as when + then (When…Then)",
+      "id": "coffeeshop.test.js > An expected error, narrated as when + then",
       "narration": {
-        "text": "An expected error, narrated as when + then (When…Then)",
+        "text": "An expected error, narrated as when + then",
         "parts": []
       },
       "suite": [
         "coffeeshop.test.js"
       ],
       "case_identity": null,
-      "slug": "coffeeshop/an-expected-error-narrated-as-when-then-when-then",
+      "slug": "coffeeshop/an-expected-error-narrated-as-when-then",
       "tags": [
         "checkout",
         "validation",
@@ -1547,7 +1547,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 259
+        "line": 260
       },
       "story_ids": [],
       "pins": null
@@ -1596,7 +1596,7 @@
         "frames": [
           {
             "path": "coffeeshop.test.js",
-            "line": 275,
+            "line": 276,
             "func": "",
             "code": "  expect(machine.coffees).toBe(20);",
             "is_internal": false
@@ -1609,7 +1609,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 273
+        "line": 274
       },
       "story_ids": [],
       "pins": null
@@ -1646,7 +1646,7 @@
       "reason": "demonstrates skipped status",
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 278
+        "line": 279
       },
       "story_ids": [],
       "pins": null
@@ -1707,7 +1707,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 289
+        "line": 290
       },
       "story_ids": [],
       "pins": null
@@ -1776,7 +1776,7 @@
       "reason": null,
       "source": {
         "relpath": "coffeeshop.test.js",
-        "line": 300
+        "line": 301
       },
       "story_ids": [],
       "pins": null

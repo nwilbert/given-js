@@ -16,7 +16,7 @@ function recorded(): CapturedCase | null {
   enterBody();
   Then`the cart`;
   attach('Cart', PNG);
-  return finishTest('test', false);
+  return finishTest('test');
 }
 
 test('an image that cannot be staged is carried by each test that shares it', () => {

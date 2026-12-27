@@ -435,12 +435,12 @@
 - **then** the test fails with the hook's error
 - **then** its record shows a body that started and threw nothing, so the failure is the teardown's
 
-## ✓ An error in the body drops the then of a «when_then»
-`packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a when_then`
+## ✓ An error in the body keeps every step it reached
+`packages/vitest/test/runner.test.ts > the runner > An error in the body keeps every step it reached`
 
-- **given** a «scenario» whose body throws after its «when_then»
+- **given** a «scenario» whose body throws in its last «step»
 - **when** the test runs
-- **then** only its when is recorded
+- **then** that «step» is recorded too
 - **then** the error counts as the body's
 
 ## ✓ A beforeAll at the top of a file leads its scenarios

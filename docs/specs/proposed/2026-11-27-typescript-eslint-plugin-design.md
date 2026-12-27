@@ -53,8 +53,11 @@ and ESLint often lints without types. Where the parser provides types, they add 
 ### A step's code
 
 A step's code is what the integration's step lines leave implicit: the statements after a step's
-line, up to the next step's line in the same block or the end of the block. For
-``When`…`.Then`…` ``, the statements are the code of both steps, and `empty-step` reports them once.
+line, up to the next step's line in the same block or the end of the block.
+
+**An expected error** has a `When` directly followed by a `Then`, whose code catches the call's error in
+a checking call: a `toThrow…` matcher over a function, or one behind `.rejects`. The statements are the
+code of both steps, so the `When` is not empty.
 
 The runtime draws the line elsewhere: a step stays open until the next step opens, so a step in an
 `if` keeps the statements after the `if`, and a step in a plain helper's body keeps the caller's
@@ -139,7 +142,7 @@ The second holds the rest:
 | Rule | .NET/JVM id | Severity | Reports |
 |---|---|---|---|
 | `@given-js/conditional-check` | `GIVEN103` | warn | A `Then` whose checks all sit under an `if`, a loop, a `switch`, a `catch`, an array's iteration callback, or a `&&`, `\|\|`, `??`, `?.` or `?:`. |
-| `@given-js/check-outside-then` | `GIVEN104` | warn | A check in a `Given`'s or `When`'s code, a ``When`…`.Then`…` `` step's code excepted. |
+| `@given-js/check-outside-then` | `GIVEN104` | warn | A check in a `Given`'s or `When`'s code, an expected error's `When` excepted. |
 | `@given-js/action-in-then` | `GIVEN105` | warn | No `When` performs an action, and a `Then` folds it into its check. |
 | `@given-js/phase-in-setup` | `GIVEN002` | error | A step where the runtime takes none of its phase, in a hook, a fixture or a cleanup. |
 | `@given-js/phase-nesting` | `GIVEN003` | error | A step of one phase in the function a `.helper` of another phase wraps. |
@@ -153,7 +156,7 @@ pytest-given's decisions carry over, in TypeScript's terms:
 - **`empty-step`**: an empty statement, a directive, an expression statement of a constant and a
   declaration of types only do nothing. An `attach` alone is code for a `Given`, which arranges what
   it attaches. A step line followed directly by the next one is empty, as the authoring skill says,
-  also where both are a `Given`. An empty `Then` has no check either, so `then-without-check` reports
+  also where both are a `Given`, unless the two are an expected error's. An empty `Then` has no check either, so `then-without-check` reports
   it too, as in pytest-given.
 
   A `Given` that names one of the test's row keys needs no code, since the row arranges the value:
@@ -172,10 +175,10 @@ pytest-given's decisions carry over, in TypeScript's terms:
   iteration method over an array literal with at least one element that is no spread. A `Then.helper`
   call counts as a check here, and the helper's own code is judged on its own.
 - **`action-in-then`**: a `When` acts when its code holds a call, a `new`, an `await` or an element
-  access, the counterpart of pytest-given's subscript. A ``When`…`.Then`…` `` acts always, and its
+  access, the counterpart of pytest-given's subscript. An expected error's `When` acts always, and its
   `Then` is left out of the scan, as a `when_then`'s is. A `Then` folds the action in when a call
   sits in a checking call's arguments, callbacks included: ``expect(() => machine.buy()).toThrow()``
-  under a `Then` belongs in a ``When`…`.Then`…` ``.
+  under a `Then` needs a `When` right before it.
 
 The others are Given.js's own, or follow its runtime:
 

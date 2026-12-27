@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Given, scenario, When } from '@given-js/vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
 import { gj } from '../../../glossary.generated.ts';
 import type { TitlePiece } from '../src/capture.ts';
 import { parseTitle, shownParts } from '../src/grouping/title.ts';
@@ -49,8 +49,8 @@ describe('a title with placeholders', () => {
   test('A title token that names no row key fails the run', scenario(), () => {
     Given`a ${gj.parameterizedScenario} whose only ${gj.rowKey} is euros`;
     const rowKeys = ['euros'];
-    When`its ${gj.scenarioTitle}, "Paying $cents", is read`
-      .Then`the run fails, naming the ${gj.titleToken} and the ${gj.rowKey.s} there are`;
+    When`its ${gj.scenarioTitle}, "Paying $cents", is read`;
+    Then`the run fails, naming the ${gj.titleToken} and the ${gj.rowKey.s} there are`;
     expect(() => placeheld('Paying $cents', rowKeys)).toThrow(
       '$cents in the title "Paying $cents" names no row key (euros).',
     );

@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-27T17:45:12.395Z",
+    "timestamp": "2026-12-27T17:46:22.371Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "cf0a14e3e7066199a03f930849d4343f2e5da694",
+    "commit_sha": "01e85d9a92aee27ce2ac9b609301b09c1ec60d32",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/given-glossary-reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 22,
+      "duration_ms": 17,
       "steps": [
         {
           "phase": "given",
@@ -242,7 +242,7 @@
       "slug": "command/given-glossary-refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -410,7 +410,7 @@
       "slug": "command/the-given-command-hands-command-to-pytest-given-with-every-argument-as-written",
       "tags": [],
       "status": "passed",
-      "duration_ms": 210,
+      "duration_ms": 216,
       "steps": [
         {
           "phase": "given",
@@ -536,7 +536,7 @@
       "slug": "glossary-generate/a-generated-term-handle-reads-as-its-key-is-written",
       "tags": [],
       "status": "passed",
-      "duration_ms": 17,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -672,7 +672,7 @@
       "slug": "glossary-read/a-markdown-glossary-reads-each-term-paragraph-as-a-term-of-its-section",
       "tags": [],
       "status": "passed",
-      "duration_ms": 7,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -904,7 +904,7 @@
       "slug": "glossary-term/a-term-handle-reads-its-term-lowercased-with-l-and-in-its-s-form-with-s",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1239,7 +1239,7 @@
       "slug": "grouping/the-cases-of-a-parameterized-scenario-group-into-one-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 50,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1433,7 +1433,7 @@
       "slug": "lint-config/a-lint-rule-s-configured-severity-overrides-its-default",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 6,
       "steps": [
         {
           "phase": "given",
@@ -1618,7 +1618,7 @@
       "slug": "lint-rules/a-passed-scenario-without-a-when-is-missing-a-phase",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1952,7 +1952,7 @@
       "slug": "lint-rules/a-bold-span-naming-no-term-is-an-unresolved-definition-ref",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -2183,7 +2183,7 @@
       "slug": "report-build/a-title-declared-twice-in-one-block-gets-2-with-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2290,7 +2290,7 @@
       "slug": "report-build/a-test-for-that-declines-the-group-reports-each-case-as-a-per-case-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -2662,7 +2662,7 @@
       "slug": "report-images/an-attached-image-lands-in-a-folder-beside-the-report-which-names-it-by-path-and-hash",
       "tags": [],
       "status": "passed",
-      "duration_ms": 27,
+      "duration_ms": 25,
       "steps": [
         {
           "phase": "given",
@@ -2779,7 +2779,7 @@
       "slug": "report-images/writing-a-report-again-removes-the-images-it-no-longer-names-and-no-other-file",
       "tags": [],
       "status": "passed",
-      "duration_ms": 125,
+      "duration_ms": 20,
       "steps": [
         {
           "phase": "given",
@@ -2964,7 +2964,7 @@
       "slug": "report-publish/an-unknown-format-in-given-formats-is-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 16,
+      "duration_ms": 18,
       "steps": [
         {
           "phase": "given",
@@ -3060,7 +3060,7 @@
       "slug": "report-publish/the-narration-lint-runs-on-the-report-it-is-published-with",
       "tags": [],
       "status": "passed",
-      "duration_ms": 15,
+      "duration_ms": 9,
       "steps": [
         {
           "phase": "given",
@@ -3167,7 +3167,7 @@
       "slug": "report-publish/given-lint-turns-the-narration-lint-on-or-off-for-one-run-over-the-option",
       "tags": [],
       "status": "passed",
-      "duration_ms": 29,
+      "duration_ms": 21,
       "steps": [
         {
           "phase": "given",
@@ -3355,7 +3355,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 14,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -3477,7 +3477,7 @@
       "slug": "report-terms/a-step-s-term-refs-resolve-against-the-glossary-which-the-report-carries",
       "tags": [],
       "status": "passed",
-      "duration_ms": 10,
+      "duration_ms": 25,
       "steps": [
         {
           "phase": "given",
@@ -3898,7 +3898,7 @@
       "slug": "command/given-glossary-writes-the-module-of-term-handles-a-playwright-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 28,
+      "duration_ms": 26,
       "steps": [
         {
           "phase": "given",
@@ -4228,7 +4228,7 @@
       "slug": "e2e/a-lint-finding-points-at-the-line-a-worker-recorded-its-step-at",
       "tags": [],
       "status": "passed",
-      "duration_ms": 610,
+      "duration_ms": 612,
       "steps": [
         {
           "phase": "given",
@@ -4345,7 +4345,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 640,
+      "duration_ms": 646,
       "steps": [
         {
           "phase": "given",
@@ -4455,7 +4455,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 871,
+      "duration_ms": 876,
       "steps": [
         {
           "phase": "given",
@@ -4588,7 +4588,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2318,
+      "duration_ms": 2311,
       "steps": [
         {
           "phase": "given",
@@ -4768,7 +4768,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1620,
+      "duration_ms": 1617,
       "steps": [
         {
           "phase": "given",
@@ -4853,7 +4853,7 @@
       "slug": "e2e/images-reach-the-report-of-merged-playwright-shards-as-they-reach-that-of-one-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2131,
+      "duration_ms": 2117,
       "steps": [
         {
           "phase": "given",
@@ -4979,7 +4979,7 @@
       "slug": "reporter/an-error-finding-fails-the-playwright-run-and-a-merge-by-throwing",
       "tags": [],
       "status": "passed",
-      "duration_ms": 40,
+      "duration_ms": 36,
       "steps": [
         {
           "phase": "given",
@@ -5274,7 +5274,7 @@
       "slug": "code-glossary/a-code-glossary-is-in-the-report-with-its-kinds-definitions-sections-and-sources",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1728,
+      "duration_ms": 1669,
       "steps": [
         {
           "phase": "given",
@@ -5417,7 +5417,7 @@
       "slug": "command/given-glossary-writes-the-module-of-term-handles-a-vitest-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 136,
+      "duration_ms": 174,
       "steps": [
         {
           "phase": "given",
@@ -5528,7 +5528,7 @@
       "slug": "images/attaching-bytes-that-are-no-image-fails-the-run-even-one-that-writes-no-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 346,
+      "duration_ms": 280,
       "steps": [
         {
           "phase": "given",
@@ -5631,7 +5631,7 @@
       "slug": "markdown-glossary/a-step-that-names-a-term-the-markdown-glossary-lacks-fails",
       "tags": [],
       "status": "passed",
-      "duration_ms": 994,
+      "duration_ms": 942,
       "steps": [
         {
           "phase": "given",
@@ -5744,7 +5744,7 @@
       "slug": "projects/a-vitest-project-without-the-plugin-runs-beside-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 789,
+      "duration_ms": 983,
       "steps": [
         {
           "phase": "given",
@@ -5858,7 +5858,7 @@
       "slug": "reporter/an-error-finding-fails-the-vitest-run-which-still-writes-its-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 22,
+      "duration_ms": 21,
       "steps": [
         {
           "phase": "given",
@@ -6110,7 +6110,7 @@
       "slug": "reporter/a-test-without-scenario-stays-out-of-the-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -6220,7 +6220,7 @@
       "slug": "reporter/the-report-orders-its-scenarios-by-test-file-whichever-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 323,
+      "duration_ms": 234,
       "steps": [
         {
           "phase": "given",
@@ -6312,7 +6312,7 @@
       "slug": "runner/the-runner-tells-a-failing-aftereach-after-a-passing-body-from-a-failing-body",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -6381,18 +6381,10 @@
       "pins": null
     },
     {
-      "id": "packages/vitest/test/runner.test.ts > the runner > An error in the body drops the then of a when_then",
+      "id": "packages/vitest/test/runner.test.ts > the runner > An error in the body keeps every step it reached",
       "narration": {
-        "text": "An error in the body drops the then of a when_then",
-        "parts": [
-          {
-            "value": "An error in the body drops the then of a "
-          },
-          {
-            "term_id": "when-then",
-            "display": "when_then"
-          }
-        ]
+        "text": "An error in the body keeps every step it reached",
+        "parts": []
       },
       "suite": [
         "packages",
@@ -6402,15 +6394,15 @@
         "the runner"
       ],
       "case_identity": null,
-      "slug": "runner/an-error-in-the-body-drops-the-then-of-a-when-then",
+      "slug": "runner/an-error-in-the-body-keeps-every-step-it-reached",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
           "narration": {
-            "text": "a scenario whose body throws after its when_then",
+            "text": "a scenario whose body throws in its last step",
             "parts": [
               {
                 "value": "a "
@@ -6420,11 +6412,11 @@
                 "display": "scenario"
               },
               {
-                "value": " whose body throws after its "
+                "value": " whose body throws in its last "
               },
               {
-                "term_id": "when-then",
-                "display": "when_then"
+                "term_id": "step",
+                "display": "step"
               }
             ]
           },
@@ -6447,8 +6439,19 @@
         {
           "phase": "then",
           "narration": {
-            "text": "only its when is recorded",
-            "parts": []
+            "text": "that step is recorded too",
+            "parts": [
+              {
+                "value": "that "
+              },
+              {
+                "term_id": "step",
+                "display": "step"
+              },
+              {
+                "value": " is recorded too"
+              }
+            ]
           },
           "children": [],
           "attachments": [],
@@ -6586,7 +6589,7 @@
       "slug": "runner/a-scenario-outside-a-test-s-options-fails-its-file",
       "tags": [],
       "status": "passed",
-      "duration_ms": 334,
+      "duration_ms": 401,
       "steps": [
         {
           "phase": "given",
@@ -6660,7 +6663,7 @@
       "slug": "shards/merged-vitest-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3273,
+      "duration_ms": 3148,
       "steps": [
         {
           "phase": "given",
@@ -7204,32 +7207,6 @@
         "avoid": []
       },
       {
-        "id": "when-then",
-        "kind": null,
-        "canonical": "when_then",
-        "definition": {
-          "text": "A `when` and its `then` written as one **step line**, ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps.",
-          "parts": [
-            {
-              "value": "A `when` and its `then` written as one "
-            },
-            {
-              "term_id": "step-line",
-              "display": "step line"
-            },
-            {
-              "value": ", ``When`…`.Then`…`;``: the `when` records around the call and its check, and the `then` as its sibling once the `when` closes without an error. Used mainly for an expected error, so the action and its outcome stay distinct steps."
-            }
-          ]
-        },
-        "source": {
-          "relpath": "GLOSSARY.md",
-          "line": 31
-        },
-        "section": "Test model",
-        "avoid": []
-      },
-      {
         "id": "helper",
         "kind": null,
         "canonical": "Helper",
@@ -7250,7 +7227,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 32
+          "line": 31
         },
         "section": "Test model",
         "avoid": []
@@ -7290,7 +7267,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 33
+          "line": 32
         },
         "section": "Test model",
         "avoid": []
@@ -7323,7 +7300,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 34
+          "line": 33
         },
         "section": "Test model",
         "avoid": []
@@ -7356,7 +7333,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 35
+          "line": 34
         },
         "section": "Test model",
         "avoid": []
@@ -7382,7 +7359,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 36
+          "line": 35
         },
         "section": "Test model",
         "avoid": []
@@ -7415,7 +7392,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 37
+          "line": 36
         },
         "section": "Test model",
         "avoid": []
@@ -7469,7 +7446,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 43
+          "line": 42
         },
         "section": "Parameterization",
         "avoid": []
@@ -7509,7 +7486,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 44
+          "line": 43
         },
         "section": "Parameterization",
         "avoid": []
@@ -7535,7 +7512,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 45
+          "line": 44
         },
         "section": "Parameterization",
         "avoid": []
@@ -7575,7 +7552,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 46
+          "line": 45
         },
         "section": "Parameterization",
         "avoid": []
@@ -7601,7 +7578,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 47
+          "line": 46
         },
         "section": "Parameterization",
         "avoid": []
@@ -7634,7 +7611,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 48
+          "line": 47
         },
         "section": "Parameterization",
         "avoid": []
@@ -7681,7 +7658,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 49
+          "line": 48
         },
         "section": "Parameterization",
         "avoid": []
@@ -7728,7 +7705,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 50
+          "line": 49
         },
         "section": "Parameterization",
         "avoid": []
@@ -7775,7 +7752,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 51
+          "line": 50
         },
         "section": "Parameterization",
         "avoid": []
@@ -7815,7 +7792,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 52
+          "line": 51
         },
         "section": "Parameterization",
         "avoid": []
@@ -7855,7 +7832,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 58
+          "line": 57
         },
         "section": "Recording",
         "avoid": []
@@ -7881,7 +7858,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 59
+          "line": 58
         },
         "section": "Recording",
         "avoid": []
@@ -7907,7 +7884,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 60
+          "line": 59
         },
         "section": "Recording",
         "avoid": []
@@ -7961,7 +7938,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 61
+          "line": 60
         },
         "section": "Recording",
         "avoid": []
@@ -8015,7 +7992,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 62
+          "line": 61
         },
         "section": "Recording",
         "avoid": []
@@ -8055,7 +8032,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 63
+          "line": 62
         },
         "section": "Recording",
         "avoid": []
@@ -8109,7 +8086,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 69
+          "line": 68
         },
         "section": "Packages",
         "avoid": []
@@ -8135,7 +8112,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 70
+          "line": 69
         },
         "section": "Packages",
         "avoid": []
@@ -8168,7 +8145,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 71
+          "line": 70
         },
         "section": "Packages",
         "avoid": []
@@ -8194,7 +8171,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 72
+          "line": 71
         },
         "section": "Packages",
         "avoid": []
@@ -8227,7 +8204,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 73
+          "line": 72
         },
         "section": "Packages",
         "avoid": []
@@ -8260,7 +8237,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 74
+          "line": 73
         },
         "section": "Packages",
         "avoid": []
@@ -8286,7 +8263,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 75
+          "line": 74
         },
         "section": "Packages",
         "avoid": []
@@ -8312,7 +8289,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 76
+          "line": 75
         },
         "section": "Packages",
         "avoid": []
@@ -8331,7 +8308,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 82
+          "line": 81
         },
         "section": "Report",
         "avoid": []
@@ -8357,7 +8334,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 83
+          "line": 82
         },
         "section": "Report",
         "avoid": []
@@ -8390,7 +8367,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 84
+          "line": 83
         },
         "section": "Report",
         "avoid": []
@@ -8416,7 +8393,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 85
+          "line": 84
         },
         "section": "Report",
         "avoid": []
@@ -8435,7 +8412,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 86
+          "line": 85
         },
         "section": "Report",
         "avoid": []
@@ -8461,7 +8438,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 92
+          "line": 91
         },
         "section": "Glossary",
         "avoid": []
@@ -8494,7 +8471,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 93
+          "line": 92
         },
         "section": "Glossary",
         "avoid": []
@@ -8527,7 +8504,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 94
+          "line": 93
         },
         "section": "Glossary",
         "avoid": []
@@ -8553,7 +8530,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 95
+          "line": 94
         },
         "section": "Glossary",
         "avoid": []
@@ -8593,7 +8570,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 96
+          "line": 95
         },
         "section": "Glossary",
         "avoid": []
@@ -8633,7 +8610,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 97
+          "line": 96
         },
         "section": "Glossary",
         "avoid": []
@@ -8659,7 +8636,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 98
+          "line": 97
         },
         "section": "Glossary",
         "avoid": []
@@ -8727,7 +8704,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 99
+          "line": 98
         },
         "section": "Glossary",
         "avoid": []
@@ -8760,7 +8737,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 100
+          "line": 99
         },
         "section": "Glossary",
         "avoid": []
@@ -8793,7 +8770,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 101
+          "line": 100
         },
         "section": "Glossary",
         "avoid": []
@@ -8840,7 +8817,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 102
+          "line": 101
         },
         "section": "Glossary",
         "avoid": []
@@ -8887,7 +8864,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 108
+          "line": 107
         },
         "section": "Narration lint",
         "avoid": []
@@ -8913,7 +8890,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 109
+          "line": 108
         },
         "section": "Narration lint",
         "avoid": []
@@ -8946,7 +8923,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 110
+          "line": 109
         },
         "section": "Narration lint",
         "avoid": []
@@ -8979,7 +8956,7 @@
         },
         "source": {
           "relpath": "GLOSSARY.md",
-          "line": 111
+          "line": 110
         },
         "section": "Narration lint",
         "avoid": []

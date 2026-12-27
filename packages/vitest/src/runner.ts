@@ -187,7 +187,7 @@ export default class GivenRunner extends Base {
     if (overlap) {
       // Its recording went with the overlap. Vitest fails a test with the error its hook throws.
       overlapped.delete(test);
-      finishTest(test.id, false);
+      finishTest(test.id);
       test.meta.givenResult = {
         ...emptyResult(test.meta.givenResult?.row ?? null),
         bodyStarted: true,
@@ -199,7 +199,7 @@ export default class GivenRunner extends Base {
     const errorsBeforeTeardown =
       (current?.errorsAtFinish ?? errorCount(test)) - (current?.errorsAtStart ?? 0);
     const bodyStarted = current?.bodyStarted ?? false;
-    const recorded = finishTest(test.id, bodyStarted && errorsBeforeTeardown > 0);
+    const recorded = finishTest(test.id);
     test.meta.givenResult = {
       recorded,
       bodyStarted,

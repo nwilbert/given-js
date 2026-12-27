@@ -113,8 +113,8 @@ describe('term refs in the report', () => {
     const configured = { ...context, glossary };
     Given`a ${gj.step} whose ${gj.termRef} names Customer`;
     const results = [plainScenario([termPart('Customer')], 'Plain')];
-    When`the ${gj.report} is built`
-      .Then`the run fails, saying the ${gj.glossary} does not have Customer`;
+    When`the ${gj.report} is built`;
+    Then`the run fails, saying the ${gj.glossary} does not have Customer`;
     const build = () => buildReport(results, configured);
     expect(build).toThrow(GivenError);
     expect(build).toThrow("names the term 'Customer', which the glossary does not have");

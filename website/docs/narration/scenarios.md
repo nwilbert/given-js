@@ -115,20 +115,18 @@ to the function.
 
 ## Expected errors
 
-Sometimes one call is both the action and the thing you check, most often when you expect an error.
-``#!ts When`…`.Then`…`;`` records a `when` around the call and its check, and a sibling `then` once the
-`when` closes without an error:
+To check an error, `toThrow` or `rejects` makes the call itself. Write the `When` and the `Then` one
+after the other, before that check:
 
 ```ts
 test('Sold out is rejected', scenario(), () => {
   Given`a machine that has sold its last coffee`;
   machine.coffees = 0;
-  When`a customer tries to buy a coffee`.Then`the machine reports it is sold out`;
+  When`a customer tries to buy a coffee`;
+  Then`the machine reports it is sold out`;
   expect(() => machine.buy()).toThrow('sold out');
 });
 ```
-
-If the `when` ends with an error, only the `when` is recorded, and the test fails as usual.
 
 ## Errors
 

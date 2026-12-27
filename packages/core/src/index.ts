@@ -1,6 +1,6 @@
 // The authoring API, which each adapter re-exports: a suite reaches Core only through its adapter.
 // What the adapters themselves use is the `@given-js/core/adapter` entry point (adapter.ts).
-export { attach, Given, Then, When, type StepTag, type ThenChain } from './record/steps.ts';
+export { attach, Given, Then, When, type StepTag } from './record/steps.ts';
 export type { ImageType } from './schema.ts';
 export { cases } from './record/cases.ts';
 export { named } from './record/case-row.ts';

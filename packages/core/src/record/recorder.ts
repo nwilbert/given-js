@@ -49,16 +49,9 @@ export class Recorder {
 
   openLine(phase: Phase, narration: CapturedNarration, site: CallSite | null = null): void {
     const frame = this.frameFor(phase, narration);
-    close(frame, false);
     const step = newStep(phase, narration, site);
     frame.list.push(step);
-    frame.open = { step, pendingThen: null };
-  }
-
-  /** The `.Then` of a `When` line: a `then` follows the `when` once it closes without an error. */
-  chainThen(narration: CapturedNarration, site: CallSite | null = null): void {
-    const open = this.frame().open;
-    if (open?.step.phase === 'when') open.pendingThen = newStep('then', narration, site);
+    frame.open = step;
   }
 
   runHelper<R>(
@@ -69,39 +62,19 @@ export class Recorder {
   ): R {
     const frame = this.frameFor(phase, narration);
     const step = newStep(phase, narration, site);
-    if (frame.open?.step.phase === phase) frame.open.step.children.push(step);
+    if (frame.open?.phase === phase) frame.open.children.push(step);
     else {
-      close(frame, false);
+      frame.open = null;
       frame.list.push(step);
     }
     const inner: Frame = { list: step.children, open: null, owner: step };
-    let result: R;
-    try {
-      result = helperFrames.run({ recorder: this, frame: inner }, fn);
-    } catch (error) {
-      close(inner, true);
-      throw error;
-    }
-    if (isPromiseLike(result)) {
-      return result.then(
-        (value) => {
-          close(inner, false);
-          return value;
-        },
-        (error: unknown) => {
-          close(inner, true);
-          throw error;
-        },
-      ) as R;
-    }
-    close(inner, false);
-    return result;
+    return helperFrames.run({ recorder: this, frame: inner }, fn);
   }
 
   attach(attachment: CapturedAttachment): void {
     if (this.stage === 'teardown') throw this.tooLate('attach()', 'Attach in the test body.');
     const frame = this.frame();
-    const target = frame.open?.step ?? frame.owner;
+    const target = frame.open ?? frame.owner;
     if (!target)
       throw new GivenError(
         'attach() needs an open step: call it after a Given, When or Then line.',
@@ -113,8 +86,7 @@ export class Recorder {
     if (!this.unreadSites.includes(reason)) this.unreadSites.push(reason);
   }
 
-  finish(errored: boolean): CapturedCase | null {
-    close(this.root, errored);
+  finish(): CapturedCase | null {
     if (!this.scenario) return null;
     const leads = [...this.leads, { steps: this.root.list, unread: this.unreadSites }];
     return {
@@ -178,14 +150,9 @@ type Stage = 'setup' | 'body' | 'teardown';
  */
 type Kind = 'test' | 'block' | 'dropped';
 
-interface OpenStep {
-  step: CapturedStep;
-  pendingThen: CapturedStep | null;
-}
-
 interface Frame {
   list: CapturedStep[];
-  open: OpenStep | null;
+  open: CapturedStep | null;
   owner: CapturedStep | null;
 }
 
@@ -196,25 +163,8 @@ const helperFrames = new AsyncLocalStorage<{ recorder: Recorder; frame: Frame }>
 const TEARDOWN =
   "in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown";
 
-/** Closes the frame's open step; a pending `.Then` is recorded unless an error escaped. */
-function close(frame: Frame, errored: boolean): void {
-  const open = frame.open;
-  frame.open = null;
-  if (!open?.pendingThen || errored) return;
-  const index = frame.list.indexOf(open.step);
-  frame.list.splice(index + 1, 0, open.pendingThen);
-}
-
 function newStep(phase: Phase, narration: CapturedNarration, site: CallSite | null): CapturedStep {
   const step: CapturedStep = { phase, narration, children: [], attachments: [] };
   if (site) step.site = site;
   return step;
-}
-
-export function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
-  return (
-    (typeof value === 'object' || typeof value === 'function') &&
-    value !== null &&
-    typeof (value as { then?: unknown }).then === 'function'
-  );
 }

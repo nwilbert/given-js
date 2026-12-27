@@ -6,7 +6,6 @@ import { GivenError, invariant } from '../errors.ts';
 import { hashOf, type Image } from '../images.ts';
 import { allSteps, type ImageType } from '../schema.ts';
 import { shared } from '../shared.ts';
-import { isPromiseLike } from './recorder.ts';
 
 /** The image `content` is, or null for text and JSON. Refuses what is neither. */
 export function readImage(
@@ -106,4 +105,12 @@ const BLOBS = new Set(['[object Blob]', '[object File]']);
 /** Each image by the attachment that names it: null once released. */
 function held(): WeakMap<CapturedAttachment, Image | null> {
   return shared('given-js.images', () => new WeakMap());
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === 'object' || typeof value === 'function') &&
+    value !== null &&
+    typeof (value as { then?: unknown }).then === 'function'
+  );
 }

@@ -210,7 +210,8 @@ test(
     cancelBeforeArrival(laterStay);
     Then`the later booking is cancelled`;
     expect(laterStay.status).toBe('cancelled');
-    When`she tries to cancel the stay she has checked in to`.Then`the cancellation is refused`;
+    When`she tries to cancel the stay she has checked in to`;
+    Then`the cancellation is refused`;
     expect(() => {
       cancelBeforeArrival(currentStay);
     }).toThrow('after arrival');

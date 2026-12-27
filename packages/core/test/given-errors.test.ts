@@ -42,7 +42,11 @@ function start(name = 'a test'): void {
 describe('every mistake Given.js refuses is a GivenError', () => {
   test('a step of the wrong stage, or after the body', () => {
     start();
-    expect(refusal(() => When`too early`)).toContain('before the test body');
+    expect(
+      refusal(() => {
+        When`too early`;
+      }),
+    ).toContain('before the test body');
     enterBody();
     enterTeardown();
     expect(

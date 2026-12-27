@@ -292,12 +292,13 @@ function buyCoffee(m: Machine): void {
 }
 
 test(
-  'An expected error, narrated as when + then (When…Then)',
+  'An expected error, narrated as when + then',
   scenario({ tags: ['checkout', 'validation', 'ticket/CS-42'] }),
   () => {
     Given`a machine that has sold its last coffee`;
     machine.coffees = 0;
-    When`a customer tries to buy a coffee`.Then`the machine reports it is sold out`;
+    When`a customer tries to buy a coffee`;
+    Then`the machine reports it is sold out`;
     expect(() => {
       buyCoffee(machine);
     }).toThrow('sold out');

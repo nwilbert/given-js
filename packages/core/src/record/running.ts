@@ -27,7 +27,7 @@ export function startTest(identity: TestIdentity): void {
       `test "${identity.name}" started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
     );
   }
-  const leads = s.blocks.flatMap((block) => block.recorder?.finish(false) ?? []);
+  const leads = s.blocks.flatMap((block) => block.recorder?.finish() ?? []);
   s.recorder = new Recorder(identity, 'test', leads);
 }
 
@@ -130,14 +130,14 @@ export function enterTeardown(): void {
 
 /**
  * Ends the test, if it still holds the slot: a test without scenario that a later one overlapped
- * has left it to that one. `errored`: an error escaped the test after its body started.
+ * has left it to that one.
  */
-export function finishTest(testId: string, errored: boolean): CapturedCase | null {
+export function finishTest(testId: string): CapturedCase | null {
   const s = slot();
   const recorder = s.recorder;
   if (recorder?.testId !== testId) return null;
   s.recorder = null;
-  return recorder.finish(errored);
+  return recorder.finish();
 }
 
 export function currentRecorder(): Recorder | null {
