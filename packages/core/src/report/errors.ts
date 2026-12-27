@@ -53,7 +53,7 @@ function frames(error: RunnerError, context: ErrorContext): TracebackFrame[] {
       path,
       line: frame.line,
       func: frame.func,
-      code: readable ? sourceLine(frame.file, frame.line, context.sources) : '',
+      code: readable && isSource(frame.file, context) ? sourceLine(frame, context.sources) : '',
       is_internal: internal,
     };
   });
@@ -79,7 +79,20 @@ function located(
   return { path: inside(context.root, file) ?? path, internal, readable: true };
 }
 
-function sourceLine(file: string, line: number, sources: ErrorContext['sources']): string {
+/**
+ * Whether a frame's file may be quoted. A merged blob's stack can name any file of the machine, and
+ * a report may be published: outside the project, only a module is one.
+ */
+function isSource(file: string, context: ErrorContext): boolean {
+  return MODULE.test(file) || inside(context.root, file) !== null;
+}
+
+const MODULE = /\.[cm]?[jt]sx?$/i;
+
+function sourceLine(
+  { file, line }: RunnerError['frames'][number],
+  sources: ErrorContext['sources'],
+): string {
   let lines = sources.get(file);
   if (lines === undefined) {
     try {

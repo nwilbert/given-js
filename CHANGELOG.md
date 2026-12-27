@@ -38,6 +38,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   old path.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.
+- A failure's stack frame in a file outside the project shows its source line only for a JavaScript or
+  TypeScript file.
 
 ### Fixed
 

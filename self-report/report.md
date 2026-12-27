@@ -162,6 +162,14 @@
 - **then** the when «step» holds the «attachment», as JSON
 - **then** the then «step» shows 2 as a value of its own, between its texts
 
+## ✓ A failure shows the source of modules outside the project, and of no other file there
+`packages/core/test/report-build.test.ts > A failure shows the source of modules outside the project, and of no other file there`
+
+- **given** a failure whose stack names a module and a credentials file, both outside the project
+- **when** the «reporter» builds the failure's frames
+- **then** the module's frame has its source line
+- **then** the credentials file's frame has its path and no source
+
 ## ✓ An attached image lands in a folder beside the report, which names it by path and hash
 `packages/core/test/report-images.test.ts > An attached image lands in a folder beside the report, which names it by path and hash`
 

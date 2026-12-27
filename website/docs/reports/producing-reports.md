@@ -114,5 +114,6 @@ the report by it.
 ## Failures and secrets
 
 A report holds each failure as the run reported it: the error message, the diff, and the source
-line of every stack frame, a frame outside the project under its absolute path. Mind that before
-publishing a report a CI run wrote: a secret in an assertion's message ends up in it.
+line of every stack frame, a frame outside the project under its absolute path. Outside the project,
+only JavaScript and TypeScript files show their source line. Mind that before publishing a report a
+CI run wrote: a secret in an assertion's message ends up in it.

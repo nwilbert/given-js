@@ -2,7 +2,7 @@
   "$schema": "https://nwilbert.github.io/pytest-given/latest/schemas/report-v1.schema.json",
   "metadata": {
     "project": "given-js",
-    "timestamp": "2026-12-26T21:11:09.925Z",
+    "timestamp": "2026-12-27T07:57:50.781Z",
     "tools": [
       {
         "role": "language",
@@ -25,7 +25,7 @@
         "version": "0.1.0"
       }
     ],
-    "commit_sha": "a53d52a294029a530bea06377f11ebdba025da67",
+    "commit_sha": "67d8633cc18bbc01452dd18b86a4ee4684ba35a7",
     "title": "Given.js Self-Report",
     "report_url": null,
     "kind": "report",
@@ -49,7 +49,7 @@
       "slug": "command/given-glossary-reads-a-playwright-config-through-the-playwright-adapter-the-project-installs",
       "tags": [],
       "status": "passed",
-      "duration_ms": 12,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -142,7 +142,7 @@
       "slug": "command/given-glossary-passes-over-a-config-that-uses-no-given-js-beside-one-that-does",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -242,7 +242,7 @@
       "slug": "command/given-glossary-refuses-a-runner-s-option-where-it-reads-no-config-of-that-runner",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 14,
       "steps": [
         {
           "phase": "given",
@@ -410,7 +410,7 @@
       "slug": "command/the-given-command-l-hands-command-to-pytest-given-with-every-argument-as-written",
       "tags": [],
       "status": "passed",
-      "duration_ms": 214,
+      "duration_ms": 218,
       "steps": [
         {
           "phase": "given",
@@ -536,7 +536,7 @@
       "slug": "glossary-read/a-markdown-glossary-reads-each-term-paragraph-as-a-term-of-its-section",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3,
+      "duration_ms": 7,
       "steps": [
         {
           "phase": "given",
@@ -1103,7 +1103,7 @@
       "slug": "grouping/the-cases-of-a-parameterized-scenario-group-into-one-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 8,
+      "duration_ms": 5,
       "steps": [
         {
           "phase": "given",
@@ -1297,7 +1297,7 @@
       "slug": "lint-config/a-lint-rule-s-configured-severity-overrides-its-default",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -1389,7 +1389,7 @@
       "slug": "lint-config/an-ignore-entry-that-suppresses-nothing-is-a-stale-ignore-error",
       "tags": [],
       "status": "passed",
-      "duration_ms": 4,
+      "duration_ms": 2,
       "steps": [
         {
           "phase": "given",
@@ -1482,7 +1482,7 @@
       "slug": "lint-rules/a-passed-scenario-without-a-when-is-missing-a-phase",
       "tags": [],
       "status": "passed",
-      "duration_ms": 5,
+      "duration_ms": 9,
       "steps": [
         {
           "phase": "given",
@@ -1589,7 +1589,7 @@
       "slug": "lint-rules/a-tag-that-derives-a-term-id-shadows-the-term",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1,
+      "duration_ms": 16,
       "steps": [
         {
           "phase": "given",
@@ -1699,7 +1699,7 @@
       "slug": "lint-rules/a-term-no-title-and-no-step-refers-to-is-dead",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -1816,7 +1816,7 @@
       "slug": "lint-rules/a-bold-span-naming-no-term-is-an-unresolved-definition-ref",
       "tags": [],
       "status": "passed",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "phase": "given",
@@ -1933,7 +1933,7 @@
       "slug": "lint-rules/step-text-that-uses-an-avoided-word-is-reported-at-the-step-s-line",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -2132,7 +2132,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-build.test.ts",
-        "line": 146
+        "line": 148
       },
       "story_ids": [],
       "pins": null
@@ -2154,7 +2154,7 @@
       "slug": "report-build/a-test-for-that-declines-the-group-reports-each-case-as-a-per-case-scenario",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -2275,7 +2275,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-build.test.ts",
-        "line": 166
+        "line": 168
       },
       "story_ids": [],
       "pins": null
@@ -2421,7 +2421,91 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-build.test.ts",
-        "line": 210
+        "line": 212
+      },
+      "story_ids": [],
+      "pins": null
+    },
+    {
+      "id": "packages/core/test/report-build.test.ts > A failure shows the source of modules outside the project, and of no other file there",
+      "narration": {
+        "text": "A failure shows the source of modules outside the project, and of no other file there",
+        "parts": []
+      },
+      "suite": [
+        "packages",
+        "core",
+        "test",
+        "report-build.test.ts"
+      ],
+      "case_identity": null,
+      "slug": "report-build/a-failure-shows-the-source-of-modules-outside-the-project-and-of-no-other-file-there",
+      "tags": [],
+      "status": "passed",
+      "duration_ms": 2,
+      "steps": [
+        {
+          "phase": "given",
+          "narration": {
+            "text": "a failure whose stack names a module and a credentials file, both outside the project",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "when",
+          "narration": {
+            "text": "the reporter builds the failure's frames",
+            "parts": [
+              {
+                "value": "the "
+              },
+              {
+                "term_id": "reporter",
+                "display": "reporter"
+              },
+              {
+                "value": " builds the failure's frames"
+              }
+            ]
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the module's frame has its source line",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        },
+        {
+          "phase": "then",
+          "narration": {
+            "text": "the credentials file's frame has its path and no source",
+            "parts": []
+          },
+          "children": [],
+          "attachments": [],
+          "pins": null,
+          "fixture_name": null
+        }
+      ],
+      "parameters": null,
+      "error": null,
+      "reason": null,
+      "source": {
+        "relpath": "packages/core/test/report-build.test.ts",
+        "line": 265
       },
       "story_ids": [],
       "pins": null
@@ -2442,7 +2526,7 @@
       "slug": "report-images/an-attached-image-lands-in-a-folder-beside-the-report-which-names-it-by-path-and-hash",
       "tags": [],
       "status": "passed",
-      "duration_ms": 42,
+      "duration_ms": 53,
       "steps": [
         {
           "phase": "given",
@@ -2538,7 +2622,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-images.test.ts",
-        "line": 57
+        "line": 58
       },
       "story_ids": [],
       "pins": null
@@ -2559,7 +2643,7 @@
       "slug": "report-images/writing-a-report-again-removes-the-images-it-no-longer-names-and-no-other-file",
       "tags": [],
       "status": "passed",
-      "duration_ms": 39,
+      "duration_ms": 38,
       "steps": [
         {
           "phase": "given",
@@ -2619,7 +2703,7 @@
       "reason": null,
       "source": {
         "relpath": "packages/core/test/report-images.test.ts",
-        "line": 82
+        "line": 83
       },
       "story_ids": [],
       "pins": null
@@ -2641,7 +2725,7 @@
       "slug": "report-metadata/given-output-moves-the-report-of-one-run-away-from-the-configured-output",
       "tags": [],
       "status": "passed",
-      "duration_ms": 6,
+      "duration_ms": 3,
       "steps": [
         {
           "phase": "given",
@@ -2744,7 +2828,7 @@
       "slug": "report-publish/an-unknown-format-in-given-formats-is-a-warning",
       "tags": [],
       "status": "passed",
-      "duration_ms": 17,
+      "duration_ms": 15,
       "steps": [
         {
           "phase": "given",
@@ -2840,7 +2924,7 @@
       "slug": "report-publish/the-narration-lint-runs-on-the-report-it-is-published-with",
       "tags": [],
       "status": "passed",
-      "duration_ms": 15,
+      "duration_ms": 20,
       "steps": [
         {
           "phase": "given",
@@ -2947,7 +3031,7 @@
       "slug": "report-publish/given-lint-turns-the-narration-lint-on-or-off-for-one-run-over-the-option",
       "tags": [],
       "status": "passed",
-      "duration_ms": 37,
+      "duration_ms": 45,
       "steps": [
         {
           "phase": "given",
@@ -3135,7 +3219,7 @@
       "slug": "report-slugs/colliding-names-take-their-tails-then-their-parents",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2,
+      "duration_ms": 4,
       "steps": [
         {
           "phase": "given",
@@ -3257,7 +3341,7 @@
       "slug": "report-terms/a-step-s-term-refs-resolve-against-the-glossary-which-the-report-carries",
       "tags": [],
       "status": "passed",
-      "duration_ms": 7,
+      "duration_ms": 13,
       "steps": [
         {
           "phase": "given",
@@ -3561,7 +3645,7 @@
       "slug": "command/given-glossary-writes-the-module-of-term-handles-a-playwright-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 34,
+      "duration_ms": 26,
       "steps": [
         {
           "phase": "given",
@@ -3891,7 +3975,7 @@
       "slug": "e2e/a-lint-finding-points-at-the-line-a-worker-recorded-its-step-at",
       "tags": [],
       "status": "passed",
-      "duration_ms": 588,
+      "duration_ms": 610,
       "steps": [
         {
           "phase": "given",
@@ -4008,7 +4092,7 @@
       "slug": "e2e/the-tests-a-loop-declares-are-one-scenario-with-a-parameter-table",
       "tags": [],
       "status": "passed",
-      "duration_ms": 640,
+      "duration_ms": 645,
       "steps": [
         {
           "phase": "given",
@@ -4118,7 +4202,7 @@
       "slug": "e2e/a-scenario-that-ran-in-several-projects-takes-the-project-as-its-first-parameter",
       "tags": [],
       "status": "passed",
-      "duration_ms": 858,
+      "duration_ms": 867,
       "steps": [
         {
           "phase": "given",
@@ -4251,7 +4335,7 @@
       "slug": "e2e/a-worker-fixture-s-step-is-first-in-every-scenario-that-uses-it-however-the-workers-share-them",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2280,
+      "duration_ms": 2306,
       "steps": [
         {
           "phase": "given",
@@ -4431,7 +4515,7 @@
       "slug": "e2e/merged-playwright-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1606,
+      "duration_ms": 1613,
       "steps": [
         {
           "phase": "given",
@@ -4516,7 +4600,7 @@
       "slug": "e2e/images-reach-the-report-of-merged-playwright-shards-as-they-reach-that-of-one-run",
       "tags": [],
       "status": "passed",
-      "duration_ms": 2124,
+      "duration_ms": 2174,
       "steps": [
         {
           "phase": "given",
@@ -4642,7 +4726,7 @@
       "slug": "reporter/an-error-finding-fails-the-playwright-run-and-a-merge-by-throwing",
       "tags": [],
       "status": "passed",
-      "duration_ms": 64,
+      "duration_ms": 52,
       "steps": [
         {
           "phase": "given",
@@ -4937,7 +5021,7 @@
       "slug": "code-glossary/a-code-glossary-is-in-the-report-with-its-kinds-definitions-sections-and-sources",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1753,
+      "duration_ms": 1683,
       "steps": [
         {
           "phase": "given",
@@ -5080,7 +5164,7 @@
       "slug": "command/given-glossary-writes-the-module-of-term-handles-a-vitest-config-generates",
       "tags": [],
       "status": "passed",
-      "duration_ms": 233,
+      "duration_ms": 225,
       "steps": [
         {
           "phase": "given",
@@ -5191,7 +5275,7 @@
       "slug": "images/attaching-bytes-that-are-no-image-fails-the-run-even-one-that-writes-no-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 367,
+      "duration_ms": 357,
       "steps": [
         {
           "phase": "given",
@@ -5294,7 +5378,7 @@
       "slug": "markdown-glossary/a-step-that-names-a-term-the-markdown-glossary-lacks-fails",
       "tags": [],
       "status": "passed",
-      "duration_ms": 1049,
+      "duration_ms": 993,
       "steps": [
         {
           "phase": "given",
@@ -5407,7 +5491,7 @@
       "slug": "projects/a-vitest-project-without-the-plugin-runs-beside-one-with-it-which-alone-records",
       "tags": [],
       "status": "passed",
-      "duration_ms": 853,
+      "duration_ms": 993,
       "steps": [
         {
           "phase": "given",
@@ -5521,7 +5605,7 @@
       "slug": "reporter/an-error-finding-fails-the-vitest-run-which-still-writes-its-report",
       "tags": [],
       "status": "passed",
-      "duration_ms": 27,
+      "duration_ms": 31,
       "steps": [
         {
           "phase": "given",
@@ -5883,7 +5967,7 @@
       "slug": "reporter/the-report-orders-its-scenarios-by-test-file-whichever-finished-first",
       "tags": [],
       "status": "passed",
-      "duration_ms": 262,
+      "duration_ms": 247,
       "steps": [
         {
           "phase": "given",
@@ -6249,7 +6333,7 @@
       "slug": "runner/a-scenario-outside-a-test-s-options-fails-its-file",
       "tags": [],
       "status": "passed",
-      "duration_ms": 296,
+      "duration_ms": 426,
       "steps": [
         {
           "phase": "given",
@@ -6323,7 +6407,7 @@
       "slug": "shards/merged-vitest-shards-write-the-report-an-unsharded-run-writes",
       "tags": [],
       "status": "passed",
-      "duration_ms": 3044,
+      "duration_ms": 3058,
       "steps": [
         {
           "phase": "given",

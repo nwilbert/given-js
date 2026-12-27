@@ -1,4 +1,6 @@
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { Given, scenario, Then, When } from '@given-js/vitest';
 import { Gj } from '../../../glossary.generated.ts';
@@ -241,7 +243,56 @@ describe('buildReport', () => {
   });
 });
 
+/** The frames of a failure in `files`, the innermost last, as a report of `project` shows them. */
+function framesOf(project: string, ...files: string[]) {
+  const frames = files.map((file) => ({ file, line: 1, column: 1, func: 'brew' })).reverse();
+  const error: RunnerError = { name: 'Error', message: 'x', diff: null, frames, cause: null };
+  return toErrorInfo(error, [], { root: project, internalPaths: [], sources: new Map() }).frames;
+}
+
+/** A project with a file of each name beside it, whose one line is `source`. */
+function besideProject(source: string, ...names: string[]) {
+  const parent = mkdtempSync(join(tmpdir(), 'given-frames-'));
+  const project = join(parent, 'app');
+  mkdirSync(join(project, 'node_modules'), { recursive: true });
+  const files = names.map((name) => join(parent, name));
+  for (const file of files) writeFileSync(file, source);
+  return { project, files };
+}
+
+test(
+  'A failure shows the source of modules outside the project, and of no other file there',
+  scenario(),
+  () => {
+    Given`a failure whose stack names a module and a credentials file, both outside the project`;
+    const { project, files } = besideProject('const price = 2;', 'price.ts', 'credentials');
+    When`the ${Gj.Reporter.l} builds the failure's frames`;
+    const [module, credentials] = framesOf(project, ...files);
+    Then`the module's frame has its source line`;
+    expect(module?.code).toBe('const price = 2;');
+    Then`the credentials file's frame has its path and no source`;
+    expect(credentials?.path).toMatch(/\/credentials$/);
+    expect(credentials?.code).toBe('');
+  },
+);
+
 describe('toErrorInfo', () => {
+  test.for<[string, (project: string, file: string) => string]>([
+    ['relative', (_, file) => relative(process.cwd(), file)],
+    ['out of node_modules', (project) => `${project}/node_modules/../../credentials`],
+  ])('reads no file outside the project by a path that leads there %s', ([, spelled]) => {
+    const { project, files } = besideProject('secret', 'credentials');
+    const [frame] = framesOf(project, spelled(project, files[0] ?? ''));
+    expect(frame?.code).toBe('');
+  });
+
+  test("shows the source of the project's files of any kind", () => {
+    const { project } = besideProject('');
+    const file = join(project, 'Cup.vue');
+    writeFileSync(file, '<template />');
+    expect(framesOf(project, file)[0]?.code).toBe('<template />');
+  });
+
   const machine = join(root, 'machine.ts');
 
   test('keeps a relative frame path as it is, internal under node_modules', () => {
