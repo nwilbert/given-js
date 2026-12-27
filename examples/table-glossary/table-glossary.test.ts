@@ -18,22 +18,22 @@ function book(catalog: Record<string, boolean>): Booking | null {
   return { room, cancellationPolicy: 'free until 24 hours before arrival' };
 }
 
-test('A Guest booking an available room receives a Confirmation', scenario(), () => {
-  Given`the ${terms.Room} is available`;
+test('A guest booking an available room receives a confirmation', scenario(), () => {
+  Given`the ${terms.room} is available`;
   const catalog = { Standard: true, Suite: false };
-  When`${terms.Guest} ${terms.book.s} the ${terms.Room}`;
+  When`the ${terms.guest} ${terms.book.s} the ${terms.room}`;
   const confirmation = book(catalog);
-  Then`the ${terms.Guest} receives a ${terms.Confirmation}`;
+  Then`the ${terms.guest} receives a ${terms.confirmation}`;
   expect(confirmation?.room).toBe('Standard');
-  Then`the ${terms.CancellationPolicy} applies to the ${terms.Room}`;
+  Then`the ${terms.cancellationPolicy} applies to the ${terms.room}`;
   expect(confirmation?.cancellationPolicy).toBeTruthy();
 });
 
-test('A Guest cannot book an unavailable room', scenario(), () => {
-  Given`no ${terms.Room} is available`;
+test('A guest cannot book an unavailable room', scenario(), () => {
+  Given`no ${terms.room} is available`;
   const catalog = { Suite: false };
-  When`${terms.Guest} ${terms.book.s} a ${terms.Room}`;
+  When`the ${terms.guest} ${terms.book.s} a ${terms.room}`;
   const confirmation = book(catalog);
-  Then`no ${terms.Confirmation} is issued`;
+  Then`no ${terms.confirmation} is issued`;
   expect(confirmation).toBeNull();
 });

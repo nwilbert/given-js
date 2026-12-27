@@ -33,9 +33,9 @@
   },
   "scenarios": [
     {
-      "id": "table-glossary.test.ts > A Guest booking an available room receives a Confirmation",
+      "id": "table-glossary.test.ts > A guest booking an available room receives a confirmation",
       "narration": {
-        "text": "A Guest booking an available room receives a Confirmation",
+        "text": "A guest booking an available room receives a confirmation",
         "parts": []
       },
       "suite": [
@@ -50,14 +50,14 @@
         {
           "phase": "given",
           "narration": {
-            "text": "the Room is available",
+            "text": "the room is available",
             "parts": [
               {
                 "value": "the "
               },
               {
                 "term_id": "room",
-                "display": "Room"
+                "display": "room"
               },
               {
                 "value": " is available"
@@ -72,11 +72,14 @@
         {
           "phase": "when",
           "narration": {
-            "text": "Guest books the Room",
+            "text": "the guest books the room",
             "parts": [
               {
+                "value": "the "
+              },
+              {
                 "term_id": "guest",
-                "display": "Guest"
+                "display": "guest"
               },
               {
                 "value": " "
@@ -90,7 +93,7 @@
               },
               {
                 "term_id": "room",
-                "display": "Room"
+                "display": "room"
               }
             ]
           },
@@ -102,21 +105,21 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the Guest receives a Confirmation",
+            "text": "the guest receives a confirmation",
             "parts": [
               {
                 "value": "the "
               },
               {
                 "term_id": "guest",
-                "display": "Guest"
+                "display": "guest"
               },
               {
                 "value": " receives a "
               },
               {
                 "term_id": "confirmation",
-                "display": "Confirmation"
+                "display": "confirmation"
               }
             ]
           },
@@ -128,21 +131,21 @@
         {
           "phase": "then",
           "narration": {
-            "text": "the Cancellation Policy applies to the Room",
+            "text": "the cancellation policy applies to the room",
             "parts": [
               {
                 "value": "the "
               },
               {
                 "term_id": "cancellation-policy",
-                "display": "Cancellation Policy"
+                "display": "cancellation policy"
               },
               {
                 "value": " applies to the "
               },
               {
                 "term_id": "room",
-                "display": "Room"
+                "display": "room"
               }
             ]
           },
@@ -163,9 +166,9 @@
       "pins": null
     },
     {
-      "id": "table-glossary.test.ts > A Guest cannot book an unavailable room",
+      "id": "table-glossary.test.ts > A guest cannot book an unavailable room",
       "narration": {
-        "text": "A Guest cannot book an unavailable room",
+        "text": "A guest cannot book an unavailable room",
         "parts": []
       },
       "suite": [
@@ -180,14 +183,14 @@
         {
           "phase": "given",
           "narration": {
-            "text": "no Room is available",
+            "text": "no room is available",
             "parts": [
               {
                 "value": "no "
               },
               {
                 "term_id": "room",
-                "display": "Room"
+                "display": "room"
               },
               {
                 "value": " is available"
@@ -202,11 +205,14 @@
         {
           "phase": "when",
           "narration": {
-            "text": "Guest books a Room",
+            "text": "the guest books a room",
             "parts": [
               {
+                "value": "the "
+              },
+              {
                 "term_id": "guest",
-                "display": "Guest"
+                "display": "guest"
               },
               {
                 "value": " "
@@ -220,7 +226,7 @@
               },
               {
                 "term_id": "room",
-                "display": "Room"
+                "display": "room"
               }
             ]
           },
@@ -232,14 +238,14 @@
         {
           "phase": "then",
           "narration": {
-            "text": "no Confirmation is issued",
+            "text": "no confirmation is issued",
             "parts": [
               {
                 "value": "no "
               },
               {
                 "term_id": "confirmation",
-                "display": "Confirmation"
+                "display": "confirmation"
               },
               {
                 "value": " is issued"
