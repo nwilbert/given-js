@@ -52,6 +52,7 @@ function result(overrides: Partial<ScenarioResult> = {}): ScenarioResult {
     row: null,
     status: 'passed',
     reason: null,
+    setupPassed: true,
     errors: [],
     durationMs: 12.4,
     recorded,

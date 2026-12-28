@@ -64,6 +64,28 @@ describe('a status', () => {
     expect(only(fake).status).toBe(status);
   });
 
+  const setUp = fakeStep('hook', 'Before Hooks');
+  const failedWith = (...steps: ReturnType<typeof fakeStep>[]) => ({
+    results: [fakeResult({ status: 'failed', errors: [refused], steps })],
+  });
+
+  test.for<[string, Omit<FakeTest, 'title'>, boolean]>([
+    ['a passed test', { results: [fakeResult({ steps: [setUp] })] }, true],
+    [
+      'a test whose hook failed',
+      failedWith(fakeStep('hook', 'Before Hooks', { error: refused })),
+      false,
+    ],
+    [
+      'a test whose afterEach hook failed',
+      failedWith(setUp, fakeStep('hook', 'After Hooks', { error: refused })),
+      true,
+    ],
+    ['a test that never began', { results: [] }, false],
+  ])('whether %s got through its setup', ([, fake, setupPassed]) => {
+    expect(only(fake).setupPassed).toBe(setupPassed);
+  });
+
   test('the last attempt decides', () => {
     expect(only({ results: [failing, fakeResult()] })).toMatchObject({ status: 'passed' });
   });

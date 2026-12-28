@@ -43,10 +43,13 @@ export function buildGroup(
   const comparable = cases.filter((c) => c.result.status === 'passed');
   const first = cases[0];
   invariant(first, 'a group without cases');
+  // Without a passed case, one that reached its body shows more of the scenario than one that did not.
+  const recorded = cases.filter((c) => c.steps.length > 0);
+  const setUp = recorded.find((c) => c.result.setupPassed);
   return {
     ...base,
     cases,
-    baseline: comparable[0] ?? cases.find((c) => c.steps.length > 0) ?? first,
+    baseline: comparable[0] ?? setUp ?? recorded[0] ?? first,
     comparable,
   };
 }

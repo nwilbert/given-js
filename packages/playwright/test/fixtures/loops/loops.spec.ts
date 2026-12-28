@@ -24,6 +24,22 @@ for (const row of rows) {
   });
 });
 
+// Playwright runs the hooks after one that failed, so the second case lacks a step in the middle.
+[{ liters: 2 }, { liters: 0 }].forEach(({ liters }) => {
+  test.describe(() => {
+    test.beforeEach(() => {
+      if (liters === 0) throw new Error('no water');
+      Given`a filled tank`;
+    });
+    test.beforeEach(() => {
+      Given`a clean cup`;
+    });
+    test(`Boiling ${liters} liters`, scenario({ row: { liters } }), () => {
+      When`I boil ${liters} liters`;
+    });
+  });
+});
+
 for (const { size } of [{ size: 'small' }, { size: 'large' }]) {
   test.describe(`a ${size} cup`, () => {
     test(`fills ${size}`, scenario({ row: { size } }), () => {

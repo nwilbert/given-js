@@ -68,6 +68,10 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   adapters take, instead of the Vitest plugin's `given(…)`.
 - A repeated scenario title or case ID takes the first ` (n)` that no other scenario of the block, or
   case of the scenario, has.
+- A case that fails in a Playwright hook before the hook's step no longer keeps the whole report from
+  being written.
+- A scenario with a parameter table of which no case passed shows the steps of a case whose setup
+  passed, where there is one.
 - A row key that starts with `derived:` or `attachment:` fails the run, unless each case is a
   scenario of its own.
 

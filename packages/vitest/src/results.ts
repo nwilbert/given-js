@@ -79,6 +79,7 @@ function toResult(
     row: given?.row ?? null,
     status,
     reason: status === 'skipped' ? reasonOf(testCase) : null,
+    setupPassed: given?.bodyStarted ?? false,
     errors: hookError && errors.length === 0 ? [hookError] : errors,
     durationMs: testCase.diagnostic()?.duration ?? 0,
     recorded: given?.recorded ?? null,

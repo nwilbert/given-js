@@ -373,6 +373,42 @@ describe('grouping a test.for', () => {
     ]);
   });
 
+  test('no case passed: a case that got through its setup leads one that did not', () => {
+    const [first, second] = [paying('1', false), paying('2', true)];
+    const stopped = { ...first, steps: [plain('given', 'a shop')], setupPassed: false };
+    const failed = { ...second, steps: [plain('given', 'a shop'), ...second.steps] };
+    const scenario = grouped(
+      cases('Paying $euros', [
+        { ...stopped, status: 'error' },
+        { ...failed, status: 'failed' },
+      ]),
+    );
+    expect(scenario.steps).toHaveLength(3);
+  });
+
+  test('no case got through its setup: the first that recorded steps leads', () => {
+    const stopped = { status: 'error', setupPassed: false } as const;
+    const scenario = grouped(
+      cases('Paying $euros', [
+        { cells: { euros: '1' }, steps: [], ...stopped },
+        { cells: { euros: '2' }, steps: [plain('given', 'a shop')], ...stopped },
+      ]),
+    );
+    expect(scenario.steps).toHaveLength(1);
+  });
+
+  test('a case whose setup failed may lack a step in the middle', () => {
+    const [shop, guest] = [plain('given', 'an open shop'), plain('given', 'a signed-in guest')];
+    const scenario = grouped(
+      cases('Paying $euros', [
+        { cells: { euros: '1' }, steps: [shop, guest] },
+        { cells: { euros: '2' }, steps: [guest], status: 'error', setupPassed: false },
+      ]),
+    );
+    expect(scenario.steps).toHaveLength(2);
+    expect(scenario.parameters?.cases.map((c) => c.status)).toEqual(['passed', 'error']);
+  });
+
   test('rolls up the status: failed before error before xfailed before passed', () => {
     expect(
       grouped(

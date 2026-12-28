@@ -263,6 +263,29 @@ describe('loops', () => {
   );
 
   test(
+    'A case whose setup failed joins the table of the others, even where it lacks one of their steps',
+    { ...scenario(), ...TIMEOUT },
+    async () => {
+      Given`a ${gj.scenario} with two hooks, the first of which fails for one ${gj.row} before its ${gj.step}`;
+      const suite = 'loops';
+      When`Playwright runs it, and the second hook in spite of the failure`;
+      const { report: written } = await report(suite);
+      const boiling = titled(written, 'Boiling {liters} liters');
+      Then`the ${gj.parameterTable} shows that ${gj.case} as an error`;
+      expect(boiling.parameters?.cases.map((c) => [c.id, c.status])).toEqual([
+        ['2', 'passed'],
+        ['0', 'error'],
+      ]);
+      Then`the ${gj.scenario} shows every ${gj.step} of the ${gj.case} that passed`;
+      expect(boiling.steps.map((s) => s.narration.text)).toEqual([
+        'a filled tank',
+        'a clean cup',
+        'I boil {liters} liters',
+      ]);
+    },
+  );
+
+  test(
     'a titled describe per row, a title not read and a test without a row stay apart',
     TIMEOUT,
     async () => {

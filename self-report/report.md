@@ -298,6 +298,14 @@
 - **when** Playwright runs the tests
 - **then** the «report» holds one «scenario», whose «parameter table» has a «case» per «row»
 
+## ✓ A case whose setup failed joins the table of the others, even where it lacks one of their steps
+`packages/playwright/test/e2e.test.ts > loops > A case whose setup failed joins the table of the others, even where it lacks one of their steps`
+
+- **given** a «scenario» with two hooks, the first of which fails for one «row» before its «step»
+- **when** Playwright runs it, and the second hook in spite of the failure
+- **then** the «parameter table» shows that «case» as an error
+- **then** the «scenario» shows every «step» of the «case» that passed
+
 ## ✓ A scenario that ran in several projects takes the project as its first parameter
 `packages/playwright/test/e2e.test.ts > projects > A scenario that ran in several projects takes the project as its first parameter`
 

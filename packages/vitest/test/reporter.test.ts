@@ -197,6 +197,13 @@ describe('the reporter', () => {
     ]);
   });
 
+  test('where no case passed, shows the steps of one whose setup did', async () => {
+    const stopped = await report(['setup-stops.test.ts']);
+    const [paying] = stopped.scenarios;
+    expect(paying?.parameters?.cases.map((c) => c.status)).toEqual(['error', 'failed']);
+    expect(paying?.steps.map((s) => s.narration.text)).toEqual(['an open shop', 'I pay {euros} €']);
+  });
+
   test('reports an error whose cause leads back to itself', async () => {
     const cyclic = await report(['cyclic-cause.test.ts']);
     expect(cyclic.scenarios[0]?.error?.message).toBe('sold out');

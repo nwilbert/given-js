@@ -82,6 +82,7 @@ export interface CaseSpec {
   cells: Record<string, string | boolean>;
   steps?: CapturedStep[];
   status?: Status;
+  setupPassed?: boolean;
   customId?: string | null;
   unread?: string[];
   reason?: string | null;
@@ -103,6 +104,7 @@ export function cases(title: string, specs: CaseSpec[], scenarioId = 'pay'): Sce
     row: { cells: spec.cells, customId: spec.customId ?? null },
     status: spec.status ?? 'passed',
     reason: spec.reason ?? null,
+    setupPassed: spec.setupPassed ?? true,
     errors:
       spec.status === 'failed'
         ? [{ name: 'Error', message: 'boom', frames: [], diff: null, cause: null }]

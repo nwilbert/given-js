@@ -14,7 +14,7 @@ import {
 import type { Suite, TestCase, TestError, TestResult } from '@playwright/test/reporter';
 import { type Move, movesOf } from './checkouts.ts';
 import { type GivenAnnotation, recordingOf } from './recording.ts';
-import { failedInHooks, givenOf, named, nameOf, placeOf } from './test-cases.ts';
+import { failedInHooks, givenOf, named, nameOf, placeOf, setupPassed } from './test-cases.ts';
 import { withWorkerFixtures } from './worker-fixtures.ts';
 
 /**
@@ -98,6 +98,7 @@ function toResult(test: TestCase, given: GivenAnnotation, move: Move): ScenarioR
     row,
     status,
     reason: status === 'skipped' ? reasonOf(test) : null,
+    setupPassed: result !== undefined && setupPassed(result),
     errors: errors.length > 0 || !FAILURES.has(status) ? errors : [unexplained(status)],
     durationMs: result?.duration ?? 0,
     recorded: (result && recordingOf(result)?.recorded) ?? null,

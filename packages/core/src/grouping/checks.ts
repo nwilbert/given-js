@@ -35,9 +35,10 @@ export function checkSameTemplate(group: Group): void {
     }
   }
   // A case that did not pass is held to the steps it shares with the baseline, up to where it
-  // parts from it: from there on it stopped, and its own error says why.
+  // parts from it: from there on it stopped, and its own error says why. One whose setup failed is
+  // held to none: Playwright runs the hooks after a failed one, so it can lack a step in the middle.
   for (const c of group.cases) {
-    if (c.result.status === 'passed' || c === group.baseline) continue;
+    if (c.result.status === 'passed' || !c.result.setupPassed || c === group.baseline) continue;
     for (const [i, step] of baseline.entries()) {
       const other = c.steps[i];
       if (other?.phase !== step.phase) break;
