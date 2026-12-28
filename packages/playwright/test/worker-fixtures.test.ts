@@ -76,37 +76,29 @@ function ran(
       return fakeStep('test.step', 'in parallel', { steps: parallel.map(mirror) });
     }
     if ('own' in node) return fakeStep('test.step', node.own, { line: 1 });
-    const error = node.failed ? { error: { message: 'Error: broken' } } : {};
+    const error = node.failed ? { message: 'Error: broken' } : undefined;
     if ('fixture' in node) {
       const title = `Fixture ${JSON.stringify(node.fixture)}`;
       const location = node.at === undefined ? undefined : at(node.at);
-      return fakeStep('fixture', title, { steps: node.inside.map(tree), location, ...error });
+      return fakeStep('fixture', title, { steps: node.inside.map(tree), location, error });
     }
     return fakeStep('hook', 'a hook', {
       steps: node.inside.map(tree),
       location: at(node.hook),
-      ...error,
+      error,
     });
   };
   const setup = before.map(tree);
-  const error = setup.find((step) => step.error)?.error;
   // Playwright gives the outer step the error of a hook or fixture that failed, softly too.
-  const beforeHooks = fakeStep('hook', 'Before Hooks', {
-    steps: setup,
-    ...(error ? { error } : {}),
-  });
-  const afterHooks = fakeStep('hook', 'After Hooks', { steps: after.map(tree) });
-  const inBody = body.map((each) => {
-    const step = given(each);
-    steps.push(step);
-    return mirror(step);
-  });
+  const error = setup.find((step) => step.error)?.error;
+  const inTree = [
+    fakeStep('hook', 'Before Hooks', { steps: setup, error }),
+    ...body.map(tree),
+    fakeStep('hook', 'After Hooks', { steps: after.map(tree) }),
+  ];
   const mirrored = steps.map((step) => keys.get(step) ?? '');
   const recording = { file: source, recorded: { steps, unread: [] }, mirrored };
-  return fakeResult(
-    { steps: [beforeHooks, ...inBody, afterHooks], workerIndex: worker },
-    recorded ? recording : null,
-  );
+  return fakeResult({ steps: inTree, workerIndex: worker }, recorded ? recording : null);
 }
 
 /** The scenario test of `name` in the source, in `project` where one test runs twice. */

@@ -4,7 +4,6 @@ import type {
   FullProject,
   Suite,
   TestCase,
-  TestError,
   TestResult,
   TestStep,
 } from '@playwright/test/reporter';
@@ -103,7 +102,7 @@ export function fakeStep(
   title: string,
   step: {
     steps?: TestStep[];
-    error?: TestError;
+    error?: TestStep['error'];
     line?: number;
     location?: TestStep['location'];
   } = {},
