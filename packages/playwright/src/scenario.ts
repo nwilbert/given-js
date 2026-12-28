@@ -6,12 +6,13 @@ import {
   isObjectRow,
   piecesText,
   rowKeyOf,
+  tagList,
   type TitlePiece,
 } from '@given-js/core/adapter';
 import { GIVEN_TAG, type GivenAnnotation, RESERVED } from './recording.ts';
 
 export interface ScenarioOptions {
-  tags?: string[];
+  tags?: string | readonly string[];
   /** Group the tests of a loop, or of several projects, into one scenario with a parameter table. */
   groupCases?: boolean;
   /** The row of a loop this test runs: an object whose keys are the parameter table's columns. */
@@ -43,7 +44,7 @@ export function scenario(options: ScenarioOptions = {}): ScenarioDetails {
     }
     rows.set(key, row);
   }
-  const tags = (options.tags ?? []).map((tag) => tag.replace(/^@/, ''));
+  const tags = tagList(options.tags).map((tag) => tag.replace(/^@/, ''));
   const given: GivenAnnotation = {
     key,
     tags,

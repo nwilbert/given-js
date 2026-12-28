@@ -365,6 +365,13 @@
 - **when** it passes
 - **then** the run is refused, naming the import it needs
 
+## ✓ One tag needs no list
+`packages/playwright/test/scenario.test.ts > scenario(…) > One tag needs no list`
+
+- **given** a «scenario» whose `tags` are one string
+- **when** its test is declared
+- **then** the «scenario» has that one «tag»
+
 ## ✓ A code glossary is in the report, with its kinds, definitions, sections and sources
 `packages/vitest/test/code-glossary.test.ts > a code glossary > A code glossary is in the report, with its kinds, definitions, sections and sources`
 

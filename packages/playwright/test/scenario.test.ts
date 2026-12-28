@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { Given, scenario as narrated, Then, When } from '@given-js/vitest';
+import { gj } from '../../../glossary.generated.ts';
 import { term } from '@given-js/core';
 import { piecesText } from '@given-js/core/adapter';
 import { annotationOf, type GivenAnnotation } from '../src/recording.ts';
@@ -28,6 +30,21 @@ describe('scenario(…)', () => {
       groupCases: true,
       row: null,
     });
+  });
+
+  test('One tag needs no list', narrated(), () => {
+    Given`a ${gj.scenario} whose \`tags\` are one string`;
+    const tags = 'checkout';
+    When`its test is declared`;
+    const given = declared('Paying', scenario({ tags }));
+    Then`the ${gj.scenario} has that one ${gj.tag}`;
+    expect(given.tags).toEqual(['checkout']);
+  });
+
+  test('tags that are no strings are refused', () => {
+    expect(() => declared('Paying', scenario({ tags: 42 as unknown as string }))).toThrow(
+      'scenario({ tags }) takes a string or a list of them; got 42.',
+    );
   });
 
   test("a row's test carries its cells, its title as written and the row itself", () => {

@@ -1,8 +1,8 @@
-import { captureCallSite, claimScenario, type ScenarioMeta } from '@given-js/core/adapter';
+import { captureCallSite, claimScenario, type ScenarioMeta, tagList } from '@given-js/core/adapter';
 import type { TestOptions } from 'vitest';
 
 export interface ScenarioOptions {
-  tags?: string[];
+  tags?: string | readonly string[];
   /**
    * The rows of the `test.for` or `test.each` this marks, the same array it takes: objects whose keys
    * are the parameter table's columns.
@@ -17,7 +17,7 @@ export function scenario(options: ScenarioOptions = {}): TestOptions {
   const site = captureCallSite(scenario);
   const given: ScenarioMeta = {
     ...claimScenario(site, options.rows),
-    tags: options.tags ?? [],
+    tags: tagList(options.tags),
     groupCases: options.groupCases ?? true,
     site,
   };

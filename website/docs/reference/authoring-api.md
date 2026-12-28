@@ -22,11 +22,11 @@ Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`.
 test's own options: a `scenario()` that no test call takes, such as one bound to a variable, fails
 its file.
 
-| Option       | Type       | Default |                                                                                                              |
-| ------------ | ---------- | ------- | ------------------------------------------------------------------------------------------------------------ |
-| `tags`       | `string[]` | `[]`    | The report's tags; `/` nests them.                                                                           |
-| `rows`       | `object[]` | none    | The rows a `test.for` or `test.each` runs over, the same array: required there, and refused on a plain test. |
-| `groupCases` | `boolean`  | `true`  | On a `test.for` scenario: merge its cases into one scenario with a parameter table.                          |
+| Option       | Type                 | Default |                                                                                                              |
+| ------------ | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| `tags`       | `string \| string[]` | `[]`    | The report's tags, one alone as a string; `/` nests them.                                                    |
+| `rows`       | `object[]`           | none    | The rows a `test.for` or `test.each` runs over, the same array: required there, and refused on a plain test. |
+| `groupCases` | `boolean`            | `true`  | On a `test.for` scenario: merge its cases into one scenario with a parameter table.                          |
 
 ## `named(id, row)`
 

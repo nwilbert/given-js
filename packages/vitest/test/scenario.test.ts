@@ -1,10 +1,16 @@
 import { describe, expect, test, vi } from 'vitest';
+import type { TestOptions } from 'vitest';
 import { named, scenario } from '../src/index.ts';
 import { moduleErrors, runFixtures } from './run-fixtures.ts';
 
 // This file starts Vitest runs of its own, which a slow CI runner can keep past the default limits:
 // 5 seconds for a test, 10 for a hook.
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
+/** Stands in for the `test(…)` call that takes `options`, which `scenario(…)` looks for. */
+function declared(options: TestOptions): TestOptions {
+  return options;
+}
 
 describe('scenario', () => {
   test('Buying a coffee', scenario({ tags: ['checkout'] }), ({ task }) => {
@@ -14,6 +20,11 @@ describe('scenario', () => {
       title: [{ literal: 'Buying a coffee' }],
     });
     expect(task.meta.given?.site?.file.replaceAll('\\', '/')).toMatch(/scenario\.test\.ts$/);
+  });
+
+  test('takes one tag as a string', () => {
+    const { meta } = declared(scenario({ tags: 'checkout' }));
+    expect(meta?.given?.tags).toEqual(['checkout']);
   });
 
   const payments = [named('a-euro-short', { euros: 1, served: false }), { euros: 2, served: true }];

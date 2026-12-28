@@ -37,6 +37,7 @@ export { checkLint, lintEnabled } from './lint/config.ts';
 export type { LintFinding } from './lint/catalog.ts';
 export { lintSummary } from './lint/summary.ts';
 export { findProjectRoot } from './report/metadata.ts';
+export { tagList } from './tags.ts';
 export { comparePaths, posix, relPath } from './paths.ts';
 export { requestedOutput } from './report/write.ts';
 export { givenCommand } from './command/main.ts';

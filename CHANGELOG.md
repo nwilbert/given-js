@@ -18,6 +18,7 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `unresolved-definition-ref` and `dead-term`.
 - `@given-js/vitest` and `@given-js/playwright` export the types `Format`, what `fmt(…)` takes as its
   format, and `Declare`, a function that declares a code glossary's term.
+- `scenario({ tags })` takes a single string as well as a list.
 - `attach` takes a PNG, JPEG, GIF or WebP image as bytes, and an SVG with
   `{ contentType: 'image/svg+xml' }`, which the report keeps in `report.json.attachments/` beside
   `report.json`, and which pytest-given 0.8.0 and later render.
@@ -74,6 +75,7 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   passed, where there is one.
 - A step line's text or a called term handle's that is no string fails the run, instead of leaving the
   step without it.
+- `scenario({ tags })` refuses tags that are no strings.
 - A row key that starts with `derived:` or `attachment:` fails the run, unless each case is a
   scenario of its own.
 

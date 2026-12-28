@@ -27,9 +27,9 @@ Call `scenario()` in each test's own options. The report shows a scenario at the
 `scenario()` call, so one that no test call takes, such as one bound to a variable that several
 tests share, fails its file.
 
-- `tags` takes any strings. Use `/` to nest tags in the report's Tags sidebar: `ticket/ABC-123`
-  appears under a `ticket` heading. Tags only affect the report; they are not Vitest's own `tags`
-  option.
+- `tags` takes any string, or a list of them. Use `/` to nest tags in the report's Tags sidebar:
+  `ticket/ABC-123` appears under a `ticket` heading. Tags only affect the report; they are not
+  Vitest's own `tags` option.
 - `rows` names the rows of a `test.for` scenario; see [Parameter tables](./parameter-tables.md#rows).
 - `groupCases: false` turns off grouping for a `test.for` scenario; see
   [Parameter tables](./parameter-tables.md#declining-the-merge).
