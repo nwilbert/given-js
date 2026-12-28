@@ -89,15 +89,16 @@ function toResult(
 function statusOf(testCase: TestCase, given: GivenResult | undefined, hookFailed: boolean): Status {
   const state = testCase.result().state;
   if (state === 'skipped' || state === 'pending') return hookFailed ? 'error' : 'skipped';
-  // Vitest turns any error of a test.fails attempt into a pass, a beforeEach hook's included.
+  const bodyFailed = given !== undefined && given.bodyErrors > 0;
+  // Vitest turns any error of a test.fails attempt into a pass, a hook's included.
   if (state === 'passed') {
     if (!testCase.options.fails) return 'passed';
-    return given?.bodyStarted === false ? 'error' : 'xfailed';
+    return bodyFailed ? 'xfailed' : 'error';
   }
   if (!given?.bodyStarted) return 'error';
   // A test.fails body that passed: Vitest adds its error after the body, beside the teardown's.
   if (testCase.options.fails) return 'failed';
-  return given.errorsBeforeTeardown > 0 ? 'failed' : 'error';
+  return bodyFailed ? 'failed' : 'error';
 }
 
 function reasonOf(testCase: TestCase): string | null {

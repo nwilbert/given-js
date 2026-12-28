@@ -437,6 +437,14 @@
 - **then** a `test.fails` that passes is failed
 - **then** a todo, and a skip with a note, keep their reason
 
+## ✓ A scenario whose body passed is an error when a hook fails, even softly
+`packages/vitest/test/reporter.test.ts > the reporter > A scenario whose body passed is an error when a hook fails, even softly`
+
+- **given** «scenarios» with a `beforeEach` that fails softly, or an `afterEach` that fails
+- **when** the «reporter» has built the «report» of their run
+- **then** one whose body passes has the «status» error, a `test.fails` too
+- **then** one whose body fails is failed, or xfailed as a `test.fails`
+
 ## ✓ A test without `scenario()` stays out of the report
 `packages/vitest/test/reporter.test.ts > the reporter > A test without `scenario()` stays out of the report`
 

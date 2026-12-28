@@ -47,8 +47,9 @@ const baseHooks = Base.prototype as OptionalHooks;
 interface Attempt {
   test: RunnerTestCase;
   errorsAtStart: number;
+  /** Null until the body starts: a soft failure in a hook lets it start with an error. */
+  errorsAtBody: number | null;
   errorsAtFinish: number | null;
-  bodyStarted: boolean;
 }
 
 let attempt: Attempt | null = null;
@@ -120,7 +121,7 @@ export default class GivenRunner extends Base {
     // Each attempt gets its own copy, so a retry starts from the row as its test.for declared it.
     const values = row ? { ...row } : null;
     const running = attempt?.test;
-    attempt = { test, errorsAtStart: errorCount(test), errorsAtFinish: null, bodyStarted: false };
+    attempt = { test, errorsAtStart: errorCount(test), errorsAtBody: null, errorsAtFinish: null };
     try {
       startTest({
         testId: test.id,
@@ -137,7 +138,7 @@ export default class GivenRunner extends Base {
   // Replaces Vitest's call of the test function, once every beforeEach hook has passed.
   async runTask(test: RunnerTestCase): Promise<void> {
     if (attempt?.test === test) {
-      attempt.bodyStarted = true;
+      attempt.errorsAtBody = errorCount(test);
       enterBody();
     }
     if (baseHooks.runTask) await baseHooks.runTask.call(this, test);
@@ -174,14 +175,13 @@ export default class GivenRunner extends Base {
       throw overlap;
     }
     attempt = null;
-    const errorsBeforeTeardown =
-      (current?.errorsAtFinish ?? errorCount(test)) - (current?.errorsAtStart ?? 0);
-    const bodyStarted = current?.bodyStarted ?? false;
+    const errorsAtBody = current?.errorsAtBody ?? null;
+    const errorsAtFinish = current?.errorsAtFinish ?? errorCount(test);
     const recorded = finishTest(test.id);
     test.meta.givenResult = {
       recorded,
-      bodyStarted,
-      errorsBeforeTeardown,
+      bodyStarted: errorsAtBody !== null,
+      bodyErrors: errorsAtBody === null ? 0 : errorsAtFinish - errorsAtBody,
       row: test.meta.givenResult?.row ?? null,
       refusals,
       // After the after hooks, one of which may give a test back the file system it replaced.
@@ -229,7 +229,7 @@ function nameOf(task: RunnerTestCase | RunnerTestSuite): string {
 }
 
 function emptyResult(row: CaseRow | null): GivenResult {
-  return { recorded: null, bodyStarted: false, errorsBeforeTeardown: 0, row, refusals: [] };
+  return { recorded: null, bodyStarted: false, bodyErrors: 0, row, refusals: [] };
 }
 
 /** The attempt's errors that Given.js raised, read before Vitest drops those of a test.fails. */

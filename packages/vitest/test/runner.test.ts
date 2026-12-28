@@ -40,7 +40,7 @@ describe('the runner', () => {
   test('records a passing scenario with its body started', () => {
     expect(byName.get('passes')?.givenResult).toMatchObject({
       bodyStarted: true,
-      errorsBeforeTeardown: 0,
+      bodyErrors: 0,
       row: null,
     });
     expect(stepTexts(byName.get('passes'))).toEqual(['when I buy a coffee', 'then it is served']);
@@ -66,7 +66,7 @@ describe('the runner', () => {
       Then`the test fails with the hook's error`;
       expect(ran.errors).toEqual(['teardown broke']);
       Then`its record shows a body that started and threw nothing, so the failure is the teardown's`;
-      expect(ran.result).toMatchObject({ bodyStarted: true, errorsBeforeTeardown: 0 });
+      expect(ran.result).toMatchObject({ bodyStarted: true, bodyErrors: 0 });
     },
   );
 
@@ -78,7 +78,7 @@ describe('the runner', () => {
     Then`that ${gj.step} is recorded too`;
     expect(ran.steps).toEqual(['when a customer tries to buy', 'then the machine refuses']);
     Then`the error counts as the body's`;
-    expect(ran.result).toMatchObject({ errorsBeforeTeardown: 1 });
+    expect(ran.result).toMatchObject({ bodyErrors: 1 });
   });
 
   test('a retried test records its last attempt', () => {

@@ -179,6 +179,34 @@ describe('the reporter', () => {
     });
   });
 
+  test(
+    'A scenario whose body passed is an error when a hook fails, even softly',
+    scenario(),
+    async () => {
+      Given`${gj.scenario.s} with a \`beforeEach\` that fails softly, or an \`afterEach\` that fails`;
+      const files = ['hook-failures.test.ts'];
+      When`the ${gj.reporter} has built the ${gj.report} of their run`;
+      const report = await reported(files);
+      const status = Object.fromEntries(
+        report.scenarios.map((s) => [s.id.replace('hook-failures.test.ts > ', ''), s.status]),
+      );
+      Then`one whose body passes has the ${gj.status} error, a \`test.fails\` too`;
+      expect(status).toMatchObject({
+        'a soft failure in beforeEach > passes': 'error',
+        'a soft failure in beforeEach > expected to fail, but passes': 'error',
+        'a failing afterEach > passes': 'error',
+        'a failing afterEach > expected to fail, but passes': 'error',
+      });
+      Then`one whose body fails is failed, or xfailed as a \`test.fails\``;
+      expect(status).toMatchObject({
+        'a soft failure in beforeEach > fails': 'failed',
+        'a soft failure in beforeEach > expected to fail, and fails': 'xfailed',
+        'a failing afterEach > fails': 'failed',
+        'a failing afterEach > expected to fail, and fails': 'xfailed',
+      });
+    },
+  );
+
   test('blames a failed hook only for the tests it kept from running', async () => {
     const hooks = await report(['hook-skips.test.ts']);
     expect(hooks.scenarios.map((s) => [s.id, s.status, s.error?.message ?? null])).toEqual([

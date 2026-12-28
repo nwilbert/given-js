@@ -25,7 +25,8 @@ export type Inject = <K extends keyof Provided>(key: K) => Provided[K] | undefin
 export interface GivenResult {
   recorded: CapturedCase | null;
   bodyStarted: boolean;
-  errorsBeforeTeardown: number;
+  /** How many errors the body added to those of the hooks and fixtures around it. */
+  bodyErrors: number;
   row: CaseRow | null;
   /** What Given.js refused in any attempt: the run fails though a test.fails passes with it. */
   refusals: string[];
