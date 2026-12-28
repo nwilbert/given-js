@@ -11,7 +11,7 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-29
+## [0.2.0] - 2026-12-28
 
 ### Added
 
