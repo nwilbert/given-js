@@ -80,7 +80,7 @@ npx given report reports/given/report.json -o reports/given/report.md
 ```
 
 For Playwright, install `@given-js/playwright` and add its reporter to the Playwright config, as
-[the Playwright page](https://nwilbert.github.io/given-js/docs/playwright) describes.
+[Getting started](https://nwilbert.github.io/given-js/docs/getting-started/?runner=playwright) describes.
 
 The [documentation](https://nwilbert.github.io/given-js/) covers writing scenarios, parameter
 tables, glossaries, producing reports and the agent skills, with

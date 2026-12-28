@@ -1,0 +1,205 @@
+---
+title: Scenarios & steps
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Scenarios & steps
+
+A narrated test uses two things: `scenario()` among its arguments, which puts the test in the
+report, and the step lines `Given`, `When` and `Then`, which describe what it does.
+
+The Narration pages apply to both Vitest and Playwright Test. Where the code differs, tabs show both
+versions. The other examples use Vitest; under Playwright, import `test` from `@given-js/playwright`
+too. For hooks, fixtures and other details that depend on the runner, see the
+[Vitest](../vitest.md) and [Playwright](../playwright.md) pages.
+
+## `scenario()`
+
+`scenario(options?)`
+
+Only tests with `scenario()` appear in the report. Mark the tests that state behavior, and leave
+plumbing, such as trivial getters, constructors and round-trips, as plain tests.
+
+Pass it where the runner takes a test's options. Spread it to combine it with others:
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
+
+```ts
+test('Brewing takes a minute', { ...scenario(), timeout: 10_000 }, () => {
+  // …
+});
+```
+
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+`scenario()` returns Playwright's test details: a `tag` and an `annotation`. Keep both values of one
+you set yourself:
+
+```ts
+test(
+  'Cancelling returns the money',
+  {
+    ...scenario({ tags: ['checkout'] }),
+    annotation: [
+      scenario({ tags: ['checkout'] }).annotation,
+      { type: 'issue', description: '…/7' },
+    ],
+  },
+  async ({ page }) => {
+    // …
+  },
+);
+```
+
+A test that loses the scenario's annotation to its own fails the run. Give extra tags to
+`scenario({ tags })`, since a `tag` option would replace them.
+
+</TabItem>
+</Tabs>
+
+Call `scenario()` in each test's own options. The report shows a scenario at the line of its
+`scenario()` call, so one that no test call takes, such as one bound to a variable that several
+tests share, fails its file.
+
+- `tags` takes any string, or a list of them. Use `/` to nest tags in the report's Tags sidebar:
+  `ticket/ABC-123` appears under a `ticket` heading. Under Vitest they only affect the report, and
+  are not its own `tags` option; under Playwright they are [Playwright tags](../playwright.md#tags) too.
+- `rows` under Vitest, and `row` under Playwright, name the rows of a parameter table; see
+  [Parameter tables](./parameter-tables.mdx#rows).
+- `groupCases: false` keeps the cases of a table apart; see
+  [Parameter tables](./parameter-tables.mdx#declining-the-merge).
+
+The title is the test's own name. It can use [bold, italic and code](./step-text.md#formatting),
+[row keys](./parameter-tables.mdx#scenario-titles) and [term refs](./glossary.md#term-refs).
+
+## `Given` / `When` / `Then`
+
+A step is a line of its own: a tagged template, or a call with a plain string.
+
+```ts
+Given`an empty cart`;
+const cart: string[] = [];
+When`I add an item`;
+cart.push('coffee');
+Then('the cart has one item');
+expect(cart).toHaveLength(1);
+```
+
+A step opens when its line runs and stays open until the next step opens, or until the test, hook
+or helper that opened it ends. The statements in between are the step's code; code before the first
+step belongs to no step. Each step line closes the one before it; see [Nested steps](#nested-steps).
+
+### Choosing the phase
+
+Choose the phase by what the code does:
+
+- `Given` sets things up. This includes setup calls that change state, like `#!ts machine.insert(200)` or
+  seeding a database.
+- `When` performs the one action under test.
+- `Then` only checks the outcome.
+
+The [narration lint](../reference/narration-lint.md) reports a passed scenario that is missing one
+of the phases. The rest of these rules nothing checks for you yet; the [agent skills](../ai-agents.md)
+teach them to an agent.
+
+### Steps outside a scenario
+
+A step in a test without `scenario()` records nothing, and Given.js warns once with a
+`GivenJsWarning`. A step outside any test, such as at a module's top level or in a promise that
+outlived its test, records nothing and warns too.
+
+### In hooks and fixtures
+
+Setup is narrated where it happens. A `Given` in a `beforeEach` hook or a fixture is recorded in each
+test it runs for, and lasts until the next step or the end of the hook or the fixture's setup:
+
+```ts
+beforeEach(() => {
+  Given`a coffee machine with 10 coffees`;
+  machine = { coffees: 10, price: 2 };
+});
+```
+
+Only `Given` steps belong there: a `When` or a `Then` in a hook before the body fails the run, and so
+does any step after the body, in an `afterEach` hook or a fixture's teardown.
+
+Setup that several tests share, in a `beforeAll` hook or a worker-scoped fixture, depends on the
+runner: see [Vitest](../vitest.md#hooks-and-fixtures) and
+[Playwright](../playwright.md#hooks-and-fixtures).
+
+### On helper functions
+
+A function that narrates holds step lines of its own, whose substitutions name its parameters:
+
+```ts
+function insert(amount: number) {
+  When`I insert ${amount} coins`;
+  machine.insert(amount);
+}
+```
+
+- **The call records the step**, so write no step line for it in the test. One right before the call
+  would have no code of its own.
+- **The step stays open after the function returns**, until the next step line. Start the test's own
+  code after the call with a step line.
+- **Functions that call each other** record their steps in the order they run.
+
+### Nested steps
+
+The report shows a scenario's steps as one list. A step line inside a function, or inside a function
+that one calls, is the next step of that list and not a child of the step before it. When an action
+has several parts, choose what a reader needs:
+
+- **The action alone:** write one step line for it and leave its parts to the code.
+- **Its parts too:** give each part a step line of the same phase.
+
+```ts
+function placeOrder(coffees: number) {
+  When`I order ${coffees} coffees`;
+  const order = machine.order(coffees);
+  When`I pay for the order`;
+  machine.pay(order);
+}
+```
+
+Under Playwright, its own `test.step` nests the actions of a step in Playwright's report and trace
+viewer, with the step line inside. See [Playwright](../playwright.md#nested-steps).
+
+## Expected errors
+
+To check an error, `toThrow` or `rejects` makes the call itself. Write the `When` and the `Then` one
+after the other, before that check:
+
+```ts
+test('Sold out is rejected', scenario(), () => {
+  Given`a machine that has sold its last coffee`;
+  machine.coffees = 0;
+  When`a customer tries to buy a coffee`;
+  Then`the machine reports it is sold out`;
+  expect(() => machine.buy()).toThrow('sold out');
+});
+```
+
+## Errors
+
+A scenario gets the status `error` (⚠) when something other than the test body failed:
+
+- a hook failed before the body ran;
+- the body passed, and a hook or a fixture's teardown failed after it.
+
+A failure in the body stays `failed`, even when a teardown fails after it. A retried test reports its
+last attempt. Each runner's page has the details, such as what a failing fixture counts as:
+[Vitest](../vitest.md#what-a-report-shows), [Playwright](../playwright.md#what-a-report-shows).
+
+## Skipped tests and expected failures
+
+The runner's own modifiers work as usual. A skipped test is a skipped scenario. A test marked to
+fail, with `test.fails` under Vitest and `test.fail` under Playwright, reports an expected failure:
+the report shows its steps up to the failure, and the error, and doesn't count it as failing.
+
+The main use is a scenario written ahead of its implementation, as an executable statement of
+planned behavior. Once it starts passing, the run fails until you remove the mark.

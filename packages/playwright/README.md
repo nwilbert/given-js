@@ -34,6 +34,7 @@ export default defineConfig({
 });
 ```
 
-**Documentation:** [Playwright](https://nwilbert.github.io/given-js/docs/playwright) and the rest of
+**Documentation:** [Getting started](https://nwilbert.github.io/given-js/docs/getting-started/?runner=playwright)
+and the rest of
 [nwilbert.github.io/given-js](https://nwilbert.github.io/given-js/). For Vitest, see
 [`@given-js/vitest`](https://www.npmjs.com/package/@given-js/vitest).

@@ -1,0 +1,169 @@
+---
+title: Getting started
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Getting started
+
+Given.js works with **Vitest** and **Playwright Test**. Choose your test runner here; the choice
+applies to all pages of the documentation.
+
+## Installation
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
+
+Given.js needs **Node.js 24** or later and **Vitest 5.1** or later.
+
+```bash
+npm install --save-dev @given-js/vitest
+```
+
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+Given.js needs **Node.js 24** or later and **Playwright Test 1.65** or later.
+
+```bash
+npm install --save-dev @given-js/playwright
+```
+
+</TabItem>
+</Tabs>
+
+Rendering reports as HTML or Markdown also needs
+**[uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10** or later, which you install
+yourself; it fetches everything else the rendering needs, Python included.
+
+If AI agents work in your repository, also install the bundled
+[agent skills](./ai-agents.md#agent-skills):
+
+```bash
+npx given skills install
+```
+
+## Configuration
+
+Add Given.js to the config of your test runner, and name the directory for the report:
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
+
+```ts
+// vitest.config.ts
+import { given } from '@given-js/vitest/plugin';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [given({ output: 'reports/given', title: 'Coffee Shop' })],
+});
+```
+
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+The `list` reporter still prints the run:
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['list'], ['@given-js/playwright/reporter', { output: 'reports/given' }]],
+});
+```
+
+</TabItem>
+</Tabs>
+
+## A first scenario
+
+A test becomes a scenario with `scenario()` among its arguments, and its steps
+are lines of their own:
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
+
+```ts
+import { beforeEach, expect, test } from 'vitest';
+import { attach, Given, scenario, Then, When } from '@given-js/vitest';
+
+let machine: { coffees: number };
+
+beforeEach(() => {
+  Given`a coffee machine with 10 coffees`;
+  machine = { coffees: 10 };
+});
+
+test('Buying a coffee takes one from the machine', scenario({ tags: ['checkout'] }), () => {
+  When`I buy a coffee`;
+  machine.coffees -= 1;
+  Then`the machine has ${machine.coffees} coffees left`;
+  expect(machine.coffees).toBe(9);
+  attach('Machine state', machine);
+});
+```
+
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+```ts
+import { expect } from '@playwright/test';
+import { Given, scenario, test, Then, When } from '@given-js/playwright';
+
+test.beforeEach(async ({ page }) => {
+  Given`a coffee kiosk that charges 2 €`;
+  await page.goto('/kiosk');
+});
+
+test('Cancelling returns the money', scenario({ tags: ['checkout'] }), async ({ page }) => {
+  When`I insert 1 € and cancel`;
+  await page.getByRole('button', { name: 'Insert 1 €' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  Then`I get 1 € back`;
+  await expect(page.getByRole('status')).toHaveText('Returned 1 €');
+});
+```
+
+`test` comes from Given.js here: it is Playwright's own with one automatic fixture added. See
+[Playwright](./playwright.md#the-test-function).
+
+</TabItem>
+</Tabs>
+
+## The report
+
+Run your tests as usual. The run writes `reports/given/report.json`. To use another directory for one
+run, set `GIVEN_OUTPUT=<dir>`, which overrides the option. Without either, nothing is written.
+
+With uv installed, render the report:
+
+```bash
+npx given report reports/given/report.json -o reports/given/report.html
+npx given report reports/given/report.json -o reports/given/report.md
+```
+
+The extension after `-o` determines the format. The HTML report is one file you can open directly in a
+browser, with a folder next to it if a test [attaches images](./narration/attachments.md#images).
+With the option
+`formats: ['html']`, or with `GIVEN_FORMATS=html,md`, the run also renders the report itself, next to
+`report.json`. This needs uv too.
+[Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a
+report holds about failures.
+
+The coffeeshop example's report shows the Vitest scenario above:
+[Buying a coffee takes one from the machine](pathname:///given-js/examples/coffeeshop.html#scenario=coffeeshop/buying-a-coffee-takes-one-from-the-machine).
+
+## ESLint
+
+If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
+step is a tagged template used as a statement. A title that names glossary terms needs
+[one more option](./narration/step-text.md#scenario-titles).
+
+## Next steps
+
+Read [Scenarios & steps](./narration/scenarios.mdx) to learn how to narrate a test, and the
+[Vitest](./vitest.md) or [Playwright](./playwright.md) page for how Given.js works with your runner.
+The [Examples](/examples) page shows finished reports, with the test code behind each.

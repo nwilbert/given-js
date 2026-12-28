@@ -1,6 +1,6 @@
 {
   "name": "@given-js/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The core the Given.js adapters share: steps, recorder, grouping, glossary and the report writer.",
   "keywords": [
     "testing",

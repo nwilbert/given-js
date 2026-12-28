@@ -11,6 +11,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - The narration lint, turned on by the `lint` option or `GIVEN_LINT`, checks a run's report and
@@ -111,5 +113,6 @@ JSON that pytest-given 0.7.0 and later render.
   `skills install` installs the bundled agent skills.
 - Agent skills for authoring, reviewing, navigating, citing and building delta reports.
 
-[Unreleased]: https://github.com/nwilbert/given-js/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/nwilbert/given-js/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/nwilbert/given-js/releases/tag/v0.2.0
 [0.1.0]: https://github.com/nwilbert/given-js/releases/tag/v0.1.0
