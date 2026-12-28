@@ -32,30 +32,9 @@ describe('collectMetadata', () => {
       ['runner', 'vitest'],
       ['recorder', '@given-js/vitest'],
     ]);
-    expect(tools[0]?.version).toMatch(/^ES20\d\d$/);
+    expect(tools[0]?.version).toBeNull();
     expect(tools[2]?.version).toBe(process.versions.node);
     expect(tools[3]?.version).toBe('5.1.2');
-  });
-
-  test('names the newest ECMAScript edition whose additions the runtime has', () => {
-    const regExp = RegExp as unknown as Record<string, unknown>;
-    const object = Object as unknown as Record<string, unknown>;
-    const g = globalThis as Record<string, unknown>;
-    const saved = { escape: regExp.escape, groupBy: object.groupBy, iterator: g.Iterator };
-    const edition = () => collectMetadata(project, ['a.test.js'], versions).tools[0]?.version;
-    try {
-      regExp.escape = () => '';
-      g.Iterator = { from: () => undefined };
-      expect(edition()).toBe('ES2025');
-      regExp.escape = undefined;
-      expect(edition()).toBe('ES2024');
-      object.groupBy = undefined;
-      expect(edition()).toBe('ES2023');
-    } finally {
-      regExp.escape = saved.escape;
-      object.groupBy = saved.groupBy;
-      g.Iterator = saved.iterator;
-    }
   });
 
   test('leaves the TypeScript version and the commit null where neither can be found', () => {

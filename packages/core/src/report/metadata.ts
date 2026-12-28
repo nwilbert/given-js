@@ -52,7 +52,7 @@ function languages(root: string, files: string[]): Tool[] {
     tools.push({
       role: 'language',
       name,
-      version: name === 'TypeScript' ? typescriptVersion(root) : ecmaScriptEdition(),
+      version: name === 'TypeScript' ? typescriptVersion(root) : null,
     });
   }
   return tools;
@@ -66,18 +66,6 @@ function typescriptVersion(root: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** The newest ECMAScript edition whose additions the runtime has. */
-function ecmaScriptEdition(): string {
-  const has = (value: unknown) => typeof value === 'function';
-  const g = globalThis as Record<string, unknown>;
-  const regExp = RegExp as unknown as Record<string, unknown>;
-  const object = Object as unknown as Record<string, unknown>;
-  if (has(regExp.escape) && has((g.Iterator as Record<string, unknown> | undefined)?.from))
-    return 'ES2025';
-  if (has(object.groupBy)) return 'ES2024';
-  return 'ES2023';
 }
 
 function commitSha(root: string): string | null {

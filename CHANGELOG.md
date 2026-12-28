@@ -64,6 +64,7 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.
+- The report names JavaScript without an ECMAScript edition.
 - A failure's stack frame in a file outside the project shows its source line only for a JavaScript or
   TypeScript file.
 
