@@ -62,7 +62,7 @@ jq -r '.scenarios[] | [.change, (.changed_in | join(",")), (.after // .before).n
 ```
 
 A scenario changes in its title, steps, tags, status or reason, parameters or attachments, never in
-its ID, source location, duration or error.
+its ID, source location, duration or error. A term changes in its name, definition or avoided words.
 
 ## Triage
 

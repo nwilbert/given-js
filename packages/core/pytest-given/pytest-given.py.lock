@@ -14,7 +14,7 @@ exclude-newer-span = "P7D"
 pytest-given = false
 
 [manifest]
-requirements = [{ name = "pytest-given", specifier = "==0.8.0" }]
+requirements = [{ name = "pytest-given", specifier = "==0.9.0" }]
 
 [[package]]
 name = "annotated-types"
@@ -57,14 +57,14 @@ wheels = [
 
 [[package]]
 name = "markdown-it-py"
-version = "4.3.0"
+version = "4.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mdurl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa", size = 242701, upload-time = "2026-11-10T16:18:30.467Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/42/7307c420a8571c10f5a10ecc9f5cccbb433093f4ba69e03f32efb09e05e6/markdown_it_py-4.4.0.tar.gz", hash = "sha256:fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503", size = 266697, upload-time = "2026-12-16T14:30:19.294Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa", size = 96951, upload-time = "2026-11-10T16:18:28.975Z" },
+    { url = "https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl", hash = "sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad", size = 100181, upload-time = "2026-12-16T14:30:17.97Z" },
 ]
 
 [[package]]
@@ -286,7 +286,7 @@ wheels = [
 
 [[package]]
 name = "pytest-given"
-version = "0.8.0"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -296,9 +296,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6c/26/ed8c302a51d573256721ed550ed8db42c613e239262956a262fcbc25db74/pytest_given-0.8.0.tar.gz", hash = "sha256:7d2e1ae8926a0fd04c9c3334eccf407c524548fd7d2e5adcb762085d5918876a", size = 939682, upload-time = "2026-12-26T13:01:22.419Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/e0/b84c197d04783e7cc35e193ae1a6e7b721955ee9947883b091ab4b1073c2/pytest_given-0.9.0.tar.gz", hash = "sha256:7179edf0a490d937c9426ba6db4ff0005bed67a481889a1edf18322490ff2ea9", size = 951632, upload-time = "2026-12-28T15:47:18.642Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b9/89/f358f4451c7b45fbdf32ac8c72a13166522c9a2596f283bb83520441f1ff/pytest_given-0.8.0-py3-none-any.whl", hash = "sha256:0e239a7dc7182e1fed2efa61736280fe82653ab9e1a9a6267be88fbb2a12d194", size = 513442, upload-time = "2026-12-26T13:01:20.892Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/00/a6a99b847d6511faac5bc5c7be9afe0f30847030f7fb0b85fd7a6344e689/pytest_given-0.9.0-py3-none-any.whl", hash = "sha256:41b0153eac1afab9fb8d30fe4a9094c5cb708913e6959fe2f9ce4fa89e7194e7", size = 514988, upload-time = "2026-12-28T15:47:17.007Z" },
 ]
 
 [[package]]

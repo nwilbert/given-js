@@ -54,7 +54,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `beforeEach` hook.
 - **Breaking.** `@given-js/core` exports only the authoring API that the adapters re-export: import the
   rest, which only an adapter needs, from `@given-js/core/adapter`.
-- **Breaking.** The `given` command runs pytest-given 0.8.0, whose `delta` writes
+- **Breaking.** `given report`, `given citations`, `given delta` and the `formats` option run pytest-given
+  [0.9.0](https://github.com/nwilbert/pytest-given/releases/tag/v0.9.0), whose `delta` writes
   `given-report/delta.json` instead of `given-report/delta-data.json`: update scripts that name the
   old path.
 - An unknown format in `GIVEN_FORMATS` is a warning that names it.
