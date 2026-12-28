@@ -11,7 +11,7 @@ string, as in `#!ts When('I buy a coffee')`, is shown as written.
 
 | Substitution          | Example                                                                            | How it renders                                                                                                                                                           |
 | --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A value               | ``#!ts When`I pay ${euros} €`;``                                                   | Highlighted. In a [parameter table](./parameter-tables.md), a bare name that is a row key becomes a column.                                                              |
+| A value               | ``#!ts When`I pay ${euros} €`;``                                                   | Highlighted. In a [parameter table](./parameter-tables.mdx), a bare name that is a row key becomes a column.                                                             |
 | A Boolean phrase pair | ``#!ts Then`the coffee ${served ? 'is served' : 'is refused'}`;``                  | The phrase that applies. In a parameter table, both phrases, when the condition is a bare row key and both branches are string literals (see [below](#boolean-phrases)). |
 | A formatted value     | ``#!ts Then`the total is ${fmt(total, { style: 'currency', currency: 'EUR' })}`;`` | The value formatted with `Intl` options, or with a function: `#!ts fmt(total, (t) => t.toFixed(2))`.                                                                     |
 | A literal value       | ``#!ts Given`a guest named ${literal(name)}`;``                                    | The value's exact characters, quotes included, so a padded or an empty string can be seen.                                                                               |
@@ -76,7 +76,7 @@ test(`A ${terms.guest} can cancel until noon`, scenario(), () => {
 
 Any other value in a title, such as a constant, is plain text. A title that isn't written in the call
 itself, such as one in a variable, shows as text without term refs. A `test.for` scenario's title
-also names its row keys; see [Parameter tables](./parameter-tables.md#scenario-titles).
+also names its row keys; see [Parameter tables](./parameter-tables.mdx#scenario-titles).
 
 typescript-eslint's type-checked configs report a handle in a template literal. Allow the two types,
 beside any options you set for the rule:

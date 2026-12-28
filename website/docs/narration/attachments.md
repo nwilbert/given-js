@@ -20,7 +20,7 @@ Calling it before the first step throws, and so does calling it in teardown.
 A string is stored as text, a `Uint8Array`, a `Buffer` or an `ArrayBuffer` as the image it holds, and
 anything else as JSON. The label must be a string; a template literal is fine.
 
-In a [parameter table](./parameter-tables.md), the label must be the same in every case. If the
+In a [parameter table](./parameter-tables.mdx), the label must be the same in every case. If the
 content differs between cases, it becomes a column, named after the label, and the step shows a
 badge that points to it.
 
@@ -48,10 +48,9 @@ Markdown report links to the file.
 
 ### Where images are stored
 
-The report names each image, and the file lies in a folder beside it: `report.json` has
+The report names each image, and the file is stored in a folder next to it: `report.json` has
 `report.json.attachments/`, and the HTML and Markdown rendered from it have folders of their own.
-**When you copy, publish or upload a report, take its folder along.** For an HTML report that travels
-as one file, render it with
+**When you copy, publish or upload a report, include its folder.** To get an HTML report in a single file, render it with
 `npx given report reports/given/report.json --embed-attachments -o report.html`.
 
 Each run deletes the images its report no longer uses from the folder, and leaves any other file

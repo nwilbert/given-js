@@ -6,8 +6,9 @@ title: The given command
 
 `@given-js/vitest` and `@given-js/playwright` both install a `given` command, the same one: a
 project that installs both adapters gets it once, whichever of the two its package manager links.
-Run it from the project, with `npx given` or your package manager's equivalent. It exits 0 on success, 1 when `--check` finds drift, and 2 on a usage
-error or any other failure, such as a config that fails to load or has no `glossary.generate`.
+Run it from the project, with `npx given` or your package manager's equivalent. It exits 0 on
+success, 1 when `--check` finds a difference, and 2 on a usage error or any other failure, such as a
+config that fails to load or has no `glossary.generate`.
 `given report`, `citations` and `delta` exit as pytest-given does.
 
 ## `given glossary`
@@ -29,7 +30,7 @@ glossary, without a test run. It reads the option where a run does:
 
 Without `--config`, it reads the config that each runner whose adapter the project installs finds
 by itself in the working directory, as the runner would (`vitest.config.*` or `vite.config.*`,
-`playwright.config.*`), and passes over those that use no Given.js, a Vitest config without the
+`playwright.config.*`), and skips those that use no Given.js, a Vitest config without the
 `given()` plugin or a Playwright config without the reporter, and those whose glossary generates
 no module, unless none does. `--config` names one, of the runner its name starts with (`vitest`, `vite` or `playwright`),
 or else of the only adapter the project installs.

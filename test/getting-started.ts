@@ -1,6 +1,6 @@
-// The projects the docs' first pages set up, under test/getting-started/. test:packed runs them
-// against the tarballs and holds them to the pages; the release workflow runs them against the
-// registry after publishing (scripts/test-published.ts).
+// The projects the docs' Getting started page sets up, one per tab, under test/getting-started/.
+// test:packed runs them against the tarballs and holds them to the page; the release workflow runs
+// them against the registry after publishing (scripts/test-published.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,17 +11,17 @@ export type Adapter = 'vitest' | 'playwright';
 
 export const gettingStarted = fileURLToPath(new URL('getting-started/', import.meta.url));
 
-/** Each project's one scenario, and the files its docs page shows word for word. */
+/** Each project's one scenario, and the files the docs page shows word for word. */
 export const projects: Record<Adapter, { scenario: string; page: string; files: string[] }> = {
   vitest: {
     scenario: 'Buying a coffee takes one from the machine',
-    page: 'getting-started.md',
+    page: 'getting-started.mdx',
     files: ['vitest.config.ts', 'coffee.test.ts'],
   },
   // Its config adds the server of the page the scenario opens to the one the docs show.
   playwright: {
     scenario: 'Cancelling returns the money',
-    page: 'playwright.md',
+    page: 'getting-started.mdx',
     files: ['kiosk.spec.ts'],
   },
 };

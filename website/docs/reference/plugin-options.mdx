@@ -1,10 +1,16 @@
 ---
-title: Plugin options
+title: Plugin & reporter options
 ---
 
-# Plugin options
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
-The [Playwright reporter](../playwright.md#options) takes these options too.
+# Plugin & reporter options
+
+The Vitest plugin and the Playwright reporter take the same options:
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
 
 ```ts
 // vitest.config.ts
@@ -16,13 +22,31 @@ export default defineConfig({
 });
 ```
 
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [
+    ['list'],
+    ['@given-js/playwright/reporter', { output: 'reports/given', title: 'Coffee Shop' }],
+  ],
+});
+```
+
+</TabItem>
+</Tabs>
+
 | Option      | Environment variable           | Default                  |                                                                                                                                                       |
 | ----------- | ------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `output`    | `GIVEN_OUTPUT`                 | none: nothing is written | The directory `report.json` goes in. See [Producing reports](../reports/producing-reports.md).                                                        |
 | `title`     |                                | none                     | The report's title.                                                                                                                                   |
 | `formats`   | `GIVEN_FORMATS` (`html,md`)    | none                     | Also render the report as `'html'` or `'md'` next to `report.json`, through pytest-given. See [Rendering](../reports/producing-reports.md#rendering). |
 | `glossary`  |                                | none                     | The glossary term refs resolve against (below).                                                                                                       |
-| `reportUrl` |                                | none                     | Where the published report lives, which pytest-given's citations recognize links by.                                                                  |
+| `reportUrl` |                                | none                     | The URL of the published report, by which pytest-given's citations recognize links.                                                                   |
 | `locale`    |                                | `en-US`                  | The locale `fmt`'s `Intl` options use.                                                                                                                |
 | `lint`      | `GIVEN_LINT` (`true`, `false`) | off                      | The narration lint: `{ enabled, rules, ignore }`. See [Narration lint](./narration-lint.md).                                                          |
 
@@ -35,7 +59,7 @@ An environment variable sets its option for one run: when it is set, it takes th
 ## `glossary`
 
 A Markdown file, or a module that declares the glossary in code, not both. Paths are relative to
-Vitest's root.
+Vitest's root, or to the Playwright config.
 
 **A Markdown glossary**, `{ file, format, … }`:
 

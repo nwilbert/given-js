@@ -5,19 +5,19 @@ title: Authoring API
 # Authoring API
 
 `@given-js/vitest` exports what a test uses; `@given-js/vitest/plugin` exports the
-[plugin](./plugin-options.md). `@given-js/playwright` exports the same, and `test`;
-its `scenario()` takes a `row` instead of `rows`. See [Playwright](../playwright.md).
+[plugin](./plugin-options.mdx). `@given-js/playwright` exports the same, and `test`;
+its `scenario()` takes a `row` instead of `rows`. See [Playwright](../playwright.md#the-test-function).
 
 ## `Given`, `When`, `Then`
 
 A step line: a tagged template (``#!ts Given`a printed receipt`;``) or a call with a plain string
 (`#!ts When('I buy a coffee')`). Each returns nothing, so a function that narrates holds step lines of
-its own. See [Scenarios & steps](../narration/scenarios.md) and
+its own. See [Scenarios & steps](../narration/scenarios.mdx) and
 [Step text](../narration/step-text.md).
 
 ## `scenario(options?)`
 
-Returns Vitest test options that make the test a scenario: `#!ts test('…', scenario(), () => …)`.
+Returns the runner's test options that make the test a scenario: `#!ts test('…', scenario(), () => …)`.
 Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`. Call it in each
 test's own options: a `scenario()` that no test call takes, such as one bound to a variable, fails
 its file.
@@ -31,7 +31,7 @@ its file.
 ## `named(id, row)`
 
 `#!ts named('case-id', row)` gives a row a case ID and returns the row. See
-[Parameter tables](../narration/parameter-tables.md).
+[Parameter tables](../narration/parameter-tables.mdx).
 
 ## `attach(label, content, { contentType })`
 

@@ -1,0 +1,75 @@
+---
+title: Projects & shards
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Projects & shards
+
+A sharded run's report is written once its shards are merged, under both runners. A config with several
+projects gives a report for each under Vitest, and one report for all of them under Playwright.
+
+## Projects
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
+
+A config with several Vitest projects records one project per run: `vitest --project <name>` writes
+`<output>/<name>/report.json`, the name percent-encoded where a file name can't hold it. Without
+`--project`, the run fails as it starts.
+
+Only a project that installs the plugin records. Put `given()` in one project's own `plugins`, and
+the others keep Vitest's own runner: `vitest` then runs them all, and writes that one project's
+report.
+
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+When a scenario ran in more than one Playwright project, the project is the first column of its
+parameter table, and a plain scenario gets a table with a row for each. A scenario that ran in one
+project, such as one of a setup project, has no such column. Each project needs a name of its own, and
+a row can then have no key named `project`. One project may go without a name, which the column shows
+as `(unnamed)`.
+
+</TabItem>
+</Tabs>
+
+## Shards
+
+<Tabs groupId="runner" queryString>
+<TabItem value="vitest" label="Vitest">
+
+Sharded runs write no report of their own. `vitest --merge-reports <dir>` writes the one an
+unsharded run would. With several projects it takes `--project <name>` too, so one directory of
+blobs gives each project's report:
+
+```bash
+vitest run --project unit --shard=1/2 --reporter=blob --outputFile=blobs/unit-1.json
+vitest run --project unit --shard=2/2 --reporter=blob --outputFile=blobs/unit-2.json
+vitest run --merge-reports blobs --project unit    # writes reports/given/unit/report.json
+```
+
+A blob also carries the [images](../narration/attachments.md#images) its tests attach. Vitest writes
+it as one string, which holds about 400 MB of images; beyond that, the shard fails with
+`Invalid string length`. Split the run into more shards, or attach smaller images, such as JPEGs. A run
+without the blob reporter has no such limit.
+
+</TabItem>
+<TabItem value="playwright" label="Playwright">
+
+A shard writes no report of its own. Merging the shards' blobs writes the one an unsharded run
+would, with a setup project's tests, which every shard runs, in it once:
+
+```bash
+npx playwright test --shard=1/2 --reporter=blob   # on one machine
+npx playwright test --shard=2/2 --reporter=blob   # on another
+npx playwright merge-reports --config playwright.config.ts all-blob-reports
+```
+
+`--config` names the config with the Given.js reporter in it. The shards may have run in a checkout at
+another path. Blobs of several full runs, one per operating system say, can't be merged into one
+report, and the run says so. Write a report for each.
+
+</TabItem>
+</Tabs>

@@ -28,7 +28,7 @@ find them:
 npx given skills install
 ```
 
-They land in `.claude/skills/`, or in the directory `--dest` names. Reinstalling after an upgrade
+They are copied to `.claude/skills/`, or in the directory `--dest` names. Reinstalling after an upgrade
 overwrites them, so keep your own conventions in your project's instructions file. `--check` fails
 when the installed skills differ from the package's, for a CI guard. See
 [The given command](./reference/given-command.md#given-skills-install).
@@ -72,5 +72,5 @@ its code. The [narration lint](./reference/narration-lint.md) catches part of wh
 as a scenario without a `When`, but not whether a step's text is true. So the report is a review
 aid, not evidence. Read the
 step text against the code it narrates, as the `given-js-reviewing` skill does: asking whether the
-code after ``#!ts When`I insert ${euros} euros`;`` inserts that amount is quicker than reading the test
-cold.
+code after ``#!ts When`I insert ${euros} euros`;`` inserts that amount is quicker than reading
+the test without narration.

@@ -3,7 +3,6 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 const sidebars: SidebarsConfig = {
   docs: [
     'getting-started',
-    'playwright',
     'ai-agents',
     {
       type: 'category',
@@ -16,6 +15,12 @@ const sidebars: SidebarsConfig = {
         'narration/attachments',
         'narration/glossary',
       ],
+    },
+    {
+      type: 'category',
+      label: 'Test runners',
+      collapsed: false,
+      items: ['vitest', 'playwright'],
     },
     {
       type: 'category',

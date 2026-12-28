@@ -51,7 +51,7 @@ depends on what it changes:
 
 - **Code, or anything else the gate tests: `pnpm check`.** That includes configuration,
   dependencies, fixtures, examples and the Markdown the tests read: GLOSSARY.md, the skills, and the
-  site's Getting started and Playwright pages.
+  site's Getting started page.
 - **Other prose alone: `pnpm format:check`.** That is TODO.md, this file, the changelog, a spec or
   another page of the site.
 
@@ -181,7 +181,7 @@ entry points.
   sees `dist/` and `publishConfig`. `GIVEN_PACKED_VITEST=minimum` and
   `GIVEN_PACKED_PLAYWRIGHT=minimum` install the peer ranges' lower bounds instead.
 - **Getting-started projects.** `test/getting-started/` holds a project per adapter whose files are
-  the code of its docs page, Getting started or Playwright, word for word. `test:packed` holds them
+  the code of the docs' Getting started page, on that runner's tab, word for word. `test:packed` holds them
   to the pages and runs them against the tarballs; the release workflow runs them against the
   registry (`scripts/test-published.ts`).
 
@@ -240,8 +240,8 @@ says how to run the site, write its pages and cut a version of the docs.
   or `references/playwright.md`, which an agent reads only under that runner. A one-line command
   alternative (`npx vitest run`, or `npx playwright test`) stays inline. The set ships in each
   adapter, not in Core: pnpm links the skills of a project's direct dependencies only.
-- **The code on Getting started and Playwright** is a project's under `test/getting-started/`: change
-  both together, or `test:packed` fails.
+- **The code on Getting started**, on each runner's tab, is a project's under
+  `test/getting-started/`: change both together, or `test:packed` fails.
 - **When the rendered report's look changes**, retake its screenshots, on the home page and the
   README, as website/AGENTS.md says.
 

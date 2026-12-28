@@ -5,7 +5,7 @@ description: The example suites' reports, rendered by pytest-given.
 
 # Example reports
 
-The example suites live under
+The example suites are in
 [`examples/`](https://github.com/nwilbert/given-js/tree/main/examples). Each is run when this site
 is built, and pytest-given renders the report the run writes, so the reports show the examples as
 they are on `main`, whichever version of the docs you are reading.

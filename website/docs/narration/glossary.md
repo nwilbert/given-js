@@ -23,7 +23,8 @@ The rest of the page applies to both: [definitions](#definitions), [kinds](#kind
 ## Markdown glossary
 
 A Markdown glossary is the recommended default: people and agents read the same `GLOSSARY.md`, and
-the plugin generates a typed module of term handles from it.
+Given.js generates a typed module of term handles from it. The plugin takes it as its `glossary`
+option, and the Playwright reporter the same way:
 
 ```ts
 // vitest.config.ts
@@ -81,11 +82,11 @@ When`a ${terms.guest} ${terms.book.s} a ${terms.room}`;
   _Markdown glossary_.
 - A key joins the words of the term's name and leaves out everything else, so _S-form_ is
   `terms.sForm`. Two terms that give the same key fail the run: rename one.
-- The plugin rewrites the module when Vitest starts and whenever the glossary changes. Never edit
-  it: edit the glossary.
+- The plugin rewrites the module when Vitest starts and whenever the glossary changes, and the
+  Playwright reporter as a run starts. Never edit it: edit the glossary.
 - `npx given glossary` writes it without a test run, and `npx given glossary --check` fails when the
   committed copy is stale. Run the check in CI before the tests, which regenerate the module first.
-- Keep the module out of your formatter's reach (`*.generated.*` in `.prettierignore`), or the
+- Exclude the module from your formatter (`*.generated.*` in `.prettierignore`), or the
   plugin rewrites the formatted file at every run.
 
 A Markdown glossary is a closed vocabulary: to add a term, add it to the file. A hand-written
@@ -93,7 +94,7 @@ A Markdown glossary is a closed vocabulary: to add a term, add it to the file. A
 
 ## Code glossary
 
-A code glossary declares its terms in a module, which the plugin registers with
+A code glossary declares its terms in a module, which the same option registers with
 `glossary: { module: 'tests/language.ts' }`:
 
 ```ts
@@ -141,7 +142,7 @@ column of a table glossary. A term without one stays uncategorized.
 
 The kinds come from [Domain Storytelling](https://nwilbert.github.io/pytest-given/latest/guide/domain-storytelling/),
 whose stories pytest-given matches against scenarios. Stories aren't in Given.js yet; once they
-are, they will also infer a term's kind from where it stands in their sentences.
+are, they will also infer a term's kind from its position in their sentences.
 
 ## Glossary sections
 

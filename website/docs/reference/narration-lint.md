@@ -53,8 +53,7 @@ limited to one rule by a `rule:` prefix. It matches a finding's subject:
 - the tag, for `tag-shadows-term`, as its derived ID (`glossary`).
 - the term's ID, for `dead-term` and `unresolved-definition-ref` (`dead-term: legacy-*`).
 
-An entry that no longer matches any lint finding is a `stale-ignore` error, which keeps the list
-from growing out of date. The lint is meant for whole runs: under a filter, an entry for a scenario
+An entry that no longer matches any lint finding is a `stale-ignore` error, so the list stays up to date. The lint is meant for whole runs: under a filter, an entry for a scenario
 that did not run is stale.
 
 A sharded run lints once, when the shards are merged: `vitest --merge-reports` or Playwright's

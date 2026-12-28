@@ -15,6 +15,11 @@ commands here are relative to the repository root, as in the root [AGENTS.md](..
   ``#!ts When`I pay ${euros} €`;``, and is highlighted like a code block
   (`website/src/theme/CodeInline.tsx`); a bare name, a signature and a heading's code stay plain.
   Broken links fail the build; links to GitHub and pytest-given's site are not checked.
+- **Both runners, equally.** The Narration, Reports and Reference pages hold for Vitest and
+  Playwright Test alike. Where both do the same task with different code, a page shows it in tabs
+  (`<Tabs groupId="runner" queryString>`, which keep the reader's choice from page to page). What only
+  one runner has, or a rule that differs, goes on its page under Test runners, `vitest.md` or
+  `playwright.md`, as the authoring skill splits it between its `references/`.
 - **Given.js documents what it does** and links to pytest-given's pages for reading reports, delta
   reports and citations, on its `latest` docs. Links into this repository are absolute GitHub URLs
   on `main`.
