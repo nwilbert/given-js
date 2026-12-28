@@ -97,7 +97,7 @@ insert 2 €                  74ms
 
 ## Hooks and fixtures
 
-A `Given` in a `beforeEach` hook or a fixture records in each test it runs for. A worker-scoped
+A `Given` in a `beforeEach` hook or a fixture is recorded in each test it runs for. A worker-scoped
 fixture is set up once per worker, inside the first test that uses it, and the reporter gives its
 steps to every scenario that uses it, as pytest-given does for a module-scoped fixture:
 

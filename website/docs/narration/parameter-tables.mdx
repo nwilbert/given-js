@@ -58,6 +58,8 @@ for (const { euros, served } of [
 }
 ```
 
+The report shows one scenario, `Paying {euros} €`, with a column for `euros` and one for `served`.
+
 - **Destructure the row in the loop**, so that each key is a bare name in the substitutions.
 - **Without a `row`**, each test of the loop is a scenario of its own.
 - **Pass a row with a case ID whole**, since the ID is on the object:

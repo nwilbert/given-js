@@ -20,9 +20,9 @@ you name.
 
 ## Hooks and fixtures
 
-- **`beforeEach` hooks and `test.extend` fixtures:** a `Given` records in each test they run for.
-- **`beforeAll` hooks:** a `Given` is recorded once and leads every scenario of its `describe` block,
-  outermost block first.
+- **`beforeEach` hooks and `test.extend` fixtures:** a `Given` is recorded in each test they run for.
+- **`beforeAll` hooks:** a `Given` is recorded once and comes first in every scenario of its
+  `describe` block. With nested blocks, the outermost comes first.
 - **`afterEach`, `afterAll`, `aroundEach`, `onTestFinished` and a fixture's teardown:** a step throws.
 
 ## Concurrent tests
@@ -41,8 +41,10 @@ block records nothing and warns.
 - **`test.skip` and `test.todo`:** a skipped scenario.
 - **A test left out by `vitest -t <pattern>`** is skipped too. Select test files instead when the
   report should show only some.
-- **A failure in a hook alone** gives the status `error`: a `beforeEach` or `beforeAll` hook that failed
-  before the body ran, or, where the body passed, an `expect.soft` in a hook before it or a failure in
-  an `afterEach` hook or a fixture's teardown. This holds for a `test.fails` too.
-- **A failure in a fixture's setup** counts as the body's, since Vitest sets a fixture up as part of
-  the body, unless a `beforeEach` hook uses the fixture first.
+- **A failure outside the test body** gives the status `error`, for a `test.fails` too:
+  - A `beforeEach` or `beforeAll` hook failed, so the body never ran.
+  - The body passed, but an `afterEach` hook or a fixture's teardown failed after it.
+  - The body passed, but an `expect.soft` in a hook had failed before it.
+- **A failure in a fixture's setup** counts as a failure of the test body, because Vitest sets the
+  fixture up when it calls the body. If a `beforeEach` hook uses the fixture, Vitest sets it up for the
+  hook, and the status is `error`.

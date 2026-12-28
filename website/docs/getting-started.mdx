@@ -8,7 +8,9 @@ import TabItem from '@theme/TabItem';
 # Getting started
 
 Given.js works with **Vitest** and **Playwright Test**. Choose your test runner here; the choice
-applies to all pages of the documentation:
+applies to all pages of the documentation.
+
+## Installation
 
 <Tabs groupId="runner" queryString>
 <TabItem value="vitest" label="Vitest">
@@ -31,7 +33,7 @@ npm install --save-dev @given-js/playwright
 </TabItem>
 </Tabs>
 
-Rendering its reports as HTML or Markdown also needs
+Rendering reports as HTML or Markdown also needs
 **[uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10** or later, which you install
 yourself; it fetches everything else the rendering needs, Python included.
 
@@ -42,12 +44,12 @@ If AI agents work in your repository, also install the bundled
 npx given skills install
 ```
 
-Set it up in the runner's config, with the directory the report goes in:
+## Configuration
+
+Add Given.js to the config of your test runner, and name the directory for the report:
 
 <Tabs groupId="runner" queryString>
 <TabItem value="vitest" label="Vitest">
-
-Add the plugin:
 
 ```ts
 // vitest.config.ts
@@ -62,7 +64,7 @@ export default defineConfig({
 </TabItem>
 <TabItem value="playwright" label="Playwright">
 
-Add the reporter, beside the one that prints the run:
+The `list` reporter still prints the run:
 
 ```ts
 // playwright.config.ts
@@ -76,7 +78,9 @@ export default defineConfig({
 </TabItem>
 </Tabs>
 
-Then narrate a test. A test becomes a scenario with `scenario()` among its arguments, and its steps
+## A first scenario
+
+A test becomes a scenario with `scenario()` among its arguments, and its steps
 are lines of their own:
 
 <Tabs groupId="runner" queryString>
@@ -129,8 +133,10 @@ test('Cancelling returns the money', scenario({ tags: ['checkout'] }), async ({ 
 </TabItem>
 </Tabs>
 
-Run your tests as usual. The run writes `reports/given/report.json`; `GIVEN_OUTPUT=<dir>` sets the
-directory for one run instead, over the option, and without either, nothing is written.
+## The report
+
+Run your tests as usual. The run writes `reports/given/report.json`. To use another directory for one
+run, set `GIVEN_OUTPUT=<dir>`, which overrides the option. Without either, nothing is written.
 
 With uv installed, render the report:
 
@@ -139,20 +145,25 @@ npx given report reports/given/report.json -o reports/given/report.html
 npx given report reports/given/report.json -o reports/given/report.md
 ```
 
-The extension after `-o` picks the format. The HTML report is one file you can open directly in a
-browser, with a folder beside it once a test [attaches images](./narration/attachments.md#images).
-With `formats: ['html']` beside `output`, or `GIVEN_FORMATS=html,md`, the run renders it next to
-`report.json` itself, through uv too.
+The extension after `-o` determines the format. The HTML report is one file you can open directly in a
+browser, with a folder next to it if a test [attaches images](./narration/attachments.md#images).
+With the option
+`formats: ['html']`, or with `GIVEN_FORMATS=html,md`, the run also renders the report itself, next to
+`report.json`. This needs uv too.
 [Producing reports](./reports/producing-reports.md) covers the other rendering options, and what a
 report holds about failures.
 
 The coffeeshop example's report shows the Vitest scenario above:
 [Buying a coffee takes one from the machine](pathname:///given-js/examples/coffeeshop.html#scenario=coffeeshop/buying-a-coffee-takes-one-from-the-machine).
 
+## ESLint
+
 If your ESLint config uses `no-unused-expressions`, turn on its `allowTaggedTemplates` option: a
-step is a tagged template standing as a statement of its own. A title that names glossary terms needs
+step is a tagged template used as a statement. A title that names glossary terms needs
 [one more option](./narration/step-text.md#scenario-titles).
 
-Next, read [Scenarios & steps](./narration/scenarios.mdx) to learn how to narrate a test, and the
+## Next steps
+
+Read [Scenarios & steps](./narration/scenarios.mdx) to learn how to narrate a test, and the
 [Vitest](./vitest.md) or [Playwright](./playwright.md) page for how Given.js works with your runner.
 The [Examples](/examples) page shows finished reports, with the test code behind each.

@@ -7,8 +7,9 @@ import TabItem from '@theme/TabItem';
 
 # Projects & shards
 
-A sharded run's report is written once its shards are merged, under both runners. A config with several
-projects gives a report for each under Vitest, and one report for all of them under Playwright.
+With both runners, a sharded run writes its report when the shards are merged. They differ for a config
+with several projects: Vitest needs a run for each project, which writes a report of its own, and
+Playwright writes one report for all of them.
 
 ## Projects
 

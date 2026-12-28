@@ -23,8 +23,8 @@ The rest of the page applies to both: [definitions](#definitions), [kinds](#kind
 ## Markdown glossary
 
 A Markdown glossary is the recommended default: people and agents read the same `GLOSSARY.md`, and
-Given.js generates a typed module of term handles from it. The plugin takes it as its `glossary`
-option, and the Playwright reporter the same way:
+Given.js generates a typed module of term handles from it. Name the file in the
+`glossary` option of the Vitest plugin or the Playwright reporter:
 
 ```ts
 // vitest.config.ts

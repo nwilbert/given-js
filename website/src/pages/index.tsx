@@ -118,9 +118,7 @@ export default function Home(): ReactNode {
             Plain TypeScript or JavaScript: no Gherkin, no feature files, no step definitions.
           </li>
           <li>Typed values and term refs in the step text, highlighted in the report.</li>
-          <li>
-            A <code>test.for</code> scenario's cases merge into one scenario with a parameter table.
-          </li>
+          <li>The cases of a parameterized test become one scenario with a parameter table.</li>
           <li>
             The same report as pytest-given's, so its{' '}
             <a href={`${pytestGiven}/html-report/`}>HTML report</a>,{' '}

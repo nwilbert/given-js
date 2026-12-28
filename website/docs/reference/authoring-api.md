@@ -4,9 +4,10 @@ title: Authoring API
 
 # Authoring API
 
-`@given-js/vitest` exports what a test uses; `@given-js/vitest/plugin` exports the
-[plugin](./plugin-options.mdx). `@given-js/playwright` exports the same, and `test`;
-its `scenario()` takes a `row` instead of `rows`. See [Playwright](../playwright.md#the-test-function).
+`@given-js/vitest` and `@given-js/playwright` both export the functions and types on this page.
+`@given-js/playwright` also exports [`test`](../playwright.md#the-test-function). The
+[plugin and the reporter](./plugin-options.mdx) are in `@given-js/vitest/plugin` and
+`@given-js/playwright/reporter`.
 
 ## `Given`, `When`, `Then`
 
@@ -22,11 +23,12 @@ Spread them to combine with other options: `{ ...scenario(), timeout: 10_000 }`.
 test's own options: a `scenario()` that no test call takes, such as one bound to a variable, fails
 its file.
 
-| Option       | Type                 | Default |                                                                                                              |
-| ------------ | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
-| `tags`       | `string \| string[]` | `[]`    | The report's tags, one alone as a string; `/` nests them.                                                    |
-| `rows`       | `object[]`           | none    | The rows a `test.for` or `test.each` runs over, the same array: required there, and refused on a plain test. |
-| `groupCases` | `boolean`            | `true`  | On a `test.for` scenario: merge its cases into one scenario with a parameter table.                          |
+| Option       | Type                 | Default |                                                                                                                           |
+| ------------ | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `tags`       | `string \| string[]` | `[]`    | The report's tags, one alone as a string; `/` nests them.                                                                 |
+| `rows`       | `object[]`           | none    | Vitest only: the rows a `test.for` or `test.each` runs over, the same array: required there, and refused on a plain test. |
+| `row`        | `object`             | none    | Playwright only: the row of a loop that this test runs.                                                                   |
+| `groupCases` | `boolean`            | `true`  | Merge the cases of a parameter table into one scenario.                                                                   |
 
 ## `named(id, row)`
 

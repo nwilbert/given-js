@@ -4,8 +4,9 @@ title: Coming from pytest-given
 
 # Coming from pytest-given
 
-Given.js narrates the way pytest-given does and writes the same report. The forms differ where
-JavaScript and Vitest differ:
+Given.js narrates the way pytest-given does and writes the same report. The table shows
+what to write instead of each pytest-given form, with Vitest's `test`. For what differs under Playwright
+Test, see [Playwright](../playwright.md).
 
 | pytest-given                                               | Given.js                                                                                           | See                                                                                 |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |

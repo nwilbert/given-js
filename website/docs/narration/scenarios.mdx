@@ -17,7 +17,7 @@ too. For hooks, fixtures and other details that depend on the runner, see the
 
 ## `scenario()`
 
-`scenario({ tags, groupCases })`
+`scenario(options?)`
 
 Only tests with `scenario()` appear in the report. Mark the tests that state behavior, and leave
 plumbing, such as trivial getters, constructors and round-trips, as plain tests.
@@ -114,7 +114,7 @@ outlived its test, records nothing and warns too.
 
 ### In hooks and fixtures
 
-Setup is narrated where it happens. A `Given` in a `beforeEach` hook or a fixture records in each
+Setup is narrated where it happens. A `Given` in a `beforeEach` hook or a fixture is recorded in each
 test it runs for, and lasts until the next step or the end of the hook or the fixture's setup:
 
 ```ts
