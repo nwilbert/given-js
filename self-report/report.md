@@ -327,9 +327,11 @@
 - **given** «scenarios» that use a fixture Playwright sets up once per «worker», directly, through a hook or through another fixture
 - **when** it runs with --workers=1
 - **then** each «scenario» narrates the fixture's «steps» before its own, in every «case»
+- **then** so does one whose setup failed softly, since its body ran
 - **then** a test whose function is declared in another file is warned of
 - **when** it runs with --workers=4 --fully-parallel
 - **then** each «scenario» narrates the fixture's «steps» before its own, in every «case»
+- **then** so does one whose setup failed softly, since its body ran
 - **then** a test whose function is declared in another file is warned of
 
 ## ✓ Merged Playwright shards write the report an unsharded run writes

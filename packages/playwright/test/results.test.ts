@@ -80,6 +80,11 @@ describe('a status', () => {
       failedWith(setUp, fakeStep('hook', 'After Hooks', { error: refused })),
       true,
     ],
+    [
+      'a test whose hook failed softly, which ran its body,',
+      failedWith(beforeHooks(refused), fakeStep('test.step', 'When I pay')),
+      true,
+    ],
     ['a test that never began', { results: [] }, false],
   ])('whether %s got through its setup', ([, fake, setupPassed]) => {
     expect(only(fake).setupPassed).toBe(setupPassed);

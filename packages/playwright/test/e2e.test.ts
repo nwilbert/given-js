@@ -379,6 +379,12 @@ describe('projects', () => {
         expect(titled(written, 'Paying {euros}').parameters?.cases).toHaveLength(6);
         expect(steps('Emptying')).toEqual(['a full tank', 'a clean machine', 'I empty it']);
         expect(steps('Rinsing')).toEqual(['a full tank', 'a clean machine', 'I rinse it']);
+        Then`so does one whose setup failed softly, since its body ran`;
+        expect(steps('Reading the gauge')).toEqual([
+          'a full tank',
+          'a clean machine',
+          'I read the gauge',
+        ]);
         Then`a test whose function is declared in another file is warned of`;
         expect(steps('Descaling')).toEqual(['a clean machine', 'I descale it']);
         expect(stderr.split('\n').filter((line) => line.startsWith('Given.js: '))).toEqual([

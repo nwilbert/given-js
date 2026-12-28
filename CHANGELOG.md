@@ -73,6 +73,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   case of the scenario, has.
 - A case that fails in a Playwright hook before the hook's step no longer keeps the whole report from
   being written.
+- A scenario whose `expect.soft` failed in a Playwright hook or fixture keeps the steps of the worker
+  fixtures it uses.
 - A scenario with a parameter table of which no case passed shows the steps of a case whose setup
   passed, where there is one.
 - A step line's text or a term handle's reading that is no string fails the run, instead of leaving the

@@ -34,3 +34,8 @@ test.describe('rinsed', () => {
 });
 
 test('Descaling', scenario(), descale);
+
+test('Reading the gauge', scenario(), ({ tank, gauge }) => {
+  void [tank, gauge];
+  When`I read the gauge`;
+});

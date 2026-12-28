@@ -1,6 +1,7 @@
+import { expect } from '@playwright/test';
 import { Given, test as base, When } from '@given-js/playwright';
 
-export const test = base.extend<{ cup: string }, { tank: number; beans: number }>({
+export const test = base.extend<{ cup: string; gauge: undefined }, { tank: number; beans: number }>({
   tank: [
     async ({}, use) => {
       Given`a full tank`;
@@ -21,6 +22,14 @@ export const test = base.extend<{ cup: string }, { tank: number; beans: number }
     Given`a cup`;
     await use('cup');
   },
+  // Fails without ending the setup, and Playwright's step tree leaves it out.
+  gauge: [
+    async ({}, use) => {
+      expect.soft('low').toBe('full');
+      await use(undefined);
+    },
+    { box: true },
+  ],
 });
 
 // A test function declared in another file than the test, which the reporter cannot read.

@@ -90,19 +90,23 @@ function ran(
   };
   const setup = before.map(tree);
   const error = setup.find((step) => step.error)?.error;
-  const hooks = [
-    // Playwright gives the outer step the error of the hook or fixture that ended the setup.
-    fakeStep('hook', 'Before Hooks', { steps: setup, ...(error ? { error } : {}) }),
-    fakeStep('hook', 'After Hooks', { steps: after.map(tree) }),
-  ];
-  for (const each of body) {
+  // Playwright gives the outer step the error of a hook or fixture that failed, softly too.
+  const beforeHooks = fakeStep('hook', 'Before Hooks', {
+    steps: setup,
+    ...(error ? { error } : {}),
+  });
+  const afterHooks = fakeStep('hook', 'After Hooks', { steps: after.map(tree) });
+  const inBody = body.map((each) => {
     const step = given(each);
     steps.push(step);
-    mirror(step);
-  }
+    return mirror(step);
+  });
   const mirrored = steps.map((step) => keys.get(step) ?? '');
   const recording = { file: source, recorded: { steps, unread: [] }, mirrored };
-  return fakeResult({ steps: hooks, workerIndex: worker }, recorded ? recording : null);
+  return fakeResult(
+    { steps: [beforeHooks, ...inBody, afterHooks], workerIndex: worker },
+    recorded ? recording : null,
+  );
 }
 
 /** The scenario test of `name` in the source, in `project` where one test runs twice. */
@@ -185,6 +189,16 @@ describe("a worker fixture's given steps", () => {
         { ...scenarioOf('tank', ran([])), results: [] },
       ]),
     ).toEqual([['beans'], [], [], [], undefined]);
+  });
+
+  test('stay in a case whose hook failed softly, since its function ran', () => {
+    const softly: Node = { hook: 'beforeEach(() =>', inside: [], failed: true };
+    expect(
+      narrated([
+        scenarioOf('beans', ran([beans])),
+        scenarioOf('grind', ran([softly], { body: ['I grind'] })),
+      ]),
+    ).toEqual([['beans'], ['beans', 'I grind']]);
   });
 
   test("are those of the case's own project", () => {

@@ -75,10 +75,14 @@ export function failedInHooks(result: TestResult): boolean {
   return inHooks.size > 0 && result.errors.every((error) => inHooks.has(errorKey(error)));
 }
 
-/** Whether every hook and fixture before the body passed: the step they run under has no error. */
+/**
+ * Whether the hooks and fixtures before the body let it run. A soft failure marks the step they run
+ * under as a thrown one does, but only a body that ran has steps of its own, beside the hooks'.
+ */
 export function setupPassed(result: TestResult): boolean {
   const setup = result.steps.find((step) => step.title === BEFORE_HOOKS);
-  return setup !== undefined && !setup.error;
+  if (!setup) return false;
+  return !setup.error || result.steps.some((step) => step.category !== 'hook');
 }
 
 function errorKey(error: TestError): string {
