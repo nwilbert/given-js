@@ -27,9 +27,9 @@ renders it.
   `describe` titles.
 - **`status` is `passed`, `failed`, `error`, `skipped` or `xfailed`.** `error` means a hook or fixture
   failed in setup or teardown, so the test reached no verdict; a failure in the test body is
-  `failed`. `xfailed` is a `test.fails` whose body failed as expected. A grouped scenario rolls its
-  cases up: `failed`, then `error`, then `xfailed`, then `passed`, and `skipped` only when every case
-  is.
+  `failed`, and so is one in the setup of a fixture that Vitest runs as part of the body. `xfailed`
+  is a `test.fails` whose body failed as expected. A grouped scenario rolls its cases up: `failed`,
+  then `error`, then `xfailed`, then `passed`, and `skipped` only when every case is.
 - **On a grouped scenario, `error` and `reason` are always `null`**, even when it failed or skipped.
   They are in each case's `parameters.cases[].error` and `.reason`. A step has no status or error.
 - **An `error` is the test's first; `error.further` lists the ones after it**, such as those of

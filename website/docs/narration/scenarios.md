@@ -153,9 +153,12 @@ test('Sold out is rejected', scenario(), () => {
 
 A scenario gets the status `error` (⚠) when the test reached no verdict on the behavior it checks:
 
-- a `beforeEach` or `beforeAll` hook, or a fixture's setup, failed before the body ran;
+- a `beforeEach` or `beforeAll` hook failed before the body ran;
 - the body passed, and an `afterEach` hook or a fixture's teardown failed after it, or an
-  `expect.soft` in a hook or a fixture before it.
+  `expect.soft` in a hook before it.
+
+Vitest sets a fixture up as part of the body, so a failure there counts as the body's, unless a
+`beforeEach` hook uses the fixture first.
 
 A failure in the body stays `failed`, even when a teardown fails after it. A test Vitest retries
 reports its last attempt.
@@ -164,7 +167,8 @@ reports its last attempt.
 
 Vitest's own modifiers work as usual: `test.skip`, `test.only` and `test.todo`. `test.fails` reports
 an expected failure: the report keeps its steps up to where it broke, and the error that broke it,
-and doesn't count it as failing. If only a hook or a fixture failed, the status is `error` here too.
+and doesn't count it as failing. If only a hook or a fixture's teardown failed, the status is `error`
+here too.
 
 The main use is a scenario written ahead of its implementation, as an executable statement of
 planned behavior. Once it starts passing, the run fails, so the mark comes off.
