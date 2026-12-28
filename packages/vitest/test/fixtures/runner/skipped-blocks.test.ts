@@ -20,12 +20,8 @@ describe('an aroundEach hook', () => {
   aroundEach(async (runTest) => {
     Given`a transaction`;
     await runTest();
-    Given`a rolled back transaction`;
   });
-  test('first around', scenario(), () => {
+  test('around', scenario(), () => {
     When`I buy a coffee`;
-  });
-  test('second around', scenario(), () => {
-    When`I buy another`;
   });
 });

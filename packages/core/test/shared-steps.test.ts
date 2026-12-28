@@ -28,7 +28,7 @@ function scenario(name: string): string[] {
 
 /** A block whose beforeAll hooks narrate `given` and end. */
 function block(id: string, given?: string): void {
-  startBlock(id, id, false);
+  startBlock(id, false);
   if (given) Given`${given}`;
   endBlockSetup();
 }
@@ -73,7 +73,7 @@ describe('a Given in a beforeAll hook', () => {
   });
 
   test('a when step is refused, naming the beforeAll hook', () => {
-    startBlock('file', 'file', false);
+    startBlock('file', false);
     expect(() => {
       When`I buy too early`;
     }).toThrow(
@@ -102,9 +102,9 @@ describe('concurrent blocks', () => {
   test('record no shared steps and warn once', () => {
     const emit = warnings();
     block('file', 'a coffee machine');
-    startBlock('left', 'left', true);
+    startBlock('left', true);
     Given`the left machine`;
-    startBlock('right', 'right', true);
+    startBlock('right', true);
     Given`the right machine`;
     expect(emit.mock.calls.map((call) => String(call[0]))).toEqual([
       "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.",

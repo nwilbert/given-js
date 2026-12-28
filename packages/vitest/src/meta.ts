@@ -24,9 +24,8 @@ export type Inject = <K extends keyof Provided>(key: K) => Provided[K] | undefin
 /** What the runner writes after each attempt; a retry replaces the attempt before it. */
 export interface GivenResult {
   recorded: CapturedCase | null;
-  bodyStarted: boolean;
-  /** How many errors the body added to those of the hooks and fixtures around it. */
-  bodyErrors: number;
+  /** The test function's own outcome, with the fixtures Vitest sets up as part of calling it. */
+  body: 'unstarted' | 'passed' | 'failed';
   row: CaseRow | null;
   /** What Given.js refused in any attempt: the run fails though a test.fails passes with it. */
   refusals: string[];

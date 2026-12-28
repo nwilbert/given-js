@@ -79,7 +79,7 @@ function toResult(
     row: given?.row ?? null,
     status,
     reason: status === 'skipped' ? reasonOf(testCase) : null,
-    setupPassed: given?.bodyStarted ?? false,
+    setupPassed: bodyStarted(given),
     errors: hookError && errors.length === 0 ? [hookError] : errors,
     durationMs: testCase.diagnostic()?.duration ?? 0,
     recorded: given?.recorded ?? null,
@@ -89,16 +89,20 @@ function toResult(
 function statusOf(testCase: TestCase, given: GivenResult | undefined, hookFailed: boolean): Status {
   const state = testCase.result().state;
   if (state === 'skipped' || state === 'pending') return hookFailed ? 'error' : 'skipped';
-  const bodyFailed = given !== undefined && given.bodyErrors > 0;
+  const bodyFailed = given?.body === 'failed';
   // Vitest turns any error of a test.fails attempt into a pass, a hook's included.
   if (state === 'passed') {
     if (!testCase.options.fails) return 'passed';
     return bodyFailed ? 'xfailed' : 'error';
   }
-  if (!given?.bodyStarted) return 'error';
+  if (!bodyStarted(given)) return 'error';
   // A test.fails body that passed: Vitest adds its error after the body, beside the teardown's.
   if (testCase.options.fails) return 'failed';
   return bodyFailed ? 'failed' : 'error';
+}
+
+function bodyStarted(given: GivenResult | undefined): boolean {
+  return given !== undefined && given.body !== 'unstarted';
 }
 
 function reasonOf(testCase: TestCase): string | null {

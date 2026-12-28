@@ -26,8 +26,8 @@ function refusal(fn: () => unknown): string {
   return message;
 }
 
-function start(name = 'a test'): void {
-  startTest({ testId: name, name, scenario: true, row: null });
+function start(): void {
+  startTest({ testId: 'a test', name: 'a test', scenario: true, row: null });
 }
 
 describe('every mistake Given.js refuses is a GivenError', () => {

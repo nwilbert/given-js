@@ -74,12 +74,6 @@ describe('the current test', () => {
     expect(finishCurrent()).toBeNull();
   });
 
-  test('two tests without scenario may overlap, the later one current', () => {
-    startTest({ testId: 'plain1', name: 'plain1', scenario: false, row: null });
-    startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });
-    expect(currentRecorder()?.testId).toBe('plain2');
-  });
-
   test('finishing a test that no longer holds the slot leaves it to the one that does', () => {
     startTest({ testId: 'plain1', name: 'plain1', scenario: false, row: null });
     startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });

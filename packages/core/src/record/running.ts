@@ -14,8 +14,8 @@ export function startTest(identity: TestIdentity): void {
  * A block (a file or a `describe`) starts: its beforeAll hooks run next. Those of a `concurrent` one run
  * at once with a sibling's, and nothing tells their steps apart, so they record nothing.
  */
-export function startBlock(id: string, name: string, concurrent: boolean): void {
-  const identity = { testId: id, name, scenario: true, row: null };
+export function startBlock(id: string, concurrent: boolean): void {
+  const identity = { testId: id, name: id, scenario: true, row: null };
   slot().blocks.push({ id, recorder: concurrent ? null : new Recorder(identity, 'block') });
 }
 

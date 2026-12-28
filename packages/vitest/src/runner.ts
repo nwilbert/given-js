@@ -2,7 +2,6 @@
 // configured, with documented hooks added that set the current test and tell hook errors apart.
 import { pathToFileURL } from 'node:url';
 import {
-  type CaseRow,
   caseRow,
   configure,
   endBlockSetup,
@@ -27,7 +26,7 @@ import {
   type TestTryOptions,
 } from 'vitest';
 import { handOver } from './images.ts';
-import { GLOSSARY_KEY, type GivenResult, IMAGES_KEY, type Inject } from './meta.ts';
+import { GLOSSARY_KEY, IMAGES_KEY, type Inject } from './meta.ts';
 
 // What the plugin hands this worker through the environment, besides Core's settings: the file of a
 // runner the project configured, which Given.js's runner extends.
@@ -75,7 +74,7 @@ export default class GivenRunner extends Base {
     // Vitest calls no onAfterRunSuite for a block it skips or whose collection failed.
     const runs =
       (suite.mode === 'run' || suite.mode === 'queued') && suite.result?.state !== 'fail';
-    if (runs) startBlock(suite.id, nameOf(suite), isConcurrent(suite));
+    if (runs) startBlock(suite.id, isConcurrent(suite));
     await super.onBeforeRunSuite(suite);
   }
 
@@ -93,7 +92,12 @@ export default class GivenRunner extends Base {
     await super.onBeforeRunTask(test);
     endBlockSetup();
     const row = rowOf(test);
-    test.meta.givenResult = emptyResult(row ? caseRow(row, Object.keys(row)) : null);
+    test.meta.givenResult = {
+      recorded: null,
+      body: 'unstarted',
+      row: row ? caseRow(row, Object.keys(row)) : null,
+      refusals: [],
+    };
   }
 
   // Before the beforeEach hooks of each attempt.
@@ -145,8 +149,8 @@ export default class GivenRunner extends Base {
     const recorded = finishTest(test.id);
     test.meta.givenResult = {
       recorded,
-      bodyStarted: errorsAtBody !== null,
-      bodyErrors: errorsAtBody === null ? 0 : errorsAtFinish - errorsAtBody,
+      body:
+        errorsAtBody === null ? 'unstarted' : errorsAtFinish > errorsAtBody ? 'failed' : 'passed',
       row: test.meta.givenResult?.row ?? null,
       refusals,
       // After the after hooks, one of which may give a test back the file system it replaced.
@@ -161,12 +165,8 @@ function isConcurrent(task: RunnerTestCase | RunnerTestSuite): boolean {
 }
 
 /** Its describe titles and its own, without the file: one worker runs one file at a time. */
-function nameOf(task: RunnerTestCase | RunnerTestSuite): string {
-  return task.fullTestName ?? task.name;
-}
-
-function emptyResult(row: CaseRow | null): GivenResult {
-  return { recorded: null, bodyStarted: false, bodyErrors: 0, row, refusals: [] };
+function nameOf(test: RunnerTestCase): string {
+  return test.fullTestName;
 }
 
 /** The attempt's errors that Given.js raised, read before Vitest drops those of a test.fails. */

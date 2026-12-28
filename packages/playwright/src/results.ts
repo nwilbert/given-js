@@ -110,9 +110,8 @@ function titleOf(test: TestCase, given: GivenAnnotation): TitlePiece[] | null {
   const { row, filledTitle, groupCases } = given;
   const title = resolvedTitle(given.title, [test.title], row !== null);
   if (!row) return title ?? [{ literal: test.title }];
-  // A title that shows other values than its row would have the report show the row's. One whose term
-  // refs were dropped names something else than its row, which grouping refuses.
-  if (groupCases && title === given.title && filledTitle !== null && filledTitle !== test.title) {
+  // A title that shows other values than its row would have the report show the row's.
+  if (groupCases && title !== null && filledTitle !== null && filledTitle !== test.title) {
     throw new GivenError(
       `the title "${test.title}" shows other values than its row, which reads "${filledTitle}". Give the row the values the title shows, under the same names.`,
     );

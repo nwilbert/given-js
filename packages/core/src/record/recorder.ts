@@ -26,7 +26,7 @@ export class Recorder {
   private readonly steps: CapturedStep[] = [];
   private readonly unreadSites: string[] = [];
   private stage: Stage = 'setup';
-  readonly kind: Kind;
+  private readonly kind: Kind;
   private readonly leads: CapturedCase[];
 
   constructor(identity: TestIdentity, kind: Kind, leads: CapturedCase[] = []) {

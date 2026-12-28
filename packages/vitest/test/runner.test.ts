@@ -39,8 +39,7 @@ describe('the runner', () => {
 
   test('records a passing scenario with its body started', () => {
     expect(byName.get('passes')?.givenResult).toMatchObject({
-      bodyStarted: true,
-      bodyErrors: 0,
+      body: 'passed',
       row: null,
     });
     expect(stepTexts(byName.get('passes'))).toEqual(['when I buy a coffee', 'then it is served']);
@@ -51,7 +50,7 @@ describe('the runner', () => {
   });
 
   test('a failing beforeEach leaves the body unstarted, with the hook step recorded', () => {
-    expect(byName.get('never starts')?.givenResult).toMatchObject({ bodyStarted: false });
+    expect(byName.get('never starts')?.givenResult).toMatchObject({ body: 'unstarted' });
     expect(stepTexts(byName.get('never starts'))).toEqual(['given a broken machine']);
   });
 
@@ -66,7 +65,7 @@ describe('the runner', () => {
       Then`the test fails with the hook's error`;
       expect(ran.errors).toEqual(['teardown broke']);
       Then`its record shows a body that started and threw nothing, so the failure is the teardown's`;
-      expect(ran.result).toMatchObject({ bodyStarted: true, bodyErrors: 0 });
+      expect(ran.result).toMatchObject({ body: 'passed' });
     },
   );
 
@@ -78,7 +77,7 @@ describe('the runner', () => {
     Then`that ${gj.step} is recorded too`;
     expect(ran.steps).toEqual(['when a customer tries to buy', 'then the machine refuses']);
     Then`the error counts as the body's`;
-    expect(ran.result).toMatchObject({ bodyErrors: 1 });
+    expect(ran.result).toMatchObject({ body: 'failed' });
   });
 
   test('a retried test records its last attempt', () => {
@@ -200,7 +199,7 @@ describe('hooks and blocks', () => {
 
     test('A step in an aroundEach hook fails the test it wraps', scenario(), () => {
       Given`a ${gj.scenario} in a block whose aroundEach hook has a given ${gj.step}`;
-      const name = 'first around';
+      const name = 'around';
       When`the test runs`;
       const { errors } = of(name);
       Then`it fails, saying where a ${gj.step} belongs`;
@@ -290,6 +289,6 @@ describe('a runner the project configured', () => {
       'onTaskFinished',
       'onAfterRetryTask',
     ]);
-    expect(byName.get('passes')?.givenResult).toMatchObject({ bodyStarted: true });
+    expect(byName.get('passes')?.givenResult).toMatchObject({ body: 'passed' });
   });
 });
