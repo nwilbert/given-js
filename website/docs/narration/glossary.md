@@ -106,8 +106,9 @@ export const book = pg.activity('book', 'Reserve a **room** for a stay.');
 ```
 
 Each declaration returns the term's handle, and test files import the handles they need. A module
-that exports two glossaries fails the run. `pg('Name')` declares a term the team hasn't classified
-yet; it shows an _Undefined_ badge until it gets a definition.
+that exports two glossaries fails the run. `pg.term('Name')` declares a term the team hasn't
+classified yet; it shows an _Undefined_ badge until it gets a definition. The exported `term('Name')`
+declares nothing: it refers to a term the glossary has.
 
 ## Definitions
 

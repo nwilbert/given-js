@@ -15,11 +15,13 @@ export interface TermOptions {
   avoid?: string[];
 }
 
-/** Declares a term whose kind is left to inference from the stories. */
+/** Declares a term and returns its handle. */
 export type Declare = (name: string, definition?: string, options?: TermOptions) => TermHandle;
 
 /** Declares terms into its glossary under one section name. */
-export interface GlossarySection extends Declare {
+export interface GlossarySection {
+  /** A term without a kind, which is left to inference from the stories. */
+  term: Declare;
   actor: Declare;
   workObject: Declare;
   activity: Declare;
@@ -53,7 +55,7 @@ export function codeGlossary(
     Object.values(exports)
       .filter(
         (value): value is { [GLOSSARY]: Registry } =>
-          typeof value === 'function' && GLOSSARY in value,
+          typeof value === 'object' && value !== null && GLOSSARY in value,
       )
       .map((value) => value[GLOSSARY]),
   );
@@ -96,11 +98,12 @@ function declarations(registry: Registry, section: string | null): GlossarySecti
       register(registry, { kind, name, definition, section, options }, captureCallSite(declare));
     return declare;
   };
-  return Object.assign(declarer(null), {
+  return {
+    term: declarer(null),
     actor: declarer('actor'),
     workObject: declarer('object'),
     activity: declarer('activity'),
-  });
+  };
 }
 
 interface Declaration {

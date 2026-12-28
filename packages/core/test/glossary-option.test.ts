@@ -67,7 +67,7 @@ describe('loadGlossary', () => {
 
   test('imports a module and takes the glossary it declares', async () => {
     const pg = declare();
-    pg('Guest');
+    pg.term('Guest');
     const loaded = await loadGlossary(code, root, (path) => {
       expect(path).toBe(resolve(root, 'language.ts'));
       return Promise.resolve({ pg });

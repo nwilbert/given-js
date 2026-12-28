@@ -47,16 +47,16 @@ JSON, to the open step. `contentType: 'image/svg+xml'` says that a string or byt
 
 ## `glossary()`
 
-Starts a code glossary, of which a suite has one. Calling it, or one of its declarations, declares a
+Starts a code glossary, of which a suite has one. Each of its declarations declares a
 term and returns its handle: `name`, then an optional `definition` and `{ avoid }`.
 
-| Declaration                       | Declares                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pg(name, definition?, options?)` | a term without a kind                                                                      |
-| `pg.actor(…)`                     | an actor                                                                                   |
-| `pg.workObject(…)`                | a work object                                                                              |
-| `pg.activity(…)`                  | an activity                                                                                |
-| `pg.section(name)`                | nothing itself: returns the same declarations, filing their terms under the section `name` |
+| Declaration                            | Declares                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pg.term(name, definition?, options?)` | a term without a kind                                                                      |
+| `pg.actor(…)`                          | an actor                                                                                   |
+| `pg.workObject(…)`                     | a work object                                                                              |
+| `pg.activity(…)`                       | an activity                                                                                |
+| `pg.section(name)`                     | nothing itself: returns the same declarations, filing their terms under the section `name` |
 
 See [Code glossary](../narration/glossary.md#code-glossary).
 

@@ -138,9 +138,10 @@ glossary. `kindColumn` is opt-in: a column headed "Kind" is ignored unless you n
 without a kind stays uncategorized (grey) until stories arrive, which will infer kinds from where a
 term stands in their sentences.
 
-`pg('foo')` declares a term the team hasn't classified yet. It goes into the _Uncategorized_ kind
+`pg.term('foo')` declares a term the team hasn't classified yet. It goes into the _Uncategorized_ kind
 group, and shows an _Undefined_ badge until someone writes a definition. Treat this as a place to
-sort terms later, not a place to leave them.
+sort terms later, not a place to leave them. Don't confuse it with the exported `term('foo')`, which
+declares nothing and refers to a term the glossary has.
 
 ## Keeping the glossary honest
 

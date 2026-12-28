@@ -55,6 +55,8 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `test.step` where its report should group them.
 - **Breaking.** `cases(…)` is gone: name a `test.for`'s rows and pass them to `scenario({ rows })` too, as in
   `test.for(payments)('…', scenario({ rows: payments }), …)`.
+- **Breaking.** `pg.term('foo')` declares a term without a kind, on a code glossary or a section, in place
+  of `pg('foo')`.
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.

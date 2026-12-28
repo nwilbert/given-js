@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { Given, scenario, Then, When } from '@given-js/vitest';
+import { gj } from '../../../glossary.generated.ts';
 import { type CodeGlossary, codeGlossary, glossary } from '../src/glossary/code.ts';
 import { parseCallSiteLine } from '../src/source/call-site.ts';
 
@@ -16,7 +18,7 @@ describe('glossary()', () => {
     const guest = pg.actor('Guest', 'Person booking accommodation.');
     const room = pg.workObject('Room');
     const book = pg.activity('book');
-    const redeems = pg('redeems');
+    const redeems = pg.term('redeems');
     expect([guest.display, room.display, book.s.display, guest('Alice').display]).toEqual([
       'Guest',
       'Room',
@@ -30,6 +32,16 @@ describe('glossary()', () => {
       ['book', 'activity'],
       ['redeems', null],
     ]);
+  });
+
+  test('A term may be declared before the team has settled its kind', scenario(), () => {
+    Given`a ${gj.codeGlossary} that declares "redeems" with \`pg.term\``;
+    const pg = glossary();
+    pg.term('redeems');
+    When`the ${gj.report} takes its ${gj.term.s}`;
+    const [redeems] = terms(pg);
+    Then`it holds the ${gj.term}, without a kind`;
+    expect(redeems).toMatchObject({ canonical: 'redeems', kind: null });
   });
 
   test('a term records its definition, avoided words and the line that declared it', () => {
@@ -118,7 +130,7 @@ describe('sections', () => {
     const pg = glossary();
     pg.section(' Booking ').workObject('Booking');
     pg.section('Booking').activity('confirm');
-    pg.section('Booking')('pending');
+    pg.section('Booking').term('pending');
     pg.actor('Guest');
     expect(terms(pg).map((t) => [t.canonical, t.section])).toEqual([
       ['Booking', 'Booking'],

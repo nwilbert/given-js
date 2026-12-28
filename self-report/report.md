@@ -41,6 +41,13 @@
 | citations |
 | delta |
 
+## ✓ A term may be declared before the team has settled its kind
+`packages/core/test/glossary-code.test.ts > glossary() > A term may be declared before the team has settled its kind`
+
+- **given** a «code glossary» that declares "redeems" with `pg.term`
+- **when** the «report» takes its «terms»
+- **then** it holds the «term», without a kind
+
 ## ✓ A generated term handle reads as its key is written
 `packages/core/test/glossary-generate.test.ts > syncGlossaryModule > A generated term handle reads as its key is written`
 
