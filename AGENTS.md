@@ -319,6 +319,16 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 - A message starts with what went wrong, never with `Given.js:`: a `GivenError`'s type names it, as
   pytest-given's `PytestGivenError` does, and a warning's `GivenJsWarning`. Where the adapter prints
   a bare message, to a logger or the terminal, `prefixed(…)` adds the name.
+- **Don't chase extreme corner cases when handling them costs disproportionate complexity.** This holds
+  for code and for review findings alike: a finding can be real and still not worth fixing.
+  - Always handle what, in ordinary use, breaks a correct test, loses the report or makes it wrong.
+  - For anything rarer, weigh the branches, state and tests it adds against how often someone would
+    hit it and what it would cost them. An error from JavaScript or the runner, or a documented
+    workaround, is often enough.
+  - A guard against an authoring mistake has to be cheap, catch a mistake people really make, and
+    never fail a correct test.
+  - Before dropping a guard, compare with the last release: a step or a scenario missing from the
+    report there is a regression, not a corner case.
 - **Doc comments only for what the code cannot say**: a non-obvious invariant, a constraint that
   makes the shape necessary, a trap for the next reader. A line or two at most.
 - Step-down rule: callers before callees, exported before internal. Read each file top-down.
