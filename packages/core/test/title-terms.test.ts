@@ -147,9 +147,9 @@ describe('resolvedTitle', () => {
     expect(resolvedTitle(title, ['guest pays 2 of 5'], true)).toEqual(title);
   });
 
-  test('a handle that became part of a longer text is no term ref', () => {
+  test('a title whose handle became part of a longer text is none', () => {
     const title = [...pieces('Paid '), termAt('${`by ${g}`}', guest)];
-    expect(resolvedTitle(title, ['Paid by guest'], false)).toEqual([{ literal: 'Paid by guest' }]);
+    expect(resolvedTitle(title, ['Paid by guest'], false)).toBeNull();
   });
 
   test('a title without a ${…} is returned as it is', () => {

@@ -171,16 +171,14 @@ describe('scenarios', () => {
     ]);
   });
 
-  test('so is a term handle that became part of a longer text', () => {
+  test('a title whose term handle became part of a longer text is left unread', () => {
     const guest = term('Guest', 'guest');
     const euros = '2';
     const details = declared(
       `${['by', guest.s].join(' ')} pays ${euros}`,
       scenario({ row: { euros } }),
     );
-    expect(results({ title: 'by guests pays 2', details })[0]?.meta.title?.[0]).toMatchObject({
-      shape: { kind: 'expression' },
-    });
+    expect(results({ title: 'by guests pays 2', details })[0]?.meta.title).toBeNull();
   });
 
   test("a shard's paths move from the checkout it ran in to the one that merges", () => {

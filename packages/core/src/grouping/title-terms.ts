@@ -19,15 +19,8 @@ export function resolvedTitle(
   if (!title?.some((piece) => 'substitution' in piece && isWritten(piece.substitution))) {
     return title;
   }
-  const resolved =
-    hasRow || !title.some(isConstant)
-      ? shown.every((each) => textsIn(title.map(patternOf), each))
-        ? title
-        : null
-      : withConstants(title, shown);
-  if (resolved || !title.some((piece) => 'term' in piece)) return resolved;
-  // A handle may have become part of a longer text, as in ${`by ${terms.guest}`}.
-  return resolvedTitle(title.map(withoutTerm), shown, hasRow);
+  if (!hasRow && title.some(isConstant)) return withConstants(title, shown);
+  return shown.every((each) => textsIn(title.map(patternOf), each)) ? title : null;
 }
 
 /**
@@ -85,12 +78,6 @@ function isConstant(piece: TitlePiece): boolean {
 
 function isTextual(piece: TitlePiece): boolean {
   return 'literal' in piece || isConstant(piece);
-}
-
-function withoutTerm(piece: TitlePiece): TitlePiece {
-  if (!('term' in piece)) return piece;
-  const { substitution } = piece;
-  return { substitution, shape: { kind: 'expression', text: substitution.slice(2, -1) } };
 }
 
 /** What `shown` reads for each pattern, or null where it is no such title. */
