@@ -1,4 +1,6 @@
 import type { LoggedReading } from '../capture.ts';
+import { GivenError } from '../errors.ts';
+import { printValue } from '../printer.ts';
 import { shared } from '../shared.ts';
 import { captureCallSite } from '../source/call-site.ts';
 import { lForm, sForm } from './text.ts';
@@ -28,7 +30,12 @@ export interface TermHandle extends TermRef {
 
 /** A handle for the glossary term `name`, which reads as `display`: its name, unless given. */
 export function term(name: string, display = name): TermHandle {
-  const handle = (other: string) => reading(name, other);
+  const handle = (other: unknown) => {
+    if (typeof other === 'string') return reading(name, other);
+    throw new GivenError(
+      `the term '${name}' is called with the text it reads as, a string; got ${printValue(other)}.`,
+    );
+  };
   return withReading(handle, name, display) as TermHandle;
 }
 

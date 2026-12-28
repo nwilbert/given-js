@@ -127,6 +127,23 @@ describe('step lines', () => {
     expect(recorded.unread[0]).toContain('no tagged template at');
   });
 
+  test.for<[unknown, string]>([
+    [42, '42'],
+    [undefined, 'undefined'],
+    [['a guest'], "[ 'a guest' ]"],
+    [() => 'a guest', '[Function (anonymous)]'],
+  ])('a text that is no string is refused, recorded or not: %s', ([text, got]) => {
+    const refusal = `a step's text is a template or a string, as in Given\`a guest\`; got ${got}.`;
+    expect(() => {
+      Given(text as string);
+    }).toThrow(refusal);
+    expect(() =>
+      record(() => {
+        Given(text as string);
+      }),
+    ).toThrow(refusal);
+  });
+
   test('a step line returns nothing, whatever its phase', () => {
     const tags: ((text: string) => unknown)[] = [Given, When, Then];
     record(() => {

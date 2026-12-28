@@ -406,6 +406,18 @@ describe('a mistake Given.js refuses in a worker fails the run and writes no rep
     expect(errors).toContain('attach() needs an open step');
   });
 
+  test('A step whose text is no string fails the run', scenario(), async () => {
+    Given`a ${gj.scenario} in untyped code that calls \`Given\` with a number`;
+    const files = ['mistyped-text.test.ts'];
+    When`the ${gj.reporter} ends its run`;
+    const errors = await refusedRun(await runFixtures('runner', files, { runner }));
+    Then`the refusal says what a ${gj.step}'s text is, and names the test`;
+    expect(errors).toContain(
+      "a step's text is a template or a string, as in Given`a guest`; got 42.",
+    );
+    expect(errors).toContain('(mistyped-text.test.ts > narrates a number)');
+  });
+
   test('scenarios running at once in one worker, naming test.concurrent', async () => {
     const modules = await runFixtures('runner', ['concurrent.test.ts'], { runner });
     const errors = await refusedRun(modules);

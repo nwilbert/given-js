@@ -435,6 +435,13 @@
 - **when** Vitest hands them to the «reporter» with `statuses.test.ts` first
 - **then** the «report» holds the «scenarios» of `outcomes.test.ts` first
 
+## ✓ A step whose text is no string fails the run
+`packages/vitest/test/reporter.test.ts > a mistake Given.js refuses in a worker fails the run and writes no report > A step whose text is no string fails the run`
+
+- **given** a «scenario» in untyped code that calls `Given` with a number
+- **when** the «reporter» ends its run
+- **then** the refusal says what a «step»'s text is, and names the test
+
 ## ✓ The runner tells a failing afterEach after a passing body from a failing body
 `packages/vitest/test/runner.test.ts > the runner > The runner tells a failing afterEach after a passing body from a failing body`
 

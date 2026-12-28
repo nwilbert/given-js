@@ -88,6 +88,15 @@ describe('term handles', () => {
     expect([alice.name, alice.display]).toEqual(['Guest', 'Alice']);
   });
 
+  test.for<[unknown, string]>([
+    [42, '42'],
+    [undefined, 'undefined'],
+  ])('a call with anything but a string is refused: %s', ([display, got]) => {
+    expect(() => Guest(display as string)).toThrow(
+      `the term 'Guest' is called with the text it reads as, a string; got ${got}.`,
+    );
+  });
+
   test('other values are no terms', () => {
     expect(isTerm('Guest')).toBe(false);
     expect(isTerm(() => 'Guest')).toBe(false);

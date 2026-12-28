@@ -6,6 +6,7 @@ import {
   piecesText,
   stepTitle,
   type SubstitutionShape,
+  tagOf,
 } from '../capture.ts';
 import { type Format, formatWith, isFormatted, isLiteral, printValue } from '../printer.ts';
 import { imageAttachment, readImage } from './images.ts';
@@ -77,6 +78,8 @@ function toJson(content: unknown): string {
 
 function stepTag(phase: Phase): StepTag {
   const tag = (strings: TemplateStringsArray | string, ...values: unknown[]): void => {
+    // Before asking what records, so that a run without a report refuses the same.
+    checkText(phase, strings);
     const recorder = stepTarget();
     if (!recorder) return;
     const line = narration(strings, values, recorder, tag);
@@ -88,6 +91,14 @@ function stepTag(phase: Phase): StepTag {
     mirror?.(stepTitle(phase, line), site);
   };
   return tag;
+}
+
+/** Refuses what only untyped code can pass, which would record a step without its text. */
+function checkText(phase: Phase, text: unknown): void {
+  if (typeof text === 'string' || (Array.isArray(text) && 'raw' in text)) return;
+  throw new GivenError(
+    `a step's text is a template or a string, as in ${tagOf(phase)}\`a guest\`; got ${printValue(text)}.`,
+  );
 }
 
 // A template's strings are one object for each place in the source, which never moves.
