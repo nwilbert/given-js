@@ -152,7 +152,7 @@ export interface ScenarioResult {
   row: CaseRow | null;
   status: Status;
   reason: string | null;
-  /** False where a hook or a fixture before the body failed or skipped the test, or it never began. */
+  /** False where a hook or a fixture kept the body from running, or the test never began. */
   setupPassed: boolean;
   /** What the runner reports, the first error first; the report shows them for a failure alone. */
   errors: RunnerError[];
