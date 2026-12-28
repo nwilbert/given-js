@@ -90,11 +90,11 @@ beforeEach(() => {
 ```
 
 Only `Given` steps are allowed before the body. A step in `afterEach`, `afterAll`,
-`onTestFinished` or a fixture's teardown throws, and one in an `aroundEach` hook records nothing and
-warns.
+`aroundEach`, `onTestFinished` or a fixture's teardown throws.
 
-Given.js records one test at a time per worker: a scenario that runs at once with another test,
-under `test.concurrent` or in a `describe.concurrent` block, fails the run.
+Given.js records one test at a time per worker, so a concurrent scenario fails the run. Where
+`describe.concurrent` or Vitest's `sequence.concurrent` makes it one, set `concurrent: false` on the
+test, and on the `describe` blocks around it.
 
 ### On helper functions
 

@@ -26,11 +26,11 @@ Vitest's own. A runner the project configures still runs, with Given.js's on top
 - A `Given` in a `beforeAll` hook is recorded once and leads every scenario of its `describe`
   block, outermost block first.
 - A `When` or `Then` before the test body fails the run. A step in `afterEach`, `afterAll`,
-  `onTestFinished` or a fixture's teardown throws, and one in an `aroundEach` hook records nothing
-  and warns.
-- **No concurrent scenarios.** Given.js records one test at a time per worker: a scenario that runs
-  at once with another test, under `test.concurrent` or in a `describe.concurrent` block, fails the
-  run. A `beforeAll` step of a concurrent block records nothing and warns.
+  `aroundEach`, `onTestFinished` or a fixture's teardown throws.
+- **No concurrent scenarios.** Given.js records one test at a time per worker, so a concurrent
+  scenario fails the run. Where `describe.concurrent` or `sequence.concurrent` makes it one, set
+  `concurrent: false` on the test, and on the `describe` blocks around it. A `beforeAll` step of a
+  concurrent block records nothing and warns.
 
 ## Projects and shards
 

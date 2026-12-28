@@ -1,77 +1,27 @@
 // What runs in this worker, which says where a step records: the current test, and the blocks around
 // it. The adapters tell it as their runner starts and ends each.
 import type { CapturedCase } from '../capture.ts';
-import { GivenError } from '../errors.ts';
 import { shared } from '../shared.ts';
 import { Recorder, type TestIdentity } from './recorder.ts';
 
 export function startTest(identity: TestIdentity): void {
   const s = slot();
-  const running = s.recorder;
-  // Two tests without scenario record nothing, so neither can take the other's steps. A test that
-  // went on unrecorded still runs, and a scenario starting beside it would take its steps.
-  if (running && (identity.scenario || running.scenario)) {
-    // The running test goes on unrecorded, so its steps neither record nor fall to its block.
-    s.recorder = dropped(running);
-    throw new GivenError(
-      `test "${identity.name}" started while "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
-    );
-  }
-  // A sibling block's beforeAll hooks still run (describe.concurrent): nothing tells their steps
-  // from the test's.
-  const open = s.blocks.filter((block) => block.open);
-  for (const block of open) concurrent(block);
-  if (open.length > 0 && identity.scenario) {
-    s.recorder = dropped(identity);
-    throw new GivenError(
-      `test "${identity.name}" started while a block's beforeAll hooks were still running in this worker. ${ONE_AT_A_TIME}`,
-    );
-  }
   const leads = s.blocks.flatMap((block) => block.recorder?.finish() ?? []);
   s.recorder = new Recorder(identity, 'test', leads);
 }
 
 /**
- * A test's run begins: its aroundEach hooks run before its attempt starts and after it ends, and
- * until the run settles, a step outside the attempt records nothing.
+ * A block (a file or a `describe`) starts: its beforeAll hooks run next. Those of a `concurrent` one run
+ * at once with a sibling's, and nothing tells their steps apart, so they record nothing.
  */
-export function pendTest(): void {
-  slot().pending = true;
+export function startBlock(id: string, name: string, concurrent: boolean): void {
+  const identity = { testId: id, name, scenario: true, row: null };
+  slot().blocks.push({ id, recorder: concurrent ? null : new Recorder(identity, 'block') });
 }
 
-/** The test's run is over, its aroundEach hooks included. */
-export function settleTest(): void {
-  slot().pending = false;
-}
-
-/** A block (a file or a `describe`) starts: its beforeAll hooks run next. */
-export function startBlock(id: string, parentId: string | null, name: string): void {
-  const s = slot();
-  const innermost = s.blocks.at(-1);
-  const nested = (innermost?.id ?? null) === parentId;
-  // A sibling still runs (describe.concurrent): the two blocks' hooks run at once, and nothing
-  // tells one's steps from the other's. So does a test running while the block starts.
-  if (innermost && !nested) concurrent(innermost);
-  const running = s.recorder;
-  const recorder =
-    nested && !running
-      ? new Recorder({ testId: id, name, scenario: true, row: null }, 'block')
-      : null;
-  s.blocks.push({ id, recorder, open: true });
-  if (running?.scenario) {
-    s.recorder = dropped(running);
-    throw new GivenError(
-      `block "${name}" started while test "${running.name}" was still running in this worker. ${ONE_AT_A_TIME}`,
-    );
-  }
-}
-
-/** The beforeAll hooks of the block that started last have ended or failed: afterAll follows. */
+/** A test is next, its aroundEach hooks first: the beforeAll hooks of the blocks around it are over. */
 export function endBlockSetup(): void {
-  const block = slot().blocks.findLast((b) => b.open);
-  if (!block) return;
-  block.open = false;
-  block.recorder?.enter('teardown');
+  for (const block of slot().blocks) block.recorder?.enter('teardown');
 }
 
 /** A block ends, after its afterAll hooks. */
@@ -89,7 +39,6 @@ export function stepTarget(): Recorder | null {
   const s = slot();
   const running = s.recorder;
   if (running) {
-    if (running.kind === 'dropped') return null;
     if (!running.scenario) {
       warnOnce(
         `no-scenario:${running.testId}`,
@@ -98,13 +47,6 @@ export function stepTarget(): Recorder | null {
       return null;
     }
     return running;
-  }
-  if (s.pending) {
-    warnOnce(
-      'around',
-      'a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
-    );
-    return null;
   }
   const block = s.blocks.at(-1);
   if (!block) {
@@ -128,10 +70,7 @@ export function enterTeardown(): void {
   slot().recorder?.enter('teardown');
 }
 
-/**
- * Ends the test, if it still holds the slot: a test without scenario that a later one overlapped
- * has left it to that one.
- */
+/** Ends the test, unless one without scenario that overlapped it has taken the slot. */
 export function finishTest(testId: string): CapturedCase | null {
   const s = slot();
   const recorder = s.recorder;
@@ -153,33 +92,17 @@ export function warnOnce(key: string, message: string): void {
 
 interface Block {
   id: string;
-  /** Null once the block is found to run concurrently with a sibling or a test. */
+  /** Null for a concurrent block. */
   recorder: Recorder | null;
-  /** Its beforeAll hooks still run. */
-  open: boolean;
 }
-
-const ONE_AT_A_TIME =
-  'Given.js records one test at a time per worker, so scenarios cannot run as test.concurrent or in describe.concurrent.';
 
 const CONCURRENT =
   "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.";
-
-function dropped({ testId, name }: { testId: string; name: string }): Recorder {
-  return new Recorder({ testId, name, scenario: false, row: null }, 'dropped');
-}
-
-function concurrent(block: Block): void {
-  if (block.open && block.recorder?.recordedAny()) warnOnce('concurrent', CONCURRENT);
-  block.recorder = null;
-}
 
 interface Slot {
   recorder: Recorder | null;
   /** The running blocks, outermost first. */
   blocks: Block[];
-  /** A test runs outside its attempt: between pendTest and settleTest. */
-  pending: boolean;
   warned: Set<string>;
 }
 
@@ -187,7 +110,6 @@ function slot(): Slot {
   return shared('given-js.current', () => ({
     recorder: null,
     blocks: [],
-    pending: false,
     warned: new Set(),
   }));
 }

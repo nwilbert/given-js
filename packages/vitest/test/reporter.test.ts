@@ -447,17 +447,30 @@ describe('a mistake Given.js refuses in a worker fails the run and writes no rep
     expect(errors).toContain('(mistyped-text.test.ts > narrates a number)');
   });
 
-  test('scenarios running at once in one worker, naming test.concurrent', async () => {
-    const modules = await runFixtures('runner', ['concurrent.test.ts'], { runner });
-    const errors = await refusedRun(modules);
-    expect(errors).toContain('test "starts while the first runs" started while "runs first"');
-    expect(errors).toContain('test "starts third" started while "runs first"');
-    expect(errors).toContain('test.concurrent');
-  });
+  test(
+    'A concurrent scenario fails the run, though nothing runs beside it',
+    scenario(),
+    async () => {
+      Given`a ${gj.scenario} in \`test.concurrent\`, and one alone in a \`describe.concurrent\``;
+      const files = ['concurrent.test.ts'];
+      When`the ${gj.reporter} ends their run`;
+      const errors = await refusedRun(await runFixtures('runner', files, { runner }));
+      Then`the refusal names both, and says how to run them one at a time`;
+      for (const name of ['in test.concurrent', 'a concurrent block > alone in it']) {
+        expect(errors).toContain(
+          `scenario "${name}" is concurrent, and Given.js records one test at a time per worker. Set concurrent: false on it and on the describes around it.`,
+        );
+      }
+      Then`one with \`concurrent: false\` is not refused`;
+      expect(errors).not.toContain('opted out');
+    },
+  );
 
   test('in a hook that a block runs', async () => {
     const modules = await runFixtures('runner', ['refused-hook.test.ts'], { runner });
-    expect(await refusedRun(modules)).toContain('a step ("a cleaned machine") in an afterAll hook');
+    expect(await refusedRun(modules)).toContain(
+      'a step ("a cleaned machine") in an aroundEach or afterAll hook',
+    );
   });
 
   test('while Vitest collects a file', async () => {

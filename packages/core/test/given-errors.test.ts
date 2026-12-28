@@ -4,21 +4,13 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { claimScenario } from '../src/record/rows.ts';
 import { GivenError } from '../src/errors.ts';
-import {
-  endBlockSetup,
-  enterBody,
-  enterTeardown,
-  finishBlock,
-  startBlock,
-  startTest,
-} from '../src/record/running.ts';
+import { enterBody, enterTeardown, startTest } from '../src/record/running.ts';
 import type { CallSite } from '../src/capture.ts';
 import { attach, Then, When } from '../src/record/steps.ts';
 import { finishCurrent } from './recorder-support.ts';
 
 afterEach(() => {
   finishCurrent();
-  finishBlock('file');
 });
 
 /** What `fn` throws, which must be a GivenError. */
@@ -79,31 +71,6 @@ describe('every mistake Given.js refuses is a GivenError', () => {
         attach('Screen', new Uint8Array([1]));
       }),
     ).toContain('are no PNG, JPEG, GIF or WebP image');
-  });
-
-  test('tests and blocks overlapping in one worker', () => {
-    startBlock('file', null, 'file');
-    expect(
-      refusal(() => {
-        start('inner');
-      }),
-    ).toContain('beforeAll hooks were still running');
-    finishCurrent();
-    endBlockSetup();
-    start('first');
-    expect(
-      refusal(() => {
-        start('second');
-      }),
-    ).toContain('test.concurrent');
-    finishCurrent();
-    start('first');
-    expect(
-      refusal(() => {
-        startBlock('block', 'file', 'block');
-      }),
-    ).toContain('test.concurrent');
-    finishBlock('block');
   });
 
   test('rows that are not objects of the same keys, or not where they belong', () => {

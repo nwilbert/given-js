@@ -166,11 +166,10 @@ The others are Given.js's own, or follow its runtime:
 - **`phase-in-setup`** reports, in the editor, what the runtime refuses or drops:
   - a `When` or `Then` in a `beforeEach` or `beforeAll` hook, before the run call of an `aroundAll`
     hook, or in a fixture's setup;
-  - any step in an `afterEach` or `afterAll` hook, after the run call of an `aroundAll` hook, in an
+  - any step in an `afterEach`, `afterAll` or `aroundEach` hook, after the run call of an `aroundAll` hook, in an
     `onTestFinished` or `onTestFailed` callback, or in a fixture's teardown, whether it stands after
     the `use` call or in an `onCleanup` callback;
-  - any step in an `aroundEach` hook, and under Playwright any step in a `beforeAll` hook, which
-    record nothing.
+  - under Playwright, any step in a `beforeAll` hook, which records nothing.
 
   It also reports what the runtime lets through: a `When` or `Then` in a fixture's setup under Vitest.
 - **`title-placeholder`** reads a title as its runner fills it, and only where the cases are grouped:

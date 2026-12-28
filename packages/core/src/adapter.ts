@@ -9,8 +9,6 @@ export {
   enterTeardown,
   finishBlock,
   finishTest,
-  pendTest,
-  settleTest,
   startBlock,
   startTest,
 } from './record/running.ts';

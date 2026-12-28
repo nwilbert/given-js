@@ -57,6 +57,10 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   `test.for(payments)('…', scenario({ rows: payments }), …)`.
 - **Breaking.** `pg.term('foo')` declares a term without a kind, on a code glossary or a section, in place
   of `pg('foo')`.
+- **Breaking.** A concurrent scenario always fails the run under Vitest, also when no other test runs
+  beside it: set `concurrent: false` on it, and on the `describe` blocks around it.
+- **Breaking.** A step in an `aroundEach` hook fails the test, instead of a warning: narrate it in a
+  `beforeEach` hook.
 - `term` takes how the handle reads as a second argument.
 - `attach` refuses a promise, a `Blob` and an `ArrayBuffer` that holds no image, which it stored as
   `{}`.

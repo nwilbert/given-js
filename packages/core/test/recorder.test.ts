@@ -74,13 +74,6 @@ describe('the current test', () => {
     expect(finishCurrent()).toBeNull();
   });
 
-  test('an attempt starting while a test is current names test.concurrent', () => {
-    start();
-    expect(() => {
-      start();
-    }).toThrow('test.concurrent');
-  });
-
   test('two tests without scenario may overlap, the later one current', () => {
     startTest({ testId: 'plain1', name: 'plain1', scenario: false, row: null });
     startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });
@@ -92,18 +85,6 @@ describe('the current test', () => {
     startTest({ testId: 'plain2', name: 'plain2', scenario: false, row: null });
     expect(finishTest('plain1')).toBeNull();
     expect(currentRecorder()?.testId).toBe('plain2');
-  });
-
-  test('a test without scenario overlapping a scenario, or the reverse, names test.concurrent', () => {
-    startTest({ testId: 'plain', name: 'plain', scenario: false, row: null });
-    expect(() => {
-      start();
-    }).toThrow('test.concurrent');
-    finishCurrent();
-    start();
-    expect(() => {
-      startTest({ testId: 'plain', name: 'plain', scenario: false, row: null });
-    }).toThrow('test.concurrent');
   });
 
   test('warns once per key', () => {

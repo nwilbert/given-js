@@ -38,10 +38,6 @@ export class Recorder {
     this.leads = leads;
   }
 
-  recordedAny(): boolean {
-    return this.steps.length > 0;
-  }
-
   enter(stage: Stage): void {
     this.stage = stage;
   }
@@ -94,7 +90,7 @@ export class Recorder {
   private tooLate(subject: string, advice: string): GivenError {
     const when =
       this.kind === 'block'
-        ? 'in an afterAll hook, or from a promise that outlived its test'
+        ? 'in an aroundEach or afterAll hook, or from a promise that outlived its test'
         : `after the test body, ${TEARDOWN}`;
     return new GivenError(`${subject} ${when}. ${advice}`);
   }
@@ -103,11 +99,8 @@ export class Recorder {
 /** Before the body only given steps record; after it nothing does. */
 type Stage = 'setup' | 'body' | 'teardown';
 
-/**
- * A test records its own steps; a block records its beforeAll steps, which lead its tests; a test
- * that a concurrent one interrupted records nothing, and says nothing about it.
- */
-type Kind = 'test' | 'block' | 'dropped';
+/** A test records its own steps; a block records its beforeAll steps, which lead its tests. */
+type Kind = 'test' | 'block';
 
 const TEARDOWN =
   "in an afterEach hook, an onTestFinished callback, a cleanup or a fixture's teardown";

@@ -466,6 +466,14 @@
 - **when** the «reporter» ends its run
 - **then** the refusal says what a «step»'s text is, and names the test
 
+## ✓ A concurrent scenario fails the run, though nothing runs beside it
+`packages/vitest/test/reporter.test.ts > a mistake Given.js refuses in a worker fails the run and writes no report > A concurrent scenario fails the run, though nothing runs beside it`
+
+- **given** a «scenario» in `test.concurrent`, and one alone in a `describe.concurrent`
+- **when** the «reporter» ends their run
+- **then** the refusal names both, and says how to run them one at a time
+- **then** one with `concurrent: false` is not refused
+
 ## ✓ The runner tells a failing afterEach after a passing body from a failing body
 `packages/vitest/test/runner.test.ts > the runner > The runner tells a failing afterEach after a passing body from a failing body`
 
@@ -488,6 +496,13 @@
 - **given** a beforeAll at a test file's top level that records "a coffee machine"
 - **when** a «scenario» in that file runs
 - **then** its «steps» start with that «shared step», before its own
+
+## ✓ A step in an aroundEach hook fails the test it wraps
+`packages/vitest/test/runner.test.ts > hooks and blocks > blocks that never run > A step in an aroundEach hook fails the test it wraps`
+
+- **given** a «scenario» in a block whose aroundEach hook has a given «step»
+- **when** the test runs
+- **then** it fails, saying where a «step» belongs
 
 ## ✓ A `scenario()` outside a test's options fails its file
 `packages/vitest/test/runner.test.ts > A `scenario()` outside a test's options fails its file`

@@ -45,9 +45,8 @@ syntax questions.
   `GIVEN_OUTPUT` is unset; the run was a shard (merge the blobs first); a refusal printed at the end
   of the run; or a Vitest config has several projects, whose reports are in `<output>/<project>/`.
 - **A test is missing:** it has no `scenario()`. Given.js warns once that its steps record nothing.
-- **A step is missing:** it ran in an `aroundEach` hook under Vitest, a `beforeAll` or `afterAll`
-  hook under Playwright, or outside any test (a module's top level, a promise that outlived its
-  test). Each warns once.
+- **A step is missing:** it ran in a `beforeAll` or `afterAll` hook under Playwright, or outside any
+  test (a module's top level, a promise that outlived its test). Each warns once.
 - **The run fails with a grouping refusal:** the cases of a `test.for` scenario, or of a Playwright
   loop, can't share one tree. See
   `references/parameter-tables.md`.

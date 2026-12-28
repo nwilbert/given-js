@@ -184,25 +184,6 @@ describe('hooks and blocks', () => {
         'when they order their usual',
       ]);
     });
-
-    test('a step in afterAll fails its block though a failed beforeAll kept every test from running', () => {
-      const block = modules
-        .flatMap((m) => [...m.children.allSuites()])
-        .find((s) => s.name === 'a block whose setup fails');
-      expect((block?.errors() ?? []).map((e) => e.message)).toEqual([
-        'the machine is broken',
-        'a step ("a repaired machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
-      ]);
-    });
-
-    test("a scenario in a concurrent block fails, and a sibling's beforeAll steps lead no test", () => {
-      expect(of('left test').steps).toEqual([]);
-      expect(of('left test').errors.join('\n')).toContain('in describe.concurrent');
-      expect(of('right test')).toEqual({
-        steps: ['given a coffee machine', 'when I use the right machine'],
-        errors: [],
-      });
-    });
   });
 
   describe('blocks that never run', () => {
@@ -217,26 +198,20 @@ describe('hooks and blocks', () => {
       expect(of('led by its block').steps).toEqual(['given a full tank', 'when I buy a coffee']);
     });
 
-    test('a step in an aroundEach hook records nothing and fails no test', () => {
-      expect(of('first around')).toEqual({ steps: ['when I buy a coffee'], errors: [] });
-      expect(of('second around')).toEqual({ steps: ['when I buy another'], errors: [] });
+    test('A step in an aroundEach hook fails the test it wraps', scenario(), () => {
+      Given`a ${gj.scenario} in a block whose aroundEach hook has a given ${gj.step}`;
+      const name = 'first around';
+      When`the test runs`;
+      const { errors } = of(name);
+      Then`it fails, saying where a ${gj.step} belongs`;
+      expect(errors).toEqual([
+        'a step ("a transaction") in an aroundEach or afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
+      ]);
     });
   });
 });
 
 describe('concurrent tests', () => {
-  test('a block that starts while a scenario runs fails that scenario', async () => {
-    const modules = await runFixtures('runner', ['late-block.test.ts'], {
-      runner,
-      maxConcurrency: 2,
-    });
-    expect(outcome(modules, 'slow beside a block').errors).toEqual([
-      expect.stringContaining(
-        'block "two at a time > starts meanwhile" started while test "two at a time > slow beside a block" was still running in this worker.',
-      ),
-    ]);
-  });
-
   test('without scenario run as they would without Given.js', async () => {
     const modules = await runFixtures('runner', ['plain-concurrent.test.ts'], { runner });
     const states = modules.flatMap((m) =>

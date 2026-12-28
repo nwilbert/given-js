@@ -20,7 +20,6 @@ export async function runFixtures(
     /** Every file in one worker, one after the other in the order of their names. */
     isolate?: false;
     bail?: number;
-    maxConcurrency?: number;
     /** Then runs the files twice more, the second run starting while the first goes on. */
     overlapping?: true;
   } = {},
@@ -47,7 +46,6 @@ export async function runFixtures(
       // Vitest's own coverage loses its files to the run that starts next.
       ...(options.overlapping ? {} : nestedCoverage()),
       ...(options.bail ? { bail: options.bail } : {}),
-      ...(options.maxConcurrency ? { maxConcurrency: options.maxConcurrency } : {}),
       ...(options.runner ? { runner: options.runner } : {}),
       ...(options.isolate === false
         ? { isolate: false, maxWorkers: 1, sequence: { sequencer: ByName } }

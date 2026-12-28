@@ -11,10 +11,9 @@ import {
   finishBlock,
   finishTest,
   forgetFiles,
+  GivenError,
   isRefusal,
-  pendTest,
   rowsFor,
-  settleTest,
   startBlock,
   startTest,
   workerEnv,
@@ -53,9 +52,6 @@ interface Attempt {
 }
 
 let attempt: Attempt | null = null;
-// A test whose attempt another test's attempt overlapped, with the error that failed the other:
-// it fails with the same error as its own attempt ends.
-const overlapped = new Map<RunnerTestCase, Error>();
 const caseIndexes = new WeakMap<RunnerTestSuite | RunnerTestFile, Map<object, number>>();
 
 export default class GivenRunner extends Base {
@@ -66,13 +62,6 @@ export default class GivenRunner extends Base {
     // Vitest builds a runner for each batch of files it hands a worker, with that run's provided
     // context, so a watch rerun's steps check the glossary as the reporter read it for that run.
     configure({ ...workerEnv(), glossary: (inject as Inject)(GLOSSARY_KEY) ?? null });
-    // TestRunner sets trace as a property, not a method, so it is wrapped here, not overridden.
-    const base = this.trace;
-    this.trace = <T>(
-      name: string,
-      attributes: Record<string, unknown> | (() => T),
-      cb?: () => T,
-    ): T => bounded(base, name, attributes, cb);
   }
 
   // Once per test file, which under isolate: false shares the worker with the files before it.
@@ -83,18 +72,10 @@ export default class GivenRunner extends Base {
 
   // Before the block's beforeAll hooks, whose given steps lead each scenario inside it.
   override async onBeforeRunSuite(suite: RunnerTestSuite): Promise<void> {
-    // Vitest calls no onAfterRunSuite for a block it skips or whose collection failed, so such a
-    // block never starts: left on the stack, it would make every later sibling look concurrent.
+    // Vitest calls no onAfterRunSuite for a block it skips or whose collection failed.
     const runs =
       (suite.mode === 'run' || suite.mode === 'queued') && suite.result?.state !== 'fail';
-    if (runs) {
-      try {
-        startBlock(suite.id, parentOf(suite), nameOf(suite));
-      } catch (error) {
-        // It started beside a running test (describe.concurrent), which fails with the error.
-        if (attempt) overlapped.set(attempt.test, error as Error);
-      }
-    }
+    if (runs) startBlock(suite.id, nameOf(suite), isConcurrent(suite));
     await super.onBeforeRunSuite(suite);
   }
 
@@ -110,6 +91,7 @@ export default class GivenRunner extends Base {
   // Before aroundEach hooks, so a test whose attempt never began still says its body never ran.
   override async onBeforeRunTask(test: RunnerTestCase): Promise<void> {
     await super.onBeforeRunTask(test);
+    endBlockSetup();
     const row = rowOf(test);
     test.meta.givenResult = emptyResult(row ? caseRow(row, Object.keys(row)) : null);
   }
@@ -120,19 +102,14 @@ export default class GivenRunner extends Base {
     const row = rowOf(test);
     // Each attempt gets its own copy, so a retry starts from the row as its test.for declared it.
     const values = row ? { ...row } : null;
-    const running = attempt?.test;
     attempt = { test, errorsAtStart: errorCount(test), errorsAtBody: null, errorsAtFinish: null };
-    try {
-      startTest({
-        testId: test.id,
-        name: nameOf(test),
-        scenario: test.meta.given !== undefined,
-        row: values,
-      });
-    } catch (error) {
-      if (running && running !== test) overlapped.set(running, error as Error);
-      throw error;
+    const scenario = test.meta.given !== undefined;
+    if (scenario && isConcurrent(test)) {
+      throw new GivenError(
+        `scenario "${nameOf(test)}" is concurrent, and Given.js records one test at a time per worker. Set concurrent: false on it and on the describes around it.`,
+      );
     }
+    startTest({ testId: test.id, name: nameOf(test), scenario, row: values });
   }
 
   // Replaces Vitest's call of the test function, once every beforeEach hook has passed.
@@ -162,18 +139,6 @@ export default class GivenRunner extends Base {
       ...(test.meta.givenResult?.refusals ?? []),
       ...refusalsOf(test, current?.errorsAtStart ?? 0),
     ];
-    const overlap = overlapped.get(test);
-    if (overlap) {
-      // Its recording went with the overlap. Vitest fails a test with the error its hook throws.
-      overlapped.delete(test);
-      finishTest(test.id);
-      test.meta.givenResult = {
-        ...emptyResult(test.meta.givenResult?.row ?? null),
-        bodyStarted: true,
-        refusals: [...refusals, overlap.message],
-      };
-      throw overlap;
-    }
     attempt = null;
     const errorsAtBody = current?.errorsAtBody ?? null;
     const errorsAtFinish = current?.errorsAtFinish ?? errorCount(test);
@@ -190,37 +155,9 @@ export default class GivenRunner extends Base {
   }
 }
 
-// Vitest traces each stretch of a run under a name. Two of them tell Core what no hook does: when a
-// block's beforeAll hooks end, even failing, and when a test's run ends, its aroundEach hooks and a
-// ctx.skip() included.
-const TRACED: Partial<Record<string, { begin: () => void; end: () => void }>> = {
-  'suite.beforeAll': { begin: () => undefined, end: endBlockSetup },
-  'run.test': { begin: pendTest, end: settleTest },
-};
-
-function bounded<T>(
-  base: TestRunner['trace'],
-  name: string,
-  attributes: Record<string, unknown> | (() => T),
-  cb?: () => T,
-): T {
-  const run = typeof attributes === 'function' ? attributes : cb;
-  const bounds = TRACED[name];
-  if (!run || !bounds) return base(name, attributes, cb);
-  const wrapped = (async () => {
-    bounds.begin();
-    try {
-      return await run();
-    } finally {
-      bounds.end();
-    }
-  }) as () => T;
-  return typeof attributes === 'function' ? base(name, wrapped) : base(name, attributes, wrapped);
-}
-
-/** The block a block runs in: a top-level describe's `suite` is unset, and its block is the file. */
-function parentOf(suite: RunnerTestSuite): string | null {
-  return suite.suite?.id ?? (suite.file === suite ? null : suite.file.id);
+/** Whether it or a block around it runs at once with its siblings. */
+function isConcurrent(task: RunnerTestCase | RunnerTestSuite): boolean {
+  return task.concurrent === true || (task.suite !== undefined && isConcurrent(task.suite));
 }
 
 /** Its describe titles and its own, without the file: one worker runs one file at a time. */

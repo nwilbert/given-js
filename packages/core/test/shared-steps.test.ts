@@ -1,11 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
-  currentRecorder,
   endBlockSetup,
   enterBody,
   finishBlock,
-  pendTest,
-  settleTest,
   startBlock,
   startTest,
 } from '../src/record/running.ts';
@@ -17,7 +14,6 @@ const BLOCKS = ['file', 'outer', 'inner', 'left', 'right'];
 afterEach(() => {
   finishCurrent();
   for (const id of BLOCKS) finishBlock(id);
-  settleTest();
   vi.restoreAllMocks();
 });
 
@@ -31,8 +27,8 @@ function scenario(name: string): string[] {
 }
 
 /** A block whose beforeAll hooks narrate `given` and end. */
-function block(id: string, parentId: string | null, given?: string): void {
-  startBlock(id, parentId, id);
+function block(id: string, given?: string): void {
+  startBlock(id, id, false);
   if (given) Given`${given}`;
   endBlockSetup();
 }
@@ -43,7 +39,7 @@ function warnings() {
 
 describe('a Given in a beforeAll hook', () => {
   test('leads every scenario of its block, before its own steps', () => {
-    block('file', null, 'a coffee machine');
+    block('file', 'a coffee machine');
     expect(scenario('first')).toEqual([
       'given a coffee machine',
       'given first is set up',
@@ -57,9 +53,9 @@ describe('a Given in a beforeAll hook', () => {
   });
 
   test('nested blocks lead outermost first, and only inside themselves', () => {
-    block('file', null, 'a coffee machine');
-    block('outer', 'file', 'a full tank');
-    block('inner', 'outer', 'an empty cup');
+    block('file', 'a coffee machine');
+    block('outer', 'a full tank');
+    block('inner', 'an empty cup');
     expect(scenario('inside')).toEqual([
       'given a coffee machine',
       'given a full tank',
@@ -77,7 +73,7 @@ describe('a Given in a beforeAll hook', () => {
   });
 
   test('a when step is refused, naming the beforeAll hook', () => {
-    startBlock('file', null, 'file');
+    startBlock('file', 'file', false);
     expect(() => {
       When`I buy too early`;
     }).toThrow(
@@ -88,16 +84,16 @@ describe('a Given in a beforeAll hook', () => {
 
 describe("a block's setup", () => {
   test('ends with its beforeAll hooks, so an afterAll step is refused though no test ran', () => {
-    block('file', null);
+    block('file');
     expect(() => {
       Given`a cleaned machine`;
     }).toThrow(
-      'a step ("a cleaned machine") in an afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
+      'a step ("a cleaned machine") in an aroundEach or afterAll hook, or from a promise that outlived its test. Narrate setup in a before hook and the rest in the test body.',
     );
     expect(() => {
       attach('Log', 'x');
     }).toThrow(
-      'attach() in an afterAll hook, or from a promise that outlived its test. Attach in the test body.',
+      'attach() in an aroundEach or afterAll hook, or from a promise that outlived its test. Attach in the test body.',
     );
   });
 });
@@ -105,51 +101,14 @@ describe("a block's setup", () => {
 describe('concurrent blocks', () => {
   test('record no shared steps and warn once', () => {
     const emit = warnings();
-    block('file', null);
-    startBlock('left', 'file', 'left');
+    block('file', 'a coffee machine');
+    startBlock('left', 'left', true);
     Given`the left machine`;
-    startBlock('right', 'file', 'right');
+    startBlock('right', 'right', true);
     Given`the right machine`;
-    Given`another right machine`;
-    endBlockSetup();
-    endBlockSetup();
-    expect(scenario('right test')).toEqual(['given right test is set up', 'when right test runs']);
     expect(emit.mock.calls.map((call) => String(call[0]))).toEqual([
       "steps in the beforeAll hook of a concurrent block record nothing; its hooks run at once with a sibling's.",
     ]);
-  });
-
-  test("a scenario starting while a sibling block's beforeAll hooks run fails, and records nothing", () => {
-    const emit = warnings();
-    block('file', null);
-    block('left', 'file');
-    startBlock('right', 'file', 'right');
-    expect(() => {
-      startTest({ testId: 'left test', name: 'left > a test', scenario: true, row: null });
-    }).toThrow(
-      `test "left > a test" started while a block's beforeAll hooks were still running in this worker.`,
-    );
-    Given`the right machine`;
-    expect(emit).not.toHaveBeenCalled();
-    expect(currentRecorder()?.testId).toBe('left test');
-    expect(finishCurrent()).toBeNull();
-  });
-
-  test('a block starting while a scenario runs fails the scenario, which records nothing', () => {
-    block('file', null);
-    startTest({ testId: 'first', name: 'the first test', scenario: true, row: null });
-    enterBody();
-    expect(() => {
-      startBlock('right', 'file', 'the right block');
-    }).toThrow(
-      'block "the right block" started while test "the first test" was still running in this worker.',
-    );
-    Given`the right machine`;
-    When`the first goes on`;
-    expect(currentRecorder()?.testId).toBe('first');
-    expect(finishCurrent()).toBeNull();
-    endBlockSetup();
-    expect(scenario('right test')).toEqual(['given right test is set up', 'when right test runs']);
   });
 });
 
@@ -158,56 +117,5 @@ describe('with no block running', () => {
     const emit = warnings();
     Given`a module top level`;
     expect(String(emit.mock.calls[0]?.[0])).toContain('a step outside any test records nothing');
-  });
-});
-
-describe('a test an overlapping one interrupted', () => {
-  test('goes on unrecorded: its steps record nothing and raise nothing until it finishes', () => {
-    const emit = warnings();
-    block('file', null);
-    startTest({ testId: 'first', name: 'first', scenario: true, row: null });
-    expect(() => {
-      startTest({ testId: 'second', name: 'second', scenario: true, row: null });
-    }).toThrow('test.concurrent');
-    enterBody();
-    expect(() => {
-      Given`a slow start`;
-    }).not.toThrow();
-    expect(emit).not.toHaveBeenCalled();
-    expect(currentRecorder()?.testId).toBe('first');
-    expect(finishCurrent()).toBeNull();
-  });
-
-  test('keeps a third scenario starting beside it from recording its steps', () => {
-    block('file', null);
-    startTest({ testId: 'first', name: 'first', scenario: true, row: null });
-    expect(() => {
-      startTest({ testId: 'second', name: 'second', scenario: true, row: null });
-    }).toThrow('test.concurrent');
-    expect(() => {
-      startTest({ testId: 'third', name: 'third', scenario: true, row: null });
-    }).toThrow('test.concurrent');
-    enterBody();
-    Given`the first goes on`;
-    expect(currentRecorder()?.testId).toBe('first');
-    expect(finishCurrent()).toBeNull();
-  });
-});
-
-describe('a test about to start', () => {
-  test('leaves its aroundEach steps unrecorded, with a warning, until it settles', () => {
-    const emit = warnings();
-    block('file', null);
-    pendTest();
-    Given`a transaction`;
-    expect(scenario('around')).toEqual(['given around is set up', 'when around runs']);
-    Given`a rolled back transaction`;
-    expect(emit.mock.calls.map((call) => String(call[0]))).toEqual([
-      'a step in an aroundEach hook records nothing. Narrate setup in beforeEach, and checks in the test body.',
-    ]);
-    settleTest();
-    expect(() => {
-      Given`a cleaned machine`;
-    }).toThrow('a step ("a cleaned machine") in an afterAll hook');
   });
 });
