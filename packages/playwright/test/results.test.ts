@@ -23,7 +23,11 @@ const skip = { type: 'skip', description: 'out of beans' };
 
 describe('a status', () => {
   const beforeHooks = (error: TestError) =>
-    fakeStep('hook', 'Before Hooks', { steps: [fakeStep('hook', 'beforeEach hook', { error })] });
+    fakeStep('hook', 'Before Hooks', {
+      error,
+      steps: [fakeStep('hook', 'beforeEach hook', { error })],
+    });
+  const setUp = fakeStep('hook', 'Before Hooks');
   const failing = fakeResult({ status: 'failed', errors: [refused] });
 
   test.for<[string, Omit<FakeTest, 'title'>, string]>([
@@ -57,25 +61,20 @@ describe('a status', () => {
     ['a test without a result', { results: [] }, 'skipped'],
     [
       'a test the global timeout cut off',
-      { results: [fakeResult({ status: 'skipped', steps: [fakeStep('hook', 'Before Hooks')] })] },
+      { results: [fakeResult({ status: 'skipped', steps: [setUp] })] },
       'error',
     ],
   ])('%s is %s', ([, fake, status]) => {
     expect(only(fake).status).toBe(status);
   });
 
-  const setUp = fakeStep('hook', 'Before Hooks');
   const failedWith = (...steps: ReturnType<typeof fakeStep>[]) => ({
     results: [fakeResult({ status: 'failed', errors: [refused], steps })],
   });
 
   test.for<[string, Omit<FakeTest, 'title'>, boolean]>([
     ['a passed test', { results: [fakeResult({ steps: [setUp] })] }, true],
-    [
-      'a test whose hook failed',
-      failedWith(fakeStep('hook', 'Before Hooks', { error: refused })),
-      false,
-    ],
+    ['a test whose hook failed', failedWith(beforeHooks(refused)), false],
     [
       'a test whose afterEach hook failed',
       failedWith(setUp, fakeStep('hook', 'After Hooks', { error: refused })),

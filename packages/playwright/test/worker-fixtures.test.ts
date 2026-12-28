@@ -88,8 +88,11 @@ function ran(
       ...error,
     });
   };
+  const setup = before.map(tree);
+  const error = setup.find((step) => step.error)?.error;
   const hooks = [
-    fakeStep('hook', 'Before Hooks', { steps: before.map(tree) }),
+    // Playwright gives the outer step the error of the hook or fixture that ended the setup.
+    fakeStep('hook', 'Before Hooks', { steps: setup, ...(error ? { error } : {}) }),
     fakeStep('hook', 'After Hooks', { steps: after.map(tree) }),
   ];
   for (const each of body) {

@@ -93,7 +93,13 @@ describe('term handles', () => {
     [undefined, 'undefined'],
   ])('a call with anything but a string is refused: %s', ([display, got]) => {
     expect(() => Guest(display as string)).toThrow(
-      `the term 'Guest' is called with the text it reads as, a string; got ${got}.`,
+      `the term 'Guest' reads as a string; got ${got}.`,
+    );
+  });
+
+  test('a handle with a reading that is no string is refused', () => {
+    expect(() => term('Guest', 42 as unknown as string)).toThrow(
+      "the term 'Guest' reads as a string; got 42.",
     );
   });
 

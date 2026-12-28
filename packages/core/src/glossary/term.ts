@@ -30,12 +30,7 @@ export interface TermHandle extends TermRef {
 
 /** A handle for the glossary term `name`, which reads as `display`: its name, unless given. */
 export function term(name: string, display = name): TermHandle {
-  const handle = (other: unknown) => {
-    if (typeof other === 'string') return reading(name, other);
-    throw new GivenError(
-      `the term '${name}' is called with the text it reads as, a string; got ${printValue(other)}.`,
-    );
-  };
+  const handle = (other: string) => reading(name, other);
   return withReading(handle, name, display) as TermHandle;
 }
 
@@ -55,6 +50,10 @@ function reading(name: string, display: string): TermRef {
 }
 
 function withReading<T extends object>(target: T, name: string, display: string): T {
+  // Types hold it to a string, and JavaScript to nothing.
+  if (typeof display !== 'string') {
+    throw new GivenError(`the term '${name}' reads as a string; got ${printValue(display)}.`);
+  }
   return Object.defineProperties(target, {
     [TERM]: { value: true },
     name: { value: name, configurable: true },

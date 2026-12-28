@@ -35,13 +35,14 @@ export interface CodeGlossary extends GlossarySection {
 /** A glossary declared in code: `export const pg = glossary();`. One per suite. */
 export function glossary(): CodeGlossary {
   const registry: Registry = new Map();
-  const pg = Object.assign(declarations(registry, null), {
+  const pg = {
+    ...declarations(registry, null),
     section(name: string): GlossarySection {
       const stripped = name.trim();
       if (!stripped) throw new GivenError('a glossary section needs a name.');
       return declarations(registry, stripped);
     },
-  });
+  };
   return Object.defineProperty(pg, GLOSSARY, { value: registry });
 }
 

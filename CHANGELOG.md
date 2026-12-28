@@ -75,7 +75,7 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
   being written.
 - A scenario with a parameter table of which no case passed shows the steps of a case whose setup
   passed, where there is one.
-- A step line's text or a called term handle's that is no string fails the run, instead of leaving the
+- A step line's text or a term handle's reading that is no string fails the run, instead of leaving the
   step without it.
 - `scenario({ tags })` refuses tags that are no strings.
 - A row key that starts with `derived:` or `attachment:` fails the run, unless each case is a

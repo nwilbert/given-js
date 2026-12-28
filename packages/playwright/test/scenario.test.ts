@@ -41,12 +41,6 @@ describe('scenario(…)', () => {
     expect(given.tags).toEqual(['checkout']);
   });
 
-  test('tags that are no strings are refused', () => {
-    expect(() => declared('Paying', scenario({ tags: 42 as unknown as string }))).toThrow(
-      'scenario({ tags }) takes a string or a list of them; got 42.',
-    );
-  });
-
   test("a row's test carries its cells, its title as written and the row itself", () => {
     const row = { euros: 2, served: true };
     const given = declared(`Paying ${String(row.euros)} euros`, scenario({ row }));

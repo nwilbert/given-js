@@ -374,16 +374,14 @@ describe('grouping a test.for', () => {
   });
 
   test('no case passed: a case that got through its setup leads one that did not', () => {
-    const [first, second] = [paying('1', false), paying('2', true)];
-    const stopped = { ...first, steps: [plain('given', 'a shop')], setupPassed: false };
-    const failed = { ...second, steps: [plain('given', 'a shop'), ...second.steps] };
+    const shop = plain('given', 'a shop');
     const scenario = grouped(
       cases('Paying $euros', [
-        { ...stopped, status: 'error' },
-        { ...failed, status: 'failed' },
+        { cells: { euros: '1' }, steps: [shop], status: 'error', setupPassed: false },
+        { cells: { euros: '2' }, steps: [shop, plain('when', 'I pay')], status: 'failed' },
       ]),
     );
-    expect(scenario.steps).toHaveLength(3);
+    expect(scenario.steps).toHaveLength(2);
   });
 
   test('no case got through its setup: the first that recorded steps leads', () => {

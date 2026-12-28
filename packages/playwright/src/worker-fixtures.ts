@@ -11,7 +11,7 @@ import {
 } from '@given-js/core/adapter';
 import type { Location, TestCase, TestResult, TestStep } from '@playwright/test/reporter';
 import { BEFORE_HOOKS, recordingOf, stepKey } from './recording.ts';
-import { phasesOf, placeOf } from './test-cases.ts';
+import { phasesOf, placeOf, setupPassed } from './test-cases.ts';
 
 /** A scenario's case, the test it is and the attempt it reports. */
 export interface ReportedCase {
@@ -155,13 +155,11 @@ class FixtureGraph {
       hooks.flatMap((location) =>
         this.callAt(location).callee === callee ? this.namesIn(location, 'hook') : [],
       );
-    const before = result.steps.find((step) => step.title === BEFORE_HOOKS);
-    // A hook or fixture that failed ends the setup, so the function's fixtures may not be set up.
-    const passed = before?.steps.every((step) => !step.error);
     return this.ordered([
       ...shown.filter((name) => this.automatic.has(name)),
       ...hookUses('beforeEach'),
-      ...(passed ? this.namesIn(test.location, 'test') : []),
+      // A hook or fixture that failed ends the setup, so the function's fixtures may not be set up.
+      ...(setupPassed(result) ? this.namesIn(test.location, 'test') : []),
       ...hookUses('afterEach'),
       ...shown,
     ]);
