@@ -6,6 +6,13 @@ packages:
 # adds it to minimumReleaseAgeExclude itself.
 minimumReleaseAge: 10080
 
+# minimatch below 11.0.25, under ESLint and typescript-eslint: a slowdown on crafted glob patterns,
+# and they read only our own. The fix and the @isaacs/nonrecursive-glob-match it needs are 7 days
+# old on the evening of 2027-01-01: update minimatch then, and drop this.
+audit:
+  ignore:
+    - GHSA-p9q2-3w37-w9wr
+
 catalog:
   '@playwright/test': 1.66.1
   '@vitest/coverage-v8': 5.1.2
