@@ -139,17 +139,17 @@ const CODE_SPAN = '(?<!`)`[^`]+`(?!`)';
 // A letter or digit; CommonMark counts `_` as punctuation.
 const ALNUM = '[\\p{L}\\p{N}]';
 
+/** `marker` is a pattern, its asterisks escaped. */
 function emphasis(marker: string, content: string): string {
-  const e = marker.replace(/\*/g, '\\*');
-  const opener = `(?<!\\*)(?:(?<!${ALNUM})${e}(?=[^\\s*])|${e}(?=${ALNUM}))`;
-  const closer = `(?:(?<=${ALNUM})${e}|(?<=[^\\s*])${e}(?!${ALNUM}))(?!\\*)`;
+  const opener = `(?<!\\*)(?:(?<!${ALNUM})${marker}(?=[^\\s*])|${marker}(?=${ALNUM}))`;
+  const closer = `(?:(?<=${ALNUM})${marker}|(?<=[^\\s*])${marker}(?!${ALNUM}))(?!\\*)`;
   const unmarked = `${CODE_SPAN}|[^*\`]|(?!${CODE_SPAN})\``;
   return `${opener}((?:${unmarked}|${content})+?)${closer}`;
 }
 
 // Bold content may hold a lone `*`; either may hold a marker between spaces.
 const SPAN = new RegExp(
-  `(${CODE_SPAN})|${emphasis('**', '(?<!\\*)\\*(?!\\*)|(?<=\\s)\\*\\*(?=\\s)')}|${emphasis('*', '(?<=\\s)\\*(?=\\s)')}`,
+  `(${CODE_SPAN})|${emphasis('\\*\\*', '(?<!\\*)\\*(?!\\*)|(?<=\\s)\\*\\*(?=\\s)')}|${emphasis('\\*', '(?<=\\s)\\*(?=\\s)')}`,
   'gsu',
 );
 

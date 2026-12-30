@@ -24,6 +24,11 @@ describe('parseCallSiteLine', () => {
       line: 10,
       column: 2,
     });
+    expect(parseCallSiteLine(`    at ${url}?id=a:b?c:10:2`)).toEqual({
+      file: fixture,
+      line: 10,
+      column: 2,
+    });
     expect(parseCallSiteLine('    at /home/u/t.test.ts:1:1')).toEqual({
       file: '/home/u/t.test.ts',
       line: 1,

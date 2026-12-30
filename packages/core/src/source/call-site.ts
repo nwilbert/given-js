@@ -22,7 +22,7 @@ export function parseCallSiteLine(line: string): CallSite | null {
   if (frame === undefined) return null;
   // `at fn (location)` or a bare `at location`; the location itself may hold parentheses.
   const location = frame.endsWith(')') ? frame.slice(frame.indexOf('(') + 1, -1) : frame;
-  const match = /^(.+?)(?:\?[^:]*)?:(\d+):(\d+)$/.exec(location);
+  const match = /^([^?]+)(?:\?.*)?:(\d+):(\d+)$/.exec(location);
   if (!match?.[1]) return null;
   const file = match[1].startsWith('file:') ? fileURLToPath(match[1]) : match[1];
   return { file, line: Number(match[2]), column: Number(match[3]) };
