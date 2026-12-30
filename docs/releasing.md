@@ -28,6 +28,8 @@ taken back, so a mistake published under `latest` stays: its fix is a new versio
       `audit.ignore` entries from `pnpm-workspace.yaml` and `website/pnpm-workspace.yaml`, run
       `pnpm install` and `pnpm audit` in both workspaces, and put back only the entries whose
       advisory returns.
+- [ ] Actions → **Compat** → Run workflow, on `main`, or `gh workflow run compat.yml`: it tests the
+      newest dependencies our ranges allow. Wait for it to go green.
 - [ ] On a branch, bump `version` in the three `packages/*/package.json`.
 - [ ] In `CHANGELOG.md`, turn `## [Unreleased]` into `## [x.y.z] - YYYY-MM-DD`, dated the day you
       will release it, with a new empty `## [Unreleased]` above it. The workflow uses this exact

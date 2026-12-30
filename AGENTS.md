@@ -274,6 +274,11 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 - The Vitest and Playwright peer ranges start at the lowest version CI proves
   (`GIVEN_PACKED_VITEST=minimum`, `GIVEN_PACKED_PLAYWRIGHT=minimum`). Raise a lower bound when the code
   starts using a newer API of that runner.
+- The `compat.yml` workflow runs the type checker and every test against the newest Vitest,
+  Playwright, markdown-it and oxc-parser our ranges allow, on Linux and Windows, weekly and before a
+  release. A failed run means a release users can already install breaks Given.js: fix the code, or
+  cap the range, and release. `pnpm compat:update` makes the same update in a checkout to throw
+  away. The lowest versions stay in CI, since only a change of ours breaks them.
 - `@types/node` stays at the oldest supported Node.js.
 - pytest-given is pinned in `packages/core/pytest-given/pytest-given.py`, a script Core ships with
   its lock, `pytest-given.py.lock`: users and our scripts run that one, every package checked

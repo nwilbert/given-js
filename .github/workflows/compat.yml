@@ -1,0 +1,41 @@
+name: Compat
+
+# Tests the newest Vitest, Playwright, markdown-it and oxc-parser our ranges allow, which users may
+# install before our own pins move. CI tests the lowest ones on every push, since only our changes
+# break those. A new release breaks these, so they run weekly, and by hand before every release
+# (docs/releasing.md), and fail no commit.
+on:
+  schedule:
+    - cron: '47 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newest:
+    name: Newest allowed dependencies on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compat:update
+      # After the update, since each Playwright version needs its own browser.
+      - run: pnpm --filter @given-js/playwright exec playwright install --with-deps --only-shell chromium
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm test:packed
