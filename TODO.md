@@ -2,6 +2,12 @@
 
 ## Now
 
+- [ ] Keep the parameter table of a `test.for` whose cases Vitest never reaches: under a failing
+      `beforeAll`, in a `describe.skip`, or in a file whose tests are all skipped. The runner takes
+      each case's row in `onBeforeRunTask`, which Vitest does not call for them, so each case becomes
+      a scenario of its own, all with the same ID and no case ID. Take the rows once the file is
+      collected instead.
+
 ## Next
 
 ## Later
