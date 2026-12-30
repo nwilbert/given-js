@@ -259,8 +259,10 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
 
 ## Dependencies
 
-- Versions are pinned exactly. Vitest's is in the `catalog:` of `pnpm-workspace.yaml`, since
-  several packages need the same one.
+- Versions are pinned exactly, but for what users install: Core's npm `dependencies` are caret
+  ranges, so that a fix reaches users without a release of ours, and the lockfile pins them for us.
+  Vitest's version is in the `catalog:` of `pnpm-workspace.yaml`, since several packages need the
+  same one.
 - pnpm refuses a version published in the last 7 days (`minimumReleaseAge`, in both workspaces). Pin
   an older release instead, unless the new one fixes a vulnerability: then add its exact version to
   that workspace's `minimumReleaseAgeExclude`, which `test:packed` copies, and drop the entry once
@@ -299,8 +301,11 @@ The tarballs come from `pnpm pack`, which writes the version into `workspace:*` 
   through `pnpm check`, and the same `uv audit`. A failed run is the alert about a new advisory.
   Fix one in the lock with `uv lock --upgrade-package <name>`, and release: users get it only with
   a new Core.
-- What the published packages depend on reaches every user: update a package's npm `dependencies`
-  only to a release at least two weeks old, so a compromised one is found and pulled before it lands.
+- What the published packages depend on reaches every user: move the range of a package's npm
+  `dependencies`, and the version the lockfile holds, only to a release at least two weeks old, so
+  a compromised one is found and pulled before it lands. Start the range at the locked version, so
+  the tests prove its lower end; `test:packed`, which has no lockfile, installs the newest version
+  in it that is 7 days old.
 
 ## Conventions
 

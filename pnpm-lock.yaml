@@ -297,10 +297,10 @@ importers:
   packages/core:
     dependencies:
       markdown-it:
-        specifier: 15.1.0
+        specifier: ^15.1.0
         version: 15.1.0
       oxc-parser:
-        specifier: 0.163.0
+        specifier: ^0.163.0
         version: 0.163.0
     devDependencies:
       json-schema-to-typescript:

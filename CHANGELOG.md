@@ -11,6 +11,11 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 
 ## [Unreleased]
 
+### Changed
+
+- `@given-js/core` depends on `markdown-it` and `oxc-parser` by a caret range, `^15.1.0` and
+  `^0.163.0`, instead of an exact version.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

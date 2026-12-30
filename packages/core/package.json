@@ -52,8 +52,8 @@
     "src"
   ],
   "dependencies": {
-    "markdown-it": "15.1.0",
-    "oxc-parser": "0.163.0"
+    "markdown-it": "^15.1.0",
+    "oxc-parser": "^0.163.0"
   },
   "devDependencies": {
     "json-schema-to-typescript": "16.0.0",
