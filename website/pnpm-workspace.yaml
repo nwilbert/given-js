@@ -24,11 +24,25 @@ overrides:
 # slowdowns, stack overflows or exhausted memory on huge or deeply nested documents, and the site
 # processes only our own files. An override to 4.1 breaks cheerio and the error printer. Drop these
 # once Docusaurus's tree has domutils 4.1.
+# html-minifier-terser, the second group, has no fixed version, and the build never runs it: under
+# `future.v4` SWC minifies the pages, and html-webpack-plugin serves only `docusaurus start`. All
+# eight need crafted or untrusted text in the HTML it minifies. Drop these once Docusaurus's tree is
+# rid of it, and look at them again if the site ever turns SWC's minifier off.
 audit:
   ignore:
+    # domutils
     - GHSA-42h4-gpjh-8xhf
     - GHSA-5pwf-qwq7-cwxj
     - GHSA-67qx-9g9r-35qr
     - GHSA-f3vc-4w2g-4762
     - GHSA-pvqx-4ghw-x6gp
     - GHSA-qx47-vpjg-465w
+    # html-minifier-terser
+    - GHSA-64vc-xmc6-68xc
+    - GHSA-8hjf-fpv2-qp3w
+    - GHSA-8qm5-hj8f-2jcg
+    - GHSA-fqqw-8w82-9whr
+    - GHSA-rhj3-8v7v-9x9v
+    - GHSA-w94h-pxwq-2r67
+    - GHSA-xj2w-hgmw-33h3
+    - GHSA-xwg2-h89f-j6f4
