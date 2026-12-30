@@ -103,6 +103,10 @@ the order the narration first shows them, so inputs come before outcomes. A valu
 characters matter, such as a padded string, goes through [`literal`](./step-text.md#substitutions), and the
 column then shows it with its quotes.
 
+A case that failed shows its own values and attachments too, for the steps it shares with the first
+case that passed. A cell is empty where the case stopped before the step or took a different path. An
+attachment that only a failed case has gets a column, without a badge on the step.
+
 The scenario's status, and the status column a table gets when its cases differ, follow
 pytest-given's
 [grouping rules](https://nwilbert.github.io/pytest-given/latest/guide/parametrized/#grouping).

@@ -19,6 +19,12 @@ import {
 
 const phrases = { true: 'is served', false: 'is refused' };
 
+const log = (content: string, label = 'log') => ({
+  label,
+  content,
+  contentType: 'text' as const,
+});
+
 function paying(euros: string, served: boolean) {
   return {
     cells: { euros, served },
@@ -269,7 +275,6 @@ describe('grouping a test.for', () => {
   });
 
   test('an extra occurrence of a label gets a column of its own with a blank baseline cell', () => {
-    const log = (content: string) => ({ label: 'log', content, contentType: 'text' as const });
     const scenario = grouped(
       cases('Logging $n', [
         {
@@ -449,6 +454,153 @@ describe('grouping a test.for', () => {
       meta: { ...r.meta, groupCases: false },
     }));
     expect(buildReport(results, context).report.scenarios).toHaveLength(2);
+  });
+});
+
+describe('a case that did not pass', () => {
+  const costs = (price: string, expression = 'price', ...attachments: ReturnType<typeof log>[]) =>
+    step('then', [literal('it costs '), substitution(price, expression)], { attachments });
+  const values = (scenario: Scenario) => scenario.parameters?.cases.map((c) => c.values);
+  const columns = (scenario: Scenario) => scenario.parameters?.columns.map((c) => c.id);
+  const stored = (content: string, label = 'log') => ({ label, content, content_type: 'text' });
+
+  test(
+    'A failed case shows its own values and attachments in the parameter table',
+    scenario(),
+    () => {
+      Given`a passed ${gj.case} that costs 2 and a failed one that costs 9, each with its log`;
+      const results = cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [costs('2', 'price', log('total 2'))] },
+        { cells: { size: 'L' }, steps: [costs('9', 'price', log('total 9'))], status: 'failed' },
+      ]);
+      When`the ${gj.report} is built from them`;
+      const built = grouped(results);
+      Then`the price and the log each point at a column`;
+      expect(columns(built)).toEqual(['size', 'derived:0', 'attachment:0']);
+      expect(built.steps[0]?.narration.parts[1]).toMatchObject({ column_id: 'derived:0' });
+      expect(built.steps[0]?.attachments).toEqual([
+        { label: 'log', content_type: 'text', column_id: 'attachment:0' },
+      ]);
+      Then`each row holds what its ${gj.case} narrated and attached`;
+      expect(values(built)).toEqual([
+        ['S', '2', stored('total 2')],
+        ['L', '9', stored('total 9')],
+      ]);
+    },
+  );
+
+  test('shows its own values where no case passed', () => {
+    const built = grouped(
+      cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [costs('2')], status: 'failed' },
+        { cells: { size: 'L' }, steps: [costs('9')], status: 'xfailed' },
+      ]),
+    );
+    expect(values(built)).toEqual([
+      ['S', '2'],
+      ['L', '9'],
+    ]);
+  });
+
+  test('has no value from where it stopped or took another path', () => {
+    const order = plain('when', 'I order');
+    const built = grouped(
+      cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [order, costs('2')] },
+        { cells: { size: 'M' }, steps: [order, costs('3')] },
+        { cells: { size: 'L' }, steps: [order], status: 'failed' },
+        { cells: { size: 'XL' }, steps: [order, order, costs('9')], status: 'failed' },
+      ]),
+    );
+    expect(values(built)).toEqual([
+      ['S', '2'],
+      ['M', '3'],
+      ['L', null],
+      ['XL', null],
+    ]);
+  });
+
+  test.for(['order.total', null])(
+    'refuses nothing over a substitution of %s that only it varies',
+    (expression) => {
+      const total = (price: string) =>
+        step('then', [literal('it costs '), substitution(price, expression)]);
+      const built = grouped(
+        cases('Ordering $size', [
+          { cells: { size: 'S' }, steps: [total('2')] },
+          { cells: { size: 'L' }, steps: [total('9')], status: 'failed' },
+        ]),
+      );
+      expect(built.steps[0]?.narration.text).toBe('it costs 2');
+      expect(columns(built)).toEqual(['size']);
+    },
+  );
+
+  test('shows what it narrated where it rebinds a row key', () => {
+    const order = (size: string, rowRendered: string) =>
+      step('when', [literal('I order '), substitution(size, 'size', { rowRendered })]);
+    const built = grouped(
+      cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [order('S', 'S')] },
+        { cells: { size: 'L' }, steps: [order('XL', 'L')], status: 'failed' },
+      ]),
+    );
+    expect(columns(built)).toEqual(['size', 'derived:0']);
+    expect(values(built)).toEqual([
+      ['S', 'S'],
+      ['L', 'XL'],
+    ]);
+  });
+
+  test('adds no column where it stopped between two phrases of one Boolean', () => {
+    const cup = (served: boolean) =>
+      step('then', [
+        literal('it '),
+        substitution(served ? phrases.true : phrases.false, 'served', { phrases }),
+      ]);
+    const built = grouped(
+      cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [cup(true), cup(true)] },
+        { cells: { size: 'M' }, steps: [cup(false), cup(false)] },
+        { cells: { size: 'L' }, steps: [cup(false)], status: 'failed' },
+      ]),
+    );
+    expect(values(built)).toEqual([
+      ['S', true],
+      ['M', false],
+      ['L', false],
+    ]);
+  });
+
+  test('leaves an attachment inline that it did not come to', () => {
+    const built = grouped(
+      cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [costs('2', 'price', log('same'))] },
+        { cells: { size: 'L' }, steps: [costs('2')], status: 'failed' },
+      ]),
+    );
+    expect(built.steps[0]?.attachments).toEqual([stored('same')]);
+    expect(columns(built)).toEqual(['size']);
+  });
+
+  test('gives a label that only it attaches a column without a badge', () => {
+    // Such as the response a test attaches when a call goes wrong.
+    const built = grouped(
+      cases('Ordering $size', [
+        { cells: { size: 'S' }, steps: [costs('2')] },
+        {
+          cells: { size: 'L' },
+          steps: [costs('2', 'price', log('500', 'response'))],
+          status: 'failed',
+        },
+      ]),
+    );
+    expect(built.steps[0]?.attachments).toEqual([]);
+    expect(columns(built)).toEqual(['size', 'attachment:0']);
+    expect(values(built)).toEqual([
+      ['S', null],
+      ['L', stored('500', 'response')],
+    ]);
   });
 });
 

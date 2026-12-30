@@ -4,8 +4,10 @@ import type { CapturedAttachment, CapturedStep } from '../capture.ts';
 import { storedPath } from '../images.ts';
 import type { Attachment, FileAttachment, StepAttachment } from '../schema.ts';
 import type { ColumnBuilder } from './columns.ts';
+import { type GroupCase, hasPassed, stepsAt } from './context.ts';
 
 type ByLabel = Map<string, CapturedAttachment[]>;
+type OfCases = Map<GroupCase, ByLabel>;
 
 export function templatizeAttachments(
   step: CapturedStep,
@@ -13,7 +15,9 @@ export function templatizeAttachments(
   builder: ColumnBuilder,
 ): StepAttachment[] {
   const baseline = byLabel(step);
-  const others = new Map(builder.group.comparable.map((c) => [c.nodeId, byLabel(c.steps[index])]));
+  const others: OfCases = new Map(
+    stepsAt(builder.group, index).map(([c, other]) => [c, byLabel(other)]),
+  );
   const out: StepAttachment[] = [];
   const seen = new Map<string, number>();
   for (const attachment of step.attachments) {
@@ -23,6 +27,10 @@ export function templatizeAttachments(
     if (occurrence === (baseline.get(attachment.label)?.length ?? 0) - 1) {
       promoteExtraOccurrences(attachment.label, baseline, others, builder);
     }
+  }
+  // Rule 5 leaves only those of a case that did not pass.
+  for (const label of new Set([...others.values()].flatMap((labels) => [...labels.keys()]))) {
+    if (!baseline.has(label)) promoteExtraOccurrences(label, baseline, others, builder);
   }
   return out;
 }
@@ -44,15 +52,17 @@ export function toAttachment(a: CapturedAttachment): Attachment | FileAttachment
 function promoteOccurrence(
   attachment: CapturedAttachment,
   occurrence: number,
-  others: Map<string, ByLabel>,
+  others: OfCases,
   builder: ColumnBuilder,
 ): StepAttachment {
-  const theirs = new Map(
-    [...others].map(([nodeId, labels]) => [nodeId, labels.get(attachment.label)?.[occurrence]]),
+  const theirs = [...others].map(
+    ([c, labels]) => [c, labels.get(attachment.label)?.[occurrence]] as const,
   );
-  const same = [...theirs.values()].every(
-    (other) =>
-      other?.contentType === attachment.contentType && payload(other) === payload(attachment),
+  // A case that did not pass may have stopped before it came to attach.
+  const same = theirs.every(([c, other]) =>
+    other
+      ? other.contentType === attachment.contentType && payload(other) === payload(attachment)
+      : !hasPassed(c),
   );
   if (same) return toAttachment(attachment);
   const column = attachmentColumn(builder, attachment.label, theirs);
@@ -68,14 +78,12 @@ function payload(a: CapturedAttachment): string {
 function promoteExtraOccurrences(
   label: string,
   baseline: ByLabel,
-  others: Map<string, ByLabel>,
+  others: OfCases,
   builder: ColumnBuilder,
 ): void {
   const most = Math.max(0, ...[...others.values()].map((labels) => labels.get(label)?.length ?? 0));
   for (let occurrence = baseline.get(label)?.length ?? 0; occurrence < most; occurrence++) {
-    const cells = [...others].map(
-      ([nodeId, labels]) => [nodeId, labels.get(label)?.[occurrence]] as const,
-    );
+    const cells = [...others].map(([c, labels]) => [c, labels.get(label)?.[occurrence]] as const);
     attachmentColumn(builder, label, cells);
   }
 }
@@ -84,11 +92,11 @@ function promoteExtraOccurrences(
 function attachmentColumn(
   builder: ColumnBuilder,
   label: string,
-  cells: Iterable<readonly [string, CapturedAttachment | undefined]>,
+  cells: Iterable<readonly [GroupCase, CapturedAttachment | undefined]>,
 ) {
   const column = builder.newColumn('attachment', label);
-  for (const [nodeId, other] of cells) {
-    builder.setCell(column.id, nodeId, other ? toAttachment(other) : null);
+  for (const [c, other] of cells) {
+    builder.setCell(column.id, c.nodeId, other ? toAttachment(other) : null);
   }
   return column;
 }

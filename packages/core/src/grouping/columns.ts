@@ -17,7 +17,7 @@ export class ColumnBuilder {
   private readonly cells = new Map<string, Map<string, CellValue>>();
   private readonly counts = new Map<ColumnKind, number>();
   private readonly takenNames = new Set<string>();
-  private readonly sharedDerivedColumns = new Map<string, ParameterColumn>();
+  private readonly sharedDerivedColumns = new Map<string, ParameterColumn[]>();
 
   constructor(group: Group) {
     this.group = group;
@@ -60,14 +60,16 @@ export class ColumnBuilder {
     return column;
   }
 
-  /** One `derived` column per name and cells, for phrased slots that share their Boolean. */
+  /**
+   * One `derived` column per name and cells, for phrased slots that share their Boolean. It may hold
+   * more cells: a case that failed between two slots has one for the first only.
+   */
   sharedDerived(name: string, cells: Map<string, CellValue>): ParameterColumn {
-    const key = JSON.stringify([name, [...cells]]);
-    let column = this.sharedDerivedColumns.get(key);
-    if (!column) {
-      column = this.derived(name, cells);
-      this.sharedDerivedColumns.set(key, column);
-    }
+    const columns = this.sharedDerivedColumns.get(name) ?? [];
+    const known = columns.find((column) => this.readsAs(column.id, cells));
+    if (known) return known;
+    const column = this.derived(name, cells);
+    this.sharedDerivedColumns.set(name, [...columns, column]);
     return column;
   }
 

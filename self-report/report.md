@@ -104,6 +104,14 @@
 - **then** the placeholder of served keeps both its «Boolean phrases»
 - **then** its «parameter table» holds each «case» by its «case ID» and values
 
+## ✓ A failed case shows its own values and attachments in the parameter table
+`packages/core/test/grouping.test.ts > a case that did not pass > A failed case shows its own values and attachments in the parameter table`
+
+- **given** a passed «case» that costs 2 and a failed one that costs 9, each with its log
+- **when** the «report» is built from them
+- **then** the price and the log each point at a column
+- **then** each row holds what its «case» narrated and attached
+
 ## ✓ A lint rule's configured severity overrides its default
 `packages/core/test/lint-config.test.ts > severities > A lint rule's configured severity overrides its default`
 

@@ -126,10 +126,20 @@ describe('the rejected forms', () => {
     );
   });
 
-  test('rule 6: a different step structure', () => {
+  test.for([
+    ['another phase', [plain('given', 'a cup'), plain('when', 'I brew')]],
+    [
+      'a further step',
+      [plain('when', 'I brew'), plain('then', 'it is hot'), plain('then', 'it steams')],
+    ],
+    ['a step less', [plain('when', 'I brew')]],
+  ] as const)('rule 6: a different step structure, with %s', ([, steps]) => {
     const results = cases('Pricing $flavor', [
-      { cells: { flavor: 'vanilla' }, steps: [plain('when', 'I brew')] },
-      { cells: { flavor: 'mocha' }, steps: [plain('given', 'a cup'), plain('when', 'I brew')] },
+      {
+        cells: { flavor: 'vanilla' },
+        steps: [plain('when', 'I brew'), plain('then', 'it is hot')],
+      },
+      { cells: { flavor: 'mocha' }, steps: [...steps] },
     ]);
     expect(refusal(results)).toBe(
       `case [mocha] of ${id} narrates a different step structure than case [vanilla] — a grouped scenario renders one tree for every row, so the cases cannot be merged honestly. Use scenario({ groupCases: false }) to report one scenario per case.${at}`,

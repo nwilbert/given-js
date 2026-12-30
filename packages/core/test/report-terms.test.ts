@@ -108,6 +108,19 @@ describe('term refs in the report', () => {
     expect(report.scenarios[0]?.case_identity?.node_id).toBe('coffee.test.ts > A guest pays 1 [1]');
   });
 
+  test('a term ref that only a failed case varies refuses nothing', () => {
+    const arrives = (display: string) =>
+      step('given', [termPart('Guest', display), literal(' arrives')]);
+    const { report } = buildReport(
+      cases('Greeting $name', [
+        { cells: { name: 'Alice' }, steps: [arrives('Alice')] },
+        { cells: { name: 'Bob' }, steps: [arrives('Bob')], status: 'failed' },
+      ]),
+      { ...context, glossary },
+    );
+    expect(report.scenarios[0]?.steps[0]?.narration.text).toBe('Alice arrives');
+  });
+
   test('A term ref to a term the glossary lacks fails the run', scenario(), () => {
     Given`a ${gj.glossary} without the ${gj.term} Customer`;
     const configured = { ...context, glossary };

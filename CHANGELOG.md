@@ -16,6 +16,11 @@ Release body, so each version needs a heading of the form `## [x.y.z] - YYYY-MM-
 - `@given-js/core` depends on `markdown-it` and `oxc-parser` by a caret range, `^15.1.0` and
   `^0.163.0`, instead of an exact version.
 
+### Fixed
+
+- The parameter table shows the values and attachments of a case that did not pass, where it left them
+  out or showed another case's.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

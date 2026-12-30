@@ -47,7 +47,7 @@ the coffee domain of `examples/coffeeshop/`, are a separate concern.
 | Parameter table | The per-scenario table of **cases** and columns. A column is a `param` (a **row key**), a `derived` (a **substitution** that varies across cases without being a row key) or an `attachment` (an **attachment** whose content varies). |
 | Group | Collapsing the **cases** of a **parameterized scenario** into one scenario carrying a **parameter table**. `scenario({ groupCases: false })` declines the merge, so each case lives on as a **per-case scenario**. |
 | Per-case scenario | One **case** of a scenario that declined the **group**: it carries a **case ID** and no **parameter table**. |
-| Templatize | Derive a grouped **step**'s text by comparing the **cases** that passed: what all of them share stays inline, and what varies points at a **parameter table** column. |
+| Templatize | Derive a grouped **step**'s text by comparing the **cases** that share it: what all of them narrate alike stays inline, and what varies points at a **parameter table** column. |
 
 ## Recording
 

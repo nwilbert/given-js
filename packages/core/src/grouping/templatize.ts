@@ -1,5 +1,5 @@
-// The baseline walk: what every comparable case shares stays inline, and anything that varies
-// becomes a column plus a placeholder pointing at it. A port of pytest-given's
+// The baseline walk: what every case that shares a step narrates alike stays inline, and anything
+// that varies becomes a column plus a placeholder pointing at it. A port of pytest-given's
 // grouping/templatize.py.
 import type { CapturedPart, CapturedStep, CapturedValue } from '../capture.ts';
 import { builtFrom } from '../origins.ts';
@@ -13,9 +13,14 @@ import type {
   Step,
 } from '../schema.ts';
 import { templatizeAttachments } from './attachments.ts';
-import { checkAttachmentLabels, checkConstantTerm, checkPromotable } from './checks.ts';
+import {
+  checkAttachmentLabels,
+  checkConstantTerm,
+  isPromotable,
+  unpromotableError,
+} from './checks.ts';
 import { cellText, type ColumnBuilder } from './columns.ts';
-import { type Group, type PartSite, partsAt } from './context.ts';
+import { type Group, hasPassed, type PartSite, partsAt } from './context.ts';
 import type { TitlePart } from './title.ts';
 
 export function templatizeSteps(builder: ColumnBuilder): Step[] {
@@ -105,11 +110,15 @@ function templatizePart(part: CapturedPart, site: PartSite, builder: ColumnBuild
     return placeholder(part, builder.derived(part.expression, cells));
   }
   const own = cellOf(part);
-  if ([...cells.values()].every((cell) => cell === own)) return { rendered: part.rendered };
-  const expression = checkPromotable(part, site, builder.group);
+  const varying = builder.group.cases.filter((c) => (cells.get(c.nodeId) ?? own) !== own);
+  if (varying.length === 0) return { rendered: part.rendered };
+  if (!isPromotable(part)) {
+    if (varying.some(hasPassed)) throw unpromotableError(part, site, builder.group);
+    return { rendered: part.rendered };
+  }
   const column = part.phrases
-    ? builder.sharedDerived(expression, cells)
-    : builder.derived(expression, cells);
+    ? builder.sharedDerived(part.expression, cells)
+    : builder.derived(part.expression, cells);
   return placeholder(part, column);
 }
 

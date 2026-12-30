@@ -98,9 +98,9 @@ export const gj = {
   perCaseScenario: term('Per-case scenario', 'per-case scenario'),
   /** One **case** of a scenario that declined the **group**: it carries a **case ID** and no **parameter table**. */
   PerCaseScenario: term('Per-case scenario'),
-  /** Derive a grouped **step**'s text by comparing the **cases** that passed: what all of them share stays inline, and what varies points at a **parameter table** column. */
+  /** Derive a grouped **step**'s text by comparing the **cases** that share it: what all of them narrate alike stays inline, and what varies points at a **parameter table** column. */
   templatize: term('Templatize', 'templatize'),
-  /** Derive a grouped **step**'s text by comparing the **cases** that passed: what all of them share stays inline, and what varies points at a **parameter table** column. */
+  /** Derive a grouped **step**'s text by comparing the **cases** that share it: what all of them narrate alike stays inline, and what varies points at a **parameter table** column. */
   Templatize: term('Templatize'),
   /** Reading a test file's source at a **call site**, which gives a **substitution** its **source text**: what a template tag receives holds only the substitution's value. */
   sourceReading: term('Source reading', 'source reading'),

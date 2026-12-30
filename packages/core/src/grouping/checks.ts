@@ -12,7 +12,7 @@ import {
 } from '../capture.ts';
 import { isIdentifier } from '../identifier.ts';
 import { byLabel } from './attachments.ts';
-import { type Group, type GroupCase, type PartSite, partsAt } from './context.ts';
+import { type Group, type GroupCase, hasPassed, type PartSite, partsAt } from './context.ts';
 import { GroupingError } from './errors.ts';
 import type { TitlePart } from './title.ts';
 
@@ -20,29 +20,17 @@ const PER_CASE = 'scenario({ groupCases: false }) to report one scenario per cas
 
 const GENERATED_PREFIXES = ['derived:', 'attachment:'];
 
-/** Rules 6 and 1: every passed case narrates the baseline's template. */
+/** Rules 6 and 1: every passed case narrates the baseline's template, any other the steps it shares. */
 export function checkSameTemplate(group: Group): void {
   const baseline = group.baseline.steps;
-  const shape = shapeOf(group.baseline);
-  for (const c of group.comparable) {
+  for (const [c, shared] of group.shared) {
     if (c === group.baseline) continue;
-    if (shapeOf(c) !== shape) {
+    if (hasPassed(c) && (shared.length !== baseline.length || shared.length !== c.steps.length)) {
       throw divergence(c, 'a different step structure', group);
     }
     for (const [i, step] of baseline.entries()) {
-      const other = c.steps[i];
+      const other = shared[i];
       if (other) checkNarration(c, step, other, group);
-    }
-  }
-  // A case that did not pass is held to the steps it shares with the baseline, up to where it
-  // parts from it: from there on it stopped, and its own error says why. One whose setup failed is
-  // held to none: Playwright runs the hooks after a failed one, so it can lack a step in the middle.
-  for (const c of group.cases) {
-    if (c.result.status === 'passed' || !c.result.setupPassed || c === group.baseline) continue;
-    for (const [i, step] of baseline.entries()) {
-      const other = c.steps[i];
-      if (other?.phase !== step.phase) break;
-      checkNarration(c, step, other, group);
     }
   }
 }
@@ -61,7 +49,7 @@ export function checkRowKeys(group: Group): void {
 
 /** Rule 3: a substitution naming a row key narrates exactly what the row holds. */
 export function checkRowValues(group: Group): void {
-  for (const c of group.comparable) {
+  for (const c of group.passed) {
     for (const step of c.steps) {
       for (const part of step.narration.parts) {
         if (part.kind !== 'value' || part.expression === null) continue;
@@ -76,23 +64,31 @@ export function checkRowValues(group: Group): void {
   }
 }
 
-/** Rule 2, and an unread substitution: a varying substitution about to become a column needs a bare name. */
-export function checkPromotable(part: CapturedValue, site: PartSite, group: Group): string {
+/** Whether a substitution's expression can head a column: a bare name. */
+export function isPromotable(part: CapturedValue): part is CapturedValue & { expression: string } {
+  return part.expression !== null && isIdentifier(part.expression);
+}
+
+/** Rule 2, and an unread substitution: one that varies across the passed cases but cannot head a column. */
+export function unpromotableError(
+  part: CapturedValue,
+  site: PartSite,
+  group: Group,
+): GroupingError {
   const expression = part.expression;
   if (expression === null) {
     const reasons = [...new Set(group.cases.flatMap((c) => c.result.recorded?.unread ?? []))];
-    throw error(
+    return error(
       group,
       `a substitution in '${group.id}' varies across cases, but its source could not be read (${reasons.join('; ') || 'no call site'}), so nothing names its column. Use ${PER_CASE}.`,
     );
   }
-  if (isIdentifier(expression)) return expression;
   const fix =
     site.phase === 'then'
       ? 'add the expected outcome to the rows as a column of its own; otherwise bind it to a local and narrate that'
       : 'bind it to a local and narrate that';
   const local = '${value}';
-  throw error(
+  return error(
     group,
     `'${expression}' in '${group.id}' varies across cases — ${fix}: const value = ${expression}; ${tagOf(site.phase)}\`… ${local} …\`.`,
   );
@@ -100,7 +96,8 @@ export function checkPromotable(part: CapturedValue, site: PartSite, group: Grou
 
 /** Rule 4: a term ref names the same term and reads the same in every passed case. */
 export function checkConstantTerm(part: CapturedTerm, site: PartSite, group: Group): void {
-  for (const [, other] of partsAt(group, site)) {
+  for (const [c, other] of partsAt(group, site)) {
+    if (!hasPassed(c)) continue;
     if (other.kind === 'term' && other.name === part.name && other.display === part.display) {
       continue;
     }
@@ -121,7 +118,7 @@ function splitCall(expression: string | null): [string, string] | null {
 /** Rule 5: a step attaches the same labels in every passed case. */
 export function checkAttachmentLabels(step: CapturedStep, index: number, group: Group): void {
   const baseline = new Set(byLabel(step).keys());
-  for (const c of group.comparable) {
+  for (const c of group.passed) {
     const other = new Set(byLabel(c.steps[index]).keys());
     const differing = [...baseline, ...other].filter((l) => !(baseline.has(l) && other.has(l)));
     const label = differing.sort()[0];
@@ -137,7 +134,7 @@ export function checkAttachmentLabels(step: CapturedStep, index: number, group: 
 export function checkTitlePhrases(parts: TitlePart[], group: Group): void {
   for (const part of parts) {
     if (part.kind !== 'slot' || !part.phrases) continue;
-    for (const c of group.comparable) {
+    for (const c of group.passed) {
       const value = c.result.row?.cells[part.name];
       if (typeof value === 'boolean') continue;
       throw error(
@@ -159,11 +156,6 @@ export function checkTitleTerms(group: Group): void {
       `the term ref ${piece.substitution} in the title of '${group.id}' varies across cases — a term ref must name the same term and read the same in every case. Give the row a key for it and name that, or use ${PER_CASE}.`,
     );
   }
-}
-
-/** Each step's phase: the structure without its narration. */
-function shapeOf(c: GroupCase): string {
-  return c.steps.map((step) => step.phase).join(' ');
 }
 
 function checkNarration(c: GroupCase, step: CapturedStep, other: CapturedStep, group: Group): void {
